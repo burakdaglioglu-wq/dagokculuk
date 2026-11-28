@@ -1722,12 +1722,10 @@ function yzDevSayacGuncelle(o, s) {
 
 // ---- 🎨 Yarışma ekranı teması (2026-10-11, kullanıcı: "TV ekranından çıktığımızda tema cidden kötü, 3 tema sun").
 // Cihaz başına; uygulamanın renk değişkenleri .yz kökünde (ve hedef panelinde) temaya göre yeniden tanımlanır.
+// v479 (kullanıcı 5 temayı sevmedi; masa ekranı A seçildi): yalnız Gece (koyu) ve Gündüz (açık). Eski seçimler (dag/gece/neon) Gece'ye düşer.
 const YZ_ANA_TEMALAR = [
-    { id: 'komur', ad: 'Kömür', acik: 'Sade koyu gri zemin, şeftali-turuncu vurgu. Yumuşak, göz yormaz.', renk: ['#18181b', '#27272c', '#f59e5b', '#5ec98b'] },
-    { id: 'dag', ad: 'DAĞ Ateşi', acik: 'Kulübün renkleri: koyu kestane zemin, turuncu–kehribar vurgu.', renk: ['#160804', '#3a1206', '#FC5B01', '#FD8E01'] },
-    { id: 'gece', ad: 'Gece Stadı', acik: 'Lacivert zemin, skorbord sarısı. Işıklı stadyum.', renk: ['#060d19', '#0e1c31', '#fbbf24', '#eaf1fb'] },
-    { id: 'kagit', ad: 'Hedef Kâğıdı', acik: 'Açık krem kâğıt, kırmızı vurgu. TV\'nin açık görünümüyle aynı.', renk: ['#f6f1e7', '#fffdf8', '#d92c20', '#1d1a16'] },
-    { id: 'neon', ad: 'Neon Arena', acik: 'Koyu cam paneller, camgöbeği–pembe ışık. Fütüristik.', renk: ['#0a0420', '#2a1258', '#22d3ee', '#f472b6'] }
+    { id: 'komur', ad: 'Gece', acik: 'Koyu zemin, kulüp turuncusu. Salonda göz yormaz.', renk: ['#0f1012', '#17181b', '#fc5b01', '#4ade80'] },
+    { id: 'kagit', ad: 'Gündüz', acik: 'Açık zemin, koyu yazı. Güneşli salonda ya da projeksiyonda.', renk: ['#f6f4ef', '#ffffff', '#e04e00', '#1d1a16'] }
 ];
 function yzAnaTema() {
     try {
@@ -1771,7 +1769,7 @@ function yzV240CssYukle() {
         '[data-yzt="neon"]{--bg-main:rgba(10,4,30,.55);--bg-panel:rgba(34,14,70,.62);--border-color:rgba(34,211,238,.3);--text-main:#f6f3ff;--text-muted:#b3a6dc;--accent-orange:#22d3ee;--yzt-zemin:radial-gradient(700px 420px at 0% 0%,rgba(236,72,153,.42),transparent 62%),radial-gradient(800px 520px at 100% 10%,rgba(124,58,237,.45),transparent 62%),radial-gradient(900px 500px at 50% 120%,rgba(34,211,238,.25),transparent 60%),#0a0420;--yzt-ana-yazi:#04131a;--yzt-golge:0 0 0 1px rgba(236,72,153,.12),0 0 28px rgba(168,85,247,.22)}',
         '.yz[data-yzt="neon"] .yz-sp-seri{color:#22d3ee}.yz[data-yzt="neon"] .yz-sp.tamam .yz-sp-seri{color:#4ade80}.yz[data-yzt="neon"] .yz-bilgi{background:rgba(236,72,153,.16);border-color:rgba(236,72,153,.5);color:#fbcfe8}.yz[data-yzt="neon"] .yz-bar i{background:linear-gradient(90deg,#ec4899,#22d3ee)}.yz[data-yzt="neon"] .yz-btn.tv{background:#7c3aed;border-color:#a78bfa}',
         '.yz[data-yzt="gece"] .yz-btn.tv{background:#1d4ed8;border-color:#1d4ed8}.yz[data-yzt="gece"] .yz-sp-seri{color:#fbbf24}.yz[data-yzt="gece"] .yz-tur-bas{background:linear-gradient(180deg,#10223d,#0c1a2e);border-color:#24406a}',
-        '.yz[data-yzt="kagit"] .yz-grafik-kap svg{filter:brightness(.72) saturate(1.5)}.yz[data-yzt="kagit"] .yz-btn.tv{background:#1d1a16;border-color:#1d1a16}',
+        '.yz[data-yzt="kagit"] .yz-grafik-kap svg{filter:brightness(.72) saturate(1.5)}.yz[data-yzt="kagit"] .yz-btn.tv{background:#1d1a16;border-color:#1d1a16;color:#fff}.yz[data-yzt="kagit"] .yz-btn.tv *{color:#fff}',
         '.yz[data-yzt]{background:var(--yzt-zemin);color:var(--text-main);border-radius:22px;padding:16px;min-height:calc(100vh - 140px)}',
         '.yz[data-yzt] .yz-kart,.yz[data-yzt] .yz-tur-bas,.yz[data-yzt] .yz-hedef{box-shadow:var(--yzt-golge)}',
         '.yz[data-yzt="neon"] .yz-kart,.yz[data-yzt="neon"] .yz-tur-bas,.yz[data-yzt="neon"] .yz-hedef{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}',
@@ -5870,7 +5868,8 @@ function yzAmCss() {
 // ➕ v468 Yarışma Artı (dagsk-yarisma-arti.js, ya*): sesle puan, telefonda tek elle çubuk, rekor anı, otomatik kurulum, koç özeti, yolculuk.
 (function () {
     if (typeof dagskEkYukle !== 'function') return;
-    dagskEkYukle('dagsk-yarisma-arti.js?v=3').then(function () {
+    // v479: masa ekranı A · Sıradaki odaklı (dagsk-yarisma-masa.js, ym*) arti'nin yzTurHTML sarmalayıcısının üstüne biner → arti'den SONRA
+    dagskEkYukle('dagsk-yarisma-arti.js?v=3').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=1').catch(function () {}); }).then(function () {
         try { if (_yz.mod === 'siralama' && document.getElementById('km-icerik') && (typeof _kmAktifSekme === 'undefined' || _kmAktifSekme === 'yarisma')) yzCiz(); } catch (e) {}
     }).catch(function () {});
 })();

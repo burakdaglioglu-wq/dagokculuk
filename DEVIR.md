@@ -6435,3 +6435,17 @@ Kullanıcı: "her oyuna yay".
 - 3.8 modelleri yeni talimatla da okumaya devam etti (koruma yakaladı) → **3.1-flash-tts-preview ve 2.5-flash-preview-tts kullan**, `--parti=6`.
 - **Hazır:** genel (kendi cümlesi olmayan 26 oyun), blok, topsavasi, kacis, filo, catikosu, ejderkule, zombi (hepsi 18/18), tahta 6/18. `AN_SES_V` = 2.
 - **AÇIK:** tahta 12, timsah, bomba, canavar, hapsirik (84 satır ≈ 14 istek), ad soyad kayıtları (~79), 6 kural. Komut: `node scripts/an-ses-gemini.mjs cumle tahta timsah bomba canavar hapsirik --model=gemini-3.1-flash-tts-preview --parti=6` (sonra 2.5 ile), sonra `AN_SES_V` +1.
+
+## 190. 🎯 Masa ekranı "A · Sıradaki odaklı" + temalar Gece/Gündüz + gerilim dengesi (v479, 2026-11-29)
+Kullanıcı: masa yarışma ekranını ve 5 temayı beğenmiyordu; iki taslaktan (https://claude.ai/artifact/YYVfaddAtPwEyHJ7TXHQHe) A'yı seçti.
+- **`public/dagsk-yarisma-masa.js` (ym\*)**: arti'den SONRA yüklenir (yarisma-pro sonundaki zincir), `yzTurHTML`'i sarar. Geniş ekranda (> 600 px) sıralama turu:
+  üst şerit (seri, ilerleme, TV, Sporcular, ⋯), süre kartı (#yz-sayac + #ym-bar), **SIRADA kartı** (puan tuşları ekranda; son ok → 1,4 sn sonra kendiliğinden kaydeder),
+  hedef hedef durum (girdi/sırada/bekliyor; bekleyene dokun → karta alınır "SEÇİLDİ", girmişe dokun → düzeltme penceresi), sağda canlı sıralama (satır → seriler penceresi).
+  Klavye: X · 0=10 · 1–9 · M · ⌫ · Enter. Kayıt `_yz.giris` pencere açmadan kurulup `yzGirisKaydet` ile (karne, rekor anı, son girişi düzelt aynen); `_yz.siradaki` kayıt anında geçici kapalı.
+- Eski panel: "Ayrıntılı ekran" → `dag_yz_masa_genis = 'eski'` (telefonun `dag_yz_masa`'sından AYRI). e2e yardımcısı ve test 26 bu anahtarı 'eski' yapar; yeni ekranı test 174 kaldırarak dener.
+- Temalar: `YZ_ANA_TEMALAR` yalnız komur (Gece) + kagit (Gündüz); eski dag/gece/neon seçimi Gece'ye düşer. Gündüz'de eski paneldeki görünmeyen "TV ekranı" yazısı düzeldi.
+- **Gerilim dengesi (dagsk-km-gerilim.js v3):** gerçekçi isabet simülasyonu eski formülün kalabalık sınıfta Zor/Kâbus'u kolay (24 çocuk %92/%85), 8 çocukta ikisini aynı (%40) yaptığını gösterdi.
+  Yeni: saldırı için kötü seri sayısı B = max(bmin, çocuk × f) (Kolay .18, Normal .12, Zor .09, Kâbus .045/bmin 1), adım = 100/B, taşan öfke aktarılır (≤ 60).
+  10–24 çocuk: Kolay ≈%98, Normal ≈%85–90, Zor ≈%70–80, Kâbus ≈%30–50. Kullanıcı: "henüz denemedik" — sınıftan haber gelince ayarla.
+  Ayrıca: atanın hedefi her seride şeritte ("🎯 ECE hedefi: 19+"), kalkan görevi 25 → 15 sn, tur sonu oyu 30 sn'de normal yolla kendiliğinden geçer.
+- Testler: 174 (yeni), 170 güncellendi; yarışma/TV/eleme/takım testleri geçti. **87-takim-siralamadan eski kodda da düşüyor (önceden var, açık).** 52 bir kez kararsız düştü, yeniden geçti.

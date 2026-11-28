@@ -37,7 +37,12 @@
         ninja: { dus: 'Bekçiler', sal: 'BEKÇİLER BASKIN YAPTI!', ik: '🏮' }
     };
     const SEVIYE = ['kolay', 'normal', 'zor', 'kabus'];
-    const SV = { kolay: { ad: '🐣 Kolay', k: 5 }, normal: { ad: '🦊 Normal', k: 7 }, zor: { ad: '🔥 Zor', k: 9 }, kabus: { ad: '💀 Kâbus', k: 11 } };
+    // v479 denge (gerçekçi isabetle yeniden simüle edildi, scratchpad gr-sim5): eski "öfke adımı = 100·K/çocuk" + saldırıda öfke = 0
+    //   kalabalık sınıfta Zor/Kâbus'u kolaylaştırıyordu (24 çocuk: Zor %92, Kâbus %85), 8 çocukta ikisi aynıydı (%40; her kötü seri
+    //   doğrudan saldırı, kalkan işe yaramıyor). Yeni: saldırı için gereken kötü seri sayısı B = max(bmin, çocuk × f), adım = 100 / B,
+    //   taşan öfke sonraki saldırıya aktarılır (en çok 60). 10–24 çocukta tur kazanma: Kolay ≈%98 · Normal ≈%85–90 · Zor ≈%70–80 ·
+    //   Kâbus ≈%30–50 (koç tahmin/görev düğmelerine yarı yarıya basıyor varsayımıyla; hiç basmazsa her seviye 15–30 puan zorlaşır).
+    const SV = { kolay: { ad: '🐣 Kolay', f: 0.18, bmin: 1.3 }, normal: { ad: '🦊 Normal', f: 0.12, bmin: 1.3 }, zor: { ad: '🔥 Zor', f: 0.09, bmin: 1.3 }, kabus: { ad: '💀 Kâbus', f: 0.045, bmin: 1 } };
     const GOREV = ['HEYKEL OLUN! 5 saniye kıpırdamak yok', 'HEP BİRLİKTE 5 KEZ ÇÖMELİN!', 'TEK AYAK ÜSTÜNDE DURUN!', 'YERİNDE 10 KEZ ZIPLAYIN!', 'SESSİZCE 10\'A KADAR SAYIN!'];
     const OLAY = {
         cift: { ik: '⚡', ad: 'ÇİFTE TEHLİKE', s: 'Bu seri hedefin altında kalırsa öfke 2 kat dolar!' },
@@ -74,7 +79,7 @@
         return d;
     }
     function seviye(t, d) { let i = SEVIYE.indexOf(tabanSeviye(t)); if (d.yol === 'kolay') i--; if (d.yol === 'zor') i++; return SEVIYE[Math.max(0, Math.min(3, i))]; }
-    const adim = (t, d) => 100 * SV[seviye(t, d)].k / Math.max(2, d.turKisi);
+    const adim = (t, d) => { const v = SV[seviye(t, d)]; return 100 / Math.max(v.bmin, Math.max(2, d.turKisi) * v.f); };
     function kalici() { return oku(A_KALICI(), { yildiz: 0, kazan: 0, kayip: 0 }); }
 
     // 2.1 kişinin hedefi: kendi ok ortalaması (son 30 seri) × ok sayısı; yoksa bugünkü sınıf ortalaması; yoksa 6
@@ -176,6 +181,8 @@
             + '<button type="button" id="gr-ayar-dug" title="Zorluk / kapat">⚙️</button>' + (typeof yeniRozet === 'function' ? yeniRozet() : '')
             + (d.kalp <= 0 && !d.bitti ? '<div class="gr-olay"><b>💔 SON ŞANS!</b> Kalp kalmadı. Seride <b>iki sarı (9-10)</b> atan 1 kalp geri getirir. Tur bitince kalp yoksa kaybederiz.</div>' : '')
             + (olay ? '<div class="gr-olay">' + olay.ik + ' <b>' + olay.ad + '</b> · ' + esc(olay.s) + '</div>' : '')
+            // v479 (kullanıcı: "evet, her seride"): tahmin sorulmayan seride de atanın hedefi görünür
+            + (d.tahmin && !d.tahmin.sor && !d.bitti ? '<span class="gr-cip gr-hedef" title="Kendi ortalamasına göre hedef — altında kalırsa öfke dolar">🎯 ' + esc(buyuk(ilkAd(d.tahmin.ad))) + ' hedefi: <b>' + d.tahmin.hedef + '+</b>' + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-13') : '') + '</span>' : '')
             + (d.tahmin && d.tahmin.sor && !d.bitti ? '<div class="gr-tahmin">✋ SIRADAKİLER TAHMİN ETSİN: <b>' + esc(buyuk(ilkAd(d.tahmin.ad))) + ' ' + d.tahmin.hedef + '+</b> atar mı? EVET / HAYIR el kaldırın!</div>' : '')
             + (_menu ? '<div class="gr-menu">' + SEVIYE.map((x) => '<button type="button" data-sv="' + x + '" class="' + (tabanSeviye(t) === x ? 'on' : '') + '">' + SV[x].ad + '</button>').join('') + '<button type="button" data-sv="kapat">✕ Bu oyunda kapat</button><button type="button" data-sv="sifir">↺ Turu yeniden başlat</button></div>' : '');
         el.classList.add('ac');
@@ -231,7 +238,7 @@
         if (d.kalp <= 0 && sari >= 2) { d.kalp = 1; notlar.push('💖 SON ŞANS TUTTU! 1 kalp geri geldi!'); }
         d.ofke = Math.max(0, d.ofke + ofkeArtis);
         let saldiri = false;
-        if (d.ofke >= 100) { d.ofke = 0; d.kalkanVerildi = false; saldiri = true; if (d.kalp > 0) d.kalp--; }
+        if (d.ofke >= 100) { d.ofke = Math.min(60, d.ofke - 100); d.kalkanVerildi = false; saldiri = true; if (d.kalp > 0) d.kalp--; }
         // tur sonu?
         const turBitti = d.turSeri >= d.turKisi;
         // sıradaki seri için sürpriz kart (4.1): turda her 3 seride bir
@@ -283,7 +290,7 @@
         let bir = false; const son = (ok) => { if (bir) return; bir = true; clearInterval(zs); clearTimeout(zo);
             if (ok) { const d = durum(t); d.ofke = Math.max(0, d.ofke - adim(t, d)); kaydet(t, d); bip(784, .12); bip(1046, .2, 110); soyle('Aferin! ' + TEMA[t].dus + ' sakinleşti.'); }
             kapat(p); grTazele(t); bitti(); };
-        const zo = setTimeout(() => son(false), 25000);
+        const zo = setTimeout(() => son(false), 15000); // v479: 25 → 15 sn, ders beklemesin
         p.querySelector('.e').onclick = () => son(true); p.querySelector('.h').onclick = () => son(false);
     }
     function olayGoster(id, bitti) {
@@ -301,11 +308,17 @@
             ? '<div class="gr-dev">🏆</div><div class="gr-bas">TURU KAZANDINIZ!</div><div class="gr-alt">Herkes attı, ' + d.kalp + ' kalp kaldı. +' + kaz + ' ⭐ (toplam ' + K.yildiz + ')</div>'
             : '<div class="gr-dev">' + T.ik + '</div><div class="gr-bas">BU TURU ' + esc(buyuk(T.dus)) + ' KAZANDI</div><div class="gr-alt">Herkes attı ama kalp kalmadı. Rövanş!</div>')
             + '<div class="gr-alt" style="margin-top:6px">SIRADAKİ TUR · SINIF OYLASIN, EL KALDIRIN:</div>'
-            + '<div class="gr-yol"><button type="button" class="k"><i>🌲</i><b>KOLAY YOL</b><span>daha az öfke · 1 ⭐</span></button><button type="button" class="z"><i>🌋</i><b>ZOR YOL</b><span>daha çok öfke · 3 ⭐</span></button></div>', { tik: true, kirmizi: !kazandi });
+            + '<div class="gr-yol"><button type="button" class="k"><i>🌲</i><b>KOLAY YOL</b><span>daha az öfke · 1 ⭐</span></button><button type="button" class="z"><i>🌋</i><b>ZOR YOL</b><span>daha çok öfke · 3 ⭐</span></button></div>'
+            + '<div class="gr-alt gr-oto" style="font-size:clamp(13px,1.4vw,17px);opacity:.8">30 sn içinde seçilmezse normal yolla devam</div>', { tik: true, kirmizi: !kazandi });
         if (!p) return bitti();
+        // v479: kimse dokunmazsa perde sahneyi sonsuza dek kapatmasın — 30 sn sonra normal yol (yol yok = seçili seviye)
+        let kalanSn = 30; const oto = p.querySelector('.gr-oto');
+        // geri al perdeyi kaldırdıysa (isConnected yok) yeni tur başlatma
+        const zt = setInterval(() => { if (!p.isConnected) { clearInterval(zt); return; } kalanSn--; if (oto) oto.textContent = kalanSn + ' sn içinde seçilmezse normal yolla devam'; if (kalanSn <= 0) { clearInterval(zt); sec(null); } }, 1000);
         if (kazandi) { bip(784, .15); bip(988, .15, 140); bip(1318, .3, 280); } else { bip(220, .4); bip(165, .5, 260); }
         soyle(kazandi ? 'Turu kazandınız! Şimdi oylayın: kolay yol mu, zor yol mu?' : 'Bu turu ' + T.dus + ' kazandı. Rövanş! Kolay yol mu, zor yol mu?');
-        const sec = (yol) => { const x = durum(t); yeniTur(x, t, yol); x.sayildi = false; kaydet(t, x); kapat(p); bip(660, .1); grTazele(t); bitti(); };
+        let secildi = false;
+        const sec = (yol) => { if (secildi) return; secildi = true; clearInterval(zt); const x = durum(t); yeniTur(x, t, yol); x.sayildi = false; kaydet(t, x); kapat(p); bip(660, .1); grTazele(t); bitti(); };
         p.querySelector('.k').onclick = () => sec('kolay'); p.querySelector('.z').onclick = () => sec('zor');
     }
 

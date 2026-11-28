@@ -27,6 +27,8 @@ export default async function ({ log }) {
     let d = await D('canavar'); esit(d.kalp, 3, '3 kalp'); esit(d.turKisi, 24, 'tur = 24 çocuk'); esit(d.ofke, 0, 'öfke 0');
     dogrula(/Tur 1 · 0\/24/.test(await p.textContent('#gr-serit')), 'şeritte tur sayacı');
     const h0 = await p.evaluate(() => window._grIc.hedef(_kmOyunRosterCache[0], null)); dogrula(h0 >= 1 && h0 <= 30, 'kişiye göre hedef: ' + h0);
+    // v479: tahmin sorulmayan seride de atanın hedefi şeritte
+    dogrula(/hedefi: \d+\+/.test(await p.textContent('#gr-serit')), 'her seride hedef görünür: ' + await p.textContent('#gr-serit'));
     await foto('gr-serit');
     // 2) kötü seri öfke doldurur; iyi seri doldurmaz
     await ayarla('canavar', 'd.olay = null; d.kalkanVerildi = true;');
@@ -37,7 +39,7 @@ export default async function ({ log }) {
     // 3) saldırı: öfke dolunca 1 kalp; perde görünür
     await ayarla('canavar', 'd.ofke = 99; d.olay = null; d.kalkanVerildi = true;');
     await seri(2, ['0', '0', '0']); await p.waitForSelector('.gr-perde.kirmizi', { timeout: 8000 }); await p.waitForTimeout(500); await foto('gr-saldiri');
-    dogrula(/SALDIRDI/.test(await p.textContent('.gr-perde.kirmizi')), 'saldırı yazısı'); await perdeBekle(); d = await D('canavar'); esit(d.kalp, 2, 'saldırı 1 kalp götürür'); esit(d.ofke, 0, 'öfke sıfırlandı');
+    dogrula(/SALDIRDI/.test(await p.textContent('.gr-perde.kirmizi')), 'saldırı yazısı'); await perdeBekle(); d = await D('canavar'); esit(d.kalp, 2, 'saldırı 1 kalp götürür'); dogrula(Math.abs(d.ofke - Math.min(60, 99 + adim - 100)) < 0.01, 'v479: taşan öfke sonraki saldırıya aktarılır (en çok 60): ' + d.ofke);
     // 4) geri al: kalp geri gelir
     await p.evaluate(() => { window.confirm = () => true; kmOyunSonGirisiGeriAl(); }); await p.waitForTimeout(700); d = await D('canavar'); esit(d.kalp, 3, 'geri al kalbi döndürür'); dogrula(d.ofke >= 98, 'geri al öfkeyi döndürür');
     // 5) kalkan görevi: saldırıdan bir adım önce; Yaptılar → öfke iner
