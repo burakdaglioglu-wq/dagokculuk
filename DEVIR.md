@@ -6427,3 +6427,11 @@ Kullanıcı: "tüm oyunlarda var mı, dedektifte yok şu an".
   - Spiker kaydı çalarken gelen cümle atılmaz: 500 ms aralıkla en çok 12 kez bekler.
   - an.js'te `soyle(metin, true)` yalnızca spiker yollarında kullanılır.
 - **Test:** `173-tum-oyun-spiker`, gerçek `kmOyunIlerlet` ile dedektif, yanardag, hayalet, kale, ninja ve blok'ta kontrol eder: spiker konuşmalı ya da kayıt çalmalı, sonraki 6 sn içinde iptal edilmemeli.
+
+### 189.3 v478 (2026-11-29): cümle sesleri yayıldı + talimat okuma hatası
+Kullanıcı: "her oyuna yay".
+- **Hata:** v476'da uzatılan talimatı (içinde "(v476, kullanıcı: çok hızlı)" notu vardı) 3.8-flash ve 3.8-flash-lite modelleri SESLİ OKUDU → 20+ sn klipler. Silindi, yayına girmedi.
+- **Düzeltme (`scripts/an-ses-gemini.mjs`):** talimat "YÖNETMEN NOTU (bunu okuma)" + `#### METİN` yapısında; `ustSure(metin)` koruması (harf×0,13+2,5 sn, en az 4 sn) aşan parti/klibi YAZMAZ.
+- 3.8 modelleri yeni talimatla da okumaya devam etti (koruma yakaladı) → **3.1-flash-tts-preview ve 2.5-flash-preview-tts kullan**, `--parti=6`.
+- **Hazır:** genel (kendi cümlesi olmayan 26 oyun), blok, topsavasi, kacis, filo, catikosu, ejderkule, zombi (hepsi 18/18), tahta 6/18. `AN_SES_V` = 2.
+- **AÇIK:** tahta 12, timsah, bomba, canavar, hapsirik (84 satır ≈ 14 istek), ad soyad kayıtları (~79), 6 kural. Komut: `node scripts/an-ses-gemini.mjs cumle tahta timsah bomba canavar hapsirik --model=gemini-3.1-flash-tts-preview --parti=6` (sonra 2.5 ile), sonra `AN_SES_V` +1.

@@ -42,7 +42,7 @@
 "hapsirik": [["Süper gıdıkladı!", "Yaratık kahkahadan yerlere yattı!", "Hapşırık geliyor!", "Burnu kıpır kıpır!", "Ne gıdıklama! Kitap sayfası yakın!", "Yaratık gözyaşları içinde gülüyor!"], ["Gıdıkladı!", "Yaratık kıkırdadı!", "Burnu kaşınıyor!", "Güzel bir tüy darbesi!", "Çubuk doluyor!", "Biraz daha, hapşırmak üzere!"], ["Yaratık kıkırdamadı bile!", "Tüy havada kaldı!", "Yaratık esniyor, daha çok gıdıklayalım!", "Burnu rahat, bir dahakine!", "Yaratık bekliyor, sıradaki gıdıklasın!", "Hapşırık kaçtı, tekrar deneyelim!"]],
 "genel": [["Muhteşem bir seri!", "Tam on ikiden!", "Oklar hedefin kalbinde!", "Ne seri ama!", "Şampiyon gibi atış!", "Hedef alev aldı!"], ["Güzel bir seri!", "İsabetler geliyor!", "Sağlam atışlar!", "İyi gidiyor!", "Hedefe yaklaşıyor!", "Devam, böyle!"], ["Bu sefer olmadı, sıradaki seride!", "Derin nefes, bir dahakine!", "Pes yok, devam!", "Odaklan, hedef seni bekliyor!", "Her ok bir ders, devam!", "Sakin ol, yeniden dene!"]]
 }/*AN_CUMLE_SON*/;
-    const AN_SES_V = 1, AD_SES_V = 1;
+    const AN_SES_V = 2, AD_SES_V = 1; // v478: genel + 7 oyunun cümle sesleri (Fenrir; 3.1 + 2.5 modelleri)
     // ad → dosya adı (Türkçe harfler sadeleşir). v476 (kullanıcı: "soy isimlerini de söyle"): spiker AD SOYAD söyler →
     // "Çağrı Şükrü Yılmaz" → "cagri-sukru-yilmaz". Ad-soyad kaydı yoksa eski ilk ad kaydına ("cagri") düşer. scripts/an-ses-gemini.mjs aynısını kullanır.
     const sadele = (w) => w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');

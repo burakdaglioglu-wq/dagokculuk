@@ -13,12 +13,15 @@ const FF = process.env.FFMPEG || 'ffmpeg';
 const arg = process.argv.slice(2), sec = Object.fromEntries(arg.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v == null ? true : v]; }));
 const [kip, ...temalar] = arg.filter((a) => !a.startsWith('--'));
 const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = Number(sec.parti || { cumle: 14, ad: 14, kural: 4 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
-const TARZ = 'Heyecanlı bir Türk maç spikeri gibi oku: çocuklardan oluşan bir okçuluk sınıfına sesleniyorsun, enerjik, sıcak ve doğal. ACELE ETME: net, anlaşılır, orta tempoda konuş; kelimeleri yutma (v476, kullanıcı: çok hızlı).';
+// v478: talimat "YÖNETMEN NOTU" + "#### METİN" yapısında. Eski uzun talimatı (içinde parantezli not vardı) 3.8 modelleri SESLİ OKUDU (20+ sn klip).
+const TARZ = 'YÖNETMEN NOTU (bunu okuma): Heyecanlı bir Türk maç spikeri, okçuluk sınıfındaki çocuklara sesleniyor. Enerjik, sıcak, doğal. Acele etmeden, net ve orta tempoda.';
 const TALIMAT = {
-  cumle: TARZ + ' Aşağıdaki satırları sırayla, her birini ayrı bir spiker repliği gibi oku. Her satırdan sonra BİR SANİYE sus. Satır numarası ya da başka hiçbir şey söyleme:',
-  ad: TARZ + ' Aşağıdaki isimleri, sahneye çıkan bir sporcuyu anons eder gibi coşkuyla, her birini bir kez söyle. Her isimden sonra BİR SANİYE sus. Başka hiçbir şey söyleme:',
-  kural: TARZ + ' Ünlem cümlelerinde coş, üç noktada kısa bir gerilim beklemesi yap. Aşağıdaki paragrafları sırayla oku, her paragraftan sonra TAM ÜÇ SANİYE sus. Başka hiçbir şey söyleme:'
+  cumle: TARZ + ' Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
+  ad: TARZ + ' Yalnızca METİN altındaki isimleri, sahneye çıkan sporcuyu anons eder gibi, her birini bir kez söyle; her isimden sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
+  kural: TARZ + ' Ünlemlerde coş, üç noktada kısa gerilim beklemesi yap. Yalnızca METİN altındaki paragrafları sırayla oku, her paragraftan sonra TAM ÜÇ SANİYE sus. Başka hiçbir şey söyleme.'
 };
+// v478: metnin makul üst süresi (harf başına ~0,13 sn + 2,5 sn, en az 4 sn) — aşarsa model metin dışında bir şey okumuştur.
+const ustSure = (m) => Math.max(4, String(m).replace(/[^\p{L}\p{N}]/gu, '').length * 0.13 + 2.5);
 const adSlug = (ad) => String(ad || '').trim().split(/\s+/)[0].toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');
 const basHarf = (s) => s.toLocaleLowerCase('tr-TR').replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'));
 
@@ -50,7 +53,7 @@ let istek = 0;
 async function sentez(satirlar) {
   istek++;
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': ANAHTAR, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: TALIMAT[kip] + '\n\n' + satirlar.join(kip === 'kural' ? '\n\n' : '\n') }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: SES } } } } }) });
+    body: JSON.stringify({ contents: [{ parts: [{ text: TALIMAT[kip] + '\n\n#### METİN\n' + satirlar.join(kip === 'kural' ? '\n\n' : '\n') }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: SES } } } } }) });
   const j = await r.json(); const d = j?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
   if (!r.ok || !d) { const e = new Error(r.status + ' ' + JSON.stringify(j).slice(0, 260)); e.kota = r.status === 429; throw e; }
   const oran = Number((/rate=(\d+)/.exec(d.inlineData.mimeType || '') || [0, 24000])[1]);
@@ -102,10 +105,11 @@ async function parti(l) {
   try { const h = path.join(KOK, '_ses-ornek/ham'); fs.mkdirSync(h, { recursive: true }); const ad = `${kip}-${Date.now()}`; fs.copyFileSync(wav, path.join(h, ad + '.wav')); fs.writeFileSync(path.join(h, ad + '.json'), JSON.stringify(l)); } catch (e) { } // yeniden bölmek için ham kayıt (gitignore)
   const p = bol(wav, l.map((x) => x.metin));
   if (!p) {
-    if (l.length === 1) { const s = require_spawn(wav); kes(wav, [0, s.sure], l[0].dosya); console.log('✓', l[0].dosya); return; }
+    if (l.length === 1) { const s = require_spawn(wav); if (s.sure > ustSure(l[0].metin) + 1) { console.log(`  ✗ ${l[0].dosya}: ${s.sure.toFixed(1)} sn, metne göre çok uzun (talimat okunmuş olabilir) — YAZILMADI`); return; } kes(wav, [0, s.sure], l[0].dosya); console.log('✓', l[0].dosya); return; }
     const y = Math.ceil(l.length / 2); console.log(`  ${l.length} satır temiz bölünemedi → ${y} + ${l.length - y}`);
     await parti(l.slice(0, y)); await parti(l.slice(y)); return;
   }
+  const uzun = l.findIndex((x, i) => p[i][1] - p[i][0] > ustSure(x.metin)); if (uzun >= 0) { console.log(`  ✗ parti reddedildi: ${l[uzun].dosya} ${(p[uzun][1] - p[uzun][0]).toFixed(1)} sn (talimat okunmuş olabilir)`); return; }
   l.forEach((x, i) => kes(wav, p[i], x.dosya)); console.log(`✓ ${l.length} parça (${l[0].dosya} …)`);
 }
 // yeniden bölme (istek harcamaz): node scripts/an-ses-gemini.mjs bol <kip> → _ses-ornek/ham/<kip>-*.wav dosyalarını yeniden dener
