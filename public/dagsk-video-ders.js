@@ -253,7 +253,7 @@
             '.vd-fs-yazi{display:none;position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none;padding:5vh 4vw 4vh;background:linear-gradient(transparent,#000d 40%);font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}',
             '.vd-sahne:fullscreen .vd-fs-yazi,#vd-kok.vd-fs .vd-fs-yazi{display:block}.vd-fs-yazi b{display:block;font-size:6vh;font-weight:900;line-height:1;color:var(--r,#fff);text-shadow:0 0 30px #000}',
             '.vd-fs-yazi span{display:flex;flex-wrap:wrap;gap:1vh 2vw;margin-top:1.2vh;font-size:3.4vh;font-weight:800;color:#fff}.vd-fs-yazi em{font-style:normal;white-space:nowrap}.vd-fs-yazi i{font-style:normal;display:inline-grid;place-items:center;width:1.3em;height:1.3em;margin-right:.4em;border-radius:50%;background:var(--r,#fff);color:#081018;font-size:.8em}',
-            '.vd-sahne:fullscreen .vd-etiket,#vd-kok.vd-fs .vd-etiket{z-index:3}.vd-sahne canvas{width:100%;height:100%;display:block}',
+            '.vd-sahne:fullscreen .vd-etiket,#vd-kok.vd-fs .vd-etiket{z-index:3}.vd-sahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
             '.vd-yan{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2vh;min-height:0;padding-right:1vw}',
             '.vd-faz{font-size:clamp(48px,8.5vh,120px);font-weight:900;line-height:.9;letter-spacing:.01em;text-transform:uppercase;color:var(--r,#fff);text-shadow:0 0 40px color-mix(in srgb,var(--r) 55%,transparent)}',
             '.vd-faz small{display:block;font:800 clamp(14px,1.8vh,22px) system-ui,sans-serif;letter-spacing:.35em;color:#cbd5e1;text-shadow:none;margin-bottom:1vh}',
@@ -279,7 +279,7 @@
             '.vd-havuz button{display:flex;justify-content:space-between;gap:10px;text-align:left}.vd-havuz .on{outline:2px solid #f97316}',
             '.vd-cek{position:absolute;inset:0;z-index:6;background:#000;display:grid;place-items:center}.vd-cek video{max-width:100%;max-height:100%}.vd-cek .ust{position:absolute;top:20px;left:0;right:0;display:flex;justify-content:center;gap:10px}.vd-cek .say{position:absolute;font-size:30vh;font-weight:900;text-shadow:0 0 40px #000}',
             '.vd-cek .kayit{position:absolute;top:24px;left:24px;font:900 22px system-ui;color:#ef4444;animation:vdNab2 .6s infinite alternate}',
-            '@media (max-width:900px){.vd-orta{grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) auto}.vd-faz{font-size:44px}.vd-mad div{font-size:22px}.vd-seritler{grid-template-columns:repeat(3,1fr)}}',
+            '@media (max-width:900px){.vd-orta{grid-template-columns:1fr;grid-template-rows:minmax(48vh,1fr) auto;gap:1.2vh}.vd-yan{justify-content:flex-start;gap:1vh;padding:0}.vd-faz{font-size:clamp(30px,4.6vh,44px)}.vd-faz small{margin-bottom:.4vh}.vd-mad{gap:.7vh}.vd-mad div{font-size:clamp(15px,2.3vh,22px);padding:.8vh 3vw}.vd-olc span{font-size:13px}.vd-seritler{grid-template-columns:repeat(3,1fr)}.vd-serit{padding:6px 8px;font-size:12px}.vd-ust{padding:10px 14px}.vd-ust .bas b{font-size:22px}.vd-kart>div{padding:2vh 4vw;width:94%}.vd-kart h2{font-size:30px}.vd-kart p{font-size:13px}.vd-krow{font-size:14px;padding:.55vh 0}.vd-krow em{display:none}.vd-odak{font-size:19px;margin-top:1.2vh;padding:1.2vh 3vw}}',
             '@media (prefers-reduced-motion:reduce){#vd-kok *{animation:none!important}}'
         ].join('\n');
         document.head.appendChild(st);
@@ -577,8 +577,12 @@
         if (yarW * 2 >= W) cx = W / 2; if (yarH * 2 >= H) cy = H / 2;
         const X = (x) => (x * W - cx) * k + CW / 2, Y = (y) => (y * H - cy) * k + CH / 2;
         c.save(); if (S.uz.z > 1) { c.translate(S.uz.ox, S.uz.oy); c.scale(S.uz.z, S.uz.z); } c.beginPath(); const r = 18 * dpr, vx0 = Math.max(0, (0 - cx) * k + CW / 2), vy0 = Math.max(0, (0 - cy) * k + CH / 2), vx1 = Math.min(CW, (W - cx) * k + CW / 2), vy1 = Math.min(CH, (H - cy) * k + CH / 2);
-        if (c.roundRect) c.roundRect(vx0, vy0, vx1 - vx0, vy1 - vy0, r); else c.rect(vx0, vy0, vx1 - vx0, vy1 - vy0); c.clip();
+        if (c.roundRect) c.roundRect(vx0, vy0, vx1 - vx0, vy1 - vy0, r); else c.rect(vx0, vy0, vx1 - vx0, vy1 - vy0); c.clip(); S.vRect = [vx0, vy0, vx1, vy1];
         c.drawImage(v, (0 - cx) * k + CW / 2, (0 - cy) * k + CH / 2, W * k, H * k);
+        // 📣 reklam kaydı (yalnız sec.reklam ile): video bölgeleri bulanık (çizgi film tablosu, isimli TV, afişteki çocuk) + çocuğun gözlerine domino maske
+        const RK = S.sec.reklam, km = (S.havuz[S.i] && S.havuz[S.i].meta) || {};
+        if (RK && km.bulanik) km.bulanik.forEach((b) => { const x0 = (b[0] * W - cx) * k + CW / 2, y0 = (b[1] * H - cy) * k + CH / 2, w = b[2] * W * k, h = b[3] * H * k; c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); c.filter = 'blur(' + Math.round(18 * k) + 'px)'; c.drawImage(v, (0 - cx) * k + CW / 2, (0 - cy) * k + CH / 2, W * k, H * k); c.restore(); });
+        if (RK && RK.maske && P) gozMaskesi(c, P, A, X, Y, W, H);
         if (a.tip === 'dondur') { c.fillStyle = 'rgba(5,10,25,.28)'; c.fillRect(0, 0, CW, CH); }
         // flaş (bırakış anı)
         if (a.flas != null) { const d = t - a.flas; if (d >= 0 && d < 0.25) { c.fillStyle = 'rgba(255,255,255,' + (0.55 * (1 - d / 0.25)) + ')'; c.fillRect(0, 0, CW, CH); } }
@@ -592,8 +596,24 @@
         }
         c.restore();
     }
+    // Domino maske (kulüp kuralı: reklamda her çocuğun gözleri Batman tarzı maskeyle kapalı). Göz noktaları 2 ve 5, kulaklar 7 ve 8.
+    function gozMaskesi(c, P, A, X, Y, W, H) {
+        const g = [P[2], P[5]].filter((q) => q && q.v > 0.15); if (!g.length) return;
+        const ge = { x: g.reduce((a, q) => a + q.x, 0) / g.length, y: g.reduce((a, q) => a + q.y, 0) / g.length }, m = P[0] && P[0].v > 0.2 ? { x: ge.x * 0.75 + P[0].x * 0.25, y: ge.y * 0.72 + P[0].y * 0.28 } : ge;
+        const kafa = Math.max(uz(P[7], P[8], W, H), uz(P[0], P[7].v > P[8].v ? P[7] : P[8], W, H) * 1.6, uz(P[11], P[12], W, H) * 0.42);
+        const gd = g.length === 2 ? uz(P[2], P[5], W, H) : 0, gen = Math.max(gd * 2.6, kafa * 1.1), yuk = gen * 0.5;
+        const aci = g.length === 2 ? Math.atan2((P[5].y - P[2].y) * H, (P[5].x - P[2].x) * W) : 0;
+        const sx = (X(m.x + 0.001) - X(m.x)) / (0.001 * W); // video px → tuval px
+        const cx = X(m.x), cy = Y(m.y), w = gen * sx, h = yuk * sx;
+        c.save(); c.translate(cx, cy); c.rotate(aci > Math.PI / 2 ? aci - Math.PI : aci < -Math.PI / 2 ? aci + Math.PI : aci);
+        c.fillStyle = '#0b0b0d'; c.strokeStyle = '#000'; c.lineWidth = Math.max(1, h * 0.04);
+        c.beginPath(); c.moveTo(-w / 2, -h * 0.15); c.lineTo(-w * 0.36, -h * 0.5); c.lineTo(-w * 0.26, -h * 0.82); c.lineTo(-w * 0.14, -h * 0.5); c.lineTo(w * 0.14, -h * 0.5); c.lineTo(w * 0.26, -h * 0.82); c.lineTo(w * 0.36, -h * 0.5); c.lineTo(w / 2, -h * 0.15);
+        c.quadraticCurveTo(w * 0.52, h * 0.45, w * 0.18, h * 0.5); c.quadraticCurveTo(0, h * 0.18, -w * 0.18, h * 0.5); c.quadraticCurveTo(-w * 0.52, h * 0.45, -w / 2, -h * 0.15); c.closePath(); c.fill();
+        c.fillStyle = '#f5f5f5'; [-1, 1].forEach((s) => { c.beginPath(); c.ellipse(s * w * 0.23, h * 0.02, w * 0.12, h * 0.17, 0, 0, 7); c.fill(); });
+        c.restore();
+    }
     function etiketKutu(c, x, y, yazi, renk, fz, dpr) {
-        c.font = '900 ' + fz(26) + 'px system-ui,sans-serif'; const w = c.measureText(yazi).width + fz(26), h = fz(42);
+        c.font = '900 ' + fz(26) + 'px system-ui,sans-serif'; const w = c.measureText(yazi).width + fz(26), h = fz(42), R = S.vRect || [0, 0, c.canvas.width, c.canvas.height]; if (!(S.uz && S.uz.z > 1)) { x = Math.max(R[0] + w / 2 + 6, Math.min(R[2] - w / 2 - 6, x)); y = Math.max(R[1] + h / 2 + 6, Math.min(R[3] - h / 2 - 6, y)); }
         c.fillStyle = renk; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else c.rect(x - w / 2, y - h / 2, w, h); c.fill();
         c.fillStyle = '#0b1220'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(yazi, x, y + 1);
     }
