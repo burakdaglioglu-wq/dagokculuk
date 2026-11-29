@@ -36,6 +36,20 @@ export default async function ({ log }) {
     await p.waitForFunction(() => document.querySelectorAll('#vd-kok .vd-yuk').length === 0, null, { timeout: 60000 });
     let hz = null; for (let d = 0; d < 120; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 23) break; await p.waitForTimeout(500); }
     dogrula(hz.n >= 23 && hz.sil === 0, 'hazır havuz 23 video (13 DAĞ + 10 pro), silinemez: ' + JSON.stringify(hz));
+    // v485 dokunma: tek tık durdur/devam, çift tık tam ekran, tekerlek yakınlaştır + sıfırla
+    const tr = await p.locator('#vd-tuval').boundingBox(), mx = tr.x + tr.width / 2, my = tr.y + tr.height / 2;
+    await p.mouse.click(mx, my); await p.waitForTimeout(500);
+    dogrula(await p.evaluate(() => document.getElementById('vd-sahne').classList.contains('durdu') && document.getElementById('vd-dur').textContent.includes('Devam')), 'tek tık durdurmalı');
+    await p.mouse.click(mx, my); await p.waitForTimeout(500);
+    dogrula(await p.evaluate(() => !document.getElementById('vd-sahne').classList.contains('durdu')), 'ikinci tık devam ettirmeli');
+    await p.mouse.dblclick(mx, my); await p.waitForTimeout(700);
+    dogrula(await p.evaluate(() => !!document.fullscreenElement || document.getElementById('vd-kok').classList.contains('vd-fs')), 'çift tık tam ekran');
+    dogrula(await p.evaluate(() => !document.getElementById('vd-sahne').classList.contains('durdu')), 'çift tık durdurmamalı');
+    await p.evaluate(() => { if (document.fullscreenElement) return document.exitFullscreen(); document.getElementById('vd-kok').classList.remove('vd-fs'); }); await p.waitForTimeout(500);
+    await p.evaluate(() => vdIc.bastan(0)); await p.waitForTimeout(800);
+    const tr2 = await p.locator('#vd-tuval').boundingBox(); await p.mouse.move(tr2.x + tr2.width / 2, tr2.y + tr2.height / 2); await p.mouse.wheel(0, -500); await p.waitForTimeout(300);
+    dogrula(/×/.test(await p.locator('#vd-sahne .vd-zoom').textContent()), 'tekerlek yakınlaştırmalı');
+    await p.locator('#vd-sahne .vd-zoom').click(); esit(await p.locator('#vd-sahne .vd-zoom').count(), 0, 'sıfırla rozeti kalkmalı');
     await p.evaluate(() => vdKapat());
     // A) cihaz havuzu (sunucu havuzu kapalı): boşsa yol gösterir
     await p.evaluate(() => videoDersAc({ sunucuHavuz: false }));
