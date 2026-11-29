@@ -433,6 +433,7 @@
         S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 15000);
         if (!A.sure) { A.sure = S.video.duration || 5; A.fazlar = esitBol(A.sure); A.W = S.video.videoWidth; A.H = S.video.videoHeight; }
         S.A = A; S.sen = senaryo(A.tamam ? A : Object.assign({ tr: A.sure * 0.7 }, A));
+        const RF = S.sec.reklam && S.sec.reklam.fazlar; if (RF) { S.sen = S.sen.filter((a) => RF.indexOf(a.faz) !== -1 && a.tip === 'oynat'); S.sen.forEach((a) => { if (a.faz === 'durus') { a.t1 = Math.max(a.t1, A.tc || a.t1); a.hiz = 0.4; } }); }
         yukleniyor(null); seritCiz(); adimaGit(0);
     }
     function seritCiz() {
@@ -460,7 +461,7 @@
         S.devam = null; if (S.durdu) { S.durdu = false; const db = S.kok.querySelector('#vd-dur'); if (db) db.textContent = '⏸ Durdur'; S.kok.querySelector('#vd-sahne').classList.remove('durdu'); } // önceki/sonraki/evre seçimi oynatmayı sürdürür
         if (j >= S.sen.length) { if (S.dongu && S.havuz.length > 1) return kaynakAc((S.i + 1) % S.havuz.length); j = S.sen.length - 1; }
         S.adim = j; const a = S.adimT = S.sen[j], v = S.video, benim = ++S.nesil || (S.nesil = 1); S.iz = []; S.flasT = 0;
-        etiketGoster(a.etiket || (a.tip === 'dondur' ? '⏸ DONDURULDU · ANALİZ' : a.hiz && a.hiz <= 0.4 ? 'YAVAŞ ÇEKİM ×' + String(a.hiz).replace('0.', ',') : ''));
+        etiketGoster(a.etiket || (a.tip === 'dondur' ? '⏸ DONDURULDU · ANALİZ' : a.hiz && a.hiz <= 0.4 ? 'YAVAŞ ÇEKİM' : ''));
         if (a.tip === 'giris') {
             seritGuncel(null); yanCiz('', a); v.pause(); v.currentTime = 0.01;
             kartGoster('<h2>BU ATIŞI BİRLİKTE İNCELEYELİM</h2><p>' + esc(S.havuz[S.i].ad) + (S.A.tamam ? ' · 🦴 iskelet çıkarıldı · bırakış anı ' + ({ ses: 'ipin sesinden', elle: 'antrenörün işaretinden', iskelet: 'el hareketinden (yaklaşık)' }[S.A.kaynak] || '') + ' bulundu' : ' · ⚠ ' + esc(S.A.neden || 'iskelet yok')) + '</p><div class="vd-mad" style="margin-top:2vh">' + FAZ_SIRA.map((id, i) => '<div style="--r:' + FAZ[id].renk + ';animation-delay:' + (0.15 + i * 0.12) + 's"><i>' + (i + 1) + '</i>' + FAZ[id].ikon + ' ' + FAZ[id].ad + '</div>').join('') + '</div>');
@@ -589,8 +590,9 @@
         const L = Math.max(2, 3.2 * dpr * Math.sqrt(K.s)), fz = (n) => Math.round(n * dpr * Math.min(1.4, 0.7 + K.s * 0.25));
         if (P && S.iskelet && A.tamam) {
             c.lineCap = 'round'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6 * dpr;
-            KEMIK.forEach(([i, j2]) => { if (P[i].v < GOR || P[j2].v < GOR) return; c.strokeStyle = (i === A.B || j2 === A.B || i === A.BD || j2 === A.BD) ? '#38bdf8' : (i === A.D || j2 === A.D || i === A.DD || j2 === A.DD) ? '#f97316' : 'rgba(255,255,255,.85)'; c.lineWidth = L; c.beginPath(); c.moveTo(X(P[i].x), Y(P[i].y)); c.lineTo(X(P[j2].x), Y(P[j2].y)); c.stroke(); });
-            [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach((i) => { if (P[i].v < GOR) return; c.fillStyle = '#fff'; c.beginPath(); c.arc(X(P[i].x), Y(P[i].y), L * 1.25, 0, 7); c.fill(); });
+            const SADE = S.sec.reklam && S.sec.reklam.sade;
+            if (!SADE) KEMIK.forEach(([i, j2]) => { if (P[i].v < GOR || P[j2].v < GOR) return; c.strokeStyle = (i === A.B || j2 === A.B || i === A.BD || j2 === A.BD) ? '#38bdf8' : (i === A.D || j2 === A.D || i === A.DD || j2 === A.DD) ? '#f97316' : 'rgba(255,255,255,.85)'; c.lineWidth = L; c.beginPath(); c.moveTo(X(P[i].x), Y(P[i].y)); c.lineTo(X(P[j2].x), Y(P[j2].y)); c.stroke(); });
+            if (!SADE) [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach((i) => { if (P[i].v < GOR) return; c.fillStyle = '#fff'; c.beginPath(); c.arc(X(P[i].x), Y(P[i].y), L * 1.25, 0, 7); c.fill(); });
             c.shadowBlur = 0;
             ozelCiz(c, P, A, a, X, Y, L, fz, dpr, t);
         }
@@ -622,8 +624,8 @@
         const faz = a.faz;
         if (faz === 'durus') {
             const om = ort(P[11], P[12]), ka = ort(P[23], P[24]);
-            c.setLineDash([10 * dpr, 8 * dpr]); c.strokeStyle = '#38bdf8'; c.lineWidth = L; c.beginPath(); c.moveTo(X(ka.x), Y(ka.y) + 80 * dpr); c.lineTo(X(ka.x), Y(om.y) - 160 * dpr); c.stroke(); c.setLineDash([]);
-            etiketKutu(c, X(ka.x), Y(om.y) - 190 * dpr, 'GÖVDE DİK', '#38bdf8', fz, dpr);
+            if (!(S.sec.reklam && S.sec.reklam.sade)) { c.setLineDash([10 * dpr, 8 * dpr]); c.strokeStyle = '#38bdf8'; c.lineWidth = L; c.beginPath(); c.moveTo(X(ka.x), Y(ka.y) + 80 * dpr); c.lineTo(X(ka.x), Y(om.y) - 160 * dpr); c.stroke(); c.setLineDash([]); }
+            etiketKutu(c, X(ka.x), Y(ka.y) + 110 * dpr, 'GÖVDE DİK', '#38bdf8', fz, dpr);
         }
         if (faz === 'tutus' && P[A.B].v > 0.1) {
             const x = X(P[A.B].x), y = Y(P[A.B].y); c.strokeStyle = 'rgba(167,139,250,' + (0.6 + 0.4 * nab) + ')'; c.lineWidth = L * 1.4; c.beginPath(); c.arc(x, y, (46 + 10 * nab) * dpr, 0, 7); c.stroke();
@@ -649,11 +651,11 @@
         }
         if (faz === 'birakis') {
             const dx = X(P[A.D].x), dy = Y(P[A.D].y); S.iz.push([P[A.D].x, P[A.D].y]); if (S.iz.length > 40) S.iz.shift();
-            c.lineWidth = L * 1.6; S.iz.forEach((q, i) => { if (!i) return; const p = S.iz[i - 1]; c.strokeStyle = 'rgba(239,68,68,' + (i / S.iz.length) + ')'; c.beginPath(); c.moveTo(X(p[0]), Y(p[1])); c.lineTo(X(q[0]), Y(q[1])); c.stroke(); });
+            const sade = S.sec.reklam && S.sec.reklam.sade; c.lineWidth = L * 1.6; if (!sade) S.iz.forEach((q, i) => { if (!i) return; const p = S.iz[i - 1]; c.strokeStyle = 'rgba(239,68,68,' + (i / S.iz.length) + ')'; c.beginPath(); c.moveTo(X(p[0]), Y(p[1])); c.lineTo(X(q[0]), Y(q[1])); c.stroke(); });
             const d = a.flas != null ? t - a.flas : -1;
             if (d >= -0.05 && d < 0.9) { c.save(); c.globalAlpha = Math.max(0, 1 - d / 0.9); c.font = '900 ' + Math.round(fz(80)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.strokeStyle = '#ef4444'; c.lineWidth = 8 * dpr; const sk = 1 + Math.max(0, 0.25 - d); c.translate(dx, dy - 130 * dpr); c.scale(sk, sk); c.strokeText('BIRAK!', 0, 0); c.fillText('BIRAK!', 0, 0); c.restore(); }
             else etiketKutu(c, dx, dy - 80 * dpr, 'PARMAKLAR GEVŞER', '#ef4444', fz, dpr);
-            const n = P[0]; if (n.v > GOR) { c.strokeStyle = '#fff'; c.lineWidth = L * 0.8; c.setLineDash([5 * dpr, 6 * dpr]); c.beginPath(); c.arc(X(n.x), Y(n.y), 34 * dpr, 0, 7); c.stroke(); c.setLineDash([]); }
+            const n = P[0]; if (!sade && n.v > GOR) { c.strokeStyle = '#fff'; c.lineWidth = L * 0.8; c.setLineDash([5 * dpr, 6 * dpr]); c.beginPath(); c.arc(X(n.x), Y(n.y), 34 * dpr, 0, 7); c.stroke(); c.setLineDash([]); }
         }
         if (faz === 'takip') {
             const bb = P[A.B], so = P[A.BO], yx = (bb.x - so.x) * W, yy = (bb.y - so.y) * H, u = Math.hypot(yx, yy) || 1, x = X(bb.x), y = Y(bb.y), boy = (60 + 20 * nab) * dpr;
