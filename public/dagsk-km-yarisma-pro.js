@@ -3298,7 +3298,7 @@ function yzTvDuyuruHTML(o, sira, yeni) {
     return '<div class="yz-tv-duyuru">' + yuks + msj.slice(0, yuks ? 2 : 3).map(function (h) { return '<div class="yz-tv-dy ' + h.d + '"><span>' + h.i + '</span>' + esc(h.metin) + '</div>'; }).join('') + '</div>';
 }
 // 📺 TV görünümü (2026-11-08, v388): 'sahne' (varsayılan, dagsk-tv-sahne.js) ya da 'tablo' (eski). Cihaz başına; Tema penceresinden ve TV'deki düğmeden değişir.
-const YZ_SAHNE_DOSYA = 'dagsk-tv-sahne.js?v=6';
+const YZ_SAHNE_DOSYA = 'dagsk-tv-sahne.js?v=7';
 // v418 (2026-11-15, kullanıcı taslaktan "2"yi seçti): 'hatlar' (🎯 Hedef hatları, dagsk-tv-hatlar.js) yeni varsayılan. Herkes bir kez
 // hatlar'a geçer (dag_yz_tv_v418); bilerek Tablo seçmiş olan Tablo'da kalır. Sahne ve Tablo seçilebilir kalır.
 const YZ_HATLAR_DOSYA = 'dagsk-tv-hatlar.js?v=5';
@@ -4454,6 +4454,7 @@ function yzSporcuSeciciCiz(odak) {
     let icindekiler = kat.map(function (k) {
         let g = k.slice(0, k.indexOf('|')), girilen = tur ? yzSkor(o, k).filter(Boolean).length : 0;
         return '<div class="yz-sec-sat"><span class="yz-sec-ad"><b>' + esc(yzKAd(k)) + '</b><small>' + esc(YZ_SEC_GRUP[g] || g) + (tur ? ' · hedef ' + esc((d.hedefler || {})[k] || '') + ' · ' + girilen + ' seri' : '') + '</small></span>'
+            + (tur ? '<button type="button" class="yz-btn yz-sec-cikar' + (_yzSec.degis === k ? ' ana' : '') + '" onclick="yzSecDegisSec(\'' + yzEnc(k) + '\')" title="Bu sporcunun yerine başkasını koy, serileri ve hedefi ona geçer">⇄ Değiştir</button>' : '')
             + '<button type="button" class="yz-btn tehlike yz-sec-cikar" onclick="yzSecCikar(\'' + yzEnc(k) + '\')">Çıkar</button></div>';
     }).join('') || '<div class="yz-sec-bos">Henüz sporcu yok.</div>';
     let cip = function (ad, g) { return '<button type="button" class="yz-sec-cip' + (_yzSec.grup === g ? ' aktif' : '') + '" aria-pressed="' + (_yzSec.grup === g) + '" onclick="yzSecGrup(\'' + g + '\')">' + ad + '</button>'; };
@@ -4461,7 +4462,7 @@ function yzSporcuSeciciCiz(odak) {
         + '<div class="yz-sec-bas"><div><b>👥 Sporcular</b><small>' + kat.length + ' sporcu ' + (tur ? 'turda' : 'seçili') + (tur ? '. Sonradan eklenenin kaçırdığı seriler boş kalır. Çıkarılanın serileri silinmez.' : '') + '</small></div><button type="button" class="yz-btn ana buyuk yz-sec-kapat" onclick="yzSeciciKapat()">Kapat</button></div>'
         + '<div class="yz-sec-sekme" role="tablist"><button type="button" role="tab" aria-selected="' + (_yzSec.sekme === 'ekle') + '" class="' + (_yzSec.sekme === 'ekle' ? 'aktif' : '') + '" onclick="yzSecSekme(\'ekle\')">+ Ekle</button><button type="button" role="tab" aria-selected="' + (_yzSec.sekme === 'turda') + '" class="' + (_yzSec.sekme === 'turda' ? 'aktif' : '') + '" onclick="yzSecSekme(\'turda\')">' + (tur ? 'Turda' : 'Seçili') + ' (' + kat.length + ')</button></div>'
         + '<div class="yz-sec-govde" data-sekme="' + _yzSec.sekme + '">'
-        + '<section class="yz-sec-ekle"><div class="yz-sec-baslik">Sporcu ekle</div><input id="yz-sec-ara" class="yz-sec-ara" type="search" autocomplete="off" aria-label="Sporcu ara" placeholder="İsim yaz, tüm gruplarda arar" value="' + esc(_yzSec.ara) + '" oninput="yzSecAra(this.value)">'
+        + '<section class="yz-sec-ekle">' + (tur && _yzSec.degis && kat.indexOf(_yzSec.degis) !== -1 ? '<div class="yz-sec-degis">⇄ <b>' + esc(yzKAd(_yzSec.degis)) + '</b> yerine kim? Serileri ve hedefi seçtiğin sporcuya geçer.<button type="button" class="yz-btn" onclick="yzSecDegisSec(\'\')">Vazgeç</button></div>' : '<div class="yz-sec-baslik">Sporcu ekle</div>') + '<input id="yz-sec-ara" class="yz-sec-ara" type="search" autocomplete="off" aria-label="Sporcu ara" placeholder="İsim yaz, tüm gruplarda arar" value="' + esc(_yzSec.ara) + '" oninput="yzSecAra(this.value)">'
         + '<div class="yz-sec-cipler">' + cip('Hepsi', '') + Object.keys(YZ_SEC_GRUP).map(function (g) { return cip(YZ_SEC_GRUP[g], g); }).join('') + '</div>'
         + '<div class="yz-sec-adaylar" id="yz-sec-adaylar">' + yzSecAdaylarHTML() + '</div></section>'
         + '<section class="yz-sec-turda"><div class="yz-sec-baslik">' + (tur ? 'Turda olanlar' : 'Seçilenler') + ' (' + kat.length + ')</div><div class="yz-sec-liste" id="yz-sec-liste">' + icindekiler + '</div></section>'
@@ -4471,8 +4472,35 @@ function yzSporcuSeciciCiz(odak) {
     if (odak && yzSecFareli()) { let a = document.getElementById('yz-sec-ara'); if (a) { a.focus({ preventScroll: true }); try { a.setSelectionRange(a.value.length, a.value.length); } catch (e) {} } }
 }
 function yzSeciciKapat() { let k = document.getElementById('yz-secici'); if (k) k.remove(); yzCiz(); if (_yz.tv) yzTvCiz(); }
+// ⇄ v481 (2026-11-29, kullanıcı: "sporcu ekle değiştir"): turdaki sporcunun yerine başkası — yanlış kişi seçildiyse ya da kardeş/arkadaş
+// yerine geçtiyse. Seriler, ok yerleri, hedef ve kişisel hedef puanı yeni sporcuya geçer; eski sporcu "çıkarılan" olur (yeniden önerilmez).
+// Kayıtlı turda eski sporcunun kaydına yazılmış seriler orada kalır (geçmiş kayıt elle düzeltilir) — onayda yazar.
+function yzSecDegisSec(kEnc) { _yzSec.degis = kEnc ? decodeURIComponent(kEnc) : null; if (_yzSec.degis) _yzSec.sekme = 'ekle'; _yzSec.ara = ''; yzSporcuSeciciCiz(!!_yzSec.degis); }
+function yzTurDegistir(eski, yeni) {
+    yzGuncelle(function (o) {
+        let d = o.durum; if (!d) return; let j = d.katilimci.indexOf(eski); if (j === -1 || d.katilimci.indexOf(yeni) !== -1) return;
+        d.katilimci[j] = yeni;
+        [yzSKey, yzPKey, yzTKey].forEach(function (f) { let a = f(d.id, eski), b = f(d.id, yeni); if (o[a] != null) { o[b] = o[a]; o[a] = null; } });
+        let hp = o[yzHpKey(d.id)]; if (hp && hp[eski] != null) { hp[yeni] = hp[eski]; delete hp[eski]; }
+        d.hedefler = d.hedefler || {}; if (d.hedefler[eski] != null) { d.hedefler[yeni] = d.hedefler[eski]; delete d.hedefler[eski]; }
+        d.cikarilan = (d.cikarilan || []).filter(function (x) { return x !== yeni; }).concat(d.cikarilan && d.cikarilan.indexOf(eski) !== -1 ? [] : [eski]);
+    });
+}
 function yzSecEkle(kEnc) {
     let k = decodeURIComponent(kEnc);
+    if (_yzSec.yer === 'tur' && _yzSec.degis) {
+        let eski = _yzSec.degis, o = yzOku(), d = o.durum, n = yzSkor(o, eski).filter(Boolean).length;
+        let yap = function () {
+            let derse = yzDerseEkle(k); yzHattaAl(k); yzTurDegistir(eski, k); _yzSec.degis = null; _yzSec.ara = ''; _yzSec.sekme = 'turda';
+            let kp = document.getElementById('yz-secici'); if (kp) kp.style.display = '';
+            showToast('⇄ ' + yzKAd(eski) + ' → ' + yzKAd(k) + (n ? ' · ' + n + ' seri geçti' : '') + (derse ? ' (derse de eklendi)' : ''), 'success'); yzSporcuSeciciCiz(false); if (_yz.tv) yzTvCiz();
+        };
+        if (!n) return yap();
+        let kap = document.getElementById('yz-secici'); if (kap) kap.style.display = 'none';
+        onayIste('<b>' + esc(yzKAd(eski)) + '</b> yerine <b>' + esc(yzKAd(k)) + '</b> girsin mi?<br><small>' + n + ' serisi ve hedefi ' + esc(yzKisaAd(yzKAd(k))) + '\'a geçer.' + (d && d.ayar.kayit ? ' Kayıtlı tur: ' + esc(yzKisaAd(yzKAd(eski))) + '\'ın kaydına yazılmış seriler orada kalır.' : '') + '</small>', yap, 'Değiştir', 'Vazgeç');
+        setTimeout(function () { let h = document.querySelector('#onay-modal button[onclick="onayKapat()"]'); if (h) h.addEventListener('click', function () { if (kap) kap.style.display = ''; }, { once: true }); }, 30);
+        return;
+    }
     // ders listesinde değilse derse de eklenir; karma derste Yarışma hattına alınır (Oyunlar'dan çıkar)
     let derse = yzDerseEkle(k), eskiTaslak = _yz.kurulum; yzHattaAl(k); if (eskiTaslak) _yz.kurulum = eskiTaslak; // hat kaydı taslağı sıfırlar — koçun seçimleri kalsın
     if (_yzSec.yer === 'kurulum') { let t = yzKurulumTaslak(); t.bilinen = t.bilinen || {}; t.bilinen[k] = 1; if (t.katilimci.indexOf(k) === -1) t.katilimci.push(k); }
@@ -4507,6 +4535,7 @@ function yzSeciciCss() {
         + '.yz-sec-sekme{display:none;flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yz-sec-sekme button{min-height:54px;border-radius:14px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);font:inherit;font-size:16px;font-weight:800;cursor:pointer}.yz-sec-sekme button.aktif{background:var(--accent-orange);border-color:var(--accent-orange);color:#1a0d05}'
         + '.yz-sec-govde{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}.yz-sec-govde>section{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}'
         + '.yz-sec-baslik{flex:none;font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--text-muted)}'
+        + '.yz-sec-degis{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent-orange) 18%,transparent);border:2px solid var(--accent-orange);font-size:15px;line-height:1.35}.yz-sec-degis .yz-btn{margin-left:auto}'
         + '.yz-sec-ara{flex:none;width:100%;box-sizing:border-box;min-height:56px;border-radius:14px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);padding:0 16px;font:inherit;font-size:17px}'
         + '.yz-sec-cipler{flex:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.yz-sec-cip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.yz-sec-cip.aktif{background:var(--text-main);border-color:var(--text-main);color:var(--bg-main)}'
         + '.yz-sec-adaylar,.yz-sec-liste{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}'
@@ -4514,7 +4543,7 @@ function yzSeciciCss() {
         + '.yz-sec-aday{cursor:pointer}.yz-sec-aday:hover{border-color:var(--accent-orange)}'
         + '.yz-sec-ad{display:flex;flex-direction:column;gap:2px;min-width:0}.yz-sec-ad b{font-size:17px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.yz-sec-ad small{font-size:12.5px;font-weight:600;color:var(--text-muted)}'
         + '.yz-sec-arti{flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-orange);color:#1a0d05;font-style:normal;font-size:30px;font-weight:700;line-height:1}'
-        + '.yz-sec-cikar{flex:none;min-height:52px;min-width:88px;font-size:15px}.yz-sec-bos{padding:18px 8px;text-align:center;font-size:14px;color:var(--text-muted)}'
+        + '.yz-sec-cikar{flex:none;min-height:52px;min-width:88px;font-size:15px}.yz-sec-sat .yz-sec-ad{flex:1;min-width:0}.yz-sec-bos{padding:18px 8px;text-align:center;font-size:14px;color:var(--text-muted)}'
         + '@media (max-width:760px){.yz-sec-sekme{display:grid}.yz-sec-govde{display:block}.yz-sec-govde>section{height:100%}.yz-sec-govde[data-sekme="ekle"] .yz-sec-turda,.yz-sec-govde[data-sekme="turda"] .yz-sec-ekle{display:none}.yz-sec-turda .yz-sec-baslik{display:none}.yz-sec-bas b{font-size:21px}}';
     document.head.appendChild(st);
 }

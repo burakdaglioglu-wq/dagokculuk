@@ -49,8 +49,9 @@ export default async function ({ log }) {
     await p.screenshot({ path: 'tests/e2e/_cikti/113-odul-acik.png' });
     // kişisel slayt
     await p.evaluate(() => { _yzs.mola.t -= 60000; }); await p.waitForTimeout(900);
-    const s3 = await p.evaluate(() => ({ tip: _yzs.mola.s.tip, bar: document.querySelectorAll('.yzs-m-bar i').length, yon: !!document.querySelector('.yzs-m-yon') }));
-    dogrula(s3.tip === 'kisi' && s3.bar === 4 && s3.yon, 'kişisel analiz: ' + JSON.stringify(s3));
+    // v481: kişi slaytı sahnedeki gibi — oklar hedefe uçar, SERİ SERİ şeridi, MOLA etiketi
+    const s3 = await p.evaluate(() => ({ tip: _yzs.mola.s.tip, ok: yzFormat(yzOku().durum).ok, pin: document.querySelectorAll('#yzs-sahne .yzs-pin.dus').length, kart: document.querySelectorAll('#yzs-sahne .yzs-g:not(.bos)').length, et: (document.querySelector('#yzs-sahne .yzs-kim > small') || {}).textContent || '', yon: /merkez|sağ|sol|üst|alt/.test((document.querySelector('#yzs-sahne .yzs-an') || {}).textContent || '') }));
+    dogrula(s3.tip === 'kisi' && s3.pin === s3.ok && s3.kart === 4 && /MOLA/.test(s3.et) && s3.yon, 'kişisel analiz: ' + JSON.stringify(s3));
     await p.waitForTimeout(1500);
     await p.screenshot({ path: 'tests/e2e/_cikti/113-kisi.png' });
     // mola bitince normal sahne geri gelir
