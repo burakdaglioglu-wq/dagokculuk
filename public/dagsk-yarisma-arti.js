@@ -412,6 +412,7 @@ function yaHatHTML(o) {
     let asilMenu = yzMenu;
     yzMenu = function () {
         let r = asilMenu.apply(this, arguments);
+        if (document.getElementById('yz-mn')) return r; // v483: yeni menü Koç özeti + Yolculuk'u kendisi gösteriyor
         try {
             let m = document.getElementById('onay-modal'), ilk = m && m.querySelector('button.yz-btn'), kapat = "document.getElementById('onay-modal').style.display='none'; ";
             if (ilk && !m.querySelector('.ya-menu')) ilk.insertAdjacentHTML('beforebegin', '<button class="yz-btn ya-menu" onclick="' + kapat + 'yaKocOzetAc()">🧭 Koç özeti — kim ilerledi, oklar nereye kaçıyor' + yaYeni() + '</button><button class="yz-btn ya-menu" onclick="' + kapat + 'yaYolculukAc()">🗺️ Yolculuk — veliye gönder' + yaYeni() + '</button>');

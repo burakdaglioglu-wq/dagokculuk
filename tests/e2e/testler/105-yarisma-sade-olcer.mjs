@@ -42,8 +42,8 @@ export default async function ({ log }) {
     dogrula(await p.locator('.yz-a-araclar button:has-text("Atış Ölçer")').isVisible(), 'panelde Atış Ölçer yok');
     dogrula(await p.evaluate(() => document.getElementById('km-icerik').getBoundingClientRect().top < 200), 'tur başlayınca sayfa aşağıda kaldı');
     await p.evaluate(() => yzMenu()); await p.waitForTimeout(200);
-    for (const x of ['Yetenek Şovu', 'Skor kâğıtları', 'Canlı izle', 'Tema']) dogrula(await p.locator('#onay-modal button', { hasText: x }).isVisible(), 'Diğer menüsünde yok: ' + x);
-    await p.evaluate(() => { document.getElementById('onay-modal').style.display = 'none'; });
+    for (const x of ['Yetenek Şovu', 'Skor kâğıtları', 'Canlı izle', 'Tema']) dogrula(await p.locator('#yz-mn button', { hasText: x }).isVisible(), 'Diğer menüsünde yok: ' + x);
+    await p.evaluate(() => { yzMnKapat(); document.getElementById('onay-modal').style.display = 'none'; });
 
     // ---- seri ekle: panelden tek dokunuş, geri alınır, sayaçtaki seri kıpırdamaz
     esit(await p.evaluate(() => yzFormat(yzOku().durum).seri), 2, 'başlangıç 2 seri');
@@ -177,7 +177,7 @@ export default async function ({ log }) {
     dogrula(await p.locator('.yz-sonuc-ana button').count() <= 5, 'Sonuçlar\'da düğme çok');
     await p.locator('#yz-sonuc-diger').click(); await p.waitForTimeout(150);
     for (const x of ['Madalya töreni', 'Sonuç PDF', 'Belgeler', 'Kulüp ligi']) dogrula(await p.locator('#onay-modal button', { hasText: x }).isVisible(), 'Diğer\'de yok: ' + x);
-    await p.evaluate(() => { document.getElementById('onay-modal').style.display = 'none'; });
+    await p.evaluate(() => { yzMnKapat(); document.getElementById('onay-modal').style.display = 'none'; });
     const ars = await p.evaluate((k) => { const a = yzArsivOku(), s = a[a.length - 1].sporcular.find((x) => x.k === k); return s.tut && s.tut.length; }, k0); esit(ars, 6, 'arşivde süre yok');
     const uzat2 = await p.evaluate(() => yzFormat(yzOku().durum).seri); await p.locator('#yz-sonuc-uzat button').click(); await p.waitForTimeout(200); esit(await p.evaluate(() => yzFormat(yzOku().durum).seri), uzat2 + 1, 'uzatma');
 

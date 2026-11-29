@@ -603,27 +603,101 @@ function yzBitir(zorla) {
     if (zorla === true) return bitir();
     onayIste('Tur bitirilsin mi? Sonuçlar ekranı açılır (TV\'de de).', bitir, 'Turu bitir');
 }
+// ⋯ TUR AYARLARI (v483, 2026-11-29; kullanıcı ekran görüntüsüyle: "menü kısmını daha güzel yapmalısın, çok çirkin ve anlaşılmıyor").
+// Eskisi: dar pencerede 20 emojili düğme alt alta. Şimdi: geniş panel, 4 başlıklı grup, her kart çizgi ikon + ad + "ne işe yarar" alt yazısı,
+// seri uzatma tek satırda, bitir/iptal en altta ayrı. Telefonda alttan açılan tek sütun. Her kart önce menüyü kapatır, sonra işi açar
+// (alt pencereler menünün altında kalmasın). Koç özeti + Yolculuk (dagsk-yarisma-arti.js) varsa "Analiz" grubunda.
+const YZ_MN_IK = {
+    kisi: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18.5 14.8c1.4.8 2.3 2.6 2.5 5.2"/>',
+    sira: '<path d="M4 7h11M4 12h8M4 17h5"/><path d="M18 5v14M15 16l3 3 3-3"/>',
+    hedef: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    pusula: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    harita: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6M9 9h2"/>',
+    yazici: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
+    video: '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5l5 2.5-5 2.5z"/><path d="M7 21h10"/>',
+    mikrofon: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    canli: '<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+    kamera: '<rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="13" width="8" height="6" rx="1"/><rect x="13" y="13" width="8" height="6" rx="1"/>',
+    tema: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    ses: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    sessiz: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+    bayrak: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    cop: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+    kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
+    sag: '<path d="M9 6l6 6-6 6"/>'
+};
+function yzMnIk(ad, b) { return '<svg viewBox="0 0 24 24" width="' + (b || 22) + '" height="' + (b || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + YZ_MN_IK[ad] + '</svg>'; }
+function yzMnKapat() { let k = document.getElementById('yz-mn'); if (k) k.remove(); document.removeEventListener('keydown', yzMnTus); }
+function yzMnTus(e) { if (e.key === 'Escape') yzMnKapat(); }
+function yzMnYap(fn) { yzMnKapat(); let m = document.getElementById('onay-modal'); if (m) m.style.display = 'none'; setTimeout(function () { try { (new Function(fn))(); } catch (e) { console.error(e); } }, 0); }
 function yzMenu() {
     let o = yzOku(), d = o.durum; if (!d) return;
-    let disari = yzRoster().filter(function (r) { return d.katilimci.indexOf(r.g + '|' + r.ad) === -1; });
-    let html = '<div style="text-align:left"><b>Tur ayarları</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzSporcuSecici(\'tur\')">👥 Sporcu ekle / çıkar</button>'
-        + (false && disari.length ? '<div style="font-size:12px;color:var(--text-muted)">Tura sporcu ekle (kaçırdığı seriler boş kalır):</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + disari.map(function (r) { return '<button class="yz-cip" onclick="yzSporcuEkle(\'' + yzEnc(r.g + '|' + r.ad) + '\')">+ ' + esc(r.ad) + '</button>'; }).join('') + '</div>' : '')
-        + '<button class="yz-btn" onclick="yzSiraModuMenu()">🔀 Sıralama: ' + YZ_SIRA_MODLARI[yzSiraModu(d)] + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</button>'
-        + '<button class="yz-btn" onclick="yzHedeflerAc()">🎯 Kişisel hedef puanları</button>'
-        + yzUzatMenuHTML(o)
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzSovEkran()">🎤 Yetenek Şovu</button>'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzVideoDers(false)">🎓 Video Ders · havuz' + yeniRozetGuvenli() + '</button>'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzEk(\'yzSkorKagitlariPdf\')">🖨 Skor kâğıtları</button>'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzCanliIzle()">📹 Canlı izle</button>'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzCokAciAc()">🎦 Çok açılı kamera' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</button>'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzAnaTemaAc()">🎨 Tema</button>'
-        + '<button class="yz-btn" onclick="yzSesDegis()">' + (_yz.ses ? '🔔 Düdük sesleri açık (bu cihaz)' : '🔕 Düdük sesleri kapalı (bu cihaz)') + '</button>'
-        + '<button class="yz-btn" onclick="yzPdf()">📄 Sonuç PDF\'i (şu anki durum)</button>'
-        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzBitir()">🏁 Turu şimdi bitir</button>'
-        + '<button class="yz-btn tehlike" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzIptal()">🗑 Turu iptal et</button>'
-        + '</div></div>';
-    onayIste(html, null);
+    yzMnCss(); yzMnKapat();
+    let f = yzFormat(d), seri = Math.min(d.seri, f.seri - 1), ek = f.ekSeri || 0, tur = d.asama === 'tur', yeni = function () { return yeniRozetGuvenli(); };
+    let kart = function (renk, ik, ad, alt, fn, ekCls) { return '<button type="button" class="yz-mn-k' + (ekCls ? ' ' + ekCls : '') + '" style="--r:' + renk + '" onclick="yzMnYap(\'' + fn.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')"><span class="yz-mn-i">' + yzMnIk(ik) + '</span><span class="yz-mn-y"><b>' + ad + '</b><small>' + alt + '</small></span><span class="yz-mn-ok">' + yzMnIk('sag', 18) + '</span></button>'; };
+    let grup = function (bas, ic) { return '<section class="yz-mn-g"><h4>' + bas + '</h4><div class="yz-mn-izgara">' + ic + '</div></section>'; };
+    let MAV = '#38bdf8', YES = '#34d399', TUR = '#fb923c', MOR = '#a78bfa';
+    let html = '<div class="yz-mn-panel" role="dialog" aria-modal="true" aria-label="Tur ayarları">'
+        + '<header class="yz-mn-bas"><div><b>Tur ayarları</b><small>' + (tur ? 'Sıralama turu · ' + (seri + 1) + '. seri / ' + f.seri : d.asama === 'bitti' ? 'Tur bitti' : 'Eleme') + ' · ' + d.katilimci.length + ' sporcu</small></div><button type="button" class="yz-mn-x" onclick="yzMnKapat()" aria-label="Kapat">' + yzMnIk('kapat', 22) + '</button></header>'
+        + '<div class="yz-mn-govde">'
+        + grup('Sporcular ve sıralama',
+            kart(MAV, 'kisi', 'Sporcular', d.katilimci.length + ' sporcu · ekle, çıkar, yerine başkasını koy', "yzSporcuSecici('tur')")
+            + kart(MAV, 'sira', 'Sıralama görünümü' + yeni(), YZ_SIRA_MODLARI[yzSiraModu(d)].replace(/^\S+\s/, '') + ' · ekranda nasıl dizilsin', 'yzSiraModuMenu()')
+            + kart(MAV, 'hedef', 'Kişisel hedef puanları', 'Her çocuğun bu turdaki hedefi', 'yzHedeflerAc()'))
+        + (tur ? '<section class="yz-mn-g"><h4>Seriler</h4><div class="yz-mn-seri"><div class="yz-mn-seri-y"><b>' + f.seri + ' seri</b><small>' + (ek ? 'asıl ' + (f.seri - ek) + ' + ' + ek + ' uzatma' : 'Seri eklemek turu uzatır, skorlar silinmez') + '</small></div>'
+            + '<button type="button" class="yz-mn-cip" onclick="yzMnYap(\'yzSeriUzat(1)\')">+ 1 seri</button><button type="button" class="yz-mn-cip" onclick="yzMnYap(\'yzSeriUzat(2)\')">+ 2 seri</button>'
+            + (ek ? '<button type="button" class="yz-mn-cip" onclick="yzMnYap(\'yzSeriUzat(-1)\')">− Son boş seri</button>' : '') + '</div></section>' : '')
+        + grup('Analiz ve paylaşım',
+            (typeof yaKocOzetAc === 'function' ? kart(YES, 'pusula', 'Koç özeti' + (typeof yaYeni === 'function' ? yaYeni() : ''), 'Kim ilerledi, oklar nereye kaçıyor', 'yaKocOzetAc()') : '')
+            + (typeof yaYolculukAc === 'function' ? kart(YES, 'harita', 'Yolculuk kartı' + (typeof yaYeni === 'function' ? yaYeni() : ''), 'Her çocuğun turu, veliye gönder', 'yaYolculukAc()') : '')
+            + kart(YES, 'pdf', 'Sonuç PDF', 'Şu anki sıralama, indir ya da yazdır', 'yzPdf()')
+            + kart(YES, 'yazici', 'Skor kâğıtları', 'Hedef başına boş kâğıt, yazdır', "yzEk('yzSkorKagitlariPdf')"))
+        + grup('Ekran, kamera, eğlence',
+            kart(MOR, 'video', 'Video Ders' + yeni(), 'Yavaş çekim, yakın plan · molada döner', 'yzVideoDers(false)')
+            + kart(MOR, 'mikrofon', 'Yetenek Şovu', 'Çocuklar için sahne ekranı', 'yzSovEkran()')
+            + kart(MOR, 'canli', 'Canlı izle', 'Salon kamerası ekranda', 'yzCanliIzle()')
+            + kart(MOR, 'kamera', 'Çok açılı kamera', '4 telefon, 4 açı, kayıt', 'yzCokAciAc()')
+            + kart(MOR, 'tema', 'Tema', 'Renkler ve TV görünümü', 'yzAnaTemaAc()')
+            + kart(MOR, _yz.ses ? 'ses' : 'sessiz', 'Düdük sesleri: ' + (_yz.ses ? 'açık' : 'kapalı'), 'Bu cihazda · dokun, değiştir', 'yzSesDegis()'))
+        + '</div>'
+        + '<footer class="yz-mn-son">'
+        + (d.asama !== 'bitti' ? '<button type="button" class="yz-mn-bitir" onclick="yzMnYap(\'yzBitir()\')">' + yzMnIk('bayrak', 20) + '<span><b>Turu şimdi bitir</b><small>Sonuçlar ve podyum açılır</small></span></button>' : '')
+        + '<button type="button" class="yz-mn-iptal" onclick="yzMnYap(\'yzIptal()\')">' + yzMnIk('cop', 18) + 'Turu iptal et</button></footer>'
+        + '</div>';
+    let kat = document.createElement('div'); kat.id = 'yz-mn'; kat.innerHTML = html;
+    kat.addEventListener('click', function (e) { if (e.target === kat) yzMnKapat(); });
+    document.body.appendChild(kat); document.addEventListener('keydown', yzMnTus);
+    let x = kat.querySelector('.yz-mn-x'); if (x) x.focus({ preventScroll: true });
+}
+function yzMnCss() {
+    if (document.getElementById('yz-mn-css')) return;
+    let st = document.createElement('style'); st.id = 'yz-mn-css';
+    st.textContent = [
+        '#yz-mn{position:fixed;inset:0;z-index:32450;background:rgba(4,6,12,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:yzMnF .18s ease-out}',
+        '@keyframes yzMnF{from{opacity:0}}@keyframes yzMnU{from{transform:translateY(18px);opacity:0}}',
+        '.yz-mn-panel{width:min(880px,100%);max-height:min(92vh,980px);max-height:min(92dvh,980px);display:flex;flex-direction:column;background:var(--bg-panel,#14161c);color:var(--text-main,#f3f4f6);border:1px solid var(--border-color,#ffffff1f);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;animation:yzMnU .22s cubic-bezier(.2,1,.3,1);text-align:left}',
+        '.yz-mn-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--border-color,#ffffff1a)}',
+        '.yz-mn-bas b{display:block;font-size:22px;font-weight:800;line-height:1.1}.yz-mn-bas small{display:block;margin-top:3px;font-size:13px;color:var(--text-muted,#9ca3af)}',
+        '.yz-mn-x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--border-color,#ffffff26);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}.yz-mn-x:hover{background:#ffffff12}',
+        '.yz-mn-govde{overflow:auto;padding:6px 20px 14px;display:flex;flex-direction:column;gap:6px}',
+        '.yz-mn-g h4{margin:12px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted,#9ca3af)}',
+        '.yz-mn-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+        '.yz-mn-k{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 12px;border-radius:14px;border:1px solid var(--border-color,#ffffff1a);background:var(--bg-main,#0d0f14);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}',
+        '.yz-mn-k:hover{border-color:var(--r);background:color-mix(in srgb,var(--r) 9%,var(--bg-main,#0d0f14))}.yz-mn-k:focus-visible{outline:2px solid var(--r);outline-offset:2px}',
+        '.yz-mn-i{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--r);background:color-mix(in srgb,var(--r) 15%,transparent)}',
+        '.yz-mn-y{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.yz-mn-y b{font-size:15.5px;font-weight:750;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.yz-mn-y small{font-size:12.5px;line-height:1.3;color:var(--text-muted,#9ca3af)}',
+        '.yz-mn-y b .dag-yeni{font-size:10px}.yz-mn-ok{flex:none;color:var(--text-muted,#9ca3af);opacity:.6}',
+        '.yz-mn-seri{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;border:1px solid var(--border-color,#ffffff1a);background:var(--bg-main,#0d0f14)}',
+        '.yz-mn-seri-y{flex:1;min-width:160px}.yz-mn-seri-y b{display:block;font-size:17px;font-weight:800}.yz-mn-seri-y small{font-size:12.5px;color:var(--text-muted,#9ca3af)}',
+        '.yz-mn-cip{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #fb923c66;background:#fb923c14;color:#fdba74;font:inherit;font-weight:750;font-size:15px;cursor:pointer}.yz-mn-cip:hover{background:#fb923c26}',
+        '.yz-mn-son{display:flex;align-items:center;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-color,#ffffff1a)}',
+        '.yz-mn-bitir{flex:1;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-radius:14px;border:0;background:var(--accent-orange,#f97316);color:#1a0d05;font:inherit;text-align:left;cursor:pointer}.yz-mn-bitir b{display:block;font-size:16px;font-weight:800}.yz-mn-bitir small{display:block;font-size:12.5px;opacity:.8}',
+        '.yz-mn-iptal{flex:none;display:flex;align-items:center;gap:6px;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid #ef444455;background:transparent;color:#f87171;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.yz-mn-iptal:hover{background:#ef44441a}',
+        '@media (max-width:640px){#yz-mn{align-items:flex-end;padding:0}.yz-mn-panel{border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh}.yz-mn-izgara{grid-template-columns:1fr}.yz-mn-govde{padding:4px 14px 12px}.yz-mn-son{padding-left:14px;padding-right:14px}.yz-mn-iptal{padding:0 12px}}',
+        '@media (prefers-reduced-motion:reduce){#yz-mn,.yz-mn-panel{animation:none}}'
+    ].join('\n');
+    document.head.appendChild(st);
 }
 function yzSesDegis() { _yz.ses = !_yz.ses; try { localStorage.setItem('dag_yz_ses', _yz.ses ? '1' : '0'); } catch (e) {} document.getElementById('onay-modal').style.display = 'none'; showToast(_yz.ses ? '🔔 Sesler açık' : '🔕 Sesler kapalı', 'success'); }
 function yzSporcuEkle(kEnc) {

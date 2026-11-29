@@ -80,8 +80,8 @@ export default async function ({ log }) {
 
     // 🧭 koç özeti
     await p.evaluate(() => yzMenu());
-    esit(await p.locator('#onay-modal .ya-menu').count(), 2, '⋯ Diğer menüsünde Koç özeti + Yolculuk');
-    await p.locator('#onay-modal .ya-menu', { hasText: 'Koç özeti' }).click();
+    esit(await p.locator('#yz-mn .yz-mn-k', { hasText: /Koç özeti|Yolculuk/ }).count(), 2, '⋯ Diğer menüsünde Koç özeti + Yolculuk');
+    await p.locator('#yz-mn .yz-mn-k', { hasText: 'Koç özeti' }).click();
     await p.waitForSelector('#ya-pencere .ya-kb');
     dogrula((await p.locator('#ya-pencere').innerText()).includes('İlerleyenler'), 'koç özetinde ilerleyen yok');
     await ekran('5-koc');

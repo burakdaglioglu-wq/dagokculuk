@@ -48,10 +48,10 @@ export default async function ({ log }) {
     esit(await p.evaluate(() => yzSure(yzOku().durum)), 80, 'elle süre');
     // seriyi uzat: ⋯ → ➕ 1 seri (12 → 13), ➖ son boş seriyi kaldır (→ 12) (2026-10-15)
     await p.evaluate(() => yzMenu()); await p.waitForTimeout(300);
-    await p.locator('#onay-modal button', { hasText: '1 seri' }).first().click(); await p.waitForTimeout(300);
+    await p.locator('#yz-mn button', { hasText: '1 seri' }).first().click(); await p.waitForTimeout(300);
     esit(await p.evaluate(() => yzFormat(yzOku().durum).seri), 13, 'seri uzatma');
     await p.evaluate(() => yzMenu()); await p.waitForTimeout(300);
-    await p.locator('#onay-modal button:has-text("Son boş seriyi kaldır")').click(); await p.waitForTimeout(300);
+    await p.locator('#yz-mn button:has-text("Son boş seri")').click(); await p.waitForTimeout(300);
     esit(await p.evaluate(() => yzFormat(yzOku().durum).seri), 12, 'uzatılan serinin geri alınması');
     // skor girişi → 🎥 Video
     await p.evaluate((kk) => yzGirisAc(encodeURIComponent(kk), 0), k); await p.waitForTimeout(300);

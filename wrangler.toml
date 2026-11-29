@@ -7,6 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
+# Video Ders havuzu oturumsuz açılmasın: bu yol önce Worker'dan geçer (src/index.ts)
+run_worker_first = ["/ders-havuzu/*"]
 
 [vars]
 VAPID_PUBLIC_KEY = "BJoUE7lqnbeHkP2OazmC7VgisBDxegUjDaHu_d300A__oRhynyNThVFkDinq9OnpKhcKznVvw_q2rtSK3OlHnno"

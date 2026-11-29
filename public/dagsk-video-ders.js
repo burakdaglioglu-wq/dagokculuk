@@ -310,11 +310,37 @@
         document.addEventListener('keydown', S.tusF);
         donguBtn();
         cizDongusu();
-        // bu cihazın havuzu (IndexedDB) sona eklenir
-        dbHepsi().then((l) => {
-            if (!S) return; l.sort((a, b) => (a.t || 0) - (b.t || 0) || (a.sira == null ? 9999 : a.sira) - (b.sira == null ? 9999 : b.sira) || a.ad.localeCompare(b.ad, 'tr', { numeric: true })).forEach((r) => { if (r.blob) S.havuz.push(kayittanKaynak(r)); });
-            if (S.havuz.length) kaynakAc(0); else yukleniyor('Havuz boş', '📁 Klasör ekle ile video klasörünü seç (havuz.json varsa başlıklar oradan gelir), 📂 tek video yükle ya da 📹 Çek ile şimdi çek.', null);
-        });
+        // önce kulübün hazır havuzu (sunucudan, oturumla; ilk açılışta bir kez iner, sonra cihazdan), sonra bu cihazda eklenenler
+        (async () => {
+            let basladi = false, sn = (sec.havuz || []).length;
+            const basla = () => { if (!basladi && S && S.havuz.length) { basladi = true; kaynakAc(0); } };
+            if (sn) basla();
+            const cihaz = (await dbHepsi()).filter((r) => r.blob && !/^sv_/.test(r.id)).sort((a, b) => (a.t || 0) - (b.t || 0) || (a.sira == null ? 9999 : a.sira) - (b.sira == null ? 9999 : b.sira) || a.ad.localeCompare(b.ad, 'tr', { numeric: true }));
+            if (sec.sunucuHavuz !== false) await sunucuHavuz((k) => { if (!S) return; S.havuz.splice(sn, 0, k); if (basladi && S.i >= sn) S.i++; sn++; basla(); }, (i, n, ad) => { if (S && !basladi) yukleniyor('📥 Kulübün video havuzu iniyor', (i + 1) + ' / ' + n + ' · ' + ad + ' — yalnız ilk açılışta', i / n); });
+            if (!S) return; cihaz.forEach((r) => S.havuz.push(kayittanKaynak(r))); basla();
+            if (!S.havuz.length) yukleniyor('Havuz boş', '📁 Klasör ekle ile video klasörünü seç (havuz.json varsa başlıklar oradan gelir), 📂 tek video yükle ya da 📹 Çek ile şimdi çek.', null);
+        })();
+    }
+    // 🌐 Sunucu havuzu: /ders-havuzu/havuz.json + videolar, yalnız antrenör oturumuyla (başlık). Kayıt kimliği sürüme bağlı: sürüm artınca yeniden iner, eskisi silinir.
+    function oturumTok() { try { return localStorage.getItem('dag_oturum') || sessionStorage.getItem('dag_oturum') || ''; } catch (e) { return ''; } }
+    async function sunucuHavuz(ekle, ilerle) {
+        const tok = oturumTok(); if (!tok) return;
+        let j; try { const r = await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': tok }, cache: 'no-store' }); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
+        const l = j.videolar || [], surum = j.surum || 1, gecerli = {};
+        for (let i = 0; i < l.length; i++) {
+            const m = l[i]; if (!m || !m.dosya) continue; const id = 'sv_' + m.dosya + '_' + surum; gecerli[id] = 1;
+            let rec = await dbGetir(id).catch(() => null);
+            if (!rec || !rec.blob) {
+                if (ilerle) ilerle(i, l.length, m.ad || m.dosya);
+                try {
+                    const r = await fetch('/ders-havuzu/' + encodeURIComponent(m.dosya), { headers: { 'x-dagsk-oturum': tok } }); if (!r.ok) continue;
+                    rec = { id, ad: m.ad || m.dosya, blob: await r.blob(), meta: Object.assign({ tur: 'analiz' }, m, { sunucu: true }), t: 0, sira: i };
+                    try { await dbKaydet(rec); } catch (e) { /* kota → yine bu oturumda oynar */ }
+                } catch (e) { continue; }
+            }
+            ekle(kayittanKaynak(rec));
+        }
+        (await dbHepsi()).forEach((r) => { if (/^sv_/.test(r.id) && !gecerli[r.id]) dbSil(r.id).catch(() => { }); });
     }
     function donguBtn() { const b = S.kok.querySelector('#vd-dongu-btn'); b.classList.toggle('acik', S.dongu); b.textContent = S.dongu ? '🔁 Molada döndür: AÇIK' : '🔁 Molada döndür'; }
     function vdKapat() {
@@ -333,7 +359,7 @@
         let h = S.kok.querySelector('.vd-havuz'); if (h) { h.remove(); return; }
         h = document.createElement('div'); h.className = 'vd-havuz';
         const tur = (k) => (k.meta && k.meta.tur === 'izle') ? '👁 ' + ((FAZ[k.meta.faz] || FAZ.moti).ad) : '🦴 analiz';
-        h.innerHTML = '<b style="font-size:22px">🎞 Video havuzu (' + S.havuz.length + ')</b>' + (S.havuz.map((k, i) => '<div style="display:flex;gap:6px"><button class="vd-btn' + (i === S.i ? ' on' : '') + '" style="flex:1" data-i="' + i + '"><span>' + esc(k.ad) + '</span><span style="font-size:13px;color:#94a3b8;white-space:nowrap">' + tur(k) + (i === S.i ? ' ▶' : '') + '</span></button>' + (k.cihaz ? '<button class="vd-btn" data-sil="' + i + '" title="Bu cihazdan sil">🗑</button>' : '') + '</div>').join('') || '<small>Henüz video yok.</small>')
+        h.innerHTML = '<b style="font-size:22px">🎞 Video havuzu (' + S.havuz.length + ')</b>' + (S.havuz.map((k, i) => '<div style="display:flex;gap:6px"><button class="vd-btn' + (i === S.i ? ' on' : '') + '" style="flex:1" data-i="' + i + '"><span>' + esc(k.ad) + '</span><span style="font-size:13px;color:#94a3b8;white-space:nowrap">' + tur(k) + (i === S.i ? ' ▶' : '') + '</span></button>' + (k.cihaz && !(k.meta && k.meta.sunucu) ? '<button class="vd-btn" data-sil="' + i + '" title="Bu cihazdan sil">🗑</button>' : '') + '</div>').join('') || '<small>Henüz video yok.</small>')
             + '<small style="color:#94a3b8;font:500 13px system-ui">Videolar yalnız bu cihazda saklanır, siteye yüklenmez. Molada döndür açıkken her video bitince sıradaki başlar.</small>';
         h.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { h.remove(); kaynakAc(+b.dataset.i); }; });
         h.querySelectorAll('[data-sil]').forEach((b) => { b.onclick = async () => { const i = +b.dataset.sil, k = S.havuz[i]; if (!k || !confirm('"' + k.ad + '" bu cihazın havuzundan silinsin mi?')) return; await dbSil(k.id).catch(() => { }); S.havuz.splice(i, 1); if (S.i >= S.havuz.length) S.i = 0; h.remove(); havuzAcKapa(); }; });

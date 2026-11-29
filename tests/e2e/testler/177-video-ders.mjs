@@ -28,10 +28,19 @@ export default async function ({ log }) {
     p = await cx.newPage(); const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
     await p.goto(B + '/app.html'); await p.waitForFunction(() => typeof dagskEkYukle === 'function' && typeof videoDersAc === 'function'); await p.waitForTimeout(1200);
     await p.evaluate(() => new Promise((ok) => { const r = indexedDB.deleteDatabase('dagsk-video-ders'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
-    // A) KM aracı
+    // A0) v483 kulübün hazır havuzu: oturumsuz istek 404, KM aracında kendiliğinden iner ve oynar (klasör seçmeden)
+    esit(await p.evaluate(() => fetch('/ders-havuzu/havuz.json', { cache: 'no-store' }).then((r) => r.status)), 404, 'oturumsuz havuz.json açılmamalı');
+    esit(await p.evaluate(() => fetch('/ders-havuzu/01-durus-ayaklar.mp4', { cache: 'no-store' }).then((r) => r.status)), 404, 'oturumsuz video açılmamalı');
     await p.evaluate(() => kmAracSec('videoders'));
+    await p.waitForFunction(() => (document.getElementById('vd-baslik') || {}).textContent === 'Duruş · ayakların yeri', null, { timeout: 60000 });
+    await p.waitForFunction(() => document.querySelectorAll('#vd-kok .vd-yuk').length === 0, null, { timeout: 60000 });
+    let hz = null; for (let d = 0; d < 40; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 11) break; await p.waitForTimeout(500); }
+    dogrula(hz.n >= 11 && hz.sil === 0, 'hazır havuz 11 video, silinemez: ' + JSON.stringify(hz));
+    await p.evaluate(() => vdKapat());
+    // A) cihaz havuzu (sunucu havuzu kapalı): boşsa yol gösterir
+    await p.evaluate(() => videoDersAc({ sunucuHavuz: false }));
     await p.waitForSelector('#vd-kok .vd-yuk', { timeout: 15000 });
-    dogrula(/Havuz boş/.test(await p.locator('#vd-kok .vd-yuk').textContent()), 'boş havuz yol göstermeli');
+    await p.waitForFunction(() => /Havuz boş/.test(document.querySelector('#vd-kok .vd-yuk').textContent), null, { timeout: 15000 });
     // B) klasör içe aktar
     await p.setInputFiles('#vd-klasor', K);
     await p.waitForFunction(() => /AYAKLAR OMUZ/.test((document.querySelector('#vd-yan .vd-faz') || {}).textContent || ''), null, { timeout: 15000 });
@@ -45,12 +54,12 @@ export default async function ({ log }) {
     await p.click('#vd-dongu-btn'); await p.evaluate(() => vdIc.bastan(0));
     await p.waitForFunction(() => document.getElementById('vd-baslik').textContent === 'Deneme çapa', null, { timeout: 30000 });
     // kalıcılık: kapat, aç → havuz IndexedDB'den gelir
-    await p.evaluate(() => vdKapat()); await p.evaluate(() => videoDersAc({}));
+    await p.evaluate(() => vdKapat()); await p.evaluate(() => videoDersAc({ sunucuHavuz: false }));
     await p.waitForFunction(() => document.getElementById('vd-baslik') && document.getElementById('vd-baslik').textContent === 'Deneme duruş', null, { timeout: 15000 });
     await p.click('#vd-havuz-btn'); esit(await p.locator('.vd-havuz [data-i]').count(), 2, 'havuz kalıcı: 2 video');
     // D) sil
     p.once('dialog', (d) => d.accept()); await p.locator('.vd-havuz [data-sil="1"]').click(); await p.waitForTimeout(400);
-    esit(await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('dagsk-video-ders'); r.onsuccess = () => { const q = r.result.transaction('klip').objectStore('klip').count(); q.onsuccess = () => { ok(q.result); r.result.close(); }; }; })), 1, 'silinen IndexedDB\'den gitmeli');
+    esit(await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('dagsk-video-ders'); r.onsuccess = () => { const q = r.result.transaction('klip').objectStore('klip').getAllKeys(); q.onsuccess = () => { ok(q.result.filter((k) => !/^sv_/.test(k)).length); r.result.close(); }; }; })), 1, 'silinen IndexedDB\'den gitmeli');
     await p.evaluate(() => vdKapat());
     // E) yarışma mola penceresinde düğme
     await p.evaluate(() => dagskEkYukle('dagsk-km-yarisma-pro.js')); await p.waitForFunction(() => typeof yzMolaMenu === 'function', null, { timeout: 15000 });

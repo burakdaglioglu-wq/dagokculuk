@@ -1,0 +1,161 @@
+{
+  "aciklama": "DAĞ S.K. Video Ders havuzu — sunucuda, yalnız antrenör oturumuyla açılır (src/index.ts /ders-havuzu/). Yeni video: dosyayı buraya koy, aşağıya ekle, surum artır (cihazlar yeniden indirir).",
+  "videolar": [
+    {
+      "dosya": "01-durus-ayaklar.mp4",
+      "ad": "Duruş · ayakların yeri",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "AYAKLAR OMUZ GENİŞLİĞİNDE",
+      "maddeler": [
+        "AYAK UÇLARI ÇİZGİYE PARALEL",
+        "AĞIRLIK İKİ AYAĞA EŞİT",
+        "DİZLER KİLİTLİ DEĞİL, RAHAT"
+      ],
+      "ses": false,
+      "yavas": [
+        2,
+        8,
+        0.5
+      ]
+    },
+    {
+      "dosya": "02-durus-denge.mp4",
+      "ad": "Duruş · ağırlık dengesi 50/50",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "AĞIRLIK İKİ AYAKTA EŞİT",
+      "maddeler": [
+        "50 / 50 DENGE",
+        "ÇEKERKEN DE KAYMASIN",
+        "GÖVDE DİK, ORTADA"
+      ],
+      "ses": false
+    },
+    {
+      "dosya": "03-cekis-onden.mp4",
+      "ad": "Çekiş · önden tam çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "KALDIR · ÇEK · TAM ÇEKİŞTE KAL",
+      "maddeler": [
+        "YAYI GÖZ HİZASINA KALDIR",
+        "OMUZLAR AŞAĞIDA ÇEK",
+        "GÖVDE ÇİZGİSİ BOZULMASIN"
+      ],
+      "ses": false,
+      "yavas": [
+        5,
+        11,
+        0.4
+      ]
+    },
+    {
+      "dosya": "04-cekis-omuz.mp4",
+      "ad": "Çekiş · omuz ve kol dengesi",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "OMUZLAR AŞAĞIDA, KOLLAR DENGEDE",
+      "maddeler": [
+        "İTEN KOL VE ÇEKEN KOL EŞİT GÜÇ",
+        "OMZU KULAĞA KALDIRMA",
+        "SIRT KASLARIYLA ÇEK"
+      ],
+      "ses": false
+    },
+    {
+      "dosya": "05-capa-yakin-1.mp4",
+      "ad": "Çapa · yakın plan 1",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPA: EL ÇENENİN ALTINDA",
+      "maddeler": [
+        "İP ÇENEYE VE BURNA DEĞSİN",
+        "HER ATIŞTA AYNI YER",
+        "İKİ YÖNE EŞİT GERGİNLİK"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4,
+        0.5
+      ]
+    },
+    {
+      "dosya": "06-capa-yakin-2.mp4",
+      "ad": "Çapa · yakın plan 2",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPAYA SABİT GEL",
+      "maddeler": [
+        "PARMAKLAR KANCA GİBİ KALSIN",
+        "EL ÇENEYE YASLANSIN",
+        "KAFA HEDEFE DÖNÜK, SABİT"
+      ],
+      "ses": false
+    },
+    {
+      "dosya": "07-birakis-kim-woojin.mp4",
+      "ad": "Bırakış · Kim Woojin (Kore)",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "DÜNYA ŞAMPİYONU BIRAKIŞI",
+      "maddeler": [
+        "NİŞANDA SAKİN BEKLE",
+        "PARMAKLAR GEVŞER, İP KAÇAR",
+        "YAY KOLU HEDEFTE KALIR"
+      ],
+      "ses": true,
+      "yavas": [
+        6,
+        11,
+        0.35
+      ]
+    },
+    {
+      "dosya": "08-mete-tokyo-final.mp4",
+      "ad": "Mete Gazoz · Tokyo 2020 final",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "METE GAZOZ · OLİMPİYAT ŞAMPİYONU",
+      "maddeler": [
+        "TOKYO 2020 FİNAL OKU",
+        "BASKI ALTINDA AYNI TEKNİK",
+        "BİZ DE ÇALIŞIRSAK OLUR!"
+      ],
+      "ses": true
+    },
+    {
+      "dosya": "09-mete-bayrak.mp4",
+      "ad": "Mete Gazoz · bayrak töreni",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "🇹🇷 BAYRAĞIMIZ EN TEPEDE",
+      "maddeler": [
+        "OLİMPİYAT ALTIN MADALYASI",
+        "TÜRK OKÇULUĞUNUN İLKİ",
+        "SIRA SENDE!"
+      ],
+      "ses": true
+    },
+    {
+      "dosya": "10-isinma.mp4",
+      "ad": "Isınma · World Archery",
+      "tur": "izle",
+      "faz": "isinma",
+      "baslik": "BİRLİKTE ISINALIM",
+      "maddeler": [
+        "VİDEODAKİ GİBİ HAREKET ET",
+        "YAVAŞ VE NEFESLİ",
+        "OMUZLAR, KOLLAR, SIRT"
+      ],
+      "ses": true
+    },
+    {
+      "dosya": "11-analiz-yandan-atis.mp4",
+      "ad": "Analizli ders · yandan tam atış",
+      "tur": "analiz"
+    }
+  ],
+  "surum": 1
+}

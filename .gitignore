@@ -20,3 +20,5 @@ mobil/android/.gradle/
 
 # Profesyonel okçuluk videoları (indirilmiş, telifli, 2,9 GB) — yalnız yerel; siteye ve git'e girmez (2026-11-29)
 public/videolar-prof/
+# Video Ders havuzu videoları: telifli kesitler + çocuk görüntüleri, git'e girmez; deploy bu bilgisayardan yükler (havuz.json git'te) (2026-11-29)
+public/ders-havuzu/*.mp4

@@ -212,6 +212,16 @@ export default {
       return Response.redirect(`${url.origin}/favicon.png`, 302);
     }
 
+    // 🎓 Video Ders havuzu (v483): public/ders-havuzu/* yalnız antrenör oturumuyla (x-dagsk-oturum başlığı) verilir — içinde telifli
+    // profesyonel kesitler ve çocuk görüntüleri var, link bilen herkes açamasın. wrangler.toml run_worker_first bu yolu Worker'a getirir.
+    if (url.pathname.startsWith("/ders-havuzu/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Bulunamadı", { status: 404 });
+      if (!(await yetkiliOturum(request, env, false))) return new Response("Bulunamadı", { status: 404, headers: { "cache-control": "no-store" } });
+      const r = await env.ASSETS.fetch(request);
+      const h = new Headers(r.headers); h.set("cache-control", "private, no-store");
+      return new Response(r.body, { status: r.status, headers: h });
+    }
+
     const video = /^\/video\/([^/]+)\.mp4$/.exec(url.pathname);
     if (video && (request.method === "GET" || request.method === "HEAD")) return siteVideo(request, env, video[1]);
 
