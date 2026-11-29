@@ -19,6 +19,8 @@
     const ilkAd = (ad) => (typeof kmOyunIlkAd === 'function' ? kmOyunIlkAd(ad) : String(ad).split(' ')[0]);
     const liste = () => (typeof _kmOyunRosterCache !== 'undefined' && _kmOyunRosterCache) || [];
     const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIcerik('bomba', k); } catch (e) { return true; } };
+    // v488 ⚠️ Ceza sistemi (Oyun ayarları): ana anahtar + 'bomba' yeri; ortak liste açıksa görev oradan, süre oradan
+    const cezaIc = () => ic('ceza') && (typeof kmCezaAcik !== 'function' || kmCezaAcik('bomba')), gsn = () => (typeof kmCezaSure === 'function' ? kmCezaSure(GOREV_SN) : GOREV_SN);
     const azHareket = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const puan = (v) => { v = String(v); return v === 'X' ? 10 : (v === 'M' ? 0 : (+v || 0)); };
     const anahtar = () => 'dag_km_bomba_' + konum();
@@ -264,14 +266,14 @@
     function cezaGoster(st, sessiz) {
         const c = st.ceza, e = $('bm-ceza'); if (!c || !e) return;
         _cezaAcik = true; uyelerCiz(st);
-        const g = GOREV[c.g % GOREV.length], t = TAKIM[c.ti] || TAKIM[0], adlar = uyeler(st, c.ti).map(adOf);
+        const g = c.oz ? [c.oz.ikon, c.oz.ad.toLocaleUpperCase('tr-TR'), 'Takım hep birlikte'] : GOREV[c.g % GOREV.length], t = TAKIM[c.ti] || TAKIM[0], adlar = uyeler(st, c.ti).map(adOf);
         e.style.setProperty('--t', t.renk);
         e.innerHTML = '<div class="bm-ceza-kutu"><small>💥 ' + t.ad + ' TAKIMININ BOMBASI PATLADI</small><b class="bm-ceza-bas">HEP BİRLİKTE GÖREV!</b>'
             + '<div class="bm-ceza-adlar">' + adlar.map((a) => '<span>' + esc(a) + '</span>').join('') + '</div>'
             + '<div class="bm-gorev"><i>' + g[0] + '</i><b>' + g[1] + '</b><span>' + esc(g[2]) + '</span><p>Yaylar yerde · atış çizgisinin arkasında · diğer takımlar alkışlasın!</p></div>'
-            + '<div class="bm-gorev-alt"><em id="bm-gorev-sn">' + GOREV_SN + '</em><button type="button" id="bm-gorev-tamam">✓ Yaptık, bomba kurulsun</button><button type="button" id="bm-gorev-gec">Geç</button></div></div>';
+            + '<div class="bm-gorev-alt"><em id="bm-gorev-sn">' + gsn() + '</em><button type="button" id="bm-gorev-tamam">✓ Yaptık, bomba kurulsun</button><button type="button" id="bm-gorev-gec">Geç</button></div></div>';
         e.classList.add('ac');
-        let kalan = GOREV_SN; clearInterval(_gorevT);
+        let kalan = gsn(); clearInterval(_gorevT);
         _gorevT = setInterval(() => { kalan--; const s = $('bm-gorev-sn'); if (s) s.textContent = Math.max(0, kalan); if (kalan <= 0) cezaKapat(true); }, 1000);
         if (!sessiz) SES.duduk();
     }
@@ -299,7 +301,7 @@
         st.fitil[ti] = sonuc.fitil;
         const kb = sonuc.patladi ? (st.kablo = st.kablo || [], st.kablo[ti] = {}, { kesilen: [], sondu: false }) : kabloKes(st, ti, puanlar, adOf(kimlik(s)));
         if (kb.sondu) st.fitil[ti] = Math.min(FITIL_MAX, st.fitil[ti] + SONME);
-        if (sonuc.patladi) { st.patlama[ti] = (st.patlama[ti] || 0) + 1; if (ic('ceza')) st.ceza = { ti, g: Math.floor(Math.random() * GOREV.length) }; }
+        if (sonuc.patladi) { st.patlama[ti] = (st.patlama[ti] || 0) + 1; if (cezaIc()) st.ceza = { ti, g: Math.floor(Math.random() * GOREV.length), oz: typeof kmCezaOyunGorevi === 'function' ? kmCezaOyunGorevi() : null }; }
         st.katki[key] = (st.katki[key] || 0) + r.kazanc;
         st.atan[key] = (st.atan[key] || 0) + 1; st.seri = (st.seri || 0) + 1; st.ok = (st.ok || 0) + puanlar.length;
         st.son = [{ a: adOf(key), t: ti, n: net }].concat(st.son || []).slice(0, 5);

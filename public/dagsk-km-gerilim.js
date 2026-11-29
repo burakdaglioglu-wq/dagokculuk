@@ -257,7 +257,7 @@
         if (saldiri) sira((bitti) => saldiriGoster(t, d, bitti));
         if (turBitti) sira((bitti) => turSonu(t, bitti));
         else {
-            if (kalkanGorevi) sira((bitti) => kalkanGoster(t, bitti));
+            if (kalkanGorevi && (typeof kmCezaAcik !== 'function' || kmCezaAcik('gerilim'))) sira((bitti) => kalkanGoster(t, bitti)); // v488 ceza sistemi
             if (yeniOlay) sira((bitti) => olayGoster(yeniOlay, bitti));
         }
         grTazele(t);
@@ -281,7 +281,7 @@
         bekle(2600, p, bitti);
     }
     function kalkanGoster(t, bitti) {
-        const T = TEMA[t], g = GOREV[Math.floor(Math.random() * GOREV.length)];
+        const oz = typeof kmCezaOyunGorevi === 'function' ? kmCezaOyunGorevi() : null, T = TEMA[t], g = oz ? oz.ad.toLocaleUpperCase('tr-TR') + '!' : GOREV[Math.floor(Math.random() * GOREV.length)];
         const p = perde('<div class="gr-alt" style="color:#ff8a8a">⚠️ ' + esc(buyuk(T.dus)) + ' SALDIRIYA HAZIRLANIYOR!</div><div class="gr-bas" style="font-size:clamp(24px,4.6vw,60px)">SIRADAKİLER:<br>' + esc(g) + '</div><div class="gr-sayac">5</div><div class="gr-dug" hidden><button type="button" class="e">💪 Yaptılar — öfke azalsın</button><button type="button" class="ikinci h">Yapamadılar</button></div>', { tik: true });
         if (!p) return bitti();
         soyle(T.dus + ' saldırıya hazırlanıyor! Sıradakiler: ' + g.replace(/!.*$/, ''));

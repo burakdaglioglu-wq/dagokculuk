@@ -20,6 +20,8 @@
     const ilkAd = (ad) => (typeof kmOyunIlkAd === 'function' ? kmOyunIlkAd(ad) : String(ad).split(' ')[0]);
     const liste = () => (typeof _kmOyunRosterCache !== 'undefined' && _kmOyunRosterCache) || [];
     const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIcerik('timsah', k); } catch (e) { return true; } };
+    // v488 ⚠️ Ceza sistemi: kapalıysa timsah uyanır (balık kapar) ama çark/görev yok
+    const cezaIc = () => typeof kmCezaAcik !== 'function' || kmCezaAcik('timsah'), gsn = () => (typeof kmCezaSure === 'function' ? kmCezaSure(GOREV_SN) : GOREV_SN);
     const azHareket = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const puan = (v) => { v = String(v); return v === 'X' ? 10 : (v === 'M' ? 0 : (+v || 0)); };
     const anahtar = () => 'dag_km_timsah_' + konum();
@@ -83,7 +85,7 @@
         const var_ = new Set(atabilenler().map(kimlik)), havuz = Object.keys(st.donem || {}).filter((k) => var_.has(k)).map((k) => ({ k, w: st.donem[k] }));
         const secilen = agirlikliSec(havuz, secimSayisi(havuz.length), Math.random), kapti = ic('kapma') ? kapmaOf(st.balik) : 0;
         st.balik -= kapti; st.kapilan = (st.kapilan || 0) + kapti; st.uyanma = (st.uyanma || 0) + 1;
-        st.uyan = { secilen, g: Math.floor(Math.random() * GOREV.length), kapti };
+        st.uyan = { secilen: cezaIc() ? secilen : [], g: Math.floor(Math.random() * GOREV.length), kapti, cezasiz: !cezaIc(), oz: cezaIc() && typeof kmCezaOyunGorevi === 'function' ? kmCezaOyunGorevi() : null };
         return st.uyan;
     }
     function bitir(st, erken) {
@@ -257,14 +259,15 @@
     function uyanGoster(st, sessiz) {
         const u = st.uyan, e = $('tm-uyan'), o = $('tm-orta'); if (!u || !e || !o) return;
         _uyanAcik = true; o.classList.add('uyandi'); _gs = MAX; sayilarCiz(st); cocuklarCiz(st);
-        const g = GOREV[u.g % GOREV.length], adlar = u.secilen.map(adOf);
+        if (u.cezasiz || !u.secilen.length) { e.innerHTML = '<div class="tm-uyan-kutu"><small>🐊 TİMSAH UYANDI!</small><b class="tm-uyan-bas">' + (u.kapti ? u.kapti + ' BALIK KAPTI!' : 'ESNEDİ, YENİDEN UYUYOR') + '</b><p style="opacity:.75">Ceza sistemi kapalı · görev yok</p></div>'; e.classList.add('ac'); sonra(() => uyanKapat(false), sessiz ? 1500 : 3200); return; }
+        const g = u.oz ? [u.oz.ikon, u.oz.ad.toLocaleUpperCase('tr-TR'), 'Yakalananlar yapsın'] : GOREV[u.g % GOREV.length], adlar = u.secilen.map(adOf);
         const havuz = atabilenler().map((s) => adOf(kimlik(s)));
         e.innerHTML = '<div class="tm-uyan-kutu"><small>🐊 TİMSAH UYANDI!' + (u.kapti ? ' · ' + u.kapti + ' balık kaptı' : '') + '</small><b class="tm-uyan-bas">KİMİ YAKALAYACAK?</b>'
             + '<div class="tm-cark">' + adlar.map((a, i) => '<span class="tm-slot" data-i="' + i + '">' + esc(sessiz ? a : rastgele(havuz)) + '</span>').join('') + '</div>'
             + '<div class="tm-gorev" id="tm-gorev"' + (sessiz ? '' : ' hidden') + '><i>' + g[0] + '</i><b>' + g[1] + '</b><span>' + esc(g[2]) + '</span><p>Yaylar yerde · atış çizgisinin arkasında · sınıf alkışlasın!</p>'
-            + '<div class="tm-gorev-alt"><em id="tm-gorev-sn">' + GOREV_SN + '</em><button type="button" id="tm-gorev-tamam">✓ Yaptık, timsah uyusun</button><button type="button" id="tm-gorev-gec">Geç</button></div></div></div>';
+            + '<div class="tm-gorev-alt"><em id="tm-gorev-sn">' + gsn() + '</em><button type="button" id="tm-gorev-tamam">✓ Yaptık, timsah uyusun</button><button type="button" id="tm-gorev-gec">Geç</button></div></div></div>';
         e.classList.add('ac');
-        const sayac = () => { let kalan = GOREV_SN; clearInterval(_gorevT); _gorevT = setInterval(() => { kalan--; const s = $('tm-gorev-sn'); if (s) s.textContent = Math.max(0, kalan); if (kalan <= 0) uyanKapat(true); }, 1000); };
+        const sayac = () => { let kalan = gsn(); clearInterval(_gorevT); _gorevT = setInterval(() => { kalan--; const s = $('tm-gorev-sn'); if (s) s.textContent = Math.max(0, kalan); if (kalan <= 0) uyanKapat(true); }, 1000); };
         if (sessiz) { e.querySelectorAll('.tm-slot').forEach((x) => x.classList.add('dur')); sayac(); return; }
         const dur = [];
         e.querySelectorAll('.tm-slot').forEach((x, i) => {

@@ -19,7 +19,9 @@
     const konum = () => ((typeof _kmAktifKonum !== 'undefined' && _kmAktifKonum) ? _kmAktifKonum : 'varsayilan');
     const ilkAd = (ad) => (typeof kmOyunIlkAd === 'function' ? kmOyunIlkAd(ad) : String(ad).split(' ')[0]);
     const liste = () => (typeof _kmOyunRosterCache !== 'undefined' && _kmOyunRosterCache) || [];
-    const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIcerik('tahta', k); } catch (e) { return true; } };
+    const ic0 = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIcerik('tahta', k); } catch (e) { return true; } };
+    // v488 ⚠️ Ceza sistemi: 'ceza' içeriği (yılan, kötü sürpriz, kara bulut) ana anahtar + 'tahta' yeri kapalıysa yok
+    const ic = (k) => ic0(k) && (k !== 'ceza' || typeof kmCezaAcik !== 'function' || kmCezaAcik('tahta'));
     const azHareket = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const puan = (v) => { v = String(v); return v === 'X' ? 10 : (v === 'M' ? 0 : (+v || 0)); };
     const anahtar = () => 'dag_km_tahta_' + konum();
