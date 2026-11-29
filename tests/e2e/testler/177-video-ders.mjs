@@ -32,10 +32,10 @@ export default async function ({ log }) {
     esit(await p.evaluate(() => fetch('/ders-havuzu/havuz.json', { cache: 'no-store' }).then((r) => r.status)), 404, 'oturumsuz havuz.json açılmamalı');
     esit(await p.evaluate(() => fetch('/ders-havuzu/01-durus-ayaklar.mp4', { cache: 'no-store' }).then((r) => r.status)), 404, 'oturumsuz video açılmamalı');
     await p.evaluate(() => kmAracSec('videoders'));
-    await p.waitForFunction(() => (document.getElementById('vd-baslik') || {}).textContent === 'Duruş · ayakların yeri', null, { timeout: 60000 });
+    await p.waitForFunction(() => (document.getElementById('vd-baslik') || {}).textContent === 'DAĞ Sporcuları · Oku yaya takma', null, { timeout: 60000 });
     await p.waitForFunction(() => document.querySelectorAll('#vd-kok .vd-yuk').length === 0, null, { timeout: 60000 });
-    let hz = null; for (let d = 0; d < 40; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 11) break; await p.waitForTimeout(500); }
-    dogrula(hz.n >= 11 && hz.sil === 0, 'hazır havuz 11 video, silinemez: ' + JSON.stringify(hz));
+    let hz = null; for (let d = 0; d < 120; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 23) break; await p.waitForTimeout(500); }
+    dogrula(hz.n >= 23 && hz.sil === 0, 'hazır havuz 23 video (13 DAĞ + 10 pro), silinemez: ' + JSON.stringify(hz));
     await p.evaluate(() => vdKapat());
     // A) cihaz havuzu (sunucu havuzu kapalı): boşsa yol gösterir
     await p.evaluate(() => videoDersAc({ sunucuHavuz: false }));

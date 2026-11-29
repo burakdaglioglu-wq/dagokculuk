@@ -243,7 +243,7 @@
             '.vd-ust .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}',
             '.vd-btn{border:1px solid #ffffff2a;background:#ffffff12;color:#fff;border-radius:12px;padding:10px 16px;font:700 16px system-ui,sans-serif;cursor:pointer;min-height:46px}.vd-btn:hover{background:#ffffff22}.vd-btn.ana{background:#f97316;border-color:#f97316;color:#140800}.vd-btn.acik{background:#22c55e;border-color:#22c55e;color:#04140a}',
             '.vd-orta{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,40%);gap:2vw;padding:0 2vw;min-height:0}',
-            '.vd-sahne{position:relative;min-height:0;display:grid;place-items:center}.vd-sahne canvas{width:100%;height:100%;display:block}',
+            '.vd-sahne{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden}.vd-orta{overflow:hidden}.vd-sahne canvas{width:100%;height:100%;display:block}',
             '.vd-yan{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2vh;min-height:0;padding-right:1vw}',
             '.vd-faz{font-size:clamp(48px,8.5vh,120px);font-weight:900;line-height:.9;letter-spacing:.01em;text-transform:uppercase;color:var(--r,#fff);text-shadow:0 0 40px color-mix(in srgb,var(--r) 55%,transparent)}',
             '.vd-faz small{display:block;font:800 clamp(14px,1.8vh,22px) system-ui,sans-serif;letter-spacing:.35em;color:#cbd5e1;text-shadow:none;margin-bottom:1vh}',
@@ -359,7 +359,7 @@
         let h = S.kok.querySelector('.vd-havuz'); if (h) { h.remove(); return; }
         h = document.createElement('div'); h.className = 'vd-havuz';
         const tur = (k) => (k.meta && k.meta.tur === 'izle') ? '👁 ' + ((FAZ[k.meta.faz] || FAZ.moti).ad) : '🦴 analiz';
-        h.innerHTML = '<b style="font-size:22px">🎞 Video havuzu (' + S.havuz.length + ')</b>' + (S.havuz.map((k, i) => '<div style="display:flex;gap:6px"><button class="vd-btn' + (i === S.i ? ' on' : '') + '" style="flex:1" data-i="' + i + '"><span>' + esc(k.ad) + '</span><span style="font-size:13px;color:#94a3b8;white-space:nowrap">' + tur(k) + (i === S.i ? ' ▶' : '') + '</span></button>' + (k.cihaz && !(k.meta && k.meta.sunucu) ? '<button class="vd-btn" data-sil="' + i + '" title="Bu cihazdan sil">🗑</button>' : '') + '</div>').join('') || '<small>Henüz video yok.</small>')
+        h.innerHTML = '<b style="font-size:22px">🎞 Video havuzu (' + S.havuz.length + ')</b>' + (S.havuz.map((k, i) => ((k.meta && k.meta.grup) !== ((S.havuz[i - 1] || {}).meta || {}).grup && k.meta && k.meta.grup ? '<div style="margin:8px 2px 0;font:800 13px system-ui;letter-spacing:.12em;color:#7dd3fc">' + esc(k.meta.grup).toLocaleUpperCase('tr-TR') + '</div>' : '') + '<div style="display:flex;gap:6px"><button class="vd-btn' + (i === S.i ? ' on' : '') + '" style="flex:1" data-i="' + i + '"><span>' + esc(k.ad) + '</span><span style="font-size:13px;color:#94a3b8;white-space:nowrap">' + tur(k) + (i === S.i ? ' ▶' : '') + '</span></button>' + (k.cihaz && !(k.meta && k.meta.sunucu) ? '<button class="vd-btn" data-sil="' + i + '" title="Bu cihazdan sil">🗑</button>' : '') + '</div>').join('') || '<small>Henüz video yok.</small>')
             + '<small style="color:#94a3b8;font:500 13px system-ui">Videolar yalnız bu cihazda saklanır, siteye yüklenmez. Molada döndür açıkken her video bitince sıradaki başlar.</small>';
         h.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { h.remove(); kaynakAc(+b.dataset.i); }; });
         h.querySelectorAll('[data-sil]').forEach((b) => { b.onclick = async () => { const i = +b.dataset.sil, k = S.havuz[i]; if (!k || !confirm('"' + k.ad + '" bu cihazın havuzundan silinsin mi?')) return; await dbSil(k.id).catch(() => { }); S.havuz.splice(i, 1); if (S.i >= S.havuz.length) S.i = 0; h.remove(); havuzAcKapa(); }; });
@@ -395,7 +395,7 @@
     /* ------------------------------------------------------------------ ▶ oynatma */
     async function kaynakAc(i) {
         if (!S) return; const k = S.havuz[i]; if (!k) return; S.i = i; S.adim = -1; clearTimeout(S.zam); S.video.pause();
-        S.kok.querySelector('#vd-baslik').textContent = k.ad; S.A = null; S.sen = null;
+        S.kok.querySelector('#vd-baslik').textContent = (k.meta && k.meta.grup ? k.meta.grup + ' · ' : '') + k.ad; S.A = null; S.sen = null;
         const m = k.meta || {};
         if (m.tur === 'izle') {
             yukleniyor('▶', '', null); S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 15000); if (!S || S.havuz[S.i] !== k) return;
@@ -437,7 +437,7 @@
         const imza = faz + '|' + F.ad; if (yan.getAttribute('data-f') === imza && !adim.etiket) return; yan.setAttribute('data-f', imza);
         const olc = (S.A.olcum || []).filter((o) => o.faz === faz), sn = FAZ_SIRA.indexOf(faz);
         yan.style.setProperty('--r', F.renk);
-        yan.innerHTML = '<div class="vd-faz gir"><small>' + (adim.ozel ? '👁 İZLE · ' + (FAZ[faz] ? FAZ[faz].ad : '') + ' ' : (sn + 1) + ' / 6 · ') + F.ikon + '</small>' + esc(F.ad) + '</div>'
+        yan.innerHTML = '<div class="vd-faz gir"><small>' + (adim.ozel ? ((S.havuz[S.i] && S.havuz[S.i].meta && S.havuz[S.i].meta.grup) ? esc(S.havuz[S.i].meta.grup).toLocaleUpperCase('tr-TR') + ' · ' : '👁 İZLE · ') + (FAZ[faz] ? FAZ[faz].ad : '') + ' ' : (sn + 1) + ' / 6 · ') + F.ikon + '</small>' + esc(F.ad) + '</div>'
             + '<div class="vd-mad">' + F.maddeler.map((m, j) => '<div style="animation-delay:' + (0.5 + j * 0.45) + 's"><i style="animation-delay:' + (0.8 + j * 0.45) + 's">' + (j + 1) + '</i>' + esc(m) + '</div>').join('') + '</div>'
             + (olc.length ? '<div class="vd-olc">' + olc.map((o, j) => '<span class="' + (o.iyi ? 'iyi' : 'kotu') + '" style="animation-delay:' + (1.9 + j * 0.3) + 's">' + (o.iyi ? '✓ ' : '⚠ ') + esc(o.ad) + ': ' + esc(o.deger) + '</span>').join('') + '</div>' : '');
     }

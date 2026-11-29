@@ -2,6 +2,198 @@
   "aciklama": "DAĞ S.K. Video Ders havuzu — sunucuda, yalnız antrenör oturumuyla açılır (src/index.ts /ders-havuzu/). Yeni video: dosyayı buraya koy, aşağıya ekle, surum artır (cihazlar yeniden indirir).",
   "videolar": [
     {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d03-oku-takma.mp4",
+      "ad": "Oku yaya takma",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "OKU YAYA TAKMA",
+      "maddeler": [
+        "OK UCU YERE BAKSIN",
+        "RENKLİ TÜY DIŞARIDA",
+        "ÇENTİK İPE TIK DİYE OTURSUN"
+      ],
+      "ses": true,
+      "yavas": [
+        0,
+        3,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d02-yay-eli-yakin.mp4",
+      "ad": "Yay eli yakından",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "YAY ELİ GEVŞEK",
+      "maddeler": [
+        "YAYI AVUÇLA SIKMA",
+        "PARMAKLAR SERBEST",
+        "BİLEK DÜZ, KOL KORUYUCU TAKILI"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d04-cekis-yakin.mp4",
+      "ad": "Çekiş yakından",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEK, ÇENEYE GETİR",
+      "maddeler": [
+        "DİRSEK OMUZ HİZASINDA",
+        "İP YÜZE DEĞSİN",
+        "GÖZLER HEDEFTE"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d06-arkadan-cekis.mp4",
+      "ad": "Arkadan çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "SIRTLA ÇEK",
+      "maddeler": [
+        "KÜREK KEMİKLERİ YAKLAŞSIN",
+        "OMUZ KULAĞA KALKMASIN",
+        "GÖVDE DİK KALSIN"
+      ],
+      "ses": false,
+      "yavas": [
+        1,
+        5,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d05-hep-birlikte-cekis.mp4",
+      "ad": "Hep birlikte çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "HEP BİRLİKTE ÇEKİYORUZ",
+      "maddeler": [
+        "AYNI ANDA KALDIR",
+        "AYNI ANDA ÇEK",
+        "HERKES KENDİ HEDEFİNE"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d01-arkadan-cekis-birakis.mp4",
+      "ad": "Çekiş ve bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "ÇEK · NİŞAN AL · BIRAK",
+      "maddeler": [
+        "ÇAPADA BİR NEFES BEKLE",
+        "PARMAKLAR GEVŞER",
+        "YAY KOLU HEDEFTE"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d07-birakis-onden.mp4",
+      "ad": "Bırakış önden",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ ANI",
+      "maddeler": [
+        "PARMAKLARI AÇ, ÇEKME",
+        "EL GERİYE KAYSIN",
+        "KAFA SABİT"
+      ],
+      "ses": true,
+      "yavas": [
+        0,
+        2,
+        0.3
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d11-birakis-arkadan.mp4",
+      "ad": "Bırakış yavaş çekim",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ · YAVAŞ ÇEKİM",
+      "maddeler": [
+        "ÇAPADA SABİT",
+        "İP KAÇAR, EL GERİ",
+        "TAKİPTE KAL"
+      ],
+      "ses": true,
+      "yavas": [
+        1.6,
+        3.2,
+        0.3
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d13-analiz-yandan-atis.mp4",
+      "ad": "Yandan tam atış (analiz)",
+      "tur": "analiz"
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d12-analiz-yandan-atis-2.mp4",
+      "ad": "Yandan tam atış 2 (analiz)",
+      "tur": "analiz"
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d08-sira-halinde-atis.mp4",
+      "ad": "Sıra halinde atış",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "ATIŞ ÇİZGİSİNDE SIRA",
+      "maddeler": [
+        "HERKES ÇİZGİNİN ÜSTÜNDE",
+        "YAN YANA, ARADA BOŞLUK",
+        "DÜDÜK GELİNCE BAŞLA"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d09-antrenor-duzeltiyor.mp4",
+      "ad": "Antrenör düzeltiyor",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "HOCAMIZ DÜZELTİYOR",
+      "maddeler": [
+        "DİNLE, DENE",
+        "KÜÇÜK DÜZELTME, BÜYÜK FARK",
+        "SORMAKTAN ÇEKİNME"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d10-ilk-yayim.mp4",
+      "ad": "İlk yayım",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "İLK YAYIM!",
+      "maddeler": [
+        "HERKES BURADAN BAŞLADI",
+        "HER GÜN BİRAZ DAHA",
+        "BİR GÜN SEN DE ŞAMPİYON"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "Profesyoneller",
       "dosya": "01-durus-ayaklar.mp4",
       "ad": "Duruş · ayakların yeri",
       "tur": "izle",
@@ -20,6 +212,7 @@
       ]
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "02-durus-denge.mp4",
       "ad": "Duruş · ağırlık dengesi 50/50",
       "tur": "izle",
@@ -33,6 +226,7 @@
       "ses": false
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "03-cekis-onden.mp4",
       "ad": "Çekiş · önden tam çekiş",
       "tur": "izle",
@@ -51,6 +245,7 @@
       ]
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "04-cekis-omuz.mp4",
       "ad": "Çekiş · omuz ve kol dengesi",
       "tur": "izle",
@@ -64,6 +259,7 @@
       "ses": false
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "05-capa-yakin-1.mp4",
       "ad": "Çapa · yakın plan 1",
       "tur": "izle",
@@ -82,6 +278,7 @@
       ]
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "06-capa-yakin-2.mp4",
       "ad": "Çapa · yakın plan 2",
       "tur": "izle",
@@ -95,6 +292,7 @@
       "ses": false
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "07-birakis-kim-woojin.mp4",
       "ad": "Bırakış · Kim Woojin (Kore)",
       "tur": "izle",
@@ -113,6 +311,7 @@
       ]
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "08-mete-tokyo-final.mp4",
       "ad": "Mete Gazoz · Tokyo 2020 final",
       "tur": "izle",
@@ -126,6 +325,7 @@
       "ses": true
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "09-mete-bayrak.mp4",
       "ad": "Mete Gazoz · bayrak töreni",
       "tur": "izle",
@@ -139,6 +339,7 @@
       "ses": true
     },
     {
+      "grup": "Profesyoneller",
       "dosya": "10-isinma.mp4",
       "ad": "Isınma · World Archery",
       "tur": "izle",
@@ -150,12 +351,7 @@
         "OMUZLAR, KOLLAR, SIRT"
       ],
       "ses": true
-    },
-    {
-      "dosya": "11-analiz-yandan-atis.mp4",
-      "ad": "Analizli ders · yandan tam atış",
-      "tur": "analiz"
     }
   ],
-  "surum": 1
+  "surum": 2
 }
