@@ -17,3 +17,6 @@ mobil/imza/
 mobil/node_modules/
 mobil/android/app/build/
 mobil/android/.gradle/
+
+# Profesyonel okçuluk videoları (indirilmiş, telifli, 2,9 GB) — yalnız yerel; siteye ve git'e girmez (2026-11-29)
+public/videolar-prof/

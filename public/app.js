@@ -13132,6 +13132,8 @@
         // 📱 Atış Ölçer (v374, dagsk-hareket.js): telefonun hareket sensörüyle kaldırma · nişan · bırakış, nişan izi tekrarı
         function okHiziAcYukle(ops) { dagskEkYukle('dagsk-ok-hizi.js?v=1').then(function() { window.okHiziAc(ops); }).catch(function() { showToast('Ok Hızı Ölçer yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hareketAc(ops) { dagskEkYukle('dagsk-hareket.js').then(function() { window.hkAc(ops); }).catch(function() { showToast('Atış Ölçer yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        // 🎓 Analizli Video Ders (v482, dagsk-video-ders.js): havuz bu cihazda (IndexedDB) — siteye video yüklenmez
+        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=1').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }
         function kmEkCalistir(dosya, fnAd) {
@@ -13150,6 +13152,7 @@
             if(id === 'film') { kmAracKullanildi(id); dagFilmAcYukle(); return; } // v405 tam ekran film
             if(id === 'film3d') { kmAracKullanildi(id); dagFilm3dAcYukle(); return; } // v420 3B film: Okun Yolculuğu
             if(id === 'cokaci') { kmAracKullanildi(id); dagskEkYukle('dagsk-coklu-kamera.js?v=4').then(function() { window.ckAc(); }).catch(function() { showToast('Çok Açılı Kamera yüklenemedi — bağlantıyı kontrol et.', 'error'); }); return; } // v391 tam ekran
+            if(id === 'videoders') { kmAracKullanildi(id); videoDersAc({ ust: 'DAĞ S.K. · OKÇULUK DERSİ' }); return; } // v482 analizli video ders + havuz
             if(id === 'videoanaliz') { kmAracKullanildi(id); dagskEkYukle('dagsk-cokaci-analiz.js?v=3').then(function() { window.caAc(); }).catch(function() { showToast('Video Analiz yüklenemedi — bağlantıyı kontrol et.', 'error'); }); return; } // v426 kayıtlar + analiz stüdyosu
             if(id === 'okhizi') { kmAracKullanildi(id); okHiziAcYukle({ km: true }); return; } // v391 tam ekran, sporcu dersten seçilir
             if(id === 'atisolcer') { kmAracKullanildi(id); hareketAc({ km: true }); return; } // tam ekran, sekme açmaz; sporcu dersten seçilir
@@ -13273,6 +13276,7 @@
             { id:'vitrin', ad:'Tanıtım Ekranı', grup:'mavi', icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M10 8l4 2-4 2z"/><path d="M8 20h8M12 16v4"/>' },
             // Atış Ölçer (2026-11-04, v374) — telefonun hareket sensörü: kaldırma, nişan süresi, salınım — kod: public/dagsk-hareket.js
             { id:'cokaci', ad:'Çok Açılı Kamera', grup:'mavi', icon:'<rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="13" width="8" height="6" rx="1"/><rect x="13" y="13" width="8" height="6" rx="1"/>' },
+            { id:'videoders', ad:'Video Ders', grup:'mavi', icon:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5l5 2.5-5 2.5z"/><path d="M6 21h12"/><path d="M17 4l2-2M7 4L5 2"/>' },
             { id:'videoanaliz', ad:'Video Analiz', grup:'mavi', icon:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5z"/><path d="M3 20h18"/><path d="M8 20v-3M16 20v-3"/>' },
             { id:'okhizi', ad:'Ok Hızı', grup:'mavi', icon:'<path d="M3 12h13"/><path d="M13 8l4 4-4 4"/><path d="M3 8h4M3 16h4"/><circle cx="20" cy="12" r="1.6"/>' },
             { id:'atisolcer', ad:'Atış Ölçer', grup:'mavi', icon:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M3 8c1.5 1 1.5 3 0 4M21 8c-1.5 1-1.5 3 0 4"/>' },
@@ -13318,7 +13322,7 @@
         const KM_ARAC_GRUPLAR = [
             { ad:'Ders', alt:'Yoklama, akış, içerik', idler:['yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
             { ad:'Skor & sıralama', alt:'Puanlar, maçlar, ligler', idler:['lider','klasman','canli','yarisma','resmitur','lig','milyonok'] },
-            { ad:'Teknik & video', alt:'Duruşu gör, düzelt', idler:['kocluk','teknikanaliz','durus','okanaliz','ritim','atisolcer','okhizi','cokaci','videoanaliz'] },
+            { ad:'Teknik & video', alt:'Duruşu gör, düzelt', idler:['kocluk','teknikanaliz','durus','okanaliz','ritim','atisolcer','okhizi','cokaci','videoders','videoanaliz'] },
             { ad:'Gelişim & kondisyon', alt:'Yük, test, kuvvet', idler:['yuk','seviye','kuvvet','fitness','performans','baski','makarali'] },
             { ad:'Oyun & motivasyon', alt:'Eğlence ve davranış', idler:['oyunlar','film3d','film','vitrin','reaksiyon','kasifkarti','pozitif','disiplin'] },
         ];
@@ -13345,7 +13349,7 @@
             kuvvet: 'Yay libresi ve kuvvet takibi', performans: 'Seçilmiş takımın planı', evodev: 'Eve verilen alıştırmalar',
             makarali: 'Makaralı yaya geçiş yolu', kocluk: 'Hata seç, yaşa göre ipucu', milyonok: 'Kariyer boyu ok sayacı',
             formlab: 'Kamerayla çene altı, kol ve parmak bırakışı', vitrin: 'Oyunları tanıtır, tam ekran TV', film: '3 dk: biz kimiz, yaylar, atış okulu, gelecek',
-            atisolcer: 'Telefon kolda: nişan süresi, salınım, iz', okhizi: 'Telefon sesi dinler, okun hızını km/s söyler', cokaci: '4 telefon, 4 açı: canlı, gecikmeli, 📺 TV ayna, ⏺ kayıt', videoanaliz: '📱 Çek, 🦴 iskelet, seri üst üste, örnekle kıyas',
+            atisolcer: 'Telefon kolda: nişan süresi, salınım, iz', okhizi: 'Telefon sesi dinler, okun hızını km/s söyler', cokaci: '4 telefon, 4 açı: canlı, gecikmeli, 📺 TV ayna, ⏺ kayıt', videoanaliz: '📱 Çek, 🦴 iskelet, seri üst üste, örnekle kıyas', videoders: '🎓 Analizli ders: yavaş çekim, yakın plan, büyük yazılar · havuz · molada döndür',
         };
         // v375 (kullanıcı: "yeni yaptıklarını karışık sınıfta kutucuğun yanında yeni olarak göster, ne işe yaradığını göster"):
         // YENİ rozetleri ve ana ekrandaki satır bu tarihe kadar görünür, sonra kendiliğinden kalkar. İçerik: dagsk-km-sade.js KS_YENILER.
@@ -13361,7 +13365,7 @@
         const KM_ARAC_ANAHTAR = { // arama: sporcuların/eğitmenlerin kullanacağı kelimeler
             formlab: 'video kamera çapa çene altı bırakış analiz form yapay zeka çizim', skor: 'puan ok seri', yoklamaanaliz: 'geldi gelmedi devam',
             durus: 'video kamera duruş', canli: 'canlı skor tv ekran', veli: 'whatsapp mesaj rapor', oyunlar: 'oyun eğlence', film: 'film video izle tanıtım motivasyon yay okçuluk nedir', vitrin: 'tanıtım reklam tv ekran vitrin veli boşta',
-            kocluk: 'hata ipucu teknik', okhizi: 'yeni hız km ses mikrofon kronograf ok hızı saniye', cokaci: 'yeni video kamera telefon açı önden yandan arkadan gecikmeli ayna tekrar yavaş çekim kayıt kaydet tv', videoanaliz: 'yeni video kayıt kayıtlar analiz stüdyo kare kare yan yana karşılaştır çizim açı derece karne tam analiz form iskelet yapay zeka seri üst üste örnek atış puan çek telefon', atisolcer: 'yeni sensör hareket tutuş nişan süre salınım titreşim saat zamanlama tempo', dersler: 'ders plan kütüphane', okanaliz: 'grup isabet hedef', ritim: 'metronom tempo',
+            kocluk: 'hata ipucu teknik', okhizi: 'yeni hız km ses mikrofon kronograf ok hızı saniye', cokaci: 'yeni video kamera telefon açı önden yandan arkadan gecikmeli ayna tekrar yavaş çekim kayıt kaydet tv', videoders: 'yeni video ders havuz mola izle analiz iskelet yavaş çekim bırakış çapa duruş tutuş öğren eğitim pro mete gazoz ısınma klasör', videoanaliz: 'yeni video kayıt kayıtlar analiz stüdyo kare kare yan yana karşılaştır çizim açı derece karne tam analiz form iskelet yapay zeka seri üst üste örnek atış puan çek telefon', atisolcer: 'yeni sensör hareket tutuş nişan süre salınım titreşim saat zamanlama tempo', dersler: 'ders plan kütüphane', okanaliz: 'grup isabet hedef', ritim: 'metronom tempo',
         };
         function kmAracSvg(icon, b) { return '<svg viewBox="0 0 24 24" width="' + b + '" height="' + b + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>'; }
         function kmAracBul(id) { return KM_ARAC_LISTESI.find(function(a){ return a.id === id; }); }
@@ -13379,7 +13383,7 @@
             let aranan = (a.ad + ' ' + durum + ' ' + (KM_ARAC_ANAHTAR[a.id] || '')).toLocaleLowerCase('tr');
             return '<button type="button" class="km-arac" data-ara="' + esc(aranan) + '" onclick="kmAracSec(\'' + a.id + '\')">'
                 + '<span class="km-arac-ikon" style="color:' + renk + '; background:color-mix(in srgb, ' + renk + ' 16%, transparent);">' + kmAracSvg(a.icon, 18) + '</span>'
-                + '<span class="km-arac-yazi"><b>' + esc(a.ad) + (a.id === 'atisolcer' || a.id === 'okhizi' || a.id === 'cokaci' || a.id === 'videoanaliz' || a.id === 'film' || a.id === 'film3d' ? kmYeniRozet() : '') + '</b>' + (durum ? '<small>' + esc(durum) + '</small>' : '') + '</span></button>';
+                + '<span class="km-arac-yazi"><b>' + esc(a.ad) + (a.id === 'atisolcer' || a.id === 'okhizi' || a.id === 'cokaci' || a.id === 'videoanaliz' || a.id === 'videoders' || a.id === 'film' || a.id === 'film3d' ? kmYeniRozet() : '') + '</b>' + (durum ? '<small>' + esc(durum) + '</small>' : '') + '</span></button>';
         }
         // v373 SADE ANA EKRAN: Yarışma (turuncu, "Yeni yarışma" + TV), Oyun (son oyun kaldığı yerden), Form Lab, Skor Gir satırı;
         // altta Yeni sınıf · Yeni sporcu · Diğer araçlar. "Diğer araçlar" eski aramalı gruplu ızgarayı (#km-arac-govde) açar —
@@ -13432,6 +13436,7 @@
                 + '<span class="ks-karo-yazi"><span class="ks-kart-baslik">Form Lab</span><small>' + esc(fl) + '</small></span></button>'
                 + '<button type="button" class="ks-satir" data-ana="skor" onclick="kmAracSec(\'skor\')">' + ikon(IK.hedef, 20) + '<b>Skor Gir' + kmYeniRozet() + '</b><span>' + esc(skorDurum) + ' · serbest atış</span>' + ikon(IK.sag, 16) + '</button>'
                 + '<button type="button" class="ks-satir" data-ana="cokaci" onclick="kmAracSec(\'cokaci\')">' + ikon('<rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="13" width="8" height="6" rx="1"/><rect x="13" y="13" width="8" height="6" rx="1"/>', 20) + '<b>Çok Açılı Kamera' + kmYeniRozet() + '</b><span>4 telefon, 4 açı · ⏺ kaydet · nasıl kurulur?</span>' + ikon(IK.sag, 16) + '</button>'
+                + '<button type="button" class="ks-satir" data-ana="videoders" onclick="kmAracSec(\'videoders\')">' + ikon('<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5l5 2.5-5 2.5z"/><path d="M6 21h12"/><path d="M17 4l2-2M7 4L5 2"/>', 20) + '<b>Video Ders' + kmYeniRozet() + '</b><span>🎓 yavaş çekim · yakın plan · büyük yazılar · havuz</span>' + ikon(IK.sag, 16) + '</button>'
                 + '<button type="button" class="ks-satir" data-ana="videoanaliz" onclick="kmAracSec(\'videoanaliz\')">' + ikon('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5z"/><path d="M3 20h18"/>', 20) + '<b>Video Analiz' + kmYeniRozet() + '</b><span>📱 Çek · 🦴 iskelet · seri üst üste · örnekle kıyas</span>' + ikon(IK.sag, 16) + '</button>'
                 + (kmYeniMi() ? '<button type="button" class="ks-satir ks-yeniler" onclick="ksAc(\'yeniler\')">' + kmYeniRozet() + '<b>' + KM_YENI_SAYI + ' yeni özellik</b><span>Ne işe yarar, nasıl kullanılır?</span>' + ikon(IK.sag, 16) + '</button>' : '')
                 + '<div class="ks-alt-is">'

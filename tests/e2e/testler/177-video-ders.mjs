@@ -1,0 +1,63 @@
+// 🎓 Analizli Video Ders v482 (2026-11-29; kullanıcı: "video havuzu, molalarda veya ders niteliğinde; vücut analizi; yavaş çekim, yakın plan;
+// duruş/tutuş/bırakış büyük yazılarla; anlık çek ve analiz, yükle ya da var olanlardan döndür" → "attığım videoları kes, içinden alalım").
+// A) Karışık Sınıf › Video Ders açılır; boş havuzda yol gösterir. B) 📁 klasör (2 video + havuz.json) içe aktarılır: "izle" videosu büyük
+// başlık ve maddelerle oynar, yavaş çekim tekrarı; havuz IndexedDB'de kalır (kapat/aç). C) 🔁 molada döndür → sıradakine geçer. D) 🗑 sil.
+// E) Yarışma mola penceresinde "🎓 Molada video ders aç". (Gerçek iskelet analizi E2E_POZ=1 ile; varsayılan testte model indirilmez.)
+import { chromium } from 'playwright';
+import fs from 'fs';
+import { execFileSync } from 'child_process';
+import { B, oturumAl, dogrula, esit } from '../yardimci.mjs';
+
+export default async function ({ log }) {
+  const tok = await oturumAl();
+  const K = 'tests/e2e/_cikti/177-havuz';
+  fs.mkdirSync(K, { recursive: true });
+  // küçük deneme videoları (ffmpeg testsrc) + havuz.json
+  for (const [ad, renk] of [['a-durus.mp4', 'testsrc'], ['b-capa.mp4', 'testsrc2']]) {
+    if (!fs.existsSync(K + '/' + ad)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', renk + '=size=320x240:rate=30:duration=3', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', K + '/' + ad]);
+  }
+  fs.writeFileSync(K + '/havuz.json', JSON.stringify({ videolar: [
+    { dosya: 'a-durus.mp4', ad: 'Deneme duruş', tur: 'izle', faz: 'durus', baslik: 'AYAKLAR OMUZ GENİŞLİĞİNDE', maddeler: ['BİR', 'İKİ', 'ÜÇ'], ses: false, yavas: [0.5, 1.5, 0.5] },
+    { dosya: 'b-capa.mp4', ad: 'Deneme çapa', tur: 'izle', faz: 'capa', baslik: 'ÇAPA DENEME', maddeler: ['A', 'B', 'C'], ses: false }
+  ] }));
+  const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  let p = null;
+  try {
+    const cx = await br.newContext({ viewport: { width: 1920, height: 1080 } });
+    await cx.addInitScript((tk) => { localStorage.setItem('dag_oturum', tk); }, tok);
+    p = await cx.newPage(); const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
+    await p.goto(B + '/app.html'); await p.waitForFunction(() => typeof dagskEkYukle === 'function' && typeof videoDersAc === 'function'); await p.waitForTimeout(1200);
+    await p.evaluate(() => new Promise((ok) => { const r = indexedDB.deleteDatabase('dagsk-video-ders'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
+    // A) KM aracı
+    await p.evaluate(() => kmAracSec('videoders'));
+    await p.waitForSelector('#vd-kok .vd-yuk', { timeout: 15000 });
+    dogrula(/Havuz boş/.test(await p.locator('#vd-kok .vd-yuk').textContent()), 'boş havuz yol göstermeli');
+    // B) klasör içe aktar
+    await p.setInputFiles('#vd-klasor', K);
+    await p.waitForFunction(() => /AYAKLAR OMUZ/.test((document.querySelector('#vd-yan .vd-faz') || {}).textContent || ''), null, { timeout: 15000 });
+    const b1 = await p.evaluate(() => ({ mad: document.querySelectorAll('#vd-yan .vd-mad div').length, bas: document.getElementById('vd-baslik').textContent, serit: document.querySelector('.vd-serit.on') && document.querySelector('.vd-serit.on').dataset.f }));
+    esit(b1.mad, 3, 'izle: 3 madde'); esit(b1.bas, 'Deneme duruş', 'başlık havuz.json\'dan'); esit(b1.serit, 'durus', 'evre şeridi');
+    await p.waitForFunction(() => /YAVAŞ ÇEKİM/.test((document.querySelector('#vd-sahne .vd-etiket') || {}).textContent || ''), null, { timeout: 15000 });
+    await p.screenshot({ path: 'tests/e2e/_cikti/177-izle.png' });
+    await p.waitForSelector('#vd-kok .vd-kart', { timeout: 15000 }); // son kartı
+    dogrula(/Sıradaki video/.test(await p.locator('#vd-kok .vd-kart').textContent()), 'son kartında sıradaki düğmesi');
+    // C) molada döndür: sıradakine kendiliğinden geçer
+    await p.click('#vd-dongu-btn'); await p.evaluate(() => vdIc.bastan(0));
+    await p.waitForFunction(() => document.getElementById('vd-baslik').textContent === 'Deneme çapa', null, { timeout: 30000 });
+    // kalıcılık: kapat, aç → havuz IndexedDB'den gelir
+    await p.evaluate(() => vdKapat()); await p.evaluate(() => videoDersAc({}));
+    await p.waitForFunction(() => document.getElementById('vd-baslik') && document.getElementById('vd-baslik').textContent === 'Deneme duruş', null, { timeout: 15000 });
+    await p.click('#vd-havuz-btn'); esit(await p.locator('.vd-havuz [data-i]').count(), 2, 'havuz kalıcı: 2 video');
+    // D) sil
+    p.once('dialog', (d) => d.accept()); await p.locator('.vd-havuz [data-sil="1"]').click(); await p.waitForTimeout(400);
+    esit(await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open('dagsk-video-ders'); r.onsuccess = () => { const q = r.result.transaction('klip').objectStore('klip').count(); q.onsuccess = () => { ok(q.result); r.result.close(); }; }; })), 1, 'silinen IndexedDB\'den gitmeli');
+    await p.evaluate(() => vdKapat());
+    // E) yarışma mola penceresinde düğme
+    await p.evaluate(() => dagskEkYukle('dagsk-km-yarisma-pro.js')); await p.waitForFunction(() => typeof yzMolaMenu === 'function', null, { timeout: 15000 });
+    const mola = await p.evaluate(() => { try { yzMolaMenu(); } catch (e) { return 'hata ' + e.message; } const t = document.getElementById('onay-modal').innerHTML; document.getElementById('onay-modal').style.display = 'none'; return /Molada video ders aç/.test(t); });
+    esit(mola, true, 'mola penceresinde video ders düğmesi');
+    esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
+    await p.evaluate(() => new Promise((ok) => { const r = indexedDB.deleteDatabase('dagsk-video-ders'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
+    log('🎓 Video Ders: KM aracı, 📁 klasör + havuz.json, izle (büyük yazı + yavaş çekim), molada döndür, kalıcı havuz, sil, yarışma mola düğmesi ✓');
+  } finally { await br.close(); }
+}

@@ -613,6 +613,7 @@ function yzMenu() {
         + '<button class="yz-btn" onclick="yzHedeflerAc()">🎯 Kişisel hedef puanları</button>'
         + yzUzatMenuHTML(o)
         + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzSovEkran()">🎤 Yetenek Şovu</button>'
+        + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzVideoDers(false)">🎓 Video Ders · havuz' + yeniRozetGuvenli() + '</button>'
         + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzEk(\'yzSkorKagitlariPdf\')">🖨 Skor kâğıtları</button>'
         + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzCanliIzle()">📹 Canlı izle</button>'
         + '<button class="yz-btn" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzCokAciAc()">🎦 Çok açılı kamera' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</button>'
@@ -916,8 +917,11 @@ function yzMolaMenu() {
     let o = yzOku(), m = yzMolaDurum(o), dk = function (n) { return '<button class="yz-cip" onclick="yzMolaBaslat(' + n + ')">' + n + ' dk</button>'; };
     onayIste('<div style="text-align:left"><b>☕ Mola</b><div class="yz-alt" style="margin:4px 0 10px">' + (m && !m.bitti ? 'Mola sürüyor: <b>' + m.metin + '</b> kaldı. Yeni süre seçersen baştan başlar.' : 'Büyük geri sayım açılır, altında sporcuların hedefleri slayt gibi döner. Seri süresini başlatınca mola biter.') + '</div>'
         + '<div class="yz-cipler">' + YZ_MOLA_DK.map(dk).join('') + '</div>'
+        + '<div class="yz-cipler" style="margin-top:10px"><button class="yz-cip" onclick="yzMolaKapatModal(); yzVideoDers(true)" title="Havuzdaki videolar sırayla döner: analizli dersler, yavaş çekimler, ısınma, şampiyon anları">🎓 Molada video ders aç' + yeniRozetGuvenli() + '</button></div>'
         + (m && !m.bitti ? '<div class="yz-cipler" style="margin-top:10px"><button class="yz-cip" onclick="yzMolaUzat(60)">+1 dk</button><button class="yz-cip" onclick="yzMolaGoster()">⛶ Büyük göster</button><button class="yz-cip" onclick="yzMolaBitir()">⏹ Molayı bitir</button></div>' : '') + '</div>', null, null, 'Kapat');
 }
+// 🎓 v482 Analizli Video Ders (dagsk-video-ders.js): yarışma molasında havuz kendiliğinden döner (molaDongu)
+function yzVideoDers(mola) { if (typeof videoDersAc === 'function') videoDersAc({ ust: 'DAĞ S.K. · ' + (mola ? 'MOLA · VİDEO DERS' : 'OKÇULUK DERSİ'), molaDongu: !!mola }); }
 function yzMolaKapatModal() { let m = document.getElementById('onay-modal'); if (m) m.style.display = 'none'; }
 function yzMolaYenile() { _yz.devGizle = null; yzCiz(); if (_yz.tv) yzTvCiz(); yzTimerBaslat(); yzDevSayacGuncelle(yzOku()); }
 function yzMolaBaslat(dk) { yzSesHazirla(); yzGuncelle(function (o) { o.mola = { basla: Date.now(), sure: Math.round(dk * 60) }; }); yzMolaKapatModal(); yzMolaYenile(); showToast('☕ ' + dk + ' dk mola başladı', 'success'); }
