@@ -22,3 +22,9 @@ mobil/android/.gradle/
 public/videolar-prof/
 # Video Ders havuzu videoları: telifli kesitler + çocuk görüntüleri, git'e girmez; deploy bu bilgisayardan yükler (havuz.json git'te) (2026-11-29)
 public/ders-havuzu/*.mp4
+
+# 📋 Yarışma Programı hazır listesi: çocukların adı + doğum yılı (yalnız oturumla /ders-havuzu/ üzerinden verilir, git'e girmez)
+public/ders-havuzu/yarisma-program-tohum.json
+# Koçun bıraktığı ham sporcu videoları (2026-12-01) — çocuk görüntüsü, siteye ve git'e girmez
+public/01.12.2026/
+public/ozel-ders-pt/
