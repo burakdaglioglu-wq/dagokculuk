@@ -121,10 +121,10 @@
     // 🔄 Arka plan (v489): oynayan izle videosunun ve sıradaki videonun iskeleti video oynarken çıkarılır → kesintisiz oynatmada bekleme olmaz.
     // Tek tek sırayla; öndeki video analiz isterse arka plan işi yarıda bırakır (sonra yeniden kuyruğa girer).
     let _onPlan = 0, _arkaZincir = Promise.resolve();
-    const _arkaBekleyen = new Set(), _izleKar = new Map();
+    const _arkaBekleyen = new Set(), _izleKar = new Map(), _arkaIptal = new Set();
     function arkaPlan(k) {
         if (!k || !k.url || window.VD_ARKA === false) return; const izle = k.meta && k.meta.tur === 'izle';
-        if ((izle ? _izleKar.has(k.url) : _onbellek.has(k.url)) || _arkaBekleyen.has(k.url)) return;
+        if ((izle ? _izleKar.has(k.url) : _onbellek.has(k.url)) || _arkaBekleyen.has(k.url) || _arkaIptal.has(k.url)) return;
         _arkaBekleyen.add(k.url);
         _arkaZincir = _arkaZincir.then(async () => {
             try {
@@ -134,7 +134,7 @@
                 const ilerle = (o) => arkaRozet(k, o);
                 const gerekli = () => S && (S.havuz[S.i] === k || S.havuz[(S.i + 1) % S.havuz.length] === k); // video değişti → bu iş bırakılır, yenisi öne geçer
                 if (!gerekli()) return;
-                const r = await iskeletGetir(k, { iptal: () => !gerekli() || _onPlan > 0, dur: () => !!(S && S.video && !S.video.paused), aralik, ses: !izle, ilerle });
+                const r = await iskeletGetir(k, { iptal: () => !gerekli() || _onPlan > 0 || _arkaIptal.has(k.url), dur: () => !!(S && S.video && !S.video.paused), aralik, ses: !izle, ilerle });
                 if (izle) { _izleKar.set(k.url, r.ky); if (S && S.havuz[S.i] === k && S.A && S.A.izle) S.A.kar = r.ky; }
                 else _onbellek.set(k.url, analiz(r.ky, r.ses, k.birakis));
             } catch (e) { } finally { _arkaBekleyen.delete(k.url); arkaRozet(k, null); }
@@ -148,8 +148,8 @@
     function arkaRozet(k, o) {
         if (!S) return; const s = S.kok.querySelector('#vd-sahne'); let e = s.querySelector('.vd-arka');
         if (o == null || S.havuz[S.i] !== k || !(k.meta && k.meta.tur === 'izle')) { if (e && (o == null || S.havuz[S.i] !== k)) e.remove(); return; }
-        if (!e) { e = document.createElement('div'); e.className = 'vd-arka'; s.appendChild(e); }
-        e.textContent = '🦴 Vücut analizi hazırlanıyor · %' + Math.round(o * 100);
+        if (!e) { e = document.createElement('button'); e.type = 'button'; e.className = 'vd-arka'; e.title = 'Dokun: bu videonun vücut analizini iptal et'; e.onclick = (ev) => { ev.stopPropagation(); _arkaIptal.add(k.url); e.remove(); }; s.appendChild(e); }
+        e.innerHTML = '🦴 Vücut analizi hazırlanıyor · %' + Math.round(o * 100) + ' <b>✕ İptal</b>';
     }
     // 3 karelik yumuşatma (titreme azalır)
     function yumusat(kar) {
@@ -338,7 +338,7 @@
             '#vd-kok.vd-fs .vd-etiket{top:auto;bottom:24vh}#vd-kok.vd-fs .vd-zoom{top:auto;bottom:24vh}#vd-kok.vd-fs .vd-ipucu{display:none}',
             '#vd-kok.vd-fs .vd-sahne .vd-kart{z-index:4}#vd-kok.vd-fs .vd-sahne .vd-kart>div{max-height:70vh;margin-top:12vh}#vd-kok.vd-fs .vd-sahne .vd-havuz{top:auto;bottom:3vh;max-height:60vh;z-index:6}',
             '#vd-kok.vd-fs.fs-gizli .vd-sahne canvas{cursor:none}',
-            '.vd-arka{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;background:#0f172ad9;color:#bae6fd;font:700 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px}#vd-kok.vd-fs .vd-arka{left:auto;right:2vw;bottom:2vh;z-index:6}',
+            '.vd-arka{position:absolute;left:14px;bottom:14px;z-index:4;border:1px solid #ffffff26;cursor:pointer;background:#0f172ae6;color:#bae6fd;font:700 13px system-ui,sans-serif;padding:8px 14px;border-radius:999px;min-height:36px}.vd-arka b{margin-left:8px;color:#fca5a5}.vd-arka:hover{background:#1e293b}#vd-kok.vd-fs .vd-arka{left:auto;right:2vw;bottom:2vh;z-index:6}',
             '@media (max-width:900px){.vd-fsbar{gap:6px;padding:8px 10px 18px}.vd-fs-sat{gap:6px}.vd-fs-sat b{max-width:100%;flex-basis:100%;font-size:17px}.vd-fs-sat b small{font-size:10px}.vd-fsbar .yz{display:none}.vd-fsbar .vd-btn{min-height:40px;padding:4px 11px;font-size:17px;border-radius:10px}.vd-fsbar .vd-btn.buyuk{min-width:56px;font-size:20px}.vd-fsbar .vd-yeni{display:none}.vd-fs-serit{flex-wrap:nowrap;overflow-x:auto}.vd-fs-serit .vd-serit{min-width:0;flex:0 0 auto;font-size:11px;padding:6px 8px}.vd-fs-yazi b{font-size:4.2vh}.vd-fs-yazi span{font-size:2.4vh}}',
             '@media (prefers-reduced-motion:reduce){#vd-kok *{animation:none!important}}'
         ].join('\n');
@@ -378,7 +378,7 @@
         $('vd-ileri').onclick = () => adimaGit(S.adim + 1);
         $('vd-bastan').onclick = () => adimaGit(0);
         $('vd-elle').onclick = () => { if (!S.A || !S.A.kar) return; const t = video.currentTime, k = S.havuz[S.i]; k.birakis = t; const A2 = analiz(S.A.kar, S.A.sesler, t); _onbellek.set(k.url, A2); S.A = A2; S.sen = senaryo(A2); if (k.id) dbGetir(k.id).then((r) => { if (r) { r.birakis = t; return dbKaydet(r); } }).catch(() => { }); adimaGit(1); };
-        $('vd-iskelet').onclick = () => { S.iskelet = !S.iskelet; iskeletBtn(); if (S.iskelet) arkaHazirla(); };
+        $('vd-iskelet').onclick = () => { S.iskelet = !S.iskelet; iskeletBtn(); if (S.iskelet) { const k = S.havuz[S.i]; if (k) _arkaIptal.delete(k.url); arkaHazirla(); } };
         S.tusF = (e) => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'f' || e.key === 'F') { tamEkran(); return; } if (e.key === 'Escape') { if (S.kok.classList.contains('vd-fs')) tamEkran(false); else if (S.uz.z > 1) { S.uz = { z: 1, ox: 0, oy: 0 }; uzRozet(); } else vdKapat(); } else if (e.key === ' ') { e.preventDefault(); $('vd-dur').click(); } else if (e.key === 'ArrowRight') $('vd-ileri').click(); else if (e.key === 'ArrowLeft') $('vd-geri').click(); };
         document.addEventListener('keydown', S.tusF);
         donguBtn();
@@ -436,11 +436,17 @@
         if (S.akis) S.akis.getTracks().forEach((t) => t.stop());
         S.kok.remove(); S = null;
     }
-    function yukleniyor(baslik, alt, oran) {
+    // iptal: verilirse altta "✕ İptal" düğmesi (v491, kullanıcı: "vücut analizi hazırlanıyorda iptal edebilme şansım da olsun")
+    function yukleniyor(baslik, alt, oran, iptal) {
         let y = S.kok.querySelector('.vd-yuk');
         if (baslik == null) { if (y) y.remove(); return; }
         if (!y) { y = document.createElement('div'); y.className = 'vd-yuk'; katman().appendChild(y); }
-        y.innerHTML = '<div><b>' + esc(baslik) + '</b>' + (oran != null ? '<div class="vd-cubuk"><i style="width:' + Math.round(oran * 100) + '%"></i></div>' : '') + '<small>' + esc(alt || '') + '</small></div>';
+        const cub = y.querySelector('.vd-cubuk i');
+        if (cub && oran != null && y.getAttribute('data-b') === baslik && !!iptal === y.hasAttribute('data-iptal')) { cub.style.width = Math.round(oran * 100) + '%'; y.querySelector('small').textContent = alt || ''; return; } // ilerlemede düğme yeniden çizilmesin (dokunuş kaçmasın)
+        y.setAttribute('data-b', baslik); if (iptal) y.setAttribute('data-iptal', '1'); else y.removeAttribute('data-iptal');
+        y.innerHTML = '<div><b>' + esc(baslik) + '</b>' + (oran != null ? '<div class="vd-cubuk"><i style="width:' + Math.round(oran * 100) + '%"></i></div>' : '') + '<small>' + esc(alt || '') + '</small>'
+            + (iptal ? '<div style="margin-top:22px"><button type="button" class="vd-btn" id="vd-yuk-iptal">✕ İptal · analizsiz oynat</button></div>' : '') + '</div>';
+        if (iptal) y.querySelector('#vd-yuk-iptal').onclick = (e) => { e.stopPropagation(); iptal(); };
     }
     function havuzAcKapa() {
         let h = S.kok.querySelector('.vd-havuz'); if (h) { h.remove(); return; }
@@ -495,12 +501,14 @@
         }
         let A = _onbellek.get(k.url);
         if (!A) {
-            yukleniyor('🦴 Vücut analizi yapılıyor', 'İskelet her karede çıkarılıyor…', 0); _onPlan++;
+            const is = { iptal: false }, ipt = () => { is.iptal = true; yukleniyor('▶', 'Analiz iptal edildi — video analizsiz oynuyor', null); };
+            yukleniyor('🦴 Vücut analizi yapılıyor', 'İskelet her karede çıkarılıyor…', 0, ipt); _onPlan++;
             try {
-                const r = await iskeletGetir(k, { ses: true, ilerle: (o) => { if (S && S.havuz[S.i] === k) yukleniyor('🦴 Vücut analizi yapılıyor', Math.round(o * 100) + '% · ' + AN_FPS + ' kare/sn', o); } });
+                const r = await iskeletGetir(k, { ses: true, iptal: () => is.iptal || !S || S.havuz[S.i] !== k, ilerle: (o) => { if (S && S.havuz[S.i] === k && !is.iptal) yukleniyor('🦴 Vücut analizi yapılıyor', Math.round(o * 100) + '% · ' + AN_FPS + ' kare/sn', o, ipt); } });
                 A = analiz(r.ky, r.ses, k.birakis);
             } catch (e) {
-                A = { tamam: false, hata: true, sure: 0, fazlar: [], olcum: [], neden: 'İskelet modeli yüklenemedi (internet?): ' + (e.message || e) };
+                A = is.iptal ? { tamam: false, hata: true, sure: 0, fazlar: [], olcum: [], neden: 'Vücut analizi iptal edildi — sonra yeniden açınca yapılır' }
+                    : { tamam: false, hata: true, sure: 0, fazlar: [], olcum: [], neden: 'İskelet modeli yüklenemedi (internet?): ' + (e.message || e) };
             } finally { _onPlan--; }
             if (!A.hata) _onbellek.set(k.url, A);
         }
