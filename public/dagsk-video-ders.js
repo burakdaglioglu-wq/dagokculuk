@@ -86,7 +86,7 @@
         return en;
     }
     // iptal(): true dönerse yarıda bırakır (arka plan işi, öndeki video beklemesin) · aralik [t0,t1]: dışındaki kareler boş geçer (uzun izle videoları)
-    async function iskeletCikar(url, ilerle, iptal, aralik) {
+    async function iskeletCikar(url, ilerle, iptal, aralik, dur) {
         const P = await pozHazir();
         const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
         v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
@@ -96,6 +96,7 @@
         try {
             for (let i = 0; i <= n; i++) {
                 const t = Math.min(sure - 0.01, i / AN_FPS);
+                while (dur && dur() && !(iptal && iptal())) await bekle(250); // v490: oynayan video takılmasın — arka plan işi video dururken çalışır
                 if (iptal && iptal()) throw new Error('iptal');
                 if (aralik && (t < aralik[0] || t > aralik[1])) { kar.push({ t, p: null }); continue; }
                 const b = bir(v, ['seeked'], 3000); v.currentTime = t; await b;
@@ -112,7 +113,7 @@
     async function iskeletGetir(k, o) {
         o = o || {};
         if (k.id) { try { const r = await dbGetir(k.id); if (r && r.iskelet) { const ky = r.iskelet.k; ky.W = r.iskelet.W; ky.H = r.iskelet.H; ky.sure = r.iskelet.sure; return { ky, ses: r.iskelet.ses || [] }; } } catch (e) { } }
-        const kar = await iskeletCikar(k.url, o.ilerle, o.iptal, o.aralik);
+        const kar = await iskeletCikar(k.url, o.ilerle, o.iptal, o.aralik, o.dur);
         const ky = yumusat(kar); ky.W = kar.W; ky.H = kar.H; ky.sure = kar.sure; const ses = o.ses ? await sesAdaylari(k.url) : [];
         if (k.id) dbGetir(k.id).then((r) => { if (r) { r.iskelet = { k: ky.slice(), W: ky.W, H: ky.H, sure: ky.sure, ses }; return dbKaydet(r); } }).catch(() => { });
         return { ky, ses };
@@ -133,7 +134,7 @@
                 const ilerle = (o) => arkaRozet(k, o);
                 const gerekli = () => S && (S.havuz[S.i] === k || S.havuz[(S.i + 1) % S.havuz.length] === k); // video değişti → bu iş bırakılır, yenisi öne geçer
                 if (!gerekli()) return;
-                const r = await iskeletGetir(k, { iptal: () => !gerekli() || _onPlan > 0, aralik, ses: !izle, ilerle });
+                const r = await iskeletGetir(k, { iptal: () => !gerekli() || _onPlan > 0, dur: () => !!(S && S.video && !S.video.paused), aralik, ses: !izle, ilerle });
                 if (izle) { _izleKar.set(k.url, r.ky); if (S && S.havuz[S.i] === k && S.A && S.A.izle) S.A.kar = r.ky; }
                 else _onbellek.set(k.url, analiz(r.ky, r.ses, k.birakis));
             } catch (e) { } finally { _arkaBekleyen.delete(k.url); arkaRozet(k, null); }
@@ -337,7 +338,7 @@
             '#vd-kok.vd-fs .vd-etiket{top:auto;bottom:24vh}#vd-kok.vd-fs .vd-zoom{top:auto;bottom:24vh}#vd-kok.vd-fs .vd-ipucu{display:none}',
             '#vd-kok.vd-fs .vd-sahne .vd-kart{z-index:4}#vd-kok.vd-fs .vd-sahne .vd-kart>div{max-height:70vh;margin-top:12vh}#vd-kok.vd-fs .vd-sahne .vd-havuz{top:auto;bottom:3vh;max-height:60vh;z-index:6}',
             '#vd-kok.vd-fs.fs-gizli .vd-sahne canvas{cursor:none}',
-            '.vd-arka{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;background:#0f172ad9;color:#bae6fd;font:700 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px}#vd-kok.vd-fs .vd-arka{bottom:auto;top:2vh;left:auto;right:2vw;z-index:6}',
+            '.vd-arka{position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;background:#0f172ad9;color:#bae6fd;font:700 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px}#vd-kok.vd-fs .vd-arka{left:auto;right:2vw;bottom:2vh;z-index:6}',
             '@media (max-width:900px){.vd-fsbar{gap:6px;padding:8px 10px 18px}.vd-fs-sat{gap:6px}.vd-fs-sat b{max-width:100%;flex-basis:100%;font-size:17px}.vd-fs-sat b small{font-size:10px}.vd-fsbar .yz{display:none}.vd-fsbar .vd-btn{min-height:40px;padding:4px 11px;font-size:17px;border-radius:10px}.vd-fsbar .vd-btn.buyuk{min-width:56px;font-size:20px}.vd-fsbar .vd-yeni{display:none}.vd-fs-serit{flex-wrap:nowrap;overflow-x:auto}.vd-fs-serit .vd-serit{min-width:0;flex:0 0 auto;font-size:11px;padding:6px 8px}.vd-fs-yazi b{font-size:4.2vh}.vd-fs-yazi span{font-size:2.4vh}}',
             '@media (prefers-reduced-motion:reduce){#vd-kok *{animation:none!important}}'
         ].join('\n');

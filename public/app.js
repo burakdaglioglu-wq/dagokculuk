@@ -13133,7 +13133,7 @@
         function okHiziAcYukle(ops) { dagskEkYukle('dagsk-ok-hizi.js?v=1').then(function() { window.okHiziAc(ops); }).catch(function() { showToast('Ok Hızı Ölçer yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hareketAc(ops) { dagskEkYukle('dagsk-hareket.js').then(function() { window.hkAc(ops); }).catch(function() { showToast('Atış Ölçer yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🎓 Analizli Video Ders (v482, dagsk-video-ders.js): havuz bu cihazda (IndexedDB) — siteye video yüklenmez
-        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=7').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=8').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }
         function kmEkCalistir(dosya, fnAd) {
@@ -35332,6 +35332,18 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             sporcuDetayGoster(ad); siralamaListesiDoldur();
         }
 
+        // 📷 v490 (kullanıcı: "eğitmenlere de normal yönetimden fotoğraf yüklemeyi sağla"): eğitmen karnesinde yöneticideki gibi fotoğraf yükle/değiştir + veli izni
+        function karneFotoSatirHTML(g, ad) {
+            if(typeof fotoYukleAc !== 'function' || typeof fotoAnahtar !== 'function') return '';
+            let k = fotoAnahtar(g, ad), f = (typeof fotoBilgi === 'function' ? fotoBilgi(k) : null) || {}, aJ = escQ(g), bJ = escQ(ad);
+            let izin = f.izin === 1 ? '<span style="color:var(--neon-green)">✓ veli izni var</span>' : f.izin === 0 ? '<span style="color:var(--neon-red)">veli izni yok</span>' : '<span style="color:var(--text-muted)">veli izni bilinmiyor</span>';
+            return `<div class="karne-foto" style="display:flex; align-items:center; gap:12px; background:rgba(0,0,0,0.15); border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+                ${typeof fotoAvatarHTML === 'function' ? fotoAvatarHTML(k, ad, 'karne-foto-av', true, ';width:56px;height:56px;flex:none;border-radius:50%;display:inline-grid;place-items:center;background-color:rgba(255,255,255,0.08);background-size:cover;background-position:center;font-weight:800;font-size:18px;') : ''}
+                <div style="flex:1; min-width:0;"><b style="font-size:13px;">${f.var ? 'Fotoğraf var' : 'Fotoğraf yok'}</b><div style="font-size:12px; margin-top:2px;">${izin}</div></div>
+                <button type="button" onclick="karneFotoSec(${aJ},${bJ})" style="background:rgba(255,98,0,0.15); border:1px solid var(--accent-orange); color:var(--text-main); border-radius:8px; padding:9px 14px; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;">📷 ${f.var ? 'Değiştir' : 'Yükle'} ${yeniRozet()}</button>
+            </div>`;
+        }
+        function karneFotoSec(g, ad) { fotoYukleAc(fotoAnahtar(g, ad), ad, () => { try { if(detayKarneSporcu === ad) sporcuDetayGoster(ad); } catch(e) {} try { sporcuListesiniYenile(); } catch(e) {} }); }
         function sporcuDetayGoster(ad) {
             if(loggedInSporcu && ad !== loggedInSporcu) { showToast('Sadece kendi karneni görebilirsin.', 'warning'); return; }
             try {
@@ -35366,6 +35378,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     ustBilgi += `<div style="background:rgba(59,130,246,0.1); border:1px solid var(--neon-blue); border-radius:8px; padding:10px; margin-bottom:10px;"><div style="font-size:12px; font-weight:bold; color:var(--neon-blue); margin-bottom:4px;">🎓 Eğitmen Notu${ep}</div><div style="font-size:13px; color:var(--text-main); white-space:pre-wrap;">${(sp.egitmenNotu||'-')}</div></div>`;
                 }
                 try { ustBilgi = milyonOkKartHTML(sp, aktifGrup, ad) + (typeof teknikOdakKarneHTML === 'function' ? teknikOdakKarneHTML(aktifGrup, ad) : '') + formLabKarneHTML(aktifGrup, ad) + kocNotuKarneHTML(aktifGrup, ad) + ustBilgi; } catch(e) {}
+                try { let fa = document.getElementById('karne-foto-alani'); if(fa) fa.innerHTML = loggedInSporcu ? '' : karneFotoSatirHTML(aktifGrup, ad); } catch(e) {} // 📷 adın hemen altında
                 gsAlani.innerHTML = ustBilgi;
                 try { ekipmanKiyaslaGuncelle(); } catch(e) {}
                 if(seriler.length > 0) {
