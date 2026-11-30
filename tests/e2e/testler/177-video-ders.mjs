@@ -24,7 +24,7 @@ export default async function ({ log }) {
   let p = null;
   try {
     const cx = await br.newContext({ viewport: { width: 1920, height: 1080 } });
-    await cx.addInitScript((tk) => { localStorage.setItem('dag_oturum', tk); }, tok);
+    await cx.addInitScript((tk) => { localStorage.setItem('dag_oturum', tk); window.VD_ARKA = false; }, tok);
     p = await cx.newPage(); const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
     await p.goto(B + '/app.html'); await p.waitForFunction(() => typeof dagskEkYukle === 'function' && typeof videoDersAc === 'function'); await p.waitForTimeout(1200);
     await p.evaluate(() => new Promise((ok) => { const r = indexedDB.deleteDatabase('dagsk-video-ders'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
@@ -34,8 +34,8 @@ export default async function ({ log }) {
     await p.evaluate(() => kmAracSec('videoders'));
     await p.waitForFunction(() => (document.getElementById('vd-baslik') || {}).textContent === 'DAĞ Sporcuları · Oku yaya takma', null, { timeout: 60000 });
     await p.waitForFunction(() => document.querySelectorAll('#vd-kok .vd-yuk').length === 0, null, { timeout: 60000 });
-    let hz = null; for (let d = 0; d < 120; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 23) break; await p.waitForTimeout(500); }
-    dogrula(hz.n >= 23 && hz.sil === 0, 'hazır havuz 23 video (13 DAĞ + 10 pro), silinemez: ' + JSON.stringify(hz));
+    let hz = null; for (let d = 0; d < 120; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 47) break; await p.waitForTimeout(500); }
+    dogrula(hz.n >= 47 && hz.sil === 0, 'hazır havuz 47 video (21 DAĞ + 26 pro), silinemez: ' + JSON.stringify(hz));
     // v485 dokunma: tek tık durdur/devam, çift tık tam ekran, tekerlek yakınlaştır + sıfırla
     await p.evaluate(() => vdIc.bastan(0)); await p.waitForTimeout(800); // havuz inerken ilk klip bitmiş olabilir (son kartı tuvali örter)
     const tr = await p.locator('#vd-tuval').boundingBox(), mx = tr.x + tr.width / 2, my = tr.y + tr.height / 2;
@@ -46,7 +46,22 @@ export default async function ({ log }) {
     await p.mouse.dblclick(mx, my); await p.waitForTimeout(700);
     dogrula(await p.evaluate(() => !!document.fullscreenElement || document.getElementById('vd-kok').classList.contains('vd-fs')), 'çift tık tam ekran');
     dogrula(await p.evaluate(() => !document.getElementById('vd-sahne').classList.contains('durdu')), 'çift tık durdurmamalı');
-    await p.evaluate(() => { if (document.fullscreenElement) return document.exitFullscreen(); document.getElementById('vd-kok').classList.remove('vd-fs'); }); await p.waitForTimeout(500);
+    // v489 tam ekran: anında, içeride kontrol şeridi; sonraki video, kesintisiz, küçült (tarayıcı tam ekranı bırakılmaz → beklemesiz)
+    const fs1 = await p.evaluate(() => { const b = document.querySelector('#vd-kok .vd-fsbar'); return { gor: getComputedStyle(b).display, sahne: getComputedStyle(document.getElementById('vd-sahne')).position, cip: document.querySelectorAll('#vd-fs-seritler .vd-serit').length }; });
+    dogrula(fs1.gor === 'flex' && fs1.sahne === 'fixed' && fs1.cip >= 1, 'tam ekranda kontrol şeridi: ' + JSON.stringify(fs1));
+    const bas0 = await p.evaluate(() => document.getElementById('vd-baslik').textContent);
+    await p.evaluate(() => document.querySelector('[data-fs="sonv"]').click());
+    await p.waitForFunction((b) => document.getElementById('vd-baslik').textContent !== b && /2 \/ /.test(document.getElementById('vd-fs-baslik').textContent), bas0, { timeout: 15000 });
+    dogrula(await p.evaluate(() => document.getElementById('vd-kok').classList.contains('vd-fs')), 'sonraki videoda tam ekran kalmalı');
+    await p.evaluate(() => document.querySelector('[data-fs="kes"]').click());
+    dogrula(await p.evaluate(() => /AÇIK/.test(document.getElementById('vd-kes-btn').textContent) && localStorage.getItem('dag_vd_kesintisiz') === '1'), 'kesintisiz açık + hatırlanır');
+    await p.evaluate(() => vdIc.sonraki()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('[data-fs="kes"]').click());
+    await p.evaluate(() => document.querySelector('[data-fs="cik"]').click());
+    dogrula(await p.evaluate(() => !document.getElementById('vd-kok').classList.contains('vd-fs') && document.getElementById('vd-fs-btn').textContent.includes('Tam ekran')), 'küçült anında');
+    await p.keyboard.press('f'); dogrula(await p.evaluate(() => document.getElementById('vd-kok').classList.contains('vd-fs')), 'F tuşu tam ekran');
+    await p.keyboard.press('f');
+    await p.evaluate(() => { if (document.fullscreenElement) document.exitFullscreen(); document.getElementById('vd-kok').classList.remove('vd-fs'); }); await p.waitForTimeout(500);
     await p.evaluate(() => vdIc.bastan(0)); await p.waitForTimeout(800);
     const tr2 = await p.locator('#vd-tuval').boundingBox(); await p.mouse.move(tr2.x + tr2.width / 2, tr2.y + tr2.height / 2); await p.mouse.wheel(0, -500); await p.waitForTimeout(300);
     dogrula(/×/.test(await p.locator('#vd-sahne .vd-zoom').textContent()), 'tekerlek yakınlaştırmalı');
@@ -59,7 +74,7 @@ export default async function ({ log }) {
     // B) klasör içe aktar
     await p.setInputFiles('#vd-klasor', K);
     await p.waitForFunction(() => /AYAKLAR OMUZ/.test((document.querySelector('#vd-yan .vd-faz') || {}).textContent || ''), null, { timeout: 15000 });
-    const b1 = await p.evaluate(() => ({ mad: document.querySelectorAll('#vd-yan .vd-mad div').length, bas: document.getElementById('vd-baslik').textContent, serit: document.querySelector('.vd-serit.on') && document.querySelector('.vd-serit.on').dataset.f }));
+    const b1 = await p.evaluate(() => ({ mad: document.querySelectorAll('#vd-yan .vd-mad div').length, bas: document.getElementById('vd-baslik').textContent, serit: document.querySelector('#vd-seritler .vd-serit.on') && document.querySelector('#vd-seritler .vd-serit.on').dataset.f }));
     esit(b1.mad, 3, 'izle: 3 madde'); esit(b1.bas, 'Deneme duruş', 'başlık havuz.json\'dan'); esit(b1.serit, 'durus', 'evre şeridi');
     await p.waitForFunction(() => /YAVAŞ ÇEKİM/.test((document.querySelector('#vd-sahne .vd-etiket') || {}).textContent || ''), null, { timeout: 15000 });
     await p.screenshot({ path: 'tests/e2e/_cikti/177-izle.png' });
@@ -67,6 +82,8 @@ export default async function ({ log }) {
     dogrula(/Sıradaki video/.test(await p.locator('#vd-kok .vd-kart').textContent()), 'son kartında sıradaki düğmesi');
     // C) molada döndür: sıradakine kendiliğinden geçer
     await p.click('#vd-dongu-btn'); await p.evaluate(() => vdIc.bastan(0));
+    // (kesintisiz kapalı olmalı — üstte açıp kapattık)
+    esit(await p.evaluate(() => localStorage.getItem('dag_vd_kesintisiz')), '0', 'kesintisiz kapatıldı');
     await p.waitForFunction(() => document.getElementById('vd-baslik').textContent === 'Deneme çapa', null, { timeout: 30000 });
     // kalıcılık: kapat, aç → havuz IndexedDB'den gelir
     await p.evaluate(() => vdKapat()); await p.evaluate(() => videoDersAc({ sunucuHavuz: false }));
