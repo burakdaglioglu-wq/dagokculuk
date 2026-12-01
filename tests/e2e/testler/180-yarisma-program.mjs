@@ -43,6 +43,15 @@ export default async function ({ log }) {
     let sv = null; for (let d = 0; d < 20; d++) { await p.waitForTimeout(500); const r = await api('/api/meta/yarisma_programlari'); try { sv = JSON.parse(r.d.value || '{}').yp_2026_12_hafta_sonu; } catch (e) { } if (sv && sv.gruplar.length === ilk.grup + 1) break; }
     dogrula(sv && sv.gruplar.length === ilk.grup + 1 && sv.gruplar[0].mesafe === '15m', 'sunucuda güncel program: ' + (sv && sv.gruplar.length));
     esit((await api('/api/meta/yarisma_programlari', {}, true)).s, 401, 'oturumsuz okunamamalı');
+    // 🖨 v493 PDF: yarışma listesi (doğuma göre, ders günü/saati) + kişi skor kartları iner
+    for (const fn of ['ypPdfListe', 'ypPdfKart']) {
+      await p.evaluate(() => ypPdfMenu(null));
+      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.evaluate((f) => window[f](), fn)]);
+      dogrula(/\.pdf$/.test(dl.suggestedFilename()), fn + ' PDF inmeli: ' + dl.suggestedFilename());
+    }
+    // ☀️ tema değişir, hatırlanır
+    await p.evaluate(() => ypTema()); dogrula(await p.evaluate(() => document.getElementById('yp-kok').classList.contains('acik') && localStorage.getItem('dag_yp_tema') === 'acik'), 'açık tema');
+    await p.evaluate(() => ypTema());
     // ▶ grubu Yarışma kurulumuna aktar
     // (yerel veride başka testten yarım kalmış tur varsa program "önce bitir" der — burada temizlenir)
     await p.evaluate(() => { if (yzOku().durum) yzYeniTur(); });
