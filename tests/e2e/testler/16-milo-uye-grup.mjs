@@ -65,7 +65,7 @@ export default async function ({ log }) {
         dogrula(yeniAd.includes('İ'), 'Türkçe büyük harf (i→İ) beklenirdi');
         const u = await p.evaluate((a) => miloUyeler.find((x) => x.ad === a), yeniAd);
         esit(u.acilKisi, 'Zeynep (anne)', 'veli adı');
-        dogrula(await p.locator('.muf-veli', { hasText: 'Zeynep (anne)' }).count(), 'listede veli adı parantezde görünmüyor');
+        dogrula(await p.locator('.mul-ad-kap small', { hasText: 'Zeynep (anne)' }).count(), 'listede veli adı görünmüyor'); // v499: veli adın altında
         // ders kaydı yeni isme taşındı mı
         const slot = (await miloApi('/antrenman-programi')).d.slots.find((s) => s.id === slotId);
         dogrula(slot.katilimcilar.some((k) => k.ad === yeniAd), 'isim değişince ders kaydı taşınmadı');
