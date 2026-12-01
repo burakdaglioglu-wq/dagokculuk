@@ -28,3 +28,6 @@ public/ders-havuzu/yarisma-program-tohum.json
 # Koçun bıraktığı ham sporcu videoları (2026-12-01) — çocuk görüntüsü, siteye ve git'e girmez
 public/01.12.2026/
 public/ozel-ders-pt/
+
+# Bitmiş videolar, video havuzu (kullanıcının tek yerden yönettiği klasör; büyük dosyalar, repoya girmez)
+_videolar/
