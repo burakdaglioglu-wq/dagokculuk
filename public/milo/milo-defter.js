@@ -137,7 +137,8 @@ function mdHakHTML(u, o) {
 }
 // Programda bu öğrencinin dersi olan günler (takvimde halka) — slot.gunler: 0=Pazar … 6=Cumartesi
 function mdDersGunleri(u) {
-    let g = {}; MD.slotlar.forEach(function (s) { if ((s.katilimcilar || []).some(function (k) { return k.grup === u.grup && k.ad === u.ad; })) (s.gunler && s.gunler.length ? s.gunler : [s.gun]).forEach(function (x) { g[+x] = (g[+x] || []).concat([s.baslangicSaat || '']); }); });
+    // v500: kayıt tarihleriyle — g[haftaGünü] = [{ saat, bas, bit }] ; takvimde o gün o derste mi: mdDersVar(dg, iso)
+    let g = {}; MD.slotlar.forEach(function (s) { (s.katilimciTum || s.katilimcilar || []).filter(function (k) { return k.grup === u.grup && k.ad === u.ad; }).forEach(function (k) { (s.gunler && s.gunler.length ? s.gunler : [s.gun]).forEach(function (x) { g[+x] = (g[+x] || []).concat([{ saat: s.baslangicSaat || '', bas: k.bas || null, bit: k.bit || null }]); }); }); });
     return g;
 }
 
@@ -190,7 +191,9 @@ function mdListeHTML() {
         + '<input class="md-ara" placeholder="🔍 Öğrenci ara…" value="' + miloEsc(MD.ara) + '" oninput="MD.ara=this.value; mdListeYenile()">'
         + '<div class="md-satirlar" id="md-satirlar">' + mdSatirlarHTML(l) + '</div></div>';
 }
-function mdSatirlarHTML(l) { return l.map(function (u) { let k = mdKey(u); return '<button class="md-sat' + (MD.secili === k ? ' secili' : '') + '" data-k="' + miloEsc(k) + '" onclick="mdSec(\'' + mdEnc(k) + '\')"><b>' + miloEsc(u.ad) + '</b><small>' + miloEsc(u.grup) + '</small><span class="md-sat-alt">' + mdSatirAlt(u) + '</span></button>'; }).join('') || '<div class="md-bos">Öğrenci yok.</div>'; }
+// v500: üye kaydındaki grup ile girdiği dersin adı farklıysa dersi de göster (ör. kayıt "2 YAŞ GRUP 1", ders "2 YAŞ GRUP 4")
+function mdDersAdlari(u) { let l = MD.slotlar.filter(function (s) { return s.grup !== u.grup && (s.katilimcilar || []).some(function (k) { return k.grup === u.grup && k.ad === u.ad; }); }).map(function (s) { return s.grup; }); l = l.filter(function (x, i) { return l.indexOf(x) === i; }); return l.length ? ' · <span class="md-turuncu">derste: ' + miloEsc(l.join(', ')) + '</span>' : ''; }
+function mdSatirlarHTML(l) { return l.map(function (u) { let k = mdKey(u); return '<button class="md-sat' + (MD.secili === k ? ' secili' : '') + '" data-k="' + miloEsc(k) + '" onclick="mdSec(\'' + mdEnc(k) + '\')"><b>' + miloEsc(u.ad) + '</b><small>' + miloEsc(u.grup) + mdDersAdlari(u) + '</small><span class="md-sat-alt">' + mdSatirAlt(u) + '</span></button>'; }).join('') || '<div class="md-bos">Öğrenci yok.</div>'; }
 function mdListeYenile() { let q = (MD.ara || '').toLocaleLowerCase('tr'), el = document.getElementById('md-satirlar'); if (el) el.innerHTML = mdSatirlarHTML(MD.uyeler.filter(function (u) { return !u.pasif && (!q || u.ad.toLocaleLowerCase('tr').indexOf(q) !== -1); }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); })); }
 function mdSec(kEnc) {
     MD.secili = decodeURIComponent(kEnc); MD.ay = null; MD.secim = null;
@@ -235,7 +238,7 @@ function mdTakvimHTML(u) {
     let h = '<div class="md-takvim">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(function (g) { return '<div class="md-gb">' + g + '</div>'; }).join('');
     for (let i = 0; i < bos; i++) h += '<div></div>';
     for (let d = 1; d <= gunSay; d++) {
-        let iso = a + '-' + String(d).padStart(2, '0'), s = mdGun(u, iso), wd = new Date(iso + 'T12:00:00').getDay(), once = !mdBeklenir(u, iso), ders = !!dg[wd] && !once, gelecek = iso > bugun;
+        let iso = a + '-' + String(d).padStart(2, '0'), s = mdGun(u, iso), wd = new Date(iso + 'T12:00:00').getDay(), once = !mdBeklenir(u, iso), ders = (dg[wd] || []).some(function (k) { return (!k.bas || k.bas <= iso) && (!k.bit || iso < k.bit); }) && !once, gelecek = iso > bugun;
         h += '<button class="md-gun' + (s ? ' ' + MD_DURUM[s].cls : '') + (ders ? ' ders' : '') + (iso === bugun ? ' bugun' : '') + (once && !s ? ' once' : '') + (MD.secim === iso ? ' acik' : '') + '"' + (once && !s ? ' title="' + miloEsc(mdBeklenmezNeden(u, iso)) + '"' : '') + (gelecek ? ' disabled' : '') + ' onclick="mdGunSec(\'' + iso + '\')" aria-label="' + d + ' ' + MD_AY[ilk.getMonth()] + (s ? ' ' + MD_DURUM[s].ad : '') + '"><span>' + d + '</span>' + (s ? '<i>' + MD_DURUM[s].ikon + '</i>' : '') + '</button>';
     }
     h += '</div>';

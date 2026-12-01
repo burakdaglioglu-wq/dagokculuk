@@ -65,7 +65,7 @@ miloUyelerCiz = function () {
                 <b class="yn-isim mul-ad" data-sporcu="${miloEsc(u.grup + '|' + u.ad)}">${miloEsc(u.ad)}</b>
                 <small>${u.acilKisi ? '👤 ' + miloEsc(u.acilKisi) : '<i class="mul-eksik">veli yok</i>'}${u.acilTelefon ? ' · ' + miloEsc(mulTel(u.acilTelefon)) : ''}</small></div></div>
             <div class="mul-grup" data-yas="${miloEsc(yas)}"><span>${miloEsc(u.grup)}</span></div>
-            <div class="mul-yas">${yas ? miloEsc(yas) : '<i class="mul-eksik">doğum yok</i>'}</div>
+            <div class="mul-yas">${yas ? miloEsc(yas) : u.dogumTarihi ? '<i class="mul-eksik" title="Kayıtlı: ' + miloEsc(u.dogumTarihi) + '">⚠ doğum hatalı</i>' : '<i class="mul-eksik">doğum yok</i>'}</div>
             <div class="mul-son ${s.cls}"><b>${s.t}</b>${s.alt ? `<small>${s.alt}</small>` : ''}</div>
             <div class="mul-durum"><span class="mul-rozet ${d.cls}">${d.ad}</span>${u.aidatMuaf ? '<span class="mul-rozet muaf">🎗️ Muaf</span>' : ''}</div>
             <div class="mul-is">

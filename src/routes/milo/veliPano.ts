@@ -1,3 +1,4 @@
+import { miloBugun } from "./antrenmanProgrami";
 // 🎡 Milo veli panosu (2026-10-26, "2 · Halka pano"; 2026-10-27 "Takvim + Delikli kart") — sporcu girişinde dönen ek bilgiler:
 // 8 derslik paket (Öğrenci Defteri'nin hesabı), telafi hakları (son günüyle), ödeme durumu (tutar YOK), son kayıtlar (takvim ve
 // "girdiği dersler"), çocuğun dersleri (gireceği dersleri ve ödeme gününü istemci hesaplar — cihaz saatiyle), Ders Günlüğü.
@@ -105,8 +106,8 @@ export async function veliPanoVerisi(db: D1Database, uye: { grup: string; ad: st
   // ---- dersleri (programda kayıtlı olduğu saatler; yoksa grubunun saatleri)
   let { results: slotlar } = await db.prepare(
     `SELECT p.id, p.grup, p.gun, p.baslangicSaat, p.bitisSaat FROM antrenman_programi p
-     JOIN antrenman_programi_katilimci k ON k.slotId = p.id WHERE k.grup = ? AND k.ad = ?`
-  ).bind(uye.grup, uye.ad).all<{ id: number; grup: string; gun: number; baslangicSaat: string; bitisSaat: string }>();
+     JOIN antrenman_programi_katilimci k ON k.slotId = p.id WHERE k.grup = ? AND k.ad = ? AND (k.bit IS NULL OR k.bit > ?)`
+  ).bind(uye.grup, uye.ad, miloBugun()).all<{ id: number; grup: string; gun: number; baslangicSaat: string; bitisSaat: string }>();
   if (!slotlar.length) {
     ({ results: slotlar } = await db.prepare("SELECT id, grup, gun, baslangicSaat, bitisSaat FROM antrenman_programi WHERE grup = ?")
       .bind(uye.grup).all<{ id: number; grup: string; gun: number; baslangicSaat: string; bitisSaat: string }>());

@@ -22,6 +22,13 @@ interface MiloSlotRow {
  * erisimi ayri bir db/ dosyasina degil, dogrudan bu route dosyasinin icinde — Milo'nun DIGER TUM
  * modulleri ayni sekilde). v1'de hatirlatma cron'u yok (bkz. plan — push/reminder kapsam disi), bu
  * turda da eklenmedi — bu yüzden ana app'teki reminders.ts'e karşılık gelen bir güncelleme burada YOK. */
+/** Türkiye günü (UTC+3, yaz saati yok) — ders kaydının bugün geçerli olup olmadığı buna göre. */
+export function miloBugun(): string { return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
+/** Ders kaydı o gün geçerli mi: bas ≤ gün < bit (boşlar sınırsız). */
+export function miloKatAktif(k: { bas?: string | null; bit?: string | null }, gun: string): boolean { return (!k.bas || k.bas <= gun) && (!k.bit || gun < k.bit); }
+const TARIH = /^\d{4}-\d{2}-\d{2}$/;
+const tarihMi = (v: unknown): v is string | null => v === null || (typeof v === "string" && TARIH.test(v));
+
 export function registerMiloAntrenmanProgramiRoutes(router: Router): void {
   router.get("/api/milo/antrenman-programi", async (request, env) => {
     const grup = new URL(request.url).searchParams.get("grup");
@@ -33,10 +40,16 @@ export function registerMiloAntrenmanProgramiRoutes(router: Router): void {
 
     // Ana app'teki listByGrupWithKatilimcilar ile AYNI "tek istekte hepsi" deseni — N+1 fetch olmasin.
     const { results: katilimcilar } = await env.DB_MILO.prepare(
-      `SELECT slotId, grup, ad FROM antrenman_programi_katilimci`
-    ).all<{ slotId: number; grup: string; ad: string }>();
+      `SELECT slotId, grup, ad, bas, bit FROM antrenman_programi_katilimci`
+    ).all<{ slotId: number; grup: string; ad: string; bas: string | null; bit: string | null }>();
+    // v500: katilimcilar = BUGÜN derste olanlar (eski kodun hepsi bunu kullanır); katilimciTum = tarihleriyle hepsi (ders penceresi, geçmiş yoklama)
+    const bugun = miloBugun();
     const bySlot = new Map<number, { grup: string; ad: string }[]>();
+    const tumBySlot = new Map<number, { grup: string; ad: string; bas: string | null; bit: string | null }[]>();
     for (const k of katilimcilar) {
+      if (!tumBySlot.has(k.slotId)) tumBySlot.set(k.slotId, []);
+      tumBySlot.get(k.slotId)!.push({ grup: k.grup, ad: k.ad, bas: k.bas ?? null, bit: k.bit ?? null });
+      if (!miloKatAktif(k, bugun)) continue;
       if (!bySlot.has(k.slotId)) bySlot.set(k.slotId, []);
       bySlot.get(k.slotId)!.push({ grup: k.grup, ad: k.ad });
     }
@@ -58,6 +71,7 @@ export function registerMiloAntrenmanProgramiRoutes(router: Router): void {
       slots: slots.map((s) => ({
         ...s,
         katilimcilar: bySlot.get(s.id) ?? [],
+        katilimciTum: tumBySlot.get(s.id) ?? [],
         istisnalar: istisnaBySlot.get(s.id) ?? [],
         gunler: (gunBySlot.get(s.id) ?? [s.gun]).slice().sort((a, b) => a - b),
       })),
@@ -137,13 +151,53 @@ export function registerMiloAntrenmanProgramiRoutes(router: Router): void {
   router.post("/api/milo/antrenman-programi/:id/katilimci", async (request, env, params) => {
     const id = Number(params.id);
     if (!id) return badRequest("invalid id");
-    const body = await readJson<{ grup: string; ad: string }>(request);
+    const body = await readJson<{ grup: string; ad: string; bas?: string | null; bit?: string | null }>(request);
     if (!body.grup || !body.ad) return badRequest("grup, ad are required");
+    const bas = body.bas ?? null, bit = body.bit ?? null;
+    if (!tarihMi(bas) || !tarihMi(bit) || (bas && bit && bit <= bas)) return badRequest("invalid dates");
+    // yeniden eklemek kaydı tarihleriyle yeniler (eski: INSERT OR IGNORE — tarihsiz eklemede aynı sonuç)
     await env.DB_MILO.prepare(
-      `INSERT OR IGNORE INTO antrenman_programi_katilimci (slotId, grup, ad, eklenme) VALUES (?, ?, ?, ?)`
+      `INSERT INTO antrenman_programi_katilimci (slotId, grup, ad, eklenme, bas, bit) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(slotId, grup, ad) DO UPDATE SET bas = excluded.bas, bit = excluded.bit`
     )
-      .bind(id, body.grup, body.ad, Date.now())
+      .bind(id, body.grup, body.ad, Date.now(), bas, bit)
       .run();
+    return json({ applied: true });
+  });
+
+  // v500: bir ders kaydının tarihlerini değiştir (gönderilen alanlar değişir; null = sınırsız)
+  router.patch("/api/milo/antrenman-programi/:id/katilimci", async (request, env, params) => {
+    const id = Number(params.id);
+    if (!id) return badRequest("invalid id");
+    const body = await readJson<{ grup: string; ad: string; bas?: string | null; bit?: string | null }>(request);
+    if (!body.grup || !body.ad) return badRequest("grup, ad are required");
+    const r = await env.DB_MILO.prepare("SELECT bas, bit FROM antrenman_programi_katilimci WHERE slotId = ? AND grup = ? AND ad = ?").bind(id, body.grup, body.ad).first<{ bas: string | null; bit: string | null }>();
+    if (!r) return json({ error: "not-found" }, { status: 404 });
+    const bas = "bas" in body ? body.bas ?? null : r.bas, bit = "bit" in body ? body.bit ?? null : r.bit;
+    if (!tarihMi(bas) || !tarihMi(bit) || (bas && bit && bit <= bas)) return badRequest("invalid dates");
+    await env.DB_MILO.prepare("UPDATE antrenman_programi_katilimci SET bas = ?, bit = ? WHERE slotId = ? AND grup = ? AND ad = ?").bind(bas, bit, id, body.grup, body.ad).run();
+    return json({ applied: true, bas, bit });
+  });
+
+  // v500: öğrenciyi başka derse taşı — tarih: yeni derste ilk gün. Eski derste kayıt o günden itibaren biter (tarihçe kalır;
+  // tarih eski kaydın başlangıcından önce/aynıysa eski kayıt silinir). İkisi tek seferde (batch).
+  router.post("/api/milo/antrenman-programi-tasi", async (request, env) => {
+    const b = await readJson<{ grup: string; ad: string; kaynak: number; hedef: number; tarih: string }>(request);
+    if (!b.grup || !b.ad || !b.kaynak || !b.hedef || b.kaynak === b.hedef || !tarihMi(b.tarih) || !b.tarih) return badRequest("grup, ad, kaynak, hedef, tarih required");
+    const db = env.DB_MILO;
+    const hedef = await db.prepare("SELECT id FROM antrenman_programi WHERE id = ?").bind(b.hedef).first();
+    if (!hedef) return json({ error: "hedef-yok" }, { status: 404 });
+    const eski = await db.prepare("SELECT bas, bit FROM antrenman_programi_katilimci WHERE slotId = ? AND grup = ? AND ad = ?").bind(b.kaynak, b.grup, b.ad).first<{ bas: string | null; bit: string | null }>();
+    const adim = [];
+    if (eski) {
+      if (eski.bas && b.tarih <= eski.bas) adim.push(db.prepare("DELETE FROM antrenman_programi_katilimci WHERE slotId = ? AND grup = ? AND ad = ?").bind(b.kaynak, b.grup, b.ad));
+      else if (!eski.bit || b.tarih < eski.bit) adim.push(db.prepare("UPDATE antrenman_programi_katilimci SET bit = ? WHERE slotId = ? AND grup = ? AND ad = ?").bind(b.tarih, b.kaynak, b.grup, b.ad));
+    }
+    adim.push(db.prepare(
+      `INSERT INTO antrenman_programi_katilimci (slotId, grup, ad, eklenme, bas, bit) VALUES (?, ?, ?, ?, ?, NULL)
+       ON CONFLICT(slotId, grup, ad) DO UPDATE SET bas = excluded.bas, bit = NULL`
+    ).bind(b.hedef, b.grup, b.ad, Date.now(), b.tarih));
+    await db.batch(adim);
     return json({ applied: true });
   });
 

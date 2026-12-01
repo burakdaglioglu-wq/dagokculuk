@@ -50,7 +50,7 @@ function maIptal(s, iso) { return (s.istisnalar || []).some(i => i.tarih === iso
 function maUye(g, ad) { return MA.uyeler.find(u => u.grup === g && u.ad === ad); }
 function maAktifler() { return MA.uyeler.filter(u => !u.pasif); }
 // iso verilirse: ilk ders tarihinden (katilmaTarihi) önceki günde öğrenci o derste sayılmaz (2026-10-16, kullanıcı: "Arya bu ay başladı, Eylül'de kayıt bekliyor")
-function maSlotUyeler(s, iso) { return (s.katilimcilar || []).map(k => maUye(k.grup, k.ad)).filter(u => u && !u.pasif && (typeof mdnBeklenir === 'function' ? (iso ? mdnBeklenir(u, iso) : !mdnArada(u)) : !(iso && u.katilmaTarihi && iso < u.katilmaTarihi))); } // v498: yoklama dönemi (milo-donem.js) — başlangıçtan önce / ara verirken listede yok
+function maSlotUyeler(s, iso) { return (typeof miloSlotKat === 'function' ? miloSlotKat(s, iso) : (s.katilimcilar || [])).map(k => maUye(k.grup, k.ad)).filter(u => u && !u.pasif && (typeof mdnBeklenir === 'function' ? (iso ? mdnBeklenir(u, iso) : !mdnArada(u)) : !(iso && u.katilmaTarihi && iso < u.katilmaTarihi))); } // v498: yoklama dönemi (milo-donem.js) — başlangıçtan önce / ara verirken listede yok
 function maTur(u) { let t = MA.tur[u.grup + '|' + u.ad]; return t && t.tur === 'misafir' ? 'misafir' : 'sporcu'; }
 // 'k' = o gün gelmedi ama BAŞKA GÜN geldi (2026-10-16, kullanıcı: "bazen ders günü saatinde gelmeyip diğer grubun dersine gelebiliyor")
 function maDurum(u, iso) { let r = (MA.att[iso] || {})[u.ad]; if (!r) return null; if (r.grup && r.grup !== u.grup && MA.uyeler.some(x => x.grup === r.grup && x.ad === u.ad)) return null; if (r.geldi) return 'g'; let e = (MA.durum || {})[iso + '|' + u.ad]; return e && !e.sil && e.d === 'baska' ? 'k' : 'y'; }

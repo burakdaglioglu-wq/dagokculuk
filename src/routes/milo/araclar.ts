@@ -1,6 +1,7 @@
 import type { Router } from "../../router";
 import type { Env } from "../../env";
 import { json, badRequest, notFound, readJson } from "../../lib/json";
+import { miloBugun } from "./antrenmanProgrami";
 
 /** Milo araçları (2026-09-29) — Dağ'daki Yoklama analizi / kişi yönetimi / veli raporunun Milo karşılıkları.
  *  - GET/PUT /api/milo/meta/:key : anahtar/değer deposu (kişi türleri, eğitmen ders yoklaması, bekleme listesi…).
@@ -102,8 +103,8 @@ export function registerMiloAraclarRoutes(router: Router): void {
       `SELECT s.durum, s.guncelleme, d.baslik FROM member_skills s LEFT JOIN ders_icerikleri d ON d.id = s.dersId WHERE s.ad = ? ORDER BY s.guncelleme DESC`
     ).bind(uye.ad).all<{ durum: string; guncelleme: number; baslik: string | null }>();
     const { results: slotlar } = await env.DB_MILO.prepare(
-      `SELECT p.id, p.grup, p.gun, p.baslangicSaat, p.bitisSaat FROM antrenman_programi p JOIN antrenman_programi_katilimci k ON k.slotId = p.id WHERE k.grup = ? AND k.ad = ?`
-    ).bind(uye.grup, uye.ad).all<{ id: number; grup: string; gun: number; baslangicSaat: string; bitisSaat: string }>();
+      `SELECT p.id, p.grup, p.gun, p.baslangicSaat, p.bitisSaat FROM antrenman_programi p JOIN antrenman_programi_katilimci k ON k.slotId = p.id WHERE k.grup = ? AND k.ad = ? AND (k.bit IS NULL OR k.bit > ?)`
+    ).bind(uye.grup, uye.ad, miloBugun()).all<{ id: number; grup: string; gun: number; baslangicSaat: string; bitisSaat: string }>();
     const dersler = [];
     for (const s of slotlar) {
       const { results: g } = await env.DB_MILO.prepare("SELECT gun FROM antrenman_programi_gun WHERE slotId = ?").bind(s.id).all<{ gun: number }>();

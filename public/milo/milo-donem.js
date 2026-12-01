@@ -67,6 +67,10 @@ function mdnAydaBeklenir(u, ayIso) {
     return false;
 }
 
+// ---------------- DERS KAYDI TARİHLERİ (v500): sunucu katilimcilar = bugün derste olanlar, katilimciTum = { grup, ad, bas, bit } hepsi
+function miloKatAktif(k, iso) { iso = iso || mdnBugun(); return (!k.bas || k.bas <= iso) && (!k.bit || iso < k.bit); }
+function miloSlotKat(s, iso) { return (s.katilimciTum || s.katilimcilar || []).filter(function (k) { return miloKatAktif(k, iso); }); }
+
 // ---------------- pencere (tarih soruları için; genel onay penceresi milo-araclar.js onayIste)
 function mdnPencere(html, evetYazi, cb, hayirYazi) {
     mdnCss();

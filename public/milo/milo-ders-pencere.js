@@ -55,7 +55,8 @@ function mdpAc(id) { _mdp.acik = _mdp.acik === id ? null : id; miloDersRosterCiz
 
 miloDersRosterCiz = function () {
     let s = _miloDrmSlot(), k = mdpKap(); if (!s || !k) return;
-    let kat = (s.katilimcilar || []).slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    let bugun = mdpISO(new Date()), tumKat = mdpTum(s).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    let kat = tumKat.filter(k => mdpAktif(k, bugun)), yakinda = tumKat.filter(k => k.bas && k.bas > bugun), ayrilan = tumKat.filter(k => k.bit && k.bit <= bugun);
     let y = typeof mdsSlotYas === 'function' ? mdsSlotYas(s.id) : null, yasYazi = y ? mdsAralikEtiket(y.minAy, y.maxAy) : '';
     let sure = mdpDk(s.bitisSaat) - mdpDk(s.baslangicSaat);
     let yak = mdpYaklasan(s, 6), iptalSay = yak.filter(x => x.iptal).length;
@@ -77,13 +78,17 @@ miloDersRosterCiz = function () {
         + mdpSatir('iptal', 'İptaller', iptalSay ? `<span class="mdp-kirmizi">${iptalSay} iptal</span>` : '<em>yok</em>',
             `<div class="mdp-tarihler">${yak.map(x => `<button type="button" class="${x.iptal ? 'off' : ''}" onclick="mdpIptal('${x.iso}')" title="${x.iptal ? 'İptali geri al' : 'Bu tarihi iptal et'}"><small>${MDP_GUN[x.t.getDay()]}</small><b>${x.t.getDate()}</b><small>${x.t.toLocaleDateString('tr-TR', { month: 'short' })}</small></button>`).join('')}</div><div class="mdp-ipucu">Tarihe dokun: o günün dersi iptal olur, tekrar dokun: geri gelir.</div>`);
 
-    let ogr = kat.map(kk => {
+    let kisiSatir = kk => {
         let u = (miloUyeler || []).find(x => x.grup === kk.grup && x.ad === kk.ad), oran = null;
         try { oran = _miloDersDevamOraniHesapla(s, kk.grup, kk.ad, 6); } catch (e) {}
         let renk = oran === null ? 'transparent' : oran >= 80 ? 'var(--milo-ok, #3DD68C)' : oran >= 50 ? 'var(--milo-sun)' : 'var(--milo-kirmizi, #FF6369)';
         let alt = [u && u.acilKisi ? u.acilKisi : '', u && u.dogumTarihi && typeof miloYasMetin === 'function' ? miloYasMetin(u.dogumTarihi) : ''].filter(Boolean).join(' · ');
-        return `<div class="mdp-kisi">${mdpAvatar(kk.ad)}<div><b>${miloEsc(kk.ad)}</b>${alt ? `<small>${miloEsc(alt)}</small>` : ''}</div>${oran !== null ? `<span class="mdp-nokta" style="background:${renk}" title="Son 6 derste devam %${oran}"></span>` : ''}<button type="button" class="mdp-x" aria-label="${miloEsc(kk.ad)} dersten çıkar" data-g="${miloEsc(kk.grup)}" data-a="${miloEsc(kk.ad)}" onclick="mdpCikar(this.dataset.g, this.dataset.a)">✕</button></div>`;
-    }).join('');
+        let anahtar = kk.grup + '|' + kk.ad, acik = _mdp.acik === 'k:' + anahtar, rozet = mdpKatRozet(s, kk, u, bugun);
+        return `<div class="mdp-kisi${acik ? ' acik' : ''}"><button type="button" class="mdp-kisi-ac" data-k="${miloEsc(anahtar)}" onclick="mdpKisiAc(this.dataset.k)" aria-expanded="${acik}" title="Dokun: taşı, tarih ver, grubunu düzelt">${mdpAvatar(kk.ad)}<div><b>${miloEsc(kk.ad)}</b>${alt ? `<small>${miloEsc(alt)}</small>` : ''}${rozet}</div></button>${oran !== null ? `<span class="mdp-nokta" style="background:${renk}" title="Son 6 derste devam %${oran}"></span>` : ''}<button type="button" class="mdp-x mdp-yon" aria-label="${miloEsc(kk.ad)} için işlemler" data-k="${miloEsc(anahtar)}" onclick="mdpKisiAc(this.dataset.k)">${acik ? '▴' : '⋯'}</button></div>${acik ? mdpKisiPanelHTML(s, kk, u) : ''}`;
+    };
+    let ogr = kat.map(kisiSatir).join('')
+        + (yakinda.length ? `<div class="mdp-ara-bas">Yakında başlayacak · ${yakinda.length}</div>` + yakinda.map(kisiSatir).join('') : '')
+        + (ayrilan.length ? `<button type="button" class="mdp-ara-bas mdp-ara-ac" onclick="_mdp.ayrilanAcik=!_mdp.ayrilanAcik; miloDersRosterCiz()">Ayrılanlar · ${ayrilan.length} ${_mdp.ayrilanAcik ? '▴' : '▾'}</button>` + (_mdp.ayrilanAcik ? ayrilan.map(kisiSatir).join('') : '') : '');
     let ekle = _mdp.acik === 'ekle'
         ? `<div class="mdp-ekle-ic">${mdpEkleHTML(s, y)}</div>`
         : `<button type="button" class="mdp-ekle" onclick="mdpAc('ekle')"><i>+</i>Öğrenci ekle</button>`;
@@ -93,7 +98,7 @@ miloDersRosterCiz = function () {
             ${_mdp.adDuzen
                 ? `<input id="mdp-ad" class="mdp-ad-in" value="${miloEsc(s.grup)}" onkeydown="if(event.key==='Enter'){this.blur()} if(event.key==='Escape'){_mdp.adDuzen=false; miloDersRosterCiz()}" onblur="mdpAdKaydet(this.value)" aria-label="Ders adı">`
                 : `<h3 class="mdp-h" onclick="_mdp.adDuzen=true; miloDersRosterCiz(); setTimeout(()=>{let e=document.getElementById('mdp-ad'); if(e){e.focus(); e.select();}},20)" title="Dokun: adını değiştir">${miloEsc(s.grup)}</h3>`}
-            <div class="mdp-sub">${kat.length}${s.kapasite ? ' / ' + s.kapasite : ''} kişi · ${miloEsc(mdpGunYazi(s))} · ${s.baslangicSaat}</div>
+            <div class="mdp-sub">${kat.length}${s.kapasite ? ' / ' + s.kapasite : ''} kişi${yakinda.length ? ' (+' + yakinda.length + ' yakında)' : ''} · ${miloEsc(mdpGunYazi(s))} · ${s.baslangicSaat}</div>
         </div>
         <div class="mdp-grp">${satirlar}</div>
         <div class="mdp-lbl">Öğrenciler</div>
@@ -111,6 +116,112 @@ function mdpEkleHTML(s, y) {
         degisti: () => { let b = document.getElementById('msp-ders-btn'), n = mspSecilenler('ders').length; if (b) { b.disabled = !n; b.textContent = n ? n + ' öğrenciyi ekle' : 'Öğrenci seç'; } },
         bos: 'Tüm aktif üyeler bu derste.'
     }) + `<div class="mdp-ekle-alt"><button type="button" class="mdp-kucuk2" onclick="_mspDersSec={}; mdpAc('ekle')">Vazgeç</button><button type="button" id="msp-ders-btn" class="mdp-kucuk" disabled onclick="mspDerseEkle()">Öğrenci seç</button></div>`;
+}
+
+// ---- v500 ÖĞRENCİ YÖNETİMİ (2026-12-01, kullanıcı: "buradan bile sporcuları yönetebilmeliyim, oradan oraya gönderebilmeliyim
+// ya da bu tarihe kadar burada / bu tarihten sonra burada demeliyim"). Ders kaydının bas/bit tarihleri (migrations_milo/0012):
+// bas = bu tarihten itibaren derste, bit = bu tarihten itibaren derste DEĞİL (ekranda "son ders günü" = bit'ten bir önceki gün).
+// Taşıma: POST /antrenman-programi-tasi (eski kayıt o gün biter, tarihçe kalır). Üye kaydındaki grup ders adından farklıysa
+// (ör. Hira: kayıt "2 YAŞ GRUP 1", ders "2 YAŞ GRUP 4" → Defter yanlış grubu gösterir) tek dokunuşla düzeltilir (rename: kayıtlar taşınır).
+function mdpAktif(k, iso) { return (!k.bas || k.bas <= iso) && (!k.bit || iso < k.bit); }
+function mdpGunEkle(iso, n) { let d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return mdpISO(d); }
+function mdpTR(iso) { return iso ? new Date(iso + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : ''; }
+// katilimciTum (tarihli, sunucudan) + bu oturumda eklenip/çıkarılanlar (eski kod yalnız katilimcilar'ı günceller)
+function mdpTum(s) {
+    let akt = s.katilimcilar || [], key = k => k.grup + '|' + k.ad, aktSet = new Set(akt.map(key)), bugun = mdpISO(new Date());
+    if (!s.katilimciTum) return akt.map(k => ({ grup: k.grup, ad: k.ad, bas: null, bit: null }));
+    let gor = new Set(), out = [];
+    s.katilimciTum.forEach(k => { let a = mdpAktif(k, bugun); if (aktSet.has(key(k)) || !a) { out.push(aktSet.has(key(k)) && !a ? { grup: k.grup, ad: k.ad, bas: null, bit: null } : k); gor.add(key(k)); } });
+    akt.forEach(k => { if (!gor.has(key(k))) out.push({ grup: k.grup, ad: k.ad, bas: null, bit: null }); });
+    return out;
+}
+function mdpKatRozet(s, k, u, bugun) {
+    let r = [];
+    if (k.bas && k.bas > bugun) r.push(`<i class="mdp-rz yeni">▶ ${mdpTR(k.bas)}’den itibaren</i>`);
+    if (k.bit && k.bit > bugun) r.push(`<i class="mdp-rz son">⏹ son ders ${mdpTR(mdpGunEkle(k.bit, -1))}</i>`);
+    if (k.bit && k.bit <= bugun) {
+        let yeni = (miloProgram || []).find(x => x.id !== s.id && (x.katilimciTum || []).some(z => z.grup === k.grup && z.ad === k.ad && z.bas === k.bit));
+        r.push(`<i class="mdp-rz bitti">ayrıldı · son ders ${mdpTR(mdpGunEkle(k.bit, -1))}${yeni ? ' → ' + miloEsc(yeni.grup) : ''}</i>`);
+    }
+    if (u && u.grup !== s.grup) r.push(`<i class="mdp-rz grup" title="Üye kaydındaki grup — Defter ve listeler bunu gösterir">kayıt grubu: ${miloEsc(u.grup)}</i>`);
+    if (!u) r.push('<i class="mdp-rz bitti">üye kaydı yok</i>');
+    return r.length ? `<span class="mdp-rzler">${r.join('')}</span>` : '';
+}
+function mdpKisiAc(anahtar) { let a = 'k:' + anahtar; _mdp.acik = _mdp.acik === a ? null : a; _mdp.kmod = null; _mdp.hedef = null; _mdp.tarih = null; miloDersRosterCiz(); }
+function mdpKmod(m) { _mdp.kmod = _mdp.kmod === m ? null : m; miloDersRosterCiz(); }
+function mdpTarihCipler(id, secili, cipler) {
+    return `<div class="mdp-cipler">${cipler.map(c => `<button type="button" class="${secili === c[1] ? 'on' : ''}" onclick="document.getElementById('${id}').value='${c[1]}'; _mdp.tarih='${c[1]}'; this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===this))">${c[0]}</button>`).join('')}</div><input type="date" id="${id}" class="mdp-tarih-in" value="${secili || ''}" oninput="_mdp.tarih=this.value">`;
+}
+function mdpKisiPanelHTML(s, k, u) {
+    let bugun = mdpISO(new Date()), yarin = mdpGunEkle(bugun, 1), pzt = (() => { let d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return mdpISO(d); })();
+    let ayBas = (() => { let d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return mdpISO(d); })(), K = miloJsEsc(k.grup + '|' + k.ad);
+    let h = '<div class="mdp-panel">';
+    if (_mdp.kmod === 'tasi') {
+        let digerleri = (miloProgram || []).filter(x => x.id !== s.id).sort((a, b) => a.grup.localeCompare(b.grup, 'tr', { numeric: true }) || a.baslangicSaat.localeCompare(b.baslangicSaat));
+        let hedef = digerleri.find(x => x.id === _mdp.hedef), t = _mdp.tarih || bugun;
+        h += `<div class="mdp-panel-bas">↪ ${miloEsc(k.ad)} hangi derse geçsin?</div>
+            <div class="mdp-hedefler">${digerleri.map(x => { let n = (x.katilimcilar || []).length, dolu = x.kapasite && n >= x.kapasite; return `<button type="button" class="${_mdp.hedef === x.id ? 'on' : ''}${dolu ? ' dolu' : ''}" onclick="_mdp.hedef=${x.id}; miloDersRosterCiz()"><b>${miloEsc(x.grup)}</b><small>${miloEsc(mdpGunYazi(x))} · ${x.baslangicSaat} · ${n}${x.kapasite ? '/' + x.kapasite : ''} kişi${dolu ? ' · dolu' : ''}</small></button>`; }).join('') || '<div class="mdp-bos">Başka ders yok.</div>'}</div>
+            <div class="mdp-panel-bas">Yeni derse hangi günden itibaren?</div>
+            ${mdpTarihCipler('mdp-tasi-t', t, [['Bugün', bugun], ['Yarın', yarin], ['Gelecek Pzt', pzt], ['Gelecek ay başı', ayBas]])}
+            ${hedef && u && u.grup !== hedef.grup ? `<label class="mdp-onay"><input type="checkbox" id="mdp-tasi-grup" checked> Üye kaydındaki grubu da “${miloEsc(hedef.grup)}” yap <small>(Defter ve listeler bu adı gösterir; şu an: ${miloEsc(u.grup)})</small></label>` : ''}
+            <div class="mdp-ipucu">Eski dersteki kaydı o günden itibaren biter, geçmiş yoklamaları yerinde kalır. Gelecek bir gün seçersen o güne kadar burada kalır.</div>
+            <div class="mdp-panel-alt"><button type="button" class="mdp-kucuk2" onclick="mdpKmod(null)">Vazgeç</button><button type="button" class="mdp-kucuk" ${hedef ? '' : 'disabled'} onclick="mdpTasi('${K}')">${hedef ? 'Taşı → ' + miloEsc(hedef.grup) : 'Önce ders seç'}</button></div>`;
+    } else if (_mdp.kmod === 'tarih') {
+        let son = k.bit ? mdpGunEkle(k.bit, -1) : '';
+        h += `<div class="mdp-panel-bas">📅 ${miloEsc(k.ad)} bu derste hangi tarihler arasında?</div>
+            <label class="mdp-alan"><span>İlk ders günü <small>(boş = baştan beri)</small></span>${mdpTarihCipler('mdp-t-bas', k.bas || '', [['Bugün', bugun], ['Yarın', yarin], ['Gelecek Pzt', pzt]])}</label>
+            <label class="mdp-alan"><span>Son ders günü <small>(boş = devam ediyor)</small></span>${mdpTarihCipler('mdp-t-son', son, [['Bugün', bugun], ['Bu ay sonu', mdpGunEkle(ayBas, -1)]])}</label>
+            <div class="mdp-panel-alt"><button type="button" class="mdp-kucuk2" onclick="mdpKmod(null)">Vazgeç</button>${k.bas || k.bit ? `<button type="button" class="mdp-kucuk2" onclick="mdpTarihKaydet('${K}', true)">Tarihleri kaldır</button>` : ''}<button type="button" class="mdp-kucuk" onclick="mdpTarihKaydet('${K}')">Kaydet</button></div>`;
+    } else {
+        h += `<div class="mdp-islemler">
+            <button type="button" onclick="mdpKmod('tasi')"><b>↪ Başka derse taşı</b><small>bugünden ya da seçtiğin günden itibaren</small></button>
+            <button type="button" onclick="mdpKmod('tarih')"><b>📅 Bu derste tarih ver</b><small>şu tarihten itibaren / şu tarihe kadar</small></button>
+            ${u && u.grup !== s.grup ? `<button type="button" onclick="mdpGrupDuzelt('${K}')"><b>👤 Kayıt grubunu “${miloEsc(s.grup)}” yap</b><small>şu an “${miloEsc(u.grup)}” — Defter bunu gösteriyor</small></button>` : ''}
+            ${u ? `<button type="button" onclick="miloDersRosterKapat(); miloDefterAc('${miloJsEsc(u.grup)}','${miloJsEsc(u.ad)}')"><b>📒 Öğrenci defteri</b><small>yoklama, paket, yoklama dönemi</small></button>` : ''}
+            <button type="button" class="tehlike" data-g="${miloEsc(k.grup)}" data-a="${miloEsc(k.ad)}" onclick="mdpCikar(this.dataset.g, this.dataset.a)"><b>✕ Dersten çıkar</b><small>kayıt tamamen silinir</small></button></div>`;
+    }
+    return h + '</div>';
+}
+async function mdpProgramYenile() {
+    miloProgram = (await miloApi('/antrenman-programi')).slots || [];
+    try { MA.yuklendi = false; } catch (e) {} try { MD.yuklendi = false; } catch (e) {}
+    try { miloProgramIzgaraCiz(); } catch (e) {}
+    miloDersRosterCiz();
+}
+function mdpKatBul(K) { let p = K.indexOf('|'); return { grup: K.slice(0, p), ad: K.slice(p + 1) }; }
+async function mdpTasi(K) {
+    let s = _miloDrmSlot(), k = mdpKatBul(K), hedef = (miloProgram || []).find(x => x.id === _mdp.hedef), t = (document.getElementById('mdp-tasi-t') || {}).value;
+    if (!s || !hedef) return showToast('Önce hedef dersi seç.', 'warning');
+    if (!t) return showToast('Tarih seç.', 'warning');
+    let grupDegis = !!(document.getElementById('mdp-tasi-grup') || {}).checked;
+    try { await miloApi('/antrenman-programi-tasi', { method: 'POST', body: JSON.stringify({ grup: k.grup, ad: k.ad, kaynak: s.id, hedef: hedef.id, tarih: t }) }); }
+    catch (e) { return showToast('Taşınamadı — bağlantını kontrol et.', 'error'); }
+    if (grupDegis) await mdpGrupYeniden(k, hedef.grup);
+    _mdp.acik = null; _mdp.kmod = null; await mdpProgramYenile();
+    showToast('↪ ' + k.ad + ' → ' + hedef.grup + (t > mdpISO(new Date()) ? ' (' + mdpTR(t) + '’den itibaren)' : ''), 'success');
+}
+async function mdpTarihKaydet(K, temizle) {
+    let s = _miloDrmSlot(), k = mdpKatBul(K); if (!s) return;
+    let bas = temizle ? null : (document.getElementById('mdp-t-bas') || {}).value || null, son = temizle ? null : (document.getElementById('mdp-t-son') || {}).value || null;
+    let bit = son ? mdpGunEkle(son, 1) : null;
+    if (bas && bit && bit <= bas) return showToast('Son ders günü ilk günden önce olamaz.', 'warning');
+    try { let r = await miloApi('/antrenman-programi/' + s.id + '/katilimci', { method: 'PATCH', body: JSON.stringify({ grup: k.grup, ad: k.ad, bas, bit }) }); if (r && r.error) throw new Error(r.error); }
+    catch (e) { return showToast('Kaydedilemedi — bağlantını kontrol et.', 'error'); }
+    _mdp.kmod = null; await mdpProgramYenile();
+    showToast('📅 ' + k.ad + ': ' + (bas || son ? (bas ? mdpTR(bas) + '’den' : 'baştan') + ' ' + (son ? mdpTR(son) + '’e kadar' : 'devam ediyor') : 'tarihler kaldırıldı'), 'success');
+}
+// Üye kaydındaki grubu değiştir (rename: aidat, yoklama, ders kayıtları birlikte taşınır)
+async function mdpGrupYeniden(k, yeniGrup) {
+    if (k.grup === yeniGrup) return true;
+    let r = await fetch('/api/milo/members/' + encodeURIComponent(k.grup) + '/' + encodeURIComponent(k.ad) + '/rename', { method: 'POST', headers: { 'content-type': 'application/json', 'X-Dagsk-Oturum': miloOturumToken || '' }, body: JSON.stringify({ yeniAd: k.ad, yeniGrup }) });
+    if (!r.ok) { let t = ''; try { t = (await r.json()).error || ''; } catch (e) {} showToast('Kayıt grubu değişmedi: ' + (t === 'target-exists' ? 'bu isim “' + yeniGrup + '” grubunda zaten var — Çift Kayıt’tan birleştir' : t || 'HTTP ' + r.status), 'error'); return false; }
+    try { if (typeof maTurTasi === 'function') maTurTasi(k.grup, k.ad, yeniGrup, k.ad); } catch (e) {}
+    miloUyeler = (await miloApi('/members')).members || miloUyeler;
+    return true;
+}
+async function mdpGrupDuzelt(K) {
+    let s = _miloDrmSlot(), k = mdpKatBul(K); if (!s) return;
+    if (await mdpGrupYeniden(k, s.grup)) { _mdp.acik = 'k:' + s.grup + '|' + k.ad; await mdpProgramYenile(); showToast('👤 ' + k.ad + ': kayıt grubu “' + s.grup + '”', 'success'); }
 }
 
 // ---- anında kaydetme
@@ -220,7 +331,20 @@ function mdpCikar(g, a) { if (confirm(a + ' bu dersten çıkarılsın mı?')) mi
 .mdp-tarihler button.off{background:transparent;border:1.5px dashed var(--milo-kirmizi,#FF6369)}.mdp-tarihler button.off b{color:var(--milo-kirmizi,#FF6369);text-decoration:line-through}
 .mdp-ipucu{font-size:12px;color:var(--milo-ink-dim)}
 .mdp-lbl{padding:6px 22px 0;font-size:12px;font-weight:700;color:var(--milo-ink-dim);text-transform:uppercase;letter-spacing:.06em}
-.mdp-kisi{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px}
+.mdp-kisi{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 6px}.mdp-kisi.acik{background:color-mix(in srgb,var(--milo-teal) 10%,transparent)}
+.mdp-kisi-ac{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 4px 4px 10px;border-radius:12px}
+.mdp-kisi-ac>div{flex:1;min-width:0}.mdp-yon{font-size:18px;font-weight:800}
+.mdp-rzler{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.mdp-rz{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--milo-card-solid,var(--milo-opak,var(--milo-card)));color:var(--milo-ink-dim)}
+.mdp-rz.yeni{color:var(--milo-teal)}.mdp-rz.son{color:var(--milo-sun)}.mdp-rz.bitti{color:var(--milo-ink-dim);opacity:.85}.mdp-rz.grup{color:var(--milo-kirmizi,#FF6369)}
+.mdp-ara-bas{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;padding:10px 16px 6px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--milo-ink-dim)}.mdp-ara-ac{cursor:pointer}
+.mdp-panel{padding:6px 14px 14px;display:flex;flex-direction:column;gap:10px;border-top:0!important;background:color-mix(in srgb,var(--milo-teal) 6%,transparent)}
+.mdp-panel-bas{font-weight:800;font-size:13.5px}.mdp-panel-alt{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.mdp-islemler{display:grid;gap:6px}.mdp-islemler button,.mdp-hedefler button{display:grid;gap:2px;text-align:left;border:1px solid var(--milo-line);background:var(--milo-card-solid,var(--milo-opak,var(--milo-card)));color:var(--milo-ink);font:inherit;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px}
+.mdp-islemler b,.mdp-hedefler b{font-size:14px;font-weight:800}.mdp-islemler small,.mdp-hedefler small{font-size:12px;color:var(--milo-ink-dim)}.mdp-islemler .tehlike b{color:var(--milo-kirmizi,#FF6369)}
+.mdp-hedefler{display:grid;gap:6px;max-height:240px;overflow:auto}.mdp-hedefler button.on{border-color:var(--milo-teal);box-shadow:inset 0 0 0 1px var(--milo-teal)}.mdp-hedefler button.dolu small{color:var(--milo-sun)}
+.mdp-tarih-in{height:42px;border-radius:12px;border:1px solid var(--milo-line);background:var(--milo-card-solid,var(--milo-opak,var(--milo-card)));color:var(--milo-ink);font:inherit;font-size:15px;padding:0 10px;color-scheme:dark;margin-top:6px}
+.mdp-alan{display:grid;gap:6px}.mdp-alan>span{font-size:13px;font-weight:700}.mdp-alan small,.mdp-onay small{color:var(--milo-ink-dim);font-weight:600}
+.mdp-onay{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700}.mdp-onay input{width:18px;height:18px;margin-top:1px;accent-color:var(--milo-teal)}
 .mdp-kisi>div{flex:1;min-width:0}.mdp-kisi b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mdp-kisi small{display:block;color:var(--milo-ink-dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mdp-av{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;background:hsl(var(--h) 45% 22%);color:hsl(var(--h) 80% 82%)}
 .mdp-nokta{width:8px;height:8px;border-radius:50%;flex-shrink:0}

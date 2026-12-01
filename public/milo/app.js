@@ -383,7 +383,7 @@ async function miloArkaPlanYenile() {
 // miloYasHesapla (tam yıl, istatistikler bunu kullanır) DEĞİŞMEDİ.
 function miloYasMetin(dogumTarihi) {
     if (!dogumTarihi) return null;
-    let d = new Date(dogumTarihi + 'T00:00:00'); if (isNaN(d.getTime())) return null;
+    let d = new Date(dogumTarihi + 'T00:00:00'); if (isNaN(d.getTime()) || d.getFullYear() < 1990) return null; // v500: eski tarih kutusundan kalan 0002-… yılları
     let s = new Date(), ay = (s.getFullYear() - d.getFullYear()) * 12 + (s.getMonth() - d.getMonth()); if (s.getDate() < d.getDate()) ay--;
     if (ay < 0) return null;
     if (ay < 24) return ay + ' ay';
@@ -391,7 +391,7 @@ function miloYasMetin(dogumTarihi) {
 }
 function miloYasHesapla(dogumTarihi) {
     if (!dogumTarihi) return null;
-    let d = new Date(dogumTarihi + 'T00:00:00'); if (isNaN(d.getTime())) return null;
+    let d = new Date(dogumTarihi + 'T00:00:00'); if (isNaN(d.getTime()) || d.getFullYear() < 1990) return null;
     let simdi = new Date(); let yas = simdi.getFullYear() - d.getFullYear();
     let ayFark = simdi.getMonth() - d.getMonth();
     if (ayFark < 0 || (ayFark === 0 && simdi.getDate() < d.getDate())) yas--;
