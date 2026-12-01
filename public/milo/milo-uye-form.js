@@ -59,9 +59,9 @@ function mufFormCiz(ilk) {
             <label class="muf-alan muf-tam"><span>Ad Soyad *</span><input data-muf id="muf-ad" class="milo-input muf-buyuk" value="${miloEsc(d('muf-ad', 'ad'))}" placeholder="Çocuğun adı soyadı" autocomplete="off"></label>
             <label class="muf-alan"><span>Veli adı <small>(isimde parantez içinde görünür)</small></span><input data-muf id="muf-veli" class="milo-input" value="${miloEsc(d('muf-veli', 'acilKisi'))}" placeholder="ör. Ayşe (anne)"></label>
             <label class="muf-alan"><span>📞 Veli telefonu</span><input data-muf id="muf-tel" type="tel" inputmode="tel" class="milo-input" value="${miloEsc(d('muf-tel', 'acilTelefon'))}" placeholder="05xx xxx xx xx"></label>
-            <label class="muf-alan"><span>🎂 Doğum tarihi ${yasYazi ? '<b class="muf-yas">' + miloEsc(yasYazi) + '</b>' : ''}</span><input data-muf id="muf-dogum" type="date" class="milo-input" max="${bugunISO()}" value="${miloEsc(dogum)}" onchange="mufFormCiz()"></label>
+            <div class="muf-alan"><span>🎂 Doğum tarihi <b class="muf-yas" id="muf-yas"${yasYazi ? '' : ' hidden'}>${miloEsc(yasYazi || '')}</b>${yeniRozetMilo()}</span>${mufTarihHTML(dogum)}<input type="hidden" data-muf id="muf-dogum" value="${miloEsc(dogum)}"></div>
             <div class="muf-alan"><span>Cinsiyet</span><div class="muf-cipler"><button type="button" class="${_muf.cins === 'K' ? 'aktif k' : ''}" onclick="_muf.cins='K'; mufFormCiz()">👧 Kız</button><button type="button" class="${_muf.cins === 'E' ? 'aktif e' : ''}" onclick="_muf.cins='E'; mufFormCiz()">👦 Erkek</button></div></div>
-            <div class="muf-alan muf-tam"><span>Grup *${oneri && oneri !== grup ? ` <button type="button" class="muf-oneri" onclick="mufGrupSec(this.dataset.g)" data-g="${miloEsc(oneri)}">✨ Yaşına göre: ${miloEsc(oneri)}</button>` : ''}</span>
+            <div class="muf-alan muf-tam"><span>Grup *<span id="muf-oneri-yer">${mufOneriHTML(oneri, grup)}</span></span>
                 <div class="muf-cipler">${gruplar.slice(0, 14).map(g => `<button type="button" class="${g === grup ? 'aktif' : ''}" data-g="${miloEsc(g)}" onclick="mufGrupSec(this.dataset.g)">${miloEsc(g)}</button>`).join('')}</div>
                 <input data-muf id="muf-grup" class="milo-input" list="muf-grup-list" value="${miloEsc(grup)}" placeholder="Grup seç ya da yeni grup adı yaz" oninput="_muf.grup=this.value">
                 <datalist id="muf-grup-list">${gruplar.map(g => `<option value="${miloEsc(g)}">`).join('')}</datalist></div>
@@ -71,6 +71,35 @@ function mufFormCiz(ilk) {
         ${u ? '<div class="muf-not">İsim ya da grup değişirse aidat, yoklama ve ders kayıtları da yeni isme taşınır.</div>' : ''}
         <div class="muf-btnler"><button class="milo-btn-full" onclick="mufKaydet(false)">✅ Kaydet</button>${u ? '' : '<button class="muf-ikincil" onclick="mufKaydet(true)">Kaydet ve yeni ekle</button>'}<button class="muf-ikincil" onclick="miloUyeFormKapat()">İptal</button></div>
     </div>`;
+}
+// 🎂 Doğum tarihi: Gün / Ay / Yıl seçimi (2026-12-01, kullanıcı: "Milo'da çocukların yaşını girerken sorun yaşıyoruz").
+// Eski <input type="date"> her değişimde bütün formu yeniden çiziyordu: yıl yazılırken ilk rakamda ("2" → 0002) form yenilenip
+// kutu odağı kaybediyordu; telefonda takvim bugünden açıldığı için 2018'e gitmek onlarca dokunuştu. Artık üç seçim kutusu,
+// yıl bu yıldan geriye; seçince yalnız yaş rozeti ve grup önerisi güncellenir (form yeniden çizilmez, yazılanlar kaybolmaz).
+const MUF_AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function yeniRozetMilo() { return (typeof bugunISO === 'function' ? bugunISO() : new Date().toISOString().slice(0, 10)) <= '2026-12-15' ? '<i class="muf-yeni">YENİ</i>' : ''; }
+function mufTarihHTML(iso) {
+    let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''), y = m ? +m[1] : '', a = m ? +m[2] : '', g = m ? +m[3] : '', buYil = new Date().getFullYear();
+    let opt = (l, v, bos) => `<option value="">${bos}</option>` + l.map(([k, ad]) => `<option value="${k}"${k === v ? ' selected' : ''}>${ad}</option>`).join('');
+    let gunler = Array.from({ length: 31 }, (_, i) => [i + 1, String(i + 1)]), aylar = MUF_AYLAR.map((ad, i) => [i + 1, ad]), yillar = [];
+    for (let k = buYil; k >= buYil - 80; k--) yillar.push([k, String(k)]);
+    if (y && !yillar.some(x => x[0] === y)) yillar.push([y, String(y)]);
+    return `<div class="muf-tarih"><select id="muf-dg-g" class="milo-input" aria-label="Gün" onchange="mufDogumDegis()">${opt(gunler, g, 'Gün')}</select><select id="muf-dg-a" class="milo-input" aria-label="Ay" onchange="mufDogumDegis()">${opt(aylar, a, 'Ay')}</select><select id="muf-dg-y" class="milo-input" aria-label="Yıl" onchange="mufDogumDegis()">${opt(yillar, y, 'Yıl')}</select></div><div class="muf-tarih-not" id="muf-tarih-not"></div>`;
+}
+function mufOneriHTML(oneri, grup) { return oneri && oneri !== grup ? ` <button type="button" class="muf-oneri" onclick="mufGrupSec(this.dataset.g)" data-g="${miloEsc(oneri)}">✨ Yaşına göre: ${miloEsc(oneri)}</button>` : ''; }
+function mufDogumDegis() {
+    let g = +mufDeger('muf-dg-g'), a = +mufDeger('muf-dg-a'), y = +mufDeger('muf-dg-y'), not = document.getElementById('muf-tarih-not'), iso = '';
+    if (g && a && y) {
+        let son = new Date(y, a, 0).getDate(); // ayın son günü (29 Şubat, 31 Nisan gibi hataları düzeltir)
+        if (g > son) { g = son; let s = document.getElementById('muf-dg-g'); if (s) s.value = String(son); }
+        iso = y + '-' + String(a).padStart(2, '0') + '-' + String(g).padStart(2, '0');
+        if (iso > bugunISO()) { iso = ''; if (not) not.textContent = 'Doğum tarihi bugünden sonra olamaz.'; }
+        else if (not) not.textContent = '';
+    } else if (not) not.textContent = (g || a || y) ? 'Gün, ay ve yılın üçünü de seç.' : '';
+    let h = document.getElementById('muf-dogum'); if (h) h.value = iso;
+    let yas = iso && typeof miloYasMetin === 'function' ? miloYasMetin(iso) : '', b = document.getElementById('muf-yas');
+    if (b) { b.textContent = yas || ''; b.hidden = !yas; }
+    let o = document.getElementById('muf-oneri-yer'); if (o) o.innerHTML = mufOneriHTML(mufYasOneri(iso), mufDeger('muf-grup'));
 }
 function mufGrupSec(g) { _muf.grup = g; let e = document.getElementById('muf-grup'); if (e) e.value = g; mufFormCiz(); }
 async function mufKaydet(yeniden) {
@@ -128,6 +157,9 @@ miloUyeKaydet = function () { return mufKaydet(false); };
 .muf-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}@media (max-width:560px){.muf-izgara{grid-template-columns:minmax(0,1fr)}}
 .muf-alan{display:flex;flex-direction:column;gap:4px;min-width:0}.muf-alan>span{font-size:11px;font-weight:800;color:var(--milo-ink-dim);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.muf-alan>span small{font-weight:600}
 .muf-alan .milo-input{margin-bottom:0}.muf-tam{grid-column:1/-1}.muf-buyuk{font-size:16px;font-weight:800}
+.muf-tarih{display:grid;grid-template-columns:0.8fr 1.4fr 1fr;gap:6px}.muf-tarih select{margin-bottom:0;min-height:44px;font-size:15px;padding:0 8px}
+.muf-tarih-not{font-size:11.5px;color:var(--milo-coral);min-height:0}.muf-tarih-not:empty{display:none}
+.muf-yas[hidden]{display:none}.muf-yeni{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.04em;color:#04130a;background:#22c55e;border-radius:999px;padding:1px 7px}
 .muf-yas{font-size:11px;color:var(--milo-teal);background:color-mix(in srgb,var(--milo-teal) 14%,transparent);padding:2px 8px;border-radius:999px}
 .muf-cipler{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.muf-cipler button{min-height:36px;padding:0 13px;border-radius:999px;border:1.3px solid var(--milo-line);background:var(--milo-card-raised);color:var(--milo-ink);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .muf-cipler button.aktif{border-color:var(--milo-teal);background:color-mix(in srgb,var(--milo-teal) 16%,transparent);color:var(--milo-teal)}
