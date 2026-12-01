@@ -9,8 +9,10 @@ export default async function ({ log }) {
     await uygulamaAc(p);
     await karisikSinifArac(p, 'yarisma', 'yzCiz');
     // Yarışma ekranındaki 📋 Program düğmesi ya da KM aracı → program
-    await p.evaluate(() => yarismaProgramiAc());
-    await p.waitForSelector('#yp-kok .yp-grup', { timeout: 20000 });
+    await p.evaluate(() => { localStorage.setItem('dag_yp_gorunum', 'kart'); yarismaProgramiAc(); });
+    await p.waitForSelector('#yp-kok .yp-grup', { timeout: 20000 }); await p.waitForTimeout(1500);
+    // yarıda kalmış önceki koşudan "Test grubu" kaldıysa temizle
+    await p.evaluate(() => { const c = window.confirm; window.confirm = () => true; try { [...document.querySelectorAll('#yp-kok .yp-grup')].filter((s) => s.querySelector('input.ad').value === 'Test grubu').forEach((s) => ypGrupSil(s.id.slice(5))); } finally { window.confirm = c; } });
     const ilk = await p.evaluate(() => ({ grup: document.querySelectorAll('#yp-kok .yp-grup').length, sporcu: document.querySelectorAll('#yp-kok .yp-sp').length, ad: [...document.querySelectorAll('#yp-kok .yp-grup input.ad')].map((i) => i.value) }));
     dogrula(ilk.grup >= 4 && ilk.sporcu >= 55, 'hazır program 4 grup / 55 sporcu: ' + JSON.stringify(ilk));
     esit(ilk.ad.slice(0, 4).join(','), 'Küçükler,Yıldızlar,Büyük Makaralı,Büyükler', 'grup adları');
@@ -52,6 +54,48 @@ export default async function ({ log }) {
     // ☀️ tema değişir, hatırlanır
     await p.evaluate(() => ypTema()); dogrula(await p.evaluate(() => document.getElementById('yp-kok').classList.contains('acik') && localStorage.getItem('dag_yp_tema') === 'acik'), 'açık tema');
     await p.evaluate(() => ypTema());
+    // 📊 v495 PANO: özet kutucuklar, grup listesi, toplu taşıma, arama, 🔎 Kontrol (çakışmayı tek dokunuşla düzelt), sürükle-bırak, telefon
+    await p.evaluate(() => ypGorunum('pano')); await p.waitForSelector('#yp-kok .yp-kpi');
+    const pn = await p.evaluate(() => ({ kpi: +document.querySelector('#yp-kok .yp-kpi b').textContent, gl: document.querySelectorAll('#yp-kok .yp-gl[data-g]').length, cz: document.querySelectorAll('#yp-kok .yp-cz-ray .bar').length }));
+    const topSp = await p.evaluate(() => [...document.querySelectorAll('#yp-kok .yp-gl[data-g] em')].reduce((a, e) => a + +e.textContent, 0));
+    dogrula(pn.kpi === topSp && pn.gl === ilk.grup + 1 && pn.cz >= ilk.grup, 'pano özet: ' + JSON.stringify(pn) + ' toplam ' + topSp);
+    dogrula(/Saat çakışıyor:[^⛔⚠]*Test grubu/.test(await p.textContent('#yp-kt')), 'kontrol: test grubu Küçükler ile çakışıyor');
+    // Yıldızlar'ı seç → ilk 2 sporcuyu toplu Büyükler'e taşı → geri al
+    const gsay = (id) => p.evaluate((id) => +document.querySelector('#yp-kok .yp-gl[data-g="' + id + '"] em').textContent, id);
+    await p.locator('#yp-kok .yp-gl[data-g="' + gid[1] + '"]').click();
+    esit(await p.inputValue('#yp-kok .yp-pg input.ad'), 'Yıldızlar', 'seçili grup');
+    const y0 = await gsay(gid[1]), b0 = await gsay(gid[3]);
+    await p.locator('#yp-tb .yp-tr .c input').nth(0).check(); await p.locator('#yp-tb .yp-tr .c input').nth(1).check();
+    dogrula(/2 seçili/.test(await p.textContent('#yp-kok .yp-toplu')), 'toplu çubuk 2 seçili');
+    await p.locator('#yp-kok .yp-toplu button', { hasText: 'Büyükler' }).first().click();
+    esit((await gsay(gid[1])) + '/' + (await gsay(gid[3])), (y0 - 2) + '/' + (b0 + 2), 'toplu taşıma');
+    await p.locator('#yp-kok .yp-gl[data-g="' + gid[3] + '"]').click();
+    const n3 = await p.locator('#yp-tb .yp-tr').count();
+    await p.locator('#yp-tb .yp-tr .c input').nth(n3 - 2).check(); await p.locator('#yp-tb .yp-tr .c input').nth(n3 - 1).check();
+    await p.locator('#yp-kok .yp-toplu button', { hasText: 'Yıldızlar' }).first().click();
+    esit((await gsay(gid[1])) + '/' + (await gsay(gid[3])), y0 + '/' + b0, 'toplu geri taşıma');
+    // satırdaki Grup kutusu ile taşı + ara
+    await p.locator('#yp-kok .yp-gl.hepsi').click();
+    esit(await p.locator('#yp-tb .yp-tr').count(), topSp, 'tüm sporcular listesi');
+    const ad1 = await p.evaluate(() => document.querySelector('#yp-tb .yp-tr .ad b').firstChild.textContent);
+    await p.fill('#yp-filtre', ad1.slice(0, 6)); await p.waitForTimeout(150);
+    dogrula((await p.locator('#yp-tb .yp-tr').count()) >= 1 && (await p.locator('#yp-tb .yp-tr').count()) < topSp, 'arama süzer');
+    await p.fill('#yp-filtre', ''); await p.evaluate(() => ypFiltre(''));
+    // 🔎 kontrol: "Test grubu Küçükler bitince başlasın" → çakışma kalkar
+    await p.locator('#yp-kt .yp-ki.hata', { hasText: 'Test grubu' }).first().locator('.d').click();
+    { const kt = await p.textContent('#yp-kt'); dogrula(!/Saat çakışıyor:[^⛔⚠]*Test grubu/.test(kt), 'çakışma tek dokunuşla düzeldi: ' + kt.slice(0, 600)); }
+    // 🖐 sürükle-bırak: test grubundaki sporcuyu Yıldızlar'a, sonra geri
+    await p.locator('#yp-kok .yp-gl[data-g="' + yeni + '"]').click();
+    await p.locator('#yp-tb .yp-tr .ad').first().dragTo(p.locator('#yp-kok .yp-gl[data-g="' + gid[1] + '"]'));
+    esit((await gsay(yeni)) + '/' + (await gsay(gid[1])), '0/' + (y0 + 1), 'sürükle-bırak taşıma');
+    await p.evaluate((g) => ypTasi(g[0], +document.querySelector('#yp-kok .yp-gl[data-g="' + g[0] + '"] em').textContent - 1, g[1]), [gid[1], yeni]);
+    esit(await gsay(yeni), 1, 'geri taşındı');
+    // 📱 telefonda taşma yok
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
+    const tasma = await p.evaluate(() => { const k = document.getElementById('yp-kok'); return [...k.querySelectorAll('.yp-pano > *')].filter((e) => e.getBoundingClientRect().right > 391).map((e) => e.className); });
+    esit(tasma.join(','), '', 'telefonda taşan alan');
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await p.evaluate(() => ypGorunum('kart')); await p.waitForSelector('#yp-kok .yp-grup');
     // ▶ grubu Yarışma kurulumuna aktar
     // (yerel veride başka testten yarım kalmış tur varsa program "önce bitir" der — burada temizlenir)
     await p.evaluate(() => { if (yzOku().durum) yzYeniTur(); });
