@@ -103,6 +103,7 @@ export async function yataydaTasmaYok(p) { return p.evaluate(() => document.docu
 let _miloToken = null;
 export async function miloOturumAl() {
   if (_miloToken) return _miloToken;
+  if (process.env.DAGSK_MILO_TEST_TOKEN) return (_miloToken = process.env.DAGSK_MILO_TEST_TOKEN); // geçici yerel oturum (PIN'siz)
   const ad = process.env.DAGSK_TEST_KULLANICI || 'Burak', pin = process.env.DAGSK_TEST_PIN;
   const d = await (await fetch(B + '/api/milo/giris/durum')).json();
   const k = (d.kullanicilar || []).find((x) => x.ad === ad);

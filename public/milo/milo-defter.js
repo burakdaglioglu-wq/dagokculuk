@@ -30,7 +30,7 @@ async function mdMetaYaz(k, yerel) {
     return m;
 }
 async function mdYukle() {
-    let r = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), mdMeta('yoklama_durum'), mdMeta('paket_odeme'), miloApi('/antrenman-programi'), miloApi('/dues').catch(function () { return { dues: [] }; }), mdMeta('kagit_aktarim'), mdMeta('paket_hatirlatma')]);
+    let r = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), mdMeta('yoklama_durum'), mdMeta('paket_odeme'), miloApi('/antrenman-programi'), miloApi('/dues').catch(function () { return { dues: [] }; }), mdMeta('kagit_aktarim'), mdMeta('paket_hatirlatma'), typeof mdnYukle === 'function' ? mdnYukle(true) : null]);
     MD.uyeler = r[0].members || []; MD.att = {};
     (r[1].attendance || []).forEach(function (a) { (MD.att[a.tarih] = MD.att[a.tarih] || {})[a.ad] = { geldi: a.geldi !== 0 && a.geldi !== false, grup: a.grup, saat: a.saat }; });
     MD.durum = r[2] || {}; MD.odeme = r[3] || {}; MD.slotlar = (r[4] && r[4].slots) || []; MD.dues = (r[5] && r[5].dues) || []; MD.kagitBitti = !!(r[6] && r[6].bitti); MD.hatirlatma = r[7] || {};
@@ -45,6 +45,9 @@ function mdGun(u, iso) {
     if (a.geldi) return d === 'telafi' ? 't' : 'g';
     return d === 'hasta' ? 'h' : d === 'haber' ? 'm' : d === 'baska' ? 'k' : 'y'; // k: o gün gelmedi, başka gün geldi (2026-10-16) · m: haber verdi (2026-10-27)
 }
+// v498 yoklama dönemi (milo-donem.js): bu gün bu öğrenciden yoklama beklenir mi
+function mdBeklenir(u, iso) { return typeof mdnBeklenir === 'function' ? mdnBeklenir(u, iso) : !(u.katilmaTarihi && iso < u.katilmaTarihi); }
+function mdBeklenmezNeden(u, iso) { return typeof mdnNeden === 'function' ? mdnNeden(u, iso) : mdTR(u.katilmaTarihi) + ' tarihinde başladı'; }
 function mdKayitlar(u) {
     return Object.keys(MD.att).filter(function (iso) { return mdGun(u, iso); }).sort().map(function (iso) { return { iso: iso, s: mdGun(u, iso) }; });
 }
@@ -182,7 +185,7 @@ function mdListeHTML() {
     let q = (MD.ara || '').toLocaleLowerCase('tr'), l = MD.uyeler.filter(function (u) { return !u.pasif && (!q || u.ad.toLocaleLowerCase('tr').indexOf(q) !== -1); }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
     let aktarim = '';
     try { if (!MD.kagitBitti && !localStorage.getItem('milo_kagit_aktarim_2026_10')) aktarim = '<button class="md-btn ana genis" onclick="mdAktarimAc()">📋 Kâğıt çizelgeyi aktar (okundu, onay bekliyor)</button>'; } catch (e) {}
-    return '<div class="md-liste"><div class="md-baslik">📒 Öğrenci Defteri</div>' + aktarim + '<button class="md-btn genis" onclick="mdCizelgeAc()">🗓 Geçmiş yoklama gir (çizelge)</button>'
+    return '<div class="md-liste"><div class="md-baslik">📒 Öğrenci Defteri</div>' + aktarim + '<button class="md-btn genis" onclick="mdCizelgeAc()">🗓 Geçmiş yoklama gir (çizelge)</button>' + (typeof mdnKulupHTML === 'function' ? mdnKulupHTML() : '')
         + mdPaketKartHTML()
         + '<input class="md-ara" placeholder="🔍 Öğrenci ara…" value="' + miloEsc(MD.ara) + '" oninput="MD.ara=this.value; mdListeYenile()">'
         + '<div class="md-satirlar" id="md-satirlar">' + mdSatirlarHTML(l) + '</div></div>';
@@ -196,7 +199,7 @@ function mdSec(kEnc) {
     let d = document.getElementById('md-detay'); if (d && window.innerWidth < 860) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function mdAylar(u, o) {
-    let bas = o.ilk || u.katilmaTarihi || mdIso(new Date()), b = new Date(bas.slice(0, 7) + '-01T12:00:00'), s = new Date(); s.setDate(1); s.setMonth(s.getMonth() + 1);
+    let bas = o.ilk || (typeof mdnBas === 'function' ? mdnBas(u) : u.katilmaTarihi) || mdIso(new Date()), b = new Date(bas.slice(0, 7) + '-01T12:00:00'), s = new Date(); s.setDate(1); s.setMonth(s.getMonth() + 1);
     let l = []; while (b <= s && l.length < 24) { l.push(mdIso(b).slice(0, 7)); b.setMonth(b.getMonth() + 1); }
     return l;
 }
@@ -212,9 +215,11 @@ function mdDetayHTML(u) {
         + '<div class="md-kutular">' + kutu(o.say.g + o.say.t, 'geldi', 'g') + kutu(o.say.y, 'gelmedi', 'y') + kutu(o.say.m, 'haber verdi', 'm') + kutu(o.say.h, 'hasta', 'h') + kutu(o.say.t, 'telafi yaptı', 't') + kutu(o.hak, 'açık telafi hakkı', o.hak ? 'uyari' : '') + kutu(p ? p.dersler.length + '/8' : '—', p ? 'paket ' + p.no : 'paket', '') + '</div>'
         + mdPaketUyariHTML(u)
         + o.uyarilar.map(function (w) { return '<div class="md-uyari ' + w.tur + '">' + (w.tur === 'telafi' ? '🔁 ' : '💰 ') + miloEsc(w.metin) + '</div>'; }).join('')
+        + (typeof mdnUyariHTML === 'function' ? mdnUyariHTML(u) : '')
         + '<div class="md-bolum"><div class="md-bolum-bas">🗓 Yoklama takvimi <small>güne dokun → durum seç · halkalı günler programdaki ders günleri</small></div>'
         + '<div class="md-aylar">' + aylar.map(function (a) { let say = o.kayit.filter(function (r) { return r.iso.slice(0, 7) === a; }).length; return '<button class="' + (a === MD.ay ? 'aktif' : '') + '" onclick="MD.ay=\'' + a + '\'; MD.secim=null; mdDetayYenile()">' + MD_AY[+a.slice(5) - 1] + (a.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + a.slice(0, 4) : '') + (say ? ' <i>' + say + '</i>' : '') + '</button>'; }).join('') + '</div>'
         + mdTakvimHTML(u) + '<div class="md-lejant">' + Object.keys(MD_DURUM).map(function (k) { return '<span class="' + MD_DURUM[k].cls + '"><i>' + MD_DURUM[k].ikon + '</i>' + MD_DURUM[k].ad + '</span>'; }).join('') + '</div></div>'
+        + (typeof mdnUyeHTML === 'function' ? mdnUyeHTML(u) : '')
         + mdHakHTML(u, o)
         + '<div class="md-bolum"><div class="md-bolum-bas">📦 Paketler (8 ders) <small>telafi dersleri pakete sayılmaz</small></div>' + (o.paketler.length ? o.paketler.slice().reverse().map(function (pk) { return mdPaketHTML(u, pk); }).join('') : '<div class="md-bos">Henüz yoklama yok — takvimden gün işaretle.</div>') + '</div>'
         + '<div class="md-bolum"><div class="md-bolum-bas">💰 Ödemeler</div>' + (o.odemeler.length ? '<div class="md-odemeler">' + o.odemeler.map(function (x) { return '<div><b>Paket ' + x.no + '</b><span>' + (x.tarih ? mdTR(x.tarih) : 'tarih yok') + '</span><span>' + (x.tutar ? x.tutar + ' ₺' : '') + '</span><small>' + miloEsc(x.not || '') + '</small></div>'; }).join('') + '</div>' : '<div class="md-bos">Paket ödemesi girilmedi.</div>')
@@ -230,8 +235,8 @@ function mdTakvimHTML(u) {
     let h = '<div class="md-takvim">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(function (g) { return '<div class="md-gb">' + g + '</div>'; }).join('');
     for (let i = 0; i < bos; i++) h += '<div></div>';
     for (let d = 1; d <= gunSay; d++) {
-        let iso = a + '-' + String(d).padStart(2, '0'), s = mdGun(u, iso), wd = new Date(iso + 'T12:00:00').getDay(), once = !!(u.katilmaTarihi && iso < u.katilmaTarihi), ders = !!dg[wd] && !once, gelecek = iso > bugun;
-        h += '<button class="md-gun' + (s ? ' ' + MD_DURUM[s].cls : '') + (ders ? ' ders' : '') + (iso === bugun ? ' bugun' : '') + (once && !s ? ' once' : '') + (MD.secim === iso ? ' acik' : '') + '"' + (gelecek ? ' disabled' : '') + ' onclick="mdGunSec(\'' + iso + '\')" aria-label="' + d + ' ' + MD_AY[ilk.getMonth()] + (s ? ' ' + MD_DURUM[s].ad : '') + '"><span>' + d + '</span>' + (s ? '<i>' + MD_DURUM[s].ikon + '</i>' : '') + '</button>';
+        let iso = a + '-' + String(d).padStart(2, '0'), s = mdGun(u, iso), wd = new Date(iso + 'T12:00:00').getDay(), once = !mdBeklenir(u, iso), ders = !!dg[wd] && !once, gelecek = iso > bugun;
+        h += '<button class="md-gun' + (s ? ' ' + MD_DURUM[s].cls : '') + (ders ? ' ders' : '') + (iso === bugun ? ' bugun' : '') + (once && !s ? ' once' : '') + (MD.secim === iso ? ' acik' : '') + '"' + (once && !s ? ' title="' + miloEsc(mdBeklenmezNeden(u, iso)) + '"' : '') + (gelecek ? ' disabled' : '') + ' onclick="mdGunSec(\'' + iso + '\')" aria-label="' + d + ' ' + MD_AY[ilk.getMonth()] + (s ? ' ' + MD_DURUM[s].ad : '') + '"><span>' + d + '</span>' + (s ? '<i>' + MD_DURUM[s].ikon + '</i>' : '') + '</button>';
     }
     h += '</div>';
     if (MD.secim && MD.secim.slice(0, 7) === a) {
@@ -622,7 +627,7 @@ function mdCizelgeKapat() {
 }
 function mdCzAyBas(o) { let d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(1); d.setMonth(d.getMonth() + o); return d; }
 function mdCzUyeler() { let cz = mdCzDurum(), son = mdIso(new Date(mdCzAyBas(cz.ay).getFullYear(), mdCzAyBas(cz.ay).getMonth() + 1, 0, 12)); /* o ay kaydı varsa (tarih yanlış girilmiş olsa bile) gizleme */ let ayOn = son.slice(0, 7), kayitVar = function (u) { return Object.keys(MD.att).some(function (iso) { return iso.slice(0, 7) === ayOn && MD.att[iso][u.ad]; }); };
-    return MD.uyeler.filter(function (u) { return !u.pasif && u.grup === cz.grup && !(u.katilmaTarihi && u.katilmaTarihi > son && !cz.ilkAcik && !kayitVar(u)); }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); }); }
+    return MD.uyeler.filter(function (u) { return !u.pasif && u.grup === cz.grup && !(!cz.ilkAcik && !kayitVar(u) && (typeof mdnAydaBeklenir === 'function' ? !mdnAydaBeklenir(u, son) : (u.katilmaTarihi && u.katilmaTarihi > son))); }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); }); }
 // sütunlar: grubun ders günleri (programdaki slotlardan) + o ay kaydı olan günler + elle eklenen günler; bugünden sonrası yok
 function mdCzGunler() {
     let cz = mdCzDurum(), bas = mdCzAyBas(cz.ay), ay = bas.getMonth(), bugun = mdIso(new Date()), uyeler = mdCzUyeler(), adlar = {};
@@ -647,7 +652,7 @@ function mdCzDokun(kEnc, iso) {
 }
 function mdCzHepsiGeldi(iso) {
     let cz = mdCzDurum(), n = 0;
-    mdCzUyeler().forEach(function (u) { if (mdCzHucre(u, iso) === null && !(u.katilmaTarihi && iso < u.katilmaTarihi)) { cz.bekleyen[iso + '|' + mdKey(u)] = 'g'; n++; } });
+    mdCzUyeler().forEach(function (u) { if (mdCzHucre(u, iso) === null && mdBeklenir(u, iso)) { cz.bekleyen[iso + '|' + mdKey(u)] = 'g'; n++; } });
     if (!n) showToast('Bu günde boş kalan yok.', 'info');
     mdCzYenile();
 }
@@ -672,7 +677,7 @@ function mdCizelgeHTML() {
         let k = mdKey(u), gel = 0;
         let h = gunler.map(function (iso) {
             let s = mdCzHucre(u, iso), deg = (iso + '|' + k) in cz.bekleyen; if (s === 'g' || s === 't') gel++;
-            if (!s && u.katilmaTarihi && iso < u.katilmaTarihi) return '<td><span class="md-cz-h once" title="' + miloEsc(u.ad) + ' ' + mdTR(u.katilmaTarihi) + ' tarihinde başladı">–</span></td>';
+            if (!s && !mdBeklenir(u, iso)) return '<td><span class="md-cz-h once" title="' + miloEsc(u.ad) + ': ' + miloEsc(mdBeklenmezNeden(u, iso)) + '">–</span></td>';
             return '<td><button class="md-cz-h ' + (s || 'bos') + (deg ? ' deg' : '') + '" onclick="mdCzDokun(\'' + mdEnc(k) + '\',\'' + iso + '\')" aria-label="' + miloEsc(u.ad) + ' ' + mdTR(iso) + ': ' + (s ? MD_DURUM[s].ad : 'boş') + '">' + (s ? isaret[s] : '') + '</button></td>';
         }).join('');
         let bsl = u.katilmaTarihi && u.katilmaTarihi.slice(0, 7) === mdIso(bas).slice(0, 7) ? '<small class="md-cz-bas">' + mdKisaTR(u.katilmaTarihi) + '\'da başladı</small>' : '';
@@ -681,7 +686,7 @@ function mdCizelgeHTML() {
     return '<div class="md-aktarim md-cz" id="md-cz">'
         + '<div class="md-ust"><div><div class="md-ad">🗓 Geçmiş yoklama</div><div class="md-alt">Kâğıttaki gibi: hücreye dokun → ✓ geldi → ✗ gelmedi → H hasta → T telafi → ↪ başka gün geldi → boş. Gün başlığına dokunmak o günün boşlarını "geldi" yapar. En sonda Kaydet.</div></div>'
         + '<div class="md-cz-ust-btn"><button class="md-btn' + (cz.ilkAcik ? ' ana' : '') + '" onclick="mdCzIlkAcKapat()">📅 İlk ders tarihleri</button><button class="md-btn" onclick="mdCizelgeKapat()">← Defter</button></div></div>'
-        + (cz.ilkAcik ? mdCzIlkHTML() : '')
+        + (typeof mdnKulupHTML === 'function' ? mdnKulupHTML() : '') + (cz.ilkAcik ? mdCzIlkHTML() : '')
         + '<div class="md-cz-secim"><div class="md-aylar">' + gruplar.map(function (g) { return '<button class="' + (g === cz.grup ? 'aktif' : '') + '" onclick="mdCzGrup(\'' + mdEnc(g) + '\')">' + miloEsc(g) + '</button>'; }).join('') + '</div>'
         + '<div class="md-cz-ay"><button class="md-btn" onclick="mdCzAy(-1)" aria-label="Önceki ay">‹</button><b>' + ayAd + '</b><button class="md-btn" onclick="mdCzAy(1)"' + (cz.ay >= 0 ? ' disabled' : '') + ' aria-label="Sonraki ay">›</button>'
         + '<label class="md-cz-ekle">+ gün <input type="date" max="' + mdIso(new Date()) + '" onchange="mdCzGunEkle(this.value)"></label></div></div>'
@@ -697,7 +702,7 @@ function mdCzIlkAcKapat() { let cz = mdCzDurum(); cz.ilkAcik = !cz.ilkAcik; mdCz
 function mdIlkYoklama(u) { let en = null; Object.keys(MD.att).forEach(function (iso) { let a = MD.att[iso][u.ad]; if (a && (!a.grup || a.grup === u.grup) && (!en || iso < en)) en = iso; }); return en; }
 function mdCzIlkHTML() {
     let l = MD.uyeler.filter(function (u) { return !u.pasif && u.grup === mdCzDurum().grup; }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); }), bugun = mdIso(new Date());
-    return '<div class="md-cz-ilk"><div class="md-alt">Her öğrencinin <b>ilk ders tarihi</b>: bu tarihten önceki günler çizelgede "–" olur, yoklamada ve defterde beklenmez.</div>'
+    return '<div class="md-cz-ilk"><div class="md-alt">Her öğrencinin kulüpteki <b>ilk ders tarihi</b> (tarihçe). Yoklamanın hangi günden beklendiğini üstteki <b>📅 Yoklama takibi</b> ve öğrencinin defterindeki <b>Yoklama dönemi</b> belirler; ilk ders daha yeniyse ondan önceki günler "–" olur.</div>'
         + l.map(function (u) {
             let ilk = mdIlkYoklama(u), k = mdEnc(mdKey(u)), uyari = ilk && u.katilmaTarihi && ilk < u.katilmaTarihi;
             return '<div class="md-cz-ilk-sat"><b>' + miloEsc(u.ad) + '</b><input type="date" max="' + bugun + '" value="' + (u.katilmaTarihi || '') + '" onchange="mdIlkDersKaydet(\'' + k + '\', this.value)" aria-label="' + miloEsc(u.ad) + ' ilk ders tarihi">'

@@ -66,6 +66,7 @@ function mufFormCiz(ilk) {
                 <input data-muf id="muf-grup" class="milo-input" list="muf-grup-list" value="${miloEsc(grup)}" placeholder="Grup seç ya da yeni grup adı yaz" oninput="_muf.grup=this.value">
                 <datalist id="muf-grup-list">${gruplar.map(g => `<option value="${miloEsc(g)}">`).join('')}</datalist></div>
             ${alanHTML}
+            ${u ? '' : (() => { let v = onceki['muf-ytakip'] || 'bugun'; return `<label class="muf-alan"><span>📋 Yoklama hangi tarihten itibaren? ${yeniRozetMilo()}</span><select data-muf id="muf-ytakip" class="milo-input">${[['bugun', 'Bugünden (önerilen)'], ['ay', 'Bu ayın başından'], ['ilk', 'İlk ders tarihinden']].map(o => `<option value="${o[0]}"${o[0] === v ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`; })()}
             ${u ? `<label class="muf-onay"><input type="checkbox" data-muf id="muf-pasif" ${(onceki['muf-pasif'] !== undefined ? onceki['muf-pasif'] : u.pasif) ? 'checked' : ''}> Dondurulmuş (pasif)</label><label class="muf-onay"><input type="checkbox" data-muf id="muf-muaf" ${(onceki['muf-muaf'] !== undefined ? onceki['muf-muaf'] : u.aidatMuaf) ? 'checked' : ''}> 🎗️ Aidattan muaf</label>` : ''}
         </div>
         ${u ? '<div class="muf-not">İsim ya da grup değişirse aidat, yoklama ve ders kayıtları da yeni isme taşınır.</div>' : ''}
@@ -134,6 +135,7 @@ async function mufKaydet(yeniden) {
             let { veli2Kisi, veli2Telefon, ...post } = f;
             if (!('katilmaTarihi' in post)) post.katilmaTarihi = bugunISO();
             await miloApi('/members', { method: 'POST', body: JSON.stringify(Object.assign({ grup, ad }, post)) });
+            if (typeof mdnYeniUyeYaz === 'function') await mdnYeniUyeYaz(ad, post.katilmaTarihi, mufDeger('muf-ytakip')); // v498: eski öğrenci yeniden kayıt → geçmiş istenmesin
             if (veli2Kisi || veli2Telefon) await miloApi('/members/' + encodeURIComponent(grup) + '/' + encodeURIComponent(ad), { method: 'PATCH', body: JSON.stringify({ veli2Kisi: veli2Kisi || null, veli2Telefon: veli2Telefon || null }) });
         }
     } catch (e) { return showToast('Kaydedilemedi — bağlantını kontrol et.', 'error'); }
@@ -141,6 +143,7 @@ async function mufKaydet(yeniden) {
     miloUyeler = (await miloApi('/members')).members;
     if (yeniden) { let g = grup; miloUyelerCiz(); miloUyeFormAc(); _muf.grup = g; mufFormCiz(); return; }
     miloUyeFormKapat(); miloUyelerCiz();
+    if (u && u.pasif && f.pasif === 0 && typeof mdnDonusSor === 'function') mdnDonusSor(miloUyeler.find(x => x.grup === grup && x.ad === ad)); // v498: pasiften dönen → hangi tarihten
 }
 // eski kaydet (başka yerden çağrılırsa) yeni forma yönlensin
 miloUyeKaydet = function () { return mufKaydet(false); };

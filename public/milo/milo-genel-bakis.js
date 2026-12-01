@@ -17,7 +17,7 @@ async function mgbYukleVeCiz(zorla, cizme) { // cizme: arka plan yenilemesi yaln
     _mgbSon = Date.now();
     if (!cizme && !alan.querySelector('.ap')) alan.innerHTML = '<div class="mgb-yukleniyor">Yükleniyor…</div>';
     let al = function (yol, alanAd) { return miloApi(yol).then(function (d) { return d[alanAd] || []; }).catch(function () { return null; }); };
-    let s = await Promise.all([al('/members', 'members'), al('/dues', 'dues'), al('/antrenman-programi', 'slots'), al('/attendance/auto', 'attendance'), al('/member-skills', 'skills'), al('/ders-icerikleri', 'dersler')]);
+    let s = await Promise.all([al('/members', 'members'), al('/dues', 'dues'), al('/antrenman-programi', 'slots'), al('/attendance/auto', 'attendance'), al('/member-skills', 'skills'), al('/ders-icerikleri', 'dersler'), typeof mdnYukle === 'function' ? mdnYukle(zorla) : null]);
     if (s[0]) miloUyeler = s[0]; if (s[1]) miloDuesTum = s[1]; if (s[2]) miloProgram = s[2]; if (s[3]) miloAttendanceTum = s[3]; if (s[4]) miloMemberSkills = s[4]; if (s[5]) miloDersler = s[5];
     if (miloAktifSekme === 'genel' && !cizme) mgbCiz();
 }
@@ -126,7 +126,7 @@ function miloSayilar() {
     (miloAttendanceTum || []).forEach(a => { if (!a.geldi) return; if (a.tarih === bugun) gelen++; if (!son[a.ad] || a.tarih > son[a.ad]) son[a.ad] = a.tarih; });
     try { if (typeof apOzet === 'function' && miloDuesTum.length) geciken = apOzet(miloAidatPanelAdaptor()).bek.length; } catch (e) {}
     let ders = miloProgram.filter(sl => (sl.gunler || [sl.gun]).indexOf(gun) !== -1 && !(sl.istisnalar || []).some(i => i.tarih === bugun)).length;
-    let gelmeyen = aktif.filter(u => { let r = son[u.ad] || u.katilmaTarihi; return r && mgbGunFark(r, bugun) >= 14; }).length;
+    let gelmeyen = aktif.filter(u => { if (typeof mdnArada === 'function' && mdnArada(u)) return false; let r = [son[u.ad], typeof mdnBas === 'function' ? mdnBas(u) : ''].filter(Boolean).sort().pop() || u.katilmaTarihi; return r && mgbGunFark(r, bugun) >= 14; }).length;
     return { geciken, gelen, ders, gelmeyen, aktif: aktif.length };
 }
 function miloYanCiz(s) {

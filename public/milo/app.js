@@ -766,7 +766,7 @@ function miloAidatPanelAdaptor() {
             miloDuesTum.forEach(d => { dues[d.ad + '|' + d.ay] = d; });
             miloAttendanceTum.forEach(a => { if (a.geldi && String(a.tarih || '').slice(0, 7) === ay) (devam[a.ad] = devam[a.ad] || {})[String(a.tarih).slice(0, 10)] = 1; });
         },
-        kisiler() { return miloUyeler.filter(u => !u.pasif).map(u => ({ id: u.grup + '|' + u.ad, ad: u.ad, grup: u.grup, grupAd: u.grup, muaf: !!u.aidatMuaf, tel: u.acilTelefon || u.veli2Telefon || '', katilma: u.katilmaTarihi || '' })); },
+        kisiler() { return miloUyeler.filter(u => !u.pasif).map(u => ({ id: u.grup + '|' + u.ad, ad: u.ad, grup: u.grup, grupAd: u.grup, muaf: !!u.aidatMuaf, tel: u.acilTelefon || u.veli2Telefon || '', katilma: u.katilmaTarihi || '', yoklamaBas: typeof mdnBas === 'function' ? mdnBas(u) : '', arada: typeof mdnArada === 'function' && !!mdnArada(u) })); },
         kayit(ad, ay) { return dues[ad + '|' + ay] || null; },
         aylik(k) { if (aylikMemo[k.ad] == null) aylikMemo[k.ad] = miloAidatSonBilinenTutar(k.ad) || miloAidatVarsayilanTutar || 0; return aylikMemo[k.ad]; },
         varsayilanTutar() { return miloAidatVarsayilanTutar; },
@@ -806,7 +806,8 @@ function miloYonetimAdaptor() {
         },
         async pasifYap(k, pasif) {
             await miloApi(`/members/${encodeURIComponent(k.grup)}/${encodeURIComponent(k.ad)}`, { method: 'PATCH', body: JSON.stringify({ pasif: pasif ? 1 : 0 }) });
-            let u = miloUyeler.find(x => x.grup === k.grup && x.ad === k.ad); if (u) u.pasif = !!pasif;
+            let u = miloUyeler.find(x => x.grup === k.grup && x.ad === k.ad); let eskiPasif = u && u.pasif; if (u) u.pasif = !!pasif;
+            if (!pasif && eskiPasif && typeof mdnDonusSor === 'function') mdnDonusSor(u); // v498 yoklama dönemi: hangi tarihten itibaren
         },
         async aidatDondur(k, ay) {
             await miloApi(`/dues/${encodeURIComponent(k.ad)}/${encodeURIComponent(ay)}`, { method: 'PUT', body: JSON.stringify({ odendi: false, tutar: null, notMetin: AP_DONDU_NOT, odemeTarihi: null, tarih: bugunISO() }) });
@@ -853,6 +854,7 @@ function miloYonetimAdaptor() {
         },
         // isim/grup değişirse sunucuda rename (yoklama + aidat taşınır), sonra diğer alanlar tek PATCH
         async kaydet(k, d) {
+            let eskiPasif = !!miloUyeBul(k).pasif;
             let g = k.grup, ad = k.ad, yeniAd = 'ad' in d ? d.ad.replace(/\s+/g, ' ').trim() : ad, yeniG = d.grup || g;
             if (!yeniAd) throw new Error('isim boş olamaz');
             if (yeniAd !== ad || yeniG !== g) {
@@ -868,6 +870,7 @@ function miloYonetimAdaptor() {
             if (Object.keys(f).length) await miloApi(`/members/${encodeURIComponent(g)}/${encodeURIComponent(ad)}`, { method: 'PATCH', body: JSON.stringify(f) });
             miloUyeler = (await miloApi('/members')).members;
             if (yeniAd !== k.ad) miloDuesTum = (await miloApi('/dues')).dues;
+            if (eskiPasif && f.pasif === 0 && typeof mdnDonusSor === 'function') mdnDonusSor(miloUyeler.find(x => x.grup === g && x.ad === ad)); // v498
             return g + '|' + ad;
         },
         islemler(k) { let a = miloEsc(JSON.stringify(k.grup)), b = miloEsc(JSON.stringify(k.ad)); return [{ et: 'Sil', alt: 'Üye kaydı silinir — geri alınamaz', btn: '🗑 Sil', fn: 'miloProfilSil(' + a + ',' + b + ')', tehlike: true }]; },
@@ -876,7 +879,7 @@ function miloYonetimAdaptor() {
     };
 }
 function miloUyeBul(k) { return miloUyeler.find(x => x.grup === k.grup && x.ad === k.ad) || {}; }
-function miloKisi(u) { return { id: u.grup + '|' + u.ad, ad: u.ad, grup: u.grup, grupAd: u.grup, pasif: !!u.pasif, muaf: !!u.aidatMuaf, tel: u.acilTelefon || u.veli2Telefon || '', veli: u.acilTelefon ? (u.acilKisi || '') : (u.veli2Kisi || ''), katilma: u.katilmaTarihi || '', dogum: u.dogumTarihi || '', not: u.genelNot || '', cinsiyetAd: u.cinsiyet === 'E' ? 'Erkek' : u.cinsiyet === 'K' ? 'Kız' : '' }; }
+function miloKisi(u) { return { id: u.grup + '|' + u.ad, ad: u.ad, grup: u.grup, grupAd: u.grup, pasif: !!u.pasif, muaf: !!u.aidatMuaf, tel: u.acilTelefon || u.veli2Telefon || '', veli: u.acilTelefon ? (u.acilKisi || '') : (u.veli2Kisi || ''), katilma: u.katilmaTarihi || '', yoklamaBas: typeof mdnBas === 'function' ? mdnBas(u) : '', arada: typeof mdnArada === 'function' && !!mdnArada(u), dogum: u.dogumTarihi || '', not: u.genelNot || '', cinsiyetAd: u.cinsiyet === 'E' ? 'Erkek' : u.cinsiyet === 'K' ? 'Kız' : '' }; }
 async function miloProfilSil(grup, ad) {
     if (!confirm(ad + ' silinsin mi? Bu işlem geri alınamaz.')) return;
     try { await miloApi(`/members/${encodeURIComponent(grup)}/${encodeURIComponent(ad)}`, { method: 'DELETE' }); } catch (e) { return showToast('Silinemedi — bağlantıyı kontrol et.', 'error'); }

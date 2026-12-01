@@ -50,7 +50,7 @@ function maIptal(s, iso) { return (s.istisnalar || []).some(i => i.tarih === iso
 function maUye(g, ad) { return MA.uyeler.find(u => u.grup === g && u.ad === ad); }
 function maAktifler() { return MA.uyeler.filter(u => !u.pasif); }
 // iso verilirse: ilk ders tarihinden (katilmaTarihi) önceki günde öğrenci o derste sayılmaz (2026-10-16, kullanıcı: "Arya bu ay başladı, Eylül'de kayıt bekliyor")
-function maSlotUyeler(s, iso) { return (s.katilimcilar || []).map(k => maUye(k.grup, k.ad)).filter(u => u && !u.pasif && !(iso && u.katilmaTarihi && iso < u.katilmaTarihi)); }
+function maSlotUyeler(s, iso) { return (s.katilimcilar || []).map(k => maUye(k.grup, k.ad)).filter(u => u && !u.pasif && (typeof mdnBeklenir === 'function' ? (iso ? mdnBeklenir(u, iso) : !mdnArada(u)) : !(iso && u.katilmaTarihi && iso < u.katilmaTarihi))); } // v498: yoklama dönemi (milo-donem.js) — başlangıçtan önce / ara verirken listede yok
 function maTur(u) { let t = MA.tur[u.grup + '|' + u.ad]; return t && t.tur === 'misafir' ? 'misafir' : 'sporcu'; }
 // 'k' = o gün gelmedi ama BAŞKA GÜN geldi (2026-10-16, kullanıcı: "bazen ders günü saatinde gelmeyip diğer grubun dersine gelebiliyor")
 function maDurum(u, iso) { let r = (MA.att[iso] || {})[u.ad]; if (!r) return null; if (r.grup && r.grup !== u.grup && MA.uyeler.some(x => x.grup === r.grup && x.ad === u.ad)) return null; if (r.geldi) return 'g'; let e = (MA.durum || {})[iso + '|' + u.ad]; return e && !e.sil && e.d === 'baska' ? 'k' : 'y'; }
@@ -65,7 +65,7 @@ async function maMetaYaz(key, yerel) {
 }
 async function maYukle(zorla) {
     if (MA.yuklendi && !zorla) return;
-    let [u, a, p, per, tur, eg, dr] = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), miloApi('/antrenman-programi'), miloApi('/personnel'), maMeta('kisi_turleri'), maMeta('egitmen_ders_yoklama'), maMeta('yoklama_durum')]);
+    let [u, a, p, per, tur, eg, dr] = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), miloApi('/antrenman-programi'), miloApi('/personnel'), maMeta('kisi_turleri'), maMeta('egitmen_ders_yoklama'), maMeta('yoklama_durum'), typeof mdnYukle === 'function' ? mdnYukle(zorla) : null]);
     MA.durum = dr || {};
     MA.uyeler = u.members || []; MA.slotlar = p.slots || []; MA.personel = per.personnel || []; MA.tur = tur; MA.egDers = eg;
     MA.att = {}; (a.attendance || []).forEach(r => { (MA.att[r.tarih] = MA.att[r.tarih] || {})[r.ad] = { geldi: r.geldi !== 0 && r.geldi !== false, saat: r.saat, grup: r.grup }; });

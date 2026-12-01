@@ -1018,7 +1018,7 @@
         let pzt = new Date(); pzt.setHours(12, 0, 0, 0); pzt.setDate(pzt.getDate() - ((pzt.getDay() + 6) % 7));
         let haftalar = []; for (let i = 7; i >= 0; i--) { let a = new Date(pzt); a.setDate(a.getDate() - i * 7); let z = new Date(a); z.setDate(z.getDate() + 6); haftalar.push({ a: iso(a), z: iso(z), n: 0 }); }
         kis.forEach(k => { let l = G[k.ad] || []; haftalar.forEach(h => { if (l.some(t => t >= h.a && t <= h.z)) h.n++; }); });
-        let gelmeyen = aktif.map(k => { let s = son(k), ref = s || k.katilma || null; return { k, son: s, gun: ref ? gunFark(ref, b) : null }; })
+        let gelmeyen = aktif.filter(k => !k.arada).map(k => { let s = son(k), ref = [s, k.yoklamaBas].filter(Boolean).sort().pop() || k.katilma || null; /* Milo v498: ara verenler yok; dönen öğrenci yoklama başlangıcından sayılır */ return { k, son: s, gun: ref ? gunFark(ref, b) : null }; })
             .filter(x => x.gun != null && x.gun >= 14).sort((x, y) => x.gun - y.gun);
         let g28 = iso(new Date(Date.now() - 28 * 864e5)), g56 = iso(new Date(Date.now() - 56 * 864e5)), kopan = {};
         gelmeyen.forEach(x => { kopan[x.k.id] = 1; });
