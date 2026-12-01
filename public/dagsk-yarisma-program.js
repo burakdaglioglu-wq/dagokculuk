@@ -547,7 +547,8 @@
         const g = secGrup(p), l = [];
         (g ? [g] : p.gruplar).forEach((x) => x.sporcular.forEach((s, i) => l.push({ g: x, s, i })));
         const f = (P.filtre || '').trim().toLocaleLowerCase('tr-TR');
-        const s = f ? l.filter((x) => (adGoster(x.s.ad) + ' ' + (x.s.not || '') + ' ' + (x.s.yil || '')).toLocaleLowerCase('tr-TR').indexOf(f) !== -1) : l;
+        const yMin = +P.yilMin || 0, yMax = +P.yilMax || 9999;
+        const s = l.filter((x) => (!f || (adGoster(x.s.ad) + ' ' + (x.s.not || '') + ' ' + (x.s.yil || '')).toLocaleLowerCase('tr-TR').indexOf(f) !== -1) && (!(yMin || yMax < 9999) || ((y) => y >= yMin && y <= yMax)(spYil(x.s))));
         const sr = P.sira || 'liste';
         if (sr === 'ad') s.sort((a, b) => adGoster(a.s.ad).localeCompare(adGoster(b.s.ad), 'tr'));
         else if (sr === 'dogum') s.sort((a, b) => (dogumAnahtar(a.s) || '9999').localeCompare(dogumAnahtar(b.s) || '9999') || adGoster(a.s.ad).localeCompare(adGoster(b.s.ad), 'tr'));
@@ -584,7 +585,7 @@
         const g = secGrup(p), sr = P.sira || 'liste', sb = (k, ad) => '<button class="' + (sr === k ? 'on' : '') + '" onclick="ypSira(\'' + k + '\')">' + ad + (sr === k && k !== 'liste' ? ' ▾' : '') + '</button>';
         const bas = '<div class="yp-tr bas"><span></span>' + sb('liste', '#') + '<span>' + sb('ad', 'Sporcu') + ' · ' + sb('dogum', 'Doğum') + '</span><span class="alan"><span>Yıl</span><span>Grup</span><span>Not</span></span><span></span></div>';
         const arac = '<div class="yp-arac"><label class="hepsi"><input type="checkbox" onchange="ypHepsiSec(this.checked)" aria-label="Tümünü seç"> Tümü</label><input class="filtre" id="yp-filtre" placeholder="🔍 Listede ara (ad, yıl, not)…" value="' + esc(P.filtre || '') + '" oninput="ypFiltre(this.value)" autocomplete="off">'
-            + (g ? '<button class="yp-b kucuk ana" onclick="ypEkleAc(\'' + g.id + '\')">＋ Sporcu ekle</button>' : '') + '</div>';
+            + (g ? '<button class="yp-b kucuk ana" onclick="ypEkleAc(\'' + g.id + '\')">＋ Sporcu ekle</button>' : '') + yilSuzgecHTML(p) + '</div>';
         const govde = topluHTML(p) + bas + '<div id="yp-tb">' + tabloGovde(p, kl) + '</div>';
         if (!g) return '<section class="yp-pg" style="--r:#64748b"><div class="yp-pg-bas"><h3>👥 Tüm sporcular</h3><span class="yp-say">' + p.gruplar.reduce((a, x) => a + x.sporcular.length, 0) + ' sporcu</span><small class="ipucu">Satırdaki <b>Grup</b> kutusundan ya da soldaki gruba sürükleyerek taşı.</small></div>' + arac + govde + '</section>';
         const opt = (l, v, ad) => l.map((x) => '<option value="' + esc(x) + '"' + (String(x) === String(v) ? ' selected' : '') + '>' + esc(ad ? ad(x) : x) + '</option>').join('');
@@ -639,7 +640,21 @@
     }
 
     // seçim · süzgeç · sıralama
-    function ypPanoSec(gid) { P.sec = gid; P.filtre = ''; P.isaret = {}; P.ekle = null; ypCiz(); const el = document.querySelector('#yp-kok .yp-orta'); if (el && window.innerWidth < 760) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    function ypPanoSec(gid) { P.sec = gid; P.filtre = ''; P.yilMin = ''; P.yilMax = ''; P.isaret = {}; P.ekle = null; ypCiz(); const el = document.querySelector('#yp-kok .yp-orta'); if (el && window.innerWidth < 760) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    // 🎂 v497 doğum yılına göre süz (kullanıcı: "doğum tarihlerine göre filtrele"): yıl aralığı + listedeki yıllar çip olarak
+    function spYil(sp) { return sp.yil || kayitYili(kayit(sp)) || 0; }
+    function yilSuzgecHTML(p) {
+        const g = secGrup(p), y = [...new Set((g ? [g] : p.gruplar).flatMap((x) => x.sporcular.map(spYil)).filter(Boolean))].sort();
+        if (!y.length) return '';
+        const opt = (v, bos) => '<option value="">' + bos + '</option>' + y.map((k) => '<option value="' + k + '"' + (String(k) === String(v || '') ? ' selected' : '') + '>' + k + '</option>').join('');
+        const aktifY = (k) => +P.yilMin === k && +P.yilMax === k;
+        return '<div class="yp-yil"><span>🎂 Doğum</span><select aria-label="Doğum yılından" onchange="ypYilSuz(this.value,null)">' + opt(P.yilMin, 'en eski') + '</select><span>–</span><select aria-label="Doğum yılına" onchange="ypYilSuz(null,this.value)">' + opt(P.yilMax, 'en yeni') + '</select>'
+            + '<div class="yp-yil-cip">' + y.map((k) => '<button type="button" class="' + (aktifY(k) ? 'on' : '') + '" onclick="ypYilTek(' + k + ')">' + k + '</button>').join('') + '</div>'
+            + (P.yilMin || P.yilMax ? '<button type="button" class="temizle" onclick="ypYilTemizle()">✕ Temizle</button>' : '') + '</div>';
+    }
+    function ypYilSuz(a, b) { if (a !== null) P.yilMin = a; if (b !== null) P.yilMax = b; if (P.yilMin && P.yilMax && +P.yilMin > +P.yilMax) { const z = P.yilMin; P.yilMin = P.yilMax; P.yilMax = z; } P.isaret = {}; ypCiz(); }
+    function ypYilTemizle() { ypYilSuz('', ''); }
+    function ypYilTek(k) { if (+P.yilMin === k && +P.yilMax === k) { P.yilMin = ''; P.yilMax = ''; } else { P.yilMin = String(k); P.yilMax = String(k); } P.isaret = {}; ypCiz(); }
     function ypFiltre(v) { P.filtre = v; const p = aktif(), tb = document.getElementById('yp-tb'); if (p && tb) tb.innerHTML = tabloGovde(p, kontrol(p)); }
     function ypSira(k) { P.sira = k; ypCiz(); }
     function ypIsaret(gid, i, v) { P.isaret = P.isaret || {}; if (v) P.isaret[gid + '|' + i] = 1; else delete P.isaret[gid + '|' + i]; ypCiz(); }
@@ -701,6 +716,7 @@
             '.yp-pg-bas input.ad{flex:1;min-width:150px;font-weight:800;font-size:19px!important;background:transparent!important;border-color:transparent!important}.yp-pg-bas input.ad:focus{border-color:var(--ke2)!important}',
             '.yp-pg-ayar{display:grid;grid-template-columns:1.5fr 1fr 1.3fr 1.1fr 1fr;gap:8px;padding:0 12px 10px}.yp-pg-ayar label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--s);font-weight:800;letter-spacing:.04em;min-width:0}.yp-pg-ayar input,.yp-pg-ayar select{width:100%;min-width:0}.yp-pg-ayar .genis{grid-column:span 3}.yp-pg-ayar .renk{grid-column:span 2}',
             '.yp-pg-ayar .ikili{display:flex;gap:6px;align-items:center}.yp-pg-ayar .ikili>*{flex:1;min-width:0}.yp-pg-ayar .renkler{flex-wrap:wrap;min-height:40px}.yp-pg-ayar .renkler button{flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0}',
+            '.yp-yil{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--s)}.yp-yil select{min-height:36px!important;padding:4px 8px!important}.yp-yil-cip{display:flex;flex-wrap:wrap;gap:5px}.yp-yil-cip button,.yp-yil .temizle{border:1px solid var(--ke2);background:var(--k2);color:var(--y);border-radius:999px;padding:5px 11px;font-weight:800!important;font-size:12.5px!important}.yp-yil-cip button.on{background:#f97316;border-color:#f97316;color:#1a0a00}.yp-yil .temizle{color:#f87171}',
             '.yp-arac{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--ke);flex-wrap:wrap}.yp-arac .filtre{flex:1;min-width:150px}.yp-arac .hepsi{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--s)}.yp-arac .hepsi input,.yp-tr .c input{width:18px;height:18px;min-height:0!important;padding:0!important;accent-color:#f97316}',
             '.yp-toplu{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#f9731620;border-top:1px solid #f97316}.yp-toplu span{font-size:12px;color:var(--s);font-weight:700}.yp-toplu button{border:1px solid var(--ke2);border-left:4px solid var(--r);background:var(--k);color:var(--y);border-radius:9px;padding:6px 10px;font-weight:700}.yp-toplu .tehlike{color:#f87171}',
             '.yp-tr{display:grid;grid-template-columns:24px 26px minmax(0,1fr) 74px 150px minmax(0,.8fr) auto;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--ke)}.yp-tr .alan{display:contents}.yp-tr[draggable=true]{cursor:grab}',
@@ -723,6 +739,6 @@
     }
 
     Object.assign(window, { ypPdfMenu, ypPdfSira, ypPdfKapat, ypPdfListe, ypPdfKart, ypTema });
-    Object.assign(window, { ypGorunum, ypPanoSec, ypFiltre, ypSira, ypIsaret, ypHepsiSec, ypIsaretTemizle, ypTopluTasi, ypTopluYeni, ypTopluSil, ypSurBasla, ypSurUst, ypSurCik, ypSurBirak, ypKontrolGoster, ypKontrolGit, ypKaydir, ypKtAc });
+    Object.assign(window, { ypGorunum, ypPanoSec, ypFiltre, ypSira, ypIsaret, ypHepsiSec, ypIsaretTemizle, ypTopluTasi, ypTopluYeni, ypTopluSil, ypSurBasla, ypSurUst, ypSurCik, ypSurBirak, ypKontrolGoster, ypKontrolGit, ypKaydir, ypKtAc, ypYilSuz, ypYilTek, ypYilTemizle });
     Object.assign(window, { ypAc, ypKapat, ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupSil, ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
 })();

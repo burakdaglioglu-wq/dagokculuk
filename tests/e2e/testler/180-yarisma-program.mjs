@@ -81,6 +81,14 @@ export default async function ({ log }) {
     await p.fill('#yp-filtre', ad1.slice(0, 6)); await p.waitForTimeout(150);
     dogrula((await p.locator('#yp-tb .yp-tr').count()) >= 1 && (await p.locator('#yp-tb .yp-tr').count()) < topSp, 'arama süzer');
     await p.fill('#yp-filtre', ''); await p.evaluate(() => ypFiltre(''));
+    // 🎂 v497 doğum yılına göre süz: bir yıl çipi → yalnız o yılın sporcuları; temizle → hepsi
+    const yilCip = await p.evaluate(() => { const b = document.querySelector('#yp-kok .yp-yil-cip button'); return b && +b.textContent; });
+    dogrula(yilCip > 1900, 'doğum yılı çipleri görünmeli');
+    await p.evaluate((y) => ypYilTek(y), yilCip);
+    const yillar = await p.evaluate(() => [...document.querySelectorAll('#yp-tb .yp-tr')].map((r) => +r.querySelector('input.yil').value || +r.querySelector('input.yil').placeholder));
+    dogrula(yillar.length >= 1 && yillar.length < topSp && yillar.every((y) => y === yilCip), 'yıl süzgeci ' + yilCip + ': ' + JSON.stringify(yillar));
+    await p.evaluate(() => ypYilTemizle());
+    esit(await p.locator('#yp-tb .yp-tr').count(), topSp, 'süzgeç temizlenince hepsi');
     // 🔎 kontrol: "Test grubu Küçükler bitince başlasın" → çakışma kalkar
     await p.locator('#yp-kt .yp-ki.hata', { hasText: 'Test grubu' }).first().locator('.d').click();
     { const kt = await p.textContent('#yp-kt'); dogrula(!/Saat çakışıyor:[^⛔⚠]*Test grubu/.test(kt), 'çakışma tek dokunuşla düzeldi: ' + kt.slice(0, 600)); }
