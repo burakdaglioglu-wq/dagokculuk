@@ -327,7 +327,7 @@
         m.innerHTML = '<div class="yp-pdf-ic"><h3>🖨 PDF · ' + esc(g ? g.ad : 'Bütün gruplar') + '</h3><small>' + n + ' sporcu' + (g ? '' : ' · ' + p.gruplar.length + ' grup') + '</small>'
             + '<div class="yp-pdf-et">Sıralama (her grubun içinde)</div><div class="yp-cip">' + SIRALAR.map((x) => '<button class="' + (x[0] === P.pdfSira ? 'on' : '') + '" onclick="ypPdfSira(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>'
             + '<button class="yp-b ana yp-pdf-b" onclick="ypPdfListe()">📄 Yarışma listesi<small>doğum tarihi · ders günü ve saati · geldi kutusu · hedef no</small></button>'
-            + '<button class="yp-b yp-pdf-b" onclick="ypPdfKart()">🎯 Kişi skor kartları<small>her sporcuya ayrı kart · seri × ok kutuları · toplam · 10 / X · imza</small></button>'
+            + '<button class="yp-b yp-pdf-b" onclick="ypPdfKart()">🎯 Kişi skor kartları<small>bir A4 sayfada 4 kart · seri × ok kutuları · toplam · 10 / X · imza</small></button>'
             + '<button class="yp-b" onclick="ypPdfKapat()">Kapat</button></div>';
     }
     function ypPdfSira(s) { P.pdfSira = s; ypPdfMenu(P.pdf && P.pdf.gid); }
@@ -392,64 +392,62 @@
             ypPdfKapat();
         });
     }
-    // Kişi skor kartı: üstte sporcu + grup + ayarlar, seri × ok kutuları, seri toplamı, kümülatif, 10 / X, en altta toplam ve imzalar.
-    // Kart yüksekliği seriye göre; iki kart bir A4'e sığarsa ikişer, sığmazsa birer.
+    // Kişi skor kartı (v494, kullanıcı: "yazıcıdan çıktı alsam zarara girerim, bir A4'e 4 sporcu gelsin"): A4'e 2 × 2 dört kart,
+    // arada kesim çizgisi. Kartta: ad, grup + saat + ayarlar, doğum + ders günü, hedef / sıra kutusu, seri × ok tablosu (seri toplam,
+    // kümülatif, 10, X), toplam puan, sporcu ve hakem imzası. Satır yüksekliği seriye göre (10 seride 8 mm — elle yazılır).
     function ypPdfKart() {
         const p = aktif(); if (!p) return; const gl = pdfGruplar(p), sira = P.pdfSira || 'buyuk';
-        const liste = []; gl.forEach((g) => sirala(g.sporcular, sira).forEach((s, i) => liste.push({ g, s, no: i + 1 })));
+        const liste = []; gl.forEach((g) => sirala(g.sporcular, sira).forEach((s) => liste.push({ g, s })));
         if (!liste.length) return alert('Sporcu yok.');
         pdfHazir((pdf) => {
-            const W = 210, H = 297, mx = 12, uw = W - 2 * mx, yarim = (H - 20) / 2;
-            let ilk = true, slot = 0;
-            liste.forEach((x) => {
-                const g = x.g, s = x.s, rh = g.seri > 12 ? 6 : 7, kartH = 27 + 6.5 + rh * g.seri + 21, iki = kartH <= yarim - 4;
-                if (ilk) ilk = false; else if (!iki || slot === 1) { pdf.addPage(); slot = 0; } else slot = 1;
-                if (!iki) slot = 0;
-                const y0 = 10 + (iki ? slot * yarim : 0), c = hex(g.renk);
-                // çerçeve + renk şeridi
-                pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.3); pdf.roundedRect(mx, y0, uw, kartH, 2.5, 2.5, 'S');
-                pdf.setFillColor(c[0], c[1], c[2]); pdf.roundedRect(mx, y0, uw, 3.2, 1.5, 1.5, 'F'); pdf.rect(mx, y0 + 1.6, uw, 1.6, 'F');
-                // başlık
-                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.setTextColor(15, 23, 42);
-                pdf.text(pdf.splitTextToSize(T(adGoster(s.ad)), uw - 70)[0], mx + 5, y0 + 11);
-                pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(71, 85, 105);
-                pdf.text(T([dogumYazi(s) ? 'Doğum: ' + dogumYazi(s) : '', dersYazi(s) ? 'Ders: ' + dersYazi(s) : ''].filter(Boolean).join('   ·   ') || ' '), mx + 5, y0 + 16.5);
-                pdf.text(T(ayarYazi(g)), mx + 5, y0 + 21.5);
-                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(c[0] * 0.6, c[1] * 0.6, c[2] * 0.6);
-                pdf.text(T(g.ad.toLocaleUpperCase('tr-TR') + (g.saat ? '  ' + g.saat : '')), mx + uw - 5, y0 + 10, { align: 'right' });
-                pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(71, 85, 105);
-                pdf.text(T(p.ad + ' · ' + tarihYazi(p.tarih)), mx + uw - 5, y0 + 15.5, { align: 'right' });
-                // hedef / sıra kutuları
-                pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.25);
-                pdf.text(T('Hedef'), mx + uw - 46, y0 + 22); pdf.rect(mx + uw - 36, y0 + 18.2, 12, 5.6);
-                pdf.text(T('Sıra'), mx + uw - 20, y0 + 22); pdf.rect(mx + uw - 12.5, y0 + 18.2, 8, 5.6);
-                // tablo
-                const ic = mx + 4, iw = uw - 8, sabit = 14 + 22 + 24 + 13 + 13, okW = (iw - sabit) / g.ok;
-                const sut = [{ a: 'SERİ', w: 14, orta: 1 }].concat(Array.from({ length: g.ok }, (_, i) => ({ a: (i + 1) + '. OK', w: okW, orta: 1 })), [{ a: 'SERİ TOPLAM', w: 22, orta: 1 }, { a: 'KÜMÜLATİF', w: 24, orta: 1 }, { a: '10', w: 13, orta: 1 }, { a: 'X', w: 13, orta: 1 }]);
-                let y = tabloBas(pdf, sut, y0 + 27, ic);
-                for (let r = 0; r < g.seri; r++) {
-                    if (r % 2) { pdf.setFillColor(248, 250, 252); pdf.rect(ic, y, iw, rh, 'F'); }
-                    let xx = ic; pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.2);
-                    sut.forEach((cc, j) => { pdf.rect(xx, y, cc.w, rh); if (j === 0) { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(71, 85, 105); pdf.text(String(r + 1), xx + cc.w / 2, y + rh / 2 + 1.3, { align: 'center' }); } xx += cc.w; });
-                    if (g.seri >= 8 && r === g.seri / 2 - 1) { pdf.setDrawColor(c[0], c[1], c[2]); pdf.setLineWidth(0.6); pdf.line(ic, y + rh, ic + iw, y + rh); } // yarı (mola)
-                    y += rh;
-                }
-                // alt: toplam + imzalar
-                y += 3; pdf.setFillColor(15, 23, 42); pdf.roundedRect(ic, y, 64, 12, 1.5, 1.5, 'F');
-                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(255, 255, 255); pdf.text(T('TOPLAM PUAN'), ic + 4, y + 7.6);
-                pdf.setFillColor(255, 255, 255); pdf.roundedRect(ic + 34, y + 2, 28, 8, 1, 1, 'F');
-                pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.25); pdf.setTextColor(71, 85, 105); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8);
-                pdf.text(T('10:'), ic + 70, y + 7.6); pdf.rect(ic + 76, y + 3, 12, 6);
-                pdf.text(T('X:'), ic + 92, y + 7.6); pdf.rect(ic + 97, y + 3, 12, 6);
-                pdf.line(ic + 116, y + 9, ic + 148, y + 9); pdf.line(ic + 152, y + 9, ic + iw, y + 9);
-                pdf.setFontSize(7); pdf.text(T('Sporcu imza'), ic + 116, y + 12); pdf.text(T('Hakem imza'), ic + 152, y + 12);
-                if (!s.k) { pdf.setFontSize(7); pdf.setTextColor(180, 83, 9); pdf.text(T('kayıtta yok — kulüp kaydı açılmalı'), mx + 5, y0 + kartH - 2); }
-                if (iki && slot === 0) { pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.2); pdf.setLineDashPattern([1.5, 1.5], 0); pdf.line(4, 10 + yarim - 1, W - 4, 10 + yarim - 1); pdf.setLineDashPattern([], 0); }
+            const W = 210, H = 297, kenar = 6, ara = 6, kW = (W - 2 * kenar - ara) / 2, kH = (H - 2 * kenar - ara) / 2;
+            const kesim = () => { pdf.setDrawColor(180, 190, 205); pdf.setLineWidth(0.2); pdf.setLineDashPattern([1.6, 1.6], 0); pdf.line(W / 2, 3, W / 2, H - 3); pdf.line(3, H / 2, W - 3, H / 2); pdf.setLineDashPattern([], 0); };
+            liste.forEach((x, n) => {
+                const yer = n % 4; if (n && !yer) pdf.addPage(); if (!yer) kesim();
+                kart(pdf, p, x.g, x.s, kenar + (yer % 2) * (kW + ara), kenar + Math.floor(yer / 2) * (kH + ara), kW, kH);
             });
-            _kurumsalAltBilgiCiz(pdf, W, H);
             pdf.save(dosyaAdi(p, 'skor-kartlari', P.pdf && P.pdf.gid ? gl[0] : null));
             ypPdfKapat();
         });
+    }
+    function kart(pdf, p, g, s, x0, y0, w, h) {
+        const c = hex(g.renk), koyu = [c[0] * 0.55, c[1] * 0.55, c[2] * 0.55], ic = x0 + 3, iw = w - 6;
+        pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.3); pdf.roundedRect(x0, y0, w, h, 2, 2, 'S');
+        pdf.setFillColor(c[0], c[1], c[2]); pdf.roundedRect(x0, y0, w, 2.6, 1.3, 1.3, 'F'); pdf.rect(x0, y0 + 1.3, w, 1.3, 'F');
+        // ad + grup
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11.5); pdf.setTextColor(15, 23, 42);
+        pdf.text(pdf.splitTextToSize(T(adGoster(s.ad)), iw)[0], ic, y0 + 8.6);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.4); pdf.setTextColor(koyu[0], koyu[1], koyu[2]);
+        pdf.text(pdf.splitTextToSize(T(g.ad.toLocaleUpperCase('tr-TR') + (g.saat ? '  ' + g.saat : '') + '   ' + g.mesafe + ' · ' + (YUZ[g.yuz] || g.yuz) + ' · ' + g.seri + '×' + g.ok), iw)[0], ic, y0 + 13);
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.6); pdf.setTextColor(100, 116, 139);
+        pdf.text(pdf.splitTextToSize(T([dogumYazi(s) ? 'Doğum ' + dogumYazi(s) : '', dersYazi(s) ? 'Ders ' + dersYazi(s) : '', s.k ? '' : 'kayıtta yok'].filter(Boolean).join('  ·  ') || ' '), iw - 34)[0], ic, y0 + 17.3);
+        // hedef / sıra
+        pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.25); pdf.setFontSize(6.4); pdf.setTextColor(71, 85, 105);
+        pdf.text(T('Hedef'), x0 + w - 33.5, y0 + 18.4); pdf.rect(x0 + w - 26, y0 + 14.6, 10, 5);
+        pdf.text(T('Sıra'), x0 + w - 14.5, y0 + 18.4); pdf.rect(x0 + w - 9, y0 + 14.6, 6, 5);
+        // tablo
+        const altH = 21, ty = y0 + 22, bh = 5, rh = Math.min(8, (h - (ty - y0) - bh - altH) / g.seri);
+        const sabit = 8 + 13 + 14 + 8 + 8, okW = (iw - sabit) / g.ok;
+        const sut = [{ a: 'S', w: 8 }].concat(Array.from({ length: g.ok }, (_, i) => ({ a: String(i + 1), w: okW })), [{ a: 'TOPLAM', w: 13 }, { a: 'KÜM.', w: 14 }, { a: '10', w: 8 }, { a: 'X', w: 8 }]);
+        pdf.setFillColor(15, 23, 42); pdf.rect(ic, ty, iw, bh, 'F'); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.8); pdf.setTextColor(255, 255, 255);
+        let xx = ic; sut.forEach((cc) => { pdf.text(T(cc.a), xx + cc.w / 2, ty + 3.4, { align: 'center' }); xx += cc.w; });
+        let y = ty + bh;
+        for (let r = 0; r < g.seri; r++) {
+            if (r % 2) { pdf.setFillColor(247, 249, 252); pdf.rect(ic, y, iw, rh, 'F'); }
+            xx = ic; pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.18);
+            sut.forEach((cc, j) => { pdf.rect(xx, y, cc.w, rh); if (!j) { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(Math.min(8, rh * 1.1)); pdf.setTextColor(100, 116, 139); pdf.text(String(r + 1), xx + cc.w / 2, y + rh / 2 + 1.1, { align: 'center' }); } xx += cc.w; });
+            if (g.seri >= 8 && g.seri % 2 === 0 && r === g.seri / 2 - 1) { pdf.setDrawColor(c[0], c[1], c[2]); pdf.setLineWidth(0.6); pdf.line(ic, y + rh, ic + iw, y + rh); } // yarı (mola)
+            y += rh;
+        }
+        // toplam + 10 / X + imzalar
+        y += 2.5; pdf.setFillColor(15, 23, 42); pdf.roundedRect(ic, y, 46, 9, 1.2, 1.2, 'F');
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7); pdf.setTextColor(255, 255, 255); pdf.text(T('TOPLAM'), ic + 3, y + 5.8);
+        pdf.setFillColor(255, 255, 255); pdf.roundedRect(ic + 18, y + 1.5, 26, 6, 0.8, 0.8, 'F');
+        pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.25); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.6); pdf.setTextColor(71, 85, 105);
+        pdf.text(T('10'), ic + 50, y + 5.8); pdf.rect(ic + 54, y + 1.5, 11, 6);
+        pdf.text(T('X'), ic + 68, y + 5.8); pdf.rect(ic + 72, y + 1.5, iw - 72, 6);
+        y += 15; pdf.setDrawColor(148, 163, 184); pdf.line(ic, y, ic + iw / 2 - 3, y); pdf.line(ic + iw / 2 + 3, y, ic + iw, y);
+        pdf.setFontSize(5.8); pdf.text(T('Sporcu imza'), ic, y + 2.8); pdf.text(T('Hakem imza'), ic + iw / 2 + 3, y + 2.8);
     }
 
     Object.assign(window, { ypPdfMenu, ypPdfSira, ypPdfKapat, ypPdfListe, ypPdfKart, ypTema });
