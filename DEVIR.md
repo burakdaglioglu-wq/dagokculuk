@@ -6449,3 +6449,29 @@ Kullanıcı: masa yarışma ekranını ve 5 temayı beğenmiyordu; iki taslaktan
   10–24 çocuk: Kolay ≈%98, Normal ≈%85–90, Zor ≈%70–80, Kâbus ≈%30–50. Kullanıcı: "henüz denemedik" — sınıftan haber gelince ayarla.
   Ayrıca: atanın hedefi her seride şeritte ("🎯 ECE hedefi: 19+"), kalkan görevi 25 → 15 sn, tur sonu oyu 30 sn'de normal yolla kendiliğinden geçer.
 - Testler: 174 (yeni), 170 güncellendi; yarışma/TV/eleme/takım testleri geçti. **87-takim-siralamadan eski kodda da düşüyor (önceden var, açık).** 52 bir kez kararsız düştü, yeniden geçti.
+
+## 191. 📋 Yarışma Programı yönetilemiyordu: global `ypCiz` çakışması (v502, 2026-12-03)
+
+Kullanıcı (bilgisayar, pano): "her şeyi yönetmek istiyorum yönetemiyorum, grup isimlerini bile değiştiremiyorum". **Kök neden:**
+`dagsk-yapilacaklar.js` global `function ypCiz()` (Yapılacaklar kartı) tanımlıyor; `dagsk-yarisma-program.js` sonradan yüklenip
+`Object.assign(window, { ypCiz, … })` ile onu eziyordu. Senkron döngüsü (`bulutaGonderKontrol` → `yoneticiOzetCiz` kancası,
+`ekYuva`) Yapılacaklar'ı çizmek için `ypCiz()` çağırınca **program panosu baştan çiziliyordu**: yazılan grup adı (onchange
+blur'da), açık select'ler, seçimler siliniyordu. Ayrıca Yapılacaklar kartı hiç çizilmiyordu. **Düzeltme:** program modülü
+window'a `ypProgramCiz` adıyla açılır (iç çağrılar kapanıştaki `ypCiz`); arka plan çizimleri (`dersleriYukle`, açılış
+senkronu) `ypCizArka()` ile: odak kutudaysa blur'a ertelenir. Grup adı kutusu artık kesikli çerçeveli + ✎ (`adKutu`), Enter =
+kaydet, boş = "Grup"; soldaki grup listesinde ✎ (`ypGrupAdDegis`, prompt). **DERS:** yeni modül global ad açmadan önce
+`grep -n "function <ad>" public/*.js` ile çakışma ara (yp* önekini iki modül paylaşıyor). Test 183 (eski kodda düşer).
+
+## 192. ⚔️ Eleme: tur tur kazanma puanı + her tur sor · ▶ Başlat biçim penceresi · 📨 Velilere liste · program geri al (v502, 2026-12-03)
+
+- **Kazanma puanı** (`dagsk-km-yarisma-pro.js`): `yzMacPuan(v, sistem, H)` — ilk H set puanı, en çok H−1 set, (H−1)–(H−1) → tek ok
+  shoot-off (H=6 eski WA davranışı). Aşama `yzAsamaKalan` (final≤2 + bronz, yari 4, ceyrek 8, erken 16+); `e.hedefler{erken,ceyrek,yari,final}`,
+  `e.turSor`, `e.soruldu`. Seçici `yzHedefSeciciHTML` kurulum kartında, sonuç ekranı eleme kartında, Bitir+eleme penceresinde. Eleme
+  sürerken ⋯/maç başlığı "🎯 Puanı değiştir" (`yzElemeHedefMenu`) — ok girilmiş aşama kilitli (`yzAsamaBasladi`). `yzTurBasiSor` yzMacSec
+  ve yzMacSetGir'de. `d.ayar.eleme.boyut` = programdan planlanan "ilk N" (Bitir+eleme varsayılanı).
+- **Program ▶ Başlat** (`ypBasCiz`): Sıralama / Sıralama+eleme / Doğrudan eleme · Tümü/İlk 16/8/4 · kura · set/toplam ("makaral" adlı grup
+  toplam) · hazır puanlar · her tur sor · bronz → `g.bicim` saklanır, `yzKurulumTaslak` (tur, eleme.*) taşınır.
+- **📨 Velilere** (`ypVeli`): soyadı `gizliAd` "AHMET Y." ya da "AHMET Y***" (`dag_yp_veli_ad`), grup başına PDF (yalnız # + ad, altta
+  tarih/saat/yer/atış/katılım ücreti), 📋 mesaj / 💬 api.whatsapp.com; ücret `p.ucret` (varsayılan 50).
+- **Program silme geri alınır**: silinen program içeriğiyle `sil:true` kalır, listede "↩ Geri al". Kullanıcı 03.12 03:16'da grubu yerine
+  programı sildi → `daily_backups` 2026-12-02 (meta dahil) yedeğinden `yarisma_programlari` geri yazıldı (yeni `t`). Testler 183/184/185.

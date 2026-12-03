@@ -76,7 +76,7 @@
             '.yp-akis{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.yp-akis button{flex:none;border:0;border-left:4px solid var(--r);background:#111a2e;color:#fff;border-radius:10px;padding:8px 12px;text-align:left;font-size:13px}.yp-akis b{display:block;font-size:15px}.yp-akis .cak{color:#fca5a5}',
             '.yp-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}',
             '.yp-grup{background:#111a2e;border:1px solid #1e293b;border-top:5px solid var(--r);border-radius:16px;overflow:hidden}.yp-grup.cak{box-shadow:0 0 0 2px #ef4444}',
-            '.yp-gbas{padding:10px 12px;display:flex;align-items:center;gap:8px}.yp-gbas input.ad{flex:1;min-width:0;font-weight:800;font-size:17px;background:transparent;border-color:transparent}.yp-gbas input.ad:focus{border-color:#334155;background:#0f172a}',
+            '.yp-gbas{padding:10px 12px;display:flex;align-items:center;gap:8px}.yp-gbas input.ad{flex:1;min-width:0;font-weight:800;font-size:17px;background:transparent;border:1px dashed #475569}.yp-gbas input.ad:hover{border-style:solid}.yp-gbas input.ad:focus{border:1px solid var(--r);background:#0f172a}.yp-adkalem{flex:none;font-size:15px;color:#94a3b8;margin-right:-2px}',
             '.yp-say{font-size:12px;font-weight:800;color:#0b1020;background:var(--r);border-radius:999px;padding:3px 9px;white-space:nowrap}',
             '.yp-ayar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 12px 10px}.yp-ayar label{min-width:0}.yp-ayar input,.yp-ayar select{width:100%;min-width:0}.yp-ayar label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#94a3b8;font-weight:800;letter-spacing:.04em}.yp-ayar .tam{grid-column:1/-1}.yp-ayar .ikili{display:flex;gap:6px;align-items:center}.yp-ayar .ikili>*{flex:1;min-width:0}',
             '.yp-ozet{padding:0 12px 10px;font-size:13px;color:#cbd5e1}',
@@ -95,6 +95,7 @@
             '#yp-pdf{position:fixed;inset:0;z-index:10;background:#000a;display:grid;place-items:center;padding:16px}.yp-pdf-ic{width:min(460px,100%);background:#111a2e;border:1px solid #334155;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}',
             '.yp-pdf-ic h3{margin:0;font-size:19px}.yp-pdf-ic>small{color:#94a3b8;margin-top:-6px}.yp-pdf-et{font-size:11px;font-weight:800;letter-spacing:.08em;color:#94a3b8;margin-top:4px}',
             '.yp-cip{display:flex;flex-wrap:wrap;gap:6px}.yp-cip button{border:1px solid #334155;background:#0f172a;color:#cbd5e1;border-radius:999px;padding:7px 12px;font-weight:700!important;font-size:13px!important}.yp-cip button.on{background:#38bdf8;border-color:#38bdf8;color:#04131f}',
+            '.yp-veli-l{display:flex;flex-direction:column;gap:6px}.yp-veli-g{display:flex;align-items:center;gap:6px;border:1px solid #334155;border-left:5px solid var(--r);border-radius:12px;padding:8px 10px;flex-wrap:wrap}.yp-veli-g span{flex:1;min-width:140px}.yp-veli-g small{display:block;color:#94a3b8;font-size:12px}#yp-kok.acik .yp-veli-g{border-color:#cbd5e1;border-left-color:var(--r)}.yp-bas{max-height:calc(100vh - 40px);overflow:auto;width:min(560px,100%)!important}.yp-bas-tur{display:grid;gap:8px}.yp-bas-tur button{text-align:left;border:1px solid #334155;background:#0f172a;color:inherit;border-radius:12px;padding:10px 12px}.yp-bas-tur button.on{border-color:#f97316;box-shadow:0 0 0 2px #f97316 inset;background:#f9731618}.yp-bas-tur small{display:block;color:#94a3b8;font-size:12px;margin-top:2px}.yp-bas-uy{background:#f59e0b22;color:#fbbf24;border-radius:10px;padding:8px 10px;font-size:13px}.yp-bas-not{color:#94a3b8;font-size:12px}.yp-bas-asama{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px;font-weight:700}.yp-bas-asama .yp-cip button{min-width:40px}.yp-bas-onay{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600}.yp-bas-onay input{width:18px;height:18px;min-height:0!important;padding:0!important;accent-color:#f97316}#yp-kok.acik .yp-bas-tur button{background:#f8fafc;border-color:#cbd5e1}',
             '.yp-pdf-b{text-align:left;padding:12px 14px!important}.yp-pdf-b small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}',
             '.yp-sp .ad .ders{color:#7dd3fc}',
             // ☀️ açık tema
@@ -111,7 +112,7 @@
     function ypAc(id) {
         css(); let kok = document.getElementById('yp-kok'); if (!kok) { kok = document.createElement('div'); kok.id = 'yp-kok'; document.body.appendChild(kok); }
         kok.classList.toggle('acik', temaAcik());
-        dersleriYukle().then(() => { if (document.getElementById('yp-kok')) ypCiz(); });
+        dersleriYukle().then(() => ypCizArka());
         P = P || { ac: {}, tasi: null, ekle: null, ara: '' };
         // bu hafta sonunun listesi bir kez kendiliğinden gelir (silinmediyse); sonra sunucuyla birleşir
         let o = oku();
@@ -122,14 +123,21 @@
             const o2 = oku();
             if (!o2[TOHUM_ID] && Date.now() < new Date(2026, 11, 8).getTime()) { const t = await tohumGetir(); if (t && !oku()[TOHUM_ID]) { t.t = Date.now(); const o3 = oku(); o3[TOHUM_ID] = t; yazYerel(o3); senkron(true); if (!P.id) P.id = TOHUM_ID; } }
             if (!P.id) { const l = programlar(); if (l.length === 1) P.id = l[0].id; }
-            if (document.getElementById('yp-kok')) ypCiz();
+            ypCizArka();
         });
+    }
+    // v501: arka plandan gelen yeniden çizim (ders saatleri, sunucu senkronu) kutuya yazarken ekranı silmesin — odak çıkınca çizilir
+    function ypCizArka() {
+        const kok = document.getElementById('yp-kok'); if (!kok) return;
+        const a = document.activeElement;
+        if (a && kok.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { if (!P.bekleyenCiz) { P.bekleyenCiz = true; a.addEventListener('blur', () => setTimeout(() => { P.bekleyenCiz = false; ypCizArka(); }, 0), { once: true }); } return; }
+        ypCiz();
     }
     function ypKapat() { const k = document.getElementById('yp-kok'); if (k) k.remove(); if (P) clearTimeout(P.zam); senkron(true); }
     function listeHTML() {
         const l = programlar();
         return '<div class="yp-ust"><h2><small>DAĞ S.K.</small>📋 Yarışma programları</h2><button class="yp-b ana" onclick="ypYeniProgram()">＋ Yeni program</button><button class="yp-b" onclick="ypKapat()">✕</button></div>'
-            + '<div class="yp-govde"><div class="yp-liste-sec">' + (l.length ? l.map((p) => '<button class="yp-b" style="padding:14px" onclick="ypAc(\'' + p.id + '\')"><b style="font-size:17px">' + esc(p.ad) + '</b><br><small style="color:#94a3b8">' + esc(tarihYazi(p.tarih)) + ' · ' + p.gruplar.length + ' grup · ' + p.gruplar.reduce((a, g) => a + g.sporcular.length, 0) + ' sporcu</small></button>').join('') : '<p style="color:#94a3b8">Henüz program yok.</p>') + '</div></div>';
+            + '<div class="yp-govde"><div class="yp-liste-sec">' + (l.length ? l.map((p) => '<button class="yp-b" style="padding:14px" onclick="ypAc(\'' + p.id + '\')"><b style="font-size:17px">' + esc(p.ad) + '</b><br><small style="color:#94a3b8">' + esc(tarihYazi(p.tarih)) + ' · ' + p.gruplar.length + ' grup · ' + p.gruplar.reduce((a, g) => a + g.sporcular.length, 0) + ' sporcu</small></button>').join('') : '<p style="color:#94a3b8">Henüz program yok.</p>') + '</div>' + (() => { const o = oku(), sl = Object.keys(o).map((k) => o[k]).filter((x) => x && x.sil && x.gruplar); return sl.length ? '<h3 style="margin:18px 0 8px;font-size:13px;color:#94a3b8">🗑 Silinen programlar</h3><div class="yp-liste-sec">' + sl.map((p) => '<button class="yp-b" style="padding:12px;opacity:.85" onclick="ypProgramGeriAl(\'' + p.id + '\')"><b>↩ Geri al: ' + esc(p.ad) + '</b><br><small style="color:#94a3b8">' + esc(tarihYazi(p.tarih)) + ' · ' + p.gruplar.length + ' grup</small></button>').join('') + '</div>' : ''; })() + '</div>';
     }
     function tarihYazi(t) { if (!t) return 'tarih yok'; const d = new Date(t + 'T12:00:00'); return isNaN(d) ? t : d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }); }
     function ypCiz() {
@@ -140,6 +148,7 @@
             + '<button class="yp-b" onclick="ypProgramlar()" title="Diğer programlar">📚<span class="yz"> Programlar</span></button>'
             + '<button class="yp-b ana" onclick="ypPdfMenu(null)" title="Yarışma listesi ve kişi skor kartları (PDF)">🖨<span class="yz"> PDF</span></button>'
             + '<button class="yp-b" onclick="ypTema()" title="Açık / koyu tema">' + (temaAcik() ? '🌙' : '☀️') + '</button>'
+            + '<button class="yp-b ana" onclick="ypVeli()" title="Velilere: soyadı gizli PDF + WhatsApp mesajı">📨<span class="yz"> Velilere</span>' + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-10') : '') + '</button>'
             + '<button class="yp-b" onclick="ypMetin()" title="WhatsApp için metni kopyala">📋<span class="yz"> Metni kopyala</span></button>'
             + (gorunum() === 'pano' ? '<button class="yp-b" onclick="ypGorunum(\'kart\')" title="Eski kart görünümü">☰<span class="yz"> Kartlar</span></button>' : '<button class="yp-b" onclick="ypGorunum(\'pano\')" title="Pano: özet, saat çizelgesi, kontrol">▦<span class="yz"> Pano</span>' + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-15') : '') + '</button>')
             + '<button class="yp-b" onclick="ypKapat()">✕</button></div>'
@@ -147,7 +156,7 @@
             + '<div class="yp-bilgi"><label>Yarışmanın adı<input value="' + esc(p.ad) + '" onchange="ypAlan(\'ad\',this.value)"></label><label>Tarih<input type="date" value="' + esc(p.tarih || '') + '" onchange="ypAlan(\'tarih\',this.value)"></label><label>Yer<input value="' + esc(p.yer || '') + '" onchange="ypAlan(\'yer\',this.value)"></label></div>'
             + '<div class="yp-akis">' + p.gruplar.map((g) => '<button style="--r:' + g.renk + '" onclick="ypGit(\'' + g.id + '\')"><b>' + esc(g.saat || '--:--') + (g.bitis ? '–' + esc(g.bitis) : '') + '</b>' + esc(g.ad) + ' · ' + g.sporcular.length + (cak[g.id] ? ' <span class="cak">⚠ saat çakışıyor</span>' : '') + '</button>').join('') + '<button style="--r:#64748b" disabled><b>' + top + '</b>sporcu · ' + p.gruplar.length + ' grup</button></div>'
             + '<div class="yp-izgara">' + p.gruplar.map((g, gi) => grupHTML(p, g, gi, cak)).join('') + '<button class="yp-yeni" onclick="ypYeniGrup()">＋ Yeni grup</button></div>'
-            + '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="yp-b tehlike" onclick="ypProgramSil()">🗑 Bu programı sil</button><button class="yp-b" onclick="ypKopya()">⧉ Programı kopyala (gelecek yarışma için)</button></div>'
+            + '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="yp-b tehlike" onclick="ypProgramSil()">🗑 BÜTÜN programı sil</button><button class="yp-b" onclick="ypKopya()">⧉ Programı kopyala (gelecek yarışma için)</button></div>'
             + '</div>');
         kok.scrollTop = sc;
     }
@@ -156,7 +165,7 @@
         const mesafeOpt = MESAFE.indexOf(g.mesafe) === -1 ? MESAFE.concat([g.mesafe]) : MESAFE;
         const top = (g.seri || 0) * (g.ok || 0), gidQ = '\'' + g.id + '\'';
         return '<section class="yp-grup' + (cak[g.id] ? ' cak' : '') + '" id="yp-g-' + g.id + '" style="--r:' + g.renk + '">'
-            + '<div class="yp-gbas"><input class="ad" value="' + esc(g.ad) + '" onchange="ypG(' + gidQ + ',\'ad\',this.value)" aria-label="Grup adı"><span class="yp-say">' + g.sporcular.length + ' sporcu</span></div>'
+            + '<div class="yp-gbas"><span class="yp-adkalem" aria-hidden="true">✎</span>' + adKutu(g, gidQ) + '<span class="yp-say">' + g.sporcular.length + ' sporcu</span></div>'
             + '<div class="yp-ayar">'
             + '<label class="tam">Saat<div class="ikili"><input type="time" value="' + esc(g.saat || '') + '" onchange="ypG(' + gidQ + ',\'saat\',this.value)"><span style="flex:none">–</span><input type="time" value="' + esc(g.bitis || '') + '" onchange="ypG(' + gidQ + ',\'bitis\',this.value)"></div></label>'
             + '<label>Mesafe<select onchange="ypG(' + gidQ + ',\'mesafe\',this.value)">' + opt(mesafeOpt, g.mesafe) + '</select></label>'
@@ -173,6 +182,10 @@
             + '<button class="yp-b kucuk" onclick="ypGrupTasi(' + gidQ + ',-1)" ' + (gi ? '' : 'disabled') + ' title="Grubu sola/yukarı al">◀</button><button class="yp-b kucuk" onclick="ypGrupTasi(' + gidQ + ',1)" ' + (gi < p.gruplar.length - 1 ? '' : 'disabled') + ' title="Grubu sağa/aşağı al">▶</button>'
             + '<button class="yp-b kucuk" onclick="ypYasaGore(' + gidQ + ')" title="Sporcuları doğum yılına göre sırala">↕ Yaşa göre</button><button class="yp-b kucuk tehlike" onclick="ypGrupSil(' + gidQ + ')">🗑</button></div>'
             + '</section>';
+    }
+    // v501: grup adı kutusu — çerçeveli + ✎ (eskiden saydamdı, yazı sanılıyordu), Enter = kaydet, boş bırakılırsa "Grup"
+    function adKutu(g, gq) {
+        return '<input class="ad" value="' + esc(g.ad) + '" placeholder="Grup adı" title="Grup adını değiştirmek için yaz, Enter\'a bas" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="ypG(' + gq + ',\'ad\',this.value.trim()||\'Grup\')" aria-label="Grup adı">';
     }
     function sporcuHTML(p, g, s, i) {
         const uy = sporcuSatirUyari(s), gidQ = '\'' + g.id + '\'', tasi = P.tasi && P.tasi.g === g.id && P.tasi.i === i, duz = P.duz && P.duz.g === g.id && P.duz.i === i;
@@ -215,6 +228,7 @@
         p.gruplar.push(g); return g;
     }
     function ypYeniGrup() { const ad = prompt('Yeni grubun adı (ör. Minikler, Kızlar 10 m):', 'Yeni grup'); if (!ad) return; let gid; degistir((p) => { gid = yeniGrup(p, ad.trim()).id; }); P.sec = gid; ypCiz(); setTimeout(() => ypGit(gid), 50); }
+    function ypGrupAdDegis(gid) { const p = aktif(), g = p && grupBul(p, gid); if (!g) return; const ad = prompt('Grubun yeni adı:', g.ad); if (ad == null || !ad.trim()) return; ypG(gid, 'ad', ad.trim()); showToastGuvenli('Grup adı: ' + ad.trim()); }
     function ypGrupSil(gid) { const p = aktif(), g = p && grupBul(p, gid); if (!g) return; if (!confirm('"' + g.ad + '" grubu silinsin mi?' + (g.sporcular.length ? '\n' + g.sporcular.length + ' sporcu da listeden çıkar.' : ''))) return; degistir((p) => { p.gruplar = p.gruplar.filter((x) => x.id !== gid); }); }
     function ypGrupTasi(gid, yon) { degistir((p) => { const i = p.gruplar.findIndex((x) => x.id === gid), j = i + yon; if (i < 0 || j < 0 || j >= p.gruplar.length) return; const z = p.gruplar[i]; p.gruplar[i] = p.gruplar[j]; p.gruplar[j] = z; }); }
     function ypYasaGore(gid) { degistir((p) => { grupBul(p, gid).sporcular.sort((a, b) => (b.yil || 0) - (a.yil || 0) || a.ad.localeCompare(b.ad, 'tr')); }); }
@@ -241,13 +255,71 @@
         const o = oku(), id = yeniId('yp_'), c = JSON.parse(JSON.stringify(p)); c.id = id; c.ad = ad.trim(); c.t = Date.now(); c.gruplar.forEach((g) => { g.id = yeniId('g'); });
         o[id] = c; yazYerel(o); senkron(true); P.id = id; ypCiz(); showToastGuvenli('Kopyalandı — tarih ve sporcuları düzenleyebilirsin');
     }
-    function ypProgramSil() { const p = aktif(); if (!p || !confirm('"' + p.ad + '" programı silinsin mi? (bütün cihazlardan kalkar)')) return; const o = oku(); o[p.id] = { id: p.id, sil: true, t: Date.now() }; yazYerel(o); senkron(true); P.id = null; ypCiz(); }
+    function ypProgramSil() { const p = aktif(); if (!p || !confirm('BÜTÜN PROGRAM silinsin mi?\n\n"' + p.ad + '" · ' + p.gruplar.length + ' grup\n\n(Yalnız bir grubu silmek için soldaki grubu seçip grubun 🗑 düğmesini kullan.)')) return; const o = oku(); o[p.id] = Object.assign({}, p, { sil: true, t: Date.now() }); yazYerel(o); senkron(true); P.id = null; ypCiz(); showToastGuvenli('Program silindi — listedeki ↩ Geri al ile geri getirebilirsin'); }
+    // v502 (kullanıcı programı grup yerine yanlışlıkla sildi): silinen program içeriğiyle kalır, listede ↩ Geri al
+    function ypProgramGeriAl(id) { const o = oku(), p = o[id]; if (!p || !p.gruplar) return; o[id] = Object.assign({}, p, { t: Date.now() }); delete o[id].sil; yazYerel(o); senkron(true); P.id = id; ypCiz(); showToastGuvenli('↩ ' + p.ad + ' geri geldi'); }
     function showToastGuvenli(m) { try { showToast(m, 'success'); } catch (e) { } }
 
     // ---------------------------------------------------------------- 🖨 yazdır · 📋 metin
     function metin(p) {
         return '🏹 ' + p.ad + '\n' + tarihYazi(p.tarih) + (p.yer ? ' · ' + p.yer : '') + '\n\n' + p.gruplar.map((g) => '▪️ ' + g.ad.toLocaleUpperCase('tr-TR') + (g.saat ? '  ' + g.saat + (g.bitis ? '–' + g.bitis : '') : '') + '\n' + g.mesafe + ' · ' + (YUZ[g.yuz] || g.yuz) + ' · ' + g.seri + ' seri × ' + g.ok + ' ok\n'
             + g.sporcular.map((s, i) => (i + 1) + ') ' + adGoster(s.ad) + (s.yil ? ' (' + s.yil + ')' : '')).join('\n')).join('\n\n');
+    }
+    // 📨 v502 Velilere liste (2026-12-03, kullanıcı: "velilere gruplara mesaj atacağım; soy isimleri belli olmasın, soyadının tek harfi
+    // ve nokta ya da 3 yıldız; listeleri ayrı ayrı indireyim, WhatsApp mesajı da olsun; katılım ücreti 50 TL gibi"). PDF'te ad + soyadı
+    // baş harfi, doğum/ders bilgisi YOK; mesaj grup başına (api.whatsapp.com — wa.me değil).
+    function gizliAd(ad, bicim) {
+        const l = adGoster(ad).split(' ').filter(Boolean); if (l.length < 2) return l.join(' ');
+        const son = l.pop(); return l.join(' ') + ' ' + son.charAt(0) + (bicim === 'yildiz' ? '***' : '.');
+    }
+    function veliBicim() { try { return localStorage.getItem('dag_yp_veli_ad') === 'yildiz' ? 'yildiz' : 'nokta'; } catch (e) { return 'nokta'; } }
+    function ucretYazi(p) { const u = String(p.ucret == null ? '50' : p.ucret).trim(); return u ? (/^\d+([.,]\d+)?$/.test(u) ? u + ' TL' : u) : ''; }
+    function veliMetin(p, g) {
+        const b = veliBicim(), u = ucretYazi(p);
+        return 'Merhaba değerli velilerimiz 🏹\n\n' + 'DAĞ S.K. ' + p.ad + '\n📅 ' + tarihYazi(p.tarih) + (p.yer ? '\n📍 ' + p.yer : '') + '\n\n'
+            + '▪️ ' + g.ad.toLocaleUpperCase('tr-TR') + (g.saat ? '\n⏰ ' + g.saat + (g.bitis ? '–' + g.bitis : '') : '') + '\n🎯 ' + g.mesafe + ' · ' + g.seri + ' seri × ' + g.ok + ' ok\n\n'
+            + 'Yarışan sporcularımız:\n' + g.sporcular.map((s, i) => (i + 1) + ') ' + gizliAd(s.ad, b)).join('\n')
+            + (u ? '\n\n💳 Katılım ücreti: ' + u : '') + '\n\nYarışma listesi PDF olarak ektedir. Sporcularımıza başarılar! 🎯';
+    }
+    function ypVeli() {
+        const p = aktif(); if (!p) return; const b = veliBicim();
+        let m = document.getElementById('yp-pdf'); if (!m) { m = document.createElement('div'); m.id = 'yp-pdf'; m.onclick = (e) => { if (e.target === m) ypPdfKapat(); }; document.getElementById('yp-kok').appendChild(m); }
+        const ornek = (p.gruplar.find((g) => g.sporcular.length) || { sporcular: [{ ad: 'AHMET YILMAZ' }] }).sporcular[0].ad;
+        m.innerHTML = '<div class="yp-pdf-ic yp-bas"><h3>📨 Velilere liste</h3><small>Soyadı gizli PDF + WhatsApp mesajı · her grup ayrı</small>'
+            + '<div class="yp-pdf-et">SOYADI NASIL GÖRÜNSÜN?</div><div class="yp-cip"><button class="' + (b === 'nokta' ? 'on' : '') + '" onclick="ypVeliBicim(\'nokta\')">' + esc(gizliAd(ornek, 'nokta')) + '</button><button class="' + (b === 'yildiz' ? 'on' : '') + '" onclick="ypVeliBicim(\'yildiz\')">' + esc(gizliAd(ornek, 'yildiz')) + '</button></div>'
+            + '<div class="yp-pdf-et">KATILIM ÜCRETİ</div><div style="display:flex;gap:8px;align-items:center"><input id="yp-ucret" value="' + esc(p.ucret == null ? '50' : p.ucret) + '" style="width:120px" onchange="ypUcret(this.value)" placeholder="ör. 50"><small class="yp-bas-not">TL · boş bırakırsan mesajda yazmaz</small></div>'
+            + '<div class="yp-veli-l">' + p.gruplar.map((g) => '<div class="yp-veli-g" style="--r:' + g.renk + '"><span><b>' + esc(g.ad) + '</b><small>' + esc((g.saat || '') + (g.bitis ? '–' + g.bitis : '')) + ' · ' + g.sporcular.length + ' sporcu</small></span>'
+                + '<button class="yp-b kucuk ana" onclick="ypVeliPdf(\'' + g.id + '\')">📄 PDF</button><button class="yp-b kucuk" onclick="ypVeliKopya(\'' + g.id + '\')">📋 Mesaj</button><button class="yp-b kucuk yesil" onclick="ypVeliWp(\'' + g.id + '\')">💬 WhatsApp</button></div>').join('') + '</div>'
+            + '<button class="yp-b" onclick="ypVeliPdf(null)">📄 Bütün gruplar tek PDF</button><button class="yp-b" onclick="ypPdfKapat()">Kapat</button></div>';
+    }
+    function ypVeliBicim(v) { try { localStorage.setItem('dag_yp_veli_ad', v); } catch (e) { } ypVeli(); }
+    function ypUcret(v) { degistir((p) => { p.ucret = String(v || '').trim(); }, false); }
+    function ypVeliKopya(gid) { const p = aktif(), g = p && grupBul(p, gid); if (!g) return; const t = veliMetin(p, g); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToastGuvenli(g.ad + ' mesajı kopyalandı — WhatsApp grubuna yapıştır'), () => prompt('Metni kopyala:', t)); }
+    function ypVeliWp(gid) { const p = aktif(), g = p && grupBul(p, gid); if (!g) return; window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(veliMetin(p, g)), '_blank'); }
+    function ypVeliPdf(gid) {
+        const p = aktif(); if (!p) return; const gl = gid ? [grupBul(p, gid)].filter(Boolean) : p.gruplar, b = veliBicim(), u = ucretYazi(p);
+        pdfHazir((pdf) => {
+            const W = 210, H = 297, mx = 14, uw = W - 2 * mx, rh = 7.6;
+            gl.forEach((g, gi) => {
+                if (gi) pdf.addPage();
+                let y = _kurumsalBaslikCiz(pdf, mx, uw, 12, 'YARIŞMA LİSTESİ', p.ad + '  |  ' + tarihYazi(p.tarih) + (p.yer ? '  |  ' + p.yer : ''));
+                y = grupBand(pdf, g, y, mx, uw);
+                const sut = [{ a: '#', w: 10, orta: 1 }, { a: 'SPORCU', w: uw - 10 }]; y = tabloBas(pdf, sut, y, mx);
+                g.sporcular.forEach((s, i) => {
+                    if (y + rh > H - 40) { pdf.addPage(); y = 14; y = grupBand(pdf, g, y, mx, uw, true); y = tabloBas(pdf, sut, y, mx); }
+                    if (i % 2) { pdf.setFillColor(246, 248, 251); pdf.rect(mx, y, uw, rh, 'F'); }
+                    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(100, 116, 139); pdf.text(String(i + 1), mx + 5, y + rh / 2 + 1.3, { align: 'center' });
+                    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T(gizliAd(s.ad, b)), mx + 11.5, y + rh / 2 + 1.4);
+                    pdf.setDrawColor(226, 232, 240); pdf.setLineWidth(0.15); pdf.line(mx, y + rh, mx + uw, y + rh); y += rh;
+                });
+                y += 6; const satir = [['Tarih', tarihYazi(p.tarih)], ['Saat', (g.saat || '—') + (g.bitis ? ' – ' + g.bitis : '')], p.yer ? ['Yer', p.yer] : null, ['Atış', g.mesafe + ' · ' + (YUZ[g.yuz] || g.yuz) + ' · ' + g.seri + ' seri × ' + g.ok + ' ok'], u ? ['Katılım ücreti', u] : null].filter(Boolean);
+                const kh = 6 + satir.length * 6; if (y + kh > H - 18) { pdf.addPage(); y = 14; }
+                pdf.setFillColor(241, 245, 249); pdf.roundedRect(mx, y, uw, kh, 2, 2, 'F');
+                satir.forEach((r, i) => { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(71, 85, 105); pdf.text(T(r[0]), mx + 5, y + 7 + i * 6); pdf.setFont('helvetica', 'bold'); pdf.setTextColor(15, 23, 42); pdf.text(T(r[1]), mx + 40, y + 7 + i * 6); });
+            });
+            _kurumsalAltBilgiCiz(pdf, W, H);
+            pdf.save(dosyaAdi(p, 'veli_listesi', gid ? gl[0] : null));
+        });
     }
     function ypMetin() { const p = aktif(); if (!p) return; const t = metin(p); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToastGuvenli('Program metni kopyalandı — WhatsApp\'a yapıştırabilirsin'), () => prompt('Metni kopyala:', t)); }
     function ypYazdir() {
@@ -262,17 +334,62 @@
     }
 
     // ---------------------------------------------------------------- ▶ grubu Yarışma kurulumuna aktar
+    // ▶ v502 (2026-12-03, kullanıcı: "isteğe göre eşleşmeli olsun, bütün sporcular ya da ilk 8 ilk 4 gibi seçenekler; yarı finale
+    // kadar 4 puanda biten diğerleri 6 puan gibi seçenekler; her eleme başı sorabilir"). Başlatmadan önce biçim seçilir, grupta saklanır
+    // (g.bicim), yarışma kurulumuna taşınır (t.tur, t.eleme.boyut/kura/sistem/hedefler/turSor/bronz) — orada da değiştirilebilir.
+    const ASAMA = [['erken', 'İlk turlar'], ['ceyrek', 'Çeyrek final'], ['yari', 'Yarı final'], ['final', 'Final + bronz']];
+    const HAZIR = [['wa', 'Hepsi 6 (WA)', [6, 6, 6, 6]], ['yari4', 'Yarı finale kadar 4, sonra 6', [4, 4, 6, 6]], ['son6', 'Finale kadar 4, final 6', [4, 4, 4, 6]], ['hizli', 'Hepsi 4 (hızlı)', [4, 4, 4, 4]]];
+    const BICIM = { siralama: ['🏹 Sıralama turu', 'Herkes aynı serileri atar, puan sıralaması çıkar'], siralama_eleme: ['🏹 → ⚔️ Sıralama + eleme', 'Önce sıralama turu, sonra ilk N eşleşmeli eleme'], eleme: ['⚔️ Doğrudan eleme', 'Sıralama yok, hemen eşleşmeli maçlar'] };
+    function bicimVarsayilan(g) { const mak = /makaral/i.test(g.ad || ''); return { tur: 'siralama', boyut: 8, kura: 'ort', sistem: mak ? 'toplam' : 'set', hedefler: { erken: 4, ceyrek: 4, yari: 6, final: 6 }, turSor: false, bronz: true }; }
     function ypBaslat(gid) {
         const p = aktif(), g = p && grupBul(p, gid); if (!g) return;
-        const kayitli = g.sporcular.filter((s) => kayit(s)).map((s) => s.k), disari = g.sporcular.filter((s) => !kayit(s)).map((s) => adGoster(s.ad));
+        const kayitli = g.sporcular.filter((s) => kayit(s)).map((s) => s.k);
         if (!kayitli.length) return alert('Bu grupta kulüp kaydı olan sporcu yok.');
-        if (!confirm('"' + g.ad + '" yarışma kurulumuna aktarılsın mı?\n\n' + kayitli.length + ' sporcu · ' + g.mesafe + ' · ' + (YUZ[g.yuz] || g.yuz) + ' · ' + g.seri + ' seri × ' + g.ok + ' ok · ' + g.sure + ' sn' + (disari.length ? '\n\n⚠ Kayıtta olmadığı için aktarılmayacak: ' + disari.join(', ') + '\n(önce Yönetim › Kişiler\'den ekleyebilirsin)' : ''))) return;
+        P.bas = { gid, b: Object.assign(bicimVarsayilan(g), JSON.parse(JSON.stringify(g.bicim || {}))) };
+        ypBasCiz();
+    }
+    function ypBasCiz() {
+        const p = aktif(), g = p && P.bas && grupBul(p, P.bas.gid); if (!g) return; const b = P.bas.b;
+        const kayitli = g.sporcular.filter((s) => kayit(s)), disari = g.sporcular.filter((s) => !kayit(s)).map((s) => adGoster(s.ad)), n = kayitli.length;
+        let m = document.getElementById('yp-pdf'); if (!m) { m = document.createElement('div'); m.id = 'yp-pdf'; m.onclick = (e) => { if (e.target === m) ypPdfKapat(); }; document.getElementById('yp-kok').appendChild(m); }
+        const cip = (ad, on, fn) => '<button type="button" class="' + (on ? 'on' : '') + '" onclick="' + fn + '">' + ad + '</button>';
+        const eleme = b.tur !== 'siralama', boyutlar = [16, 8, 4].filter((x) => x < n);
+        if (b.boyut && b.boyut >= n) b.boyut = 0;
+        const hz = HAZIR.find((h) => ASAMA.every((a, i) => (+b.hedefler[a[0]] || 6) === h[2][i]));
+        const tablo = (() => { let k = 1, gi = b.boyut || n; while (k < gi) k *= 2; return k; })();
+        m.innerHTML = '<div class="yp-pdf-ic yp-bas"><h3>▶ ' + esc(g.ad) + ' · nasıl yarışsın?</h3><small>' + n + ' sporcu · ' + esc(g.mesafe) + ' · ' + esc(YUZ[g.yuz] || g.yuz) + ' · ' + g.seri + ' seri × ' + g.ok + ' ok · ' + g.sure + ' sn</small>'
+            + (disari.length ? '<div class="yp-bas-uy">⚠ Kayıtta olmadığı için aktarılmayacak: ' + esc(disari.join(', ')) + '</div>' : '')
+            + '<div class="yp-bas-tur">' + Object.keys(BICIM).map((k) => '<button type="button" class="' + (b.tur === k ? 'on' : '') + '" onclick="ypBasAyar(\'tur\',\'' + k + '\')"><b>' + BICIM[k][0] + '</b><small>' + BICIM[k][1] + '</small></button>').join('') + '</div>'
+            + (eleme ? '<div class="yp-pdf-et">ELEMEYE KAÇ SPORCU?</div><div class="yp-cip">' + cip('Tümü (' + n + ')', !b.boyut, "ypBasAyar('boyut',0)") + boyutlar.map((x) => cip('İlk ' + x, b.boyut === x, "ypBasAyar('boyut'," + x + ")")).join('') + '</div>'
+                + '<small class="yp-bas-not">' + tablo + '\'li tablo · ' + (b.boyut || n) + ' sporcu' + (tablo > (b.boyut || n) ? ' · ' + (tablo - (b.boyut || n)) + ' bay (en üst sıradakiler ilk turu geçer)' : '') + (b.tur === 'siralama_eleme' ? ' · eşleşme sıralama turuna göre (1–son, 2–sondan bir…)' : '') + '</small>'
+                + (b.tur === 'eleme' ? '<div class="yp-pdf-et">EŞLEŞME</div><div class="yp-cip">' + cip('📊 Ortalamaya göre', b.kura !== 'kura', "ypBasAyar('kura','ort')") + cip('🎲 Kura', b.kura === 'kura', "ypBasAyar('kura','kura')") + '</div>' : '')
+                + '<div class="yp-pdf-et">MAÇ SİSTEMİ</div><div class="yp-cip">' + cip('🎯 Set (klasik)', b.sistem !== 'toplam', "ypBasAyar('sistem','set')") + cip('➕ Toplam puan (makaralı)', b.sistem === 'toplam', "ypBasAyar('sistem','toplam')") + '</div>'
+                + (b.sistem !== 'toplam' ? '<div class="yp-pdf-et">MAÇ KAÇ PUANDA BİTSİN?</div><div class="yp-cip">' + HAZIR.map((h) => cip(h[1], hz && hz[0] === h[0], "ypBasHazir('" + h[0] + "')")).join('') + '</div>'
+                    + '<div class="yp-bas-asama">' + ASAMA.map((a) => '<span>' + a[1] + '</span><div class="yp-cip">' + [3, 4, 5, 6].map((h) => cip(h + '', (+b.hedefler[a[0]] || 6) === h, "ypBasHedef('" + a[0] + "'," + h + ")")).join('') + '</div>').join('') + '</div>'
+                    + '<small class="yp-bas-not">Seti alan 2, berabere 1 puan · 4 puan = en çok 3 set · 6 puan = en çok 5 set · eşitlikte tek ok</small>'
+                    + '<label class="yp-bas-onay"><input type="checkbox"' + (b.turSor ? ' checked' : '') + ' onchange="P_bas_sor(this.checked)"> 🗣 Her tur başında bana sor (ilk maçı açınca o turun puanını seçerim)</label>'
+                    : '<small class="yp-bas-not">Makaralı: 5 seri × 3 ok, toplamı yüksek kazanır · eşitlikte tek ok</small>')
+                + '<label class="yp-bas-onay"><input type="checkbox"' + (b.bronz !== false ? ' checked' : '') + ' onchange="ypBasAyar(\'bronz\',this.checked,1)"> 🥉 Bronz madalya maçı</label>' : '')
+            + '<button class="yp-b ana yp-pdf-b" onclick="ypBasOnay()">▶ Yarışma kurulumuna geç<small>' + esc(BICIM[b.tur][0]) + (eleme ? ' · ' + (b.boyut ? 'ilk ' + b.boyut : 'tümü') + (b.sistem !== 'toplam' ? ' · ' + ASAMA.map((a) => +b.hedefler[a[0]] || 6).join('/') + ' puan' + (b.turSor ? ' · her tur sorulur' : '') : ' · toplam puan') : '') + ' — kurulumda sporcuları kontrol edip başlatırsın</small></button>'
+            + '<button class="yp-b" onclick="ypPdfKapat()">Vazgeç</button></div>';
+    }
+    function ypBasAyar(a, v, ciz) { if (!P.bas) return; P.bas.b[a] = v; if (ciz !== 1) ypBasCiz(); }
+    function ypBasHazir(id) { const h = HAZIR.find((x) => x[0] === id); if (!h || !P.bas) return; ASAMA.forEach((a, i) => { P.bas.b.hedefler[a[0]] = h[2][i]; }); ypBasCiz(); }
+    function ypBasHedef(a, h) { if (!P.bas) return; P.bas.b.hedefler[a] = h; ypBasCiz(); }
+    function P_bas_sor(v) { if (P.bas) P.bas.b.turSor = !!v; }
+    function ypBasOnay() {
+        const p = aktif(), g = p && P.bas && grupBul(p, P.bas.gid); if (!g) return; const b = JSON.parse(JSON.stringify(P.bas.b)), gid = g.id;
+        const kayitli = g.sporcular.filter((s) => kayit(s)).map((s) => s.k);
+        ypPdfKapat(); P.bas = null;
+        degistir((x) => { const gg = grupBul(x, gid); if (gg) gg.bicim = b; }, false);
         const uygula = () => {
             const t = yzKurulumTaslak();
             t.katilimci = kayitli.slice(); t.bilinen = t.bilinen || {}; kayitli.forEach((k) => { t.bilinen[k] = 1; });
-            t.mesafe = g.mesafe; t.yuz = g.yuz; t.format = yzFormatAnahtar(g.seri, g.ok); t.sure = g.sure; t.tur = 'siralama'; t.kategori = 'serbest';
-            t.programGrup = { program: p.id, grup: g.id, ad: g.ad };
-            yzCiz(); showToastGuvenli('▶ ' + g.ad + ' kuruldu — sporcuları ve ayarları kontrol edip başlat');
+            t.mesafe = g.mesafe; t.yuz = g.yuz; t.format = yzFormatAnahtar(g.seri, g.ok); t.sure = g.sure; t.kategori = 'serbest';
+            t.tur = b.tur === 'eleme' ? 'eleme' : 'siralama';
+            t.eleme = Object.assign({}, t.eleme || {}, { sistem: b.sistem === 'toplam' ? 'toplam' : 'set', boyut: b.tur === 'siralama' ? 0 : (b.boyut || 0), kura: b.kura === 'kura' ? 'kura' : 'ort', bronz: b.bronz !== false, hedefler: Object.assign({}, b.hedefler), turSor: !!b.turSor });
+            t.programGrup = { program: p.id, grup: g.id, ad: g.ad, bicim: b.tur };
+            yzCiz(); showToastGuvenli('▶ ' + g.ad + ' kuruldu (' + BICIM[b.tur][0] + ') — sporcuları kontrol edip başlat');
         };
         if (typeof kmAracSec !== 'function') return alert('Yarışma, Karışık Sınıf içinden açılır. Önce Karışık Sınıf\'a gir.');
         ypKapat(); try { kmAracSec('yarisma'); } catch (e) { }
@@ -540,7 +657,7 @@
         const sec = secGrup(p), top = p.gruplar.reduce((a, g) => a + g.sporcular.length, 0);
         return '<nav class="yp-yan"><button class="yp-gl hepsi' + (P.sec === '*' ? ' sec' : '') + '" style="--r:#64748b" onclick="ypPanoSec(\'*\')"><span><b>👥 Tüm sporcular</b><small>bütün gruplar tek listede</small></span><em>' + top + '</em></button>'
             + p.gruplar.map((g) => { const s = sayac[g.id]; return '<button class="yp-gl' + (P.sec !== '*' && sec && sec.id === g.id ? ' sec' : '') + '" data-g="' + g.id + '" style="--r:' + g.renk + '" onclick="ypPanoSec(\'' + g.id + '\')" ondragover="ypSurUst(event)" ondragleave="ypSurCik(event)" ondrop="ypSurBirak(event,\'' + g.id + '\',null)" title="Sporcuyu buraya sürükleyip bırak = bu gruba taşı">'
-                + '<span><b>' + esc(g.ad) + '</b><small>' + esc((g.saat || '--:--') + (g.bitis ? '–' + g.bitis : '')) + ' · ' + esc(g.mesafe) + ' · ' + (g.seri || 0) + '×' + (g.ok || 0) + '</small></span>' + (s ? '<i class="nokta' + (s.h ? ' h' : '') + '" title="' + (s.h + s.u) + ' sorun"></i>' : '') + '<em>' + g.sporcular.length + '</em></button>'; }).join('')
+                + '<span><b>' + esc(g.ad) + '</b><small>' + esc((g.saat || '--:--') + (g.bitis ? '–' + g.bitis : '')) + ' · ' + esc(g.mesafe) + ' · ' + (g.seri || 0) + '×' + (g.ok || 0) + '</small></span>' + (s ? '<i class="nokta' + (s.h ? ' h' : '') + '" title="' + (s.h + s.u) + ' sorun"></i>' : '') + '<i class="kalem" role="button" tabindex="0" title="Grubun adını değiştir" onclick="event.stopPropagation();ypGrupAdDegis(\'' + g.id + '\')">✎</i><em>' + g.sporcular.length + '</em></button>'; }).join('')
             + '<button class="yp-gl yeni" onclick="ypYeniGrup()"><span><b>＋ Yeni grup</b></span></button></nav>';
     }
     function satirlar(p) {
@@ -591,7 +708,7 @@
         const opt = (l, v, ad) => l.map((x) => '<option value="' + esc(x) + '"' + (String(x) === String(v) ? ' selected' : '') + '>' + esc(ad ? ad(x) : x) + '</option>').join('');
         const mesafeOpt = MESAFE.indexOf(g.mesafe) === -1 ? MESAFE.concat([g.mesafe]) : MESAFE, gq = "'" + g.id + "'", gi = p.gruplar.indexOf(g);
         return '<section class="yp-pg" id="yp-g-' + g.id + '" style="--r:' + g.renk + '">'
-            + '<div class="yp-pg-bas"><input class="ad" value="' + esc(g.ad) + '" onchange="ypG(' + gq + ',\'ad\',this.value)" aria-label="Grup adı"><span class="yp-say">' + g.sporcular.length + ' sporcu</span>'
+            + '<div class="yp-pg-bas"><span class="yp-adkalem" aria-hidden="true">✎</span>' + adKutu(g, gq) + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-10') : '') + '<span class="yp-say">' + g.sporcular.length + ' sporcu</span>'
             + '<button class="yp-b kucuk yesil" onclick="ypBaslat(' + gq + ')" title="Bu grubu Yarışma kurulumuna aktar">▶ Yarışmayı başlat</button><button class="yp-b kucuk" onclick="ypPdfMenu(' + gq + ')">🖨 PDF</button>'
             + '<button class="yp-b kucuk" onclick="ypYasaGore(' + gq + ')" title="Doğum yılına göre sırala (kalıcı)">↕ Yaşa göre</button>'
             + '<button class="yp-b kucuk" onclick="ypGrupTasi(' + gq + ',-1)"' + (gi ? '' : ' disabled') + ' title="Grubu öne al">◀</button><button class="yp-b kucuk" onclick="ypGrupTasi(' + gq + ',1)"' + (gi < p.gruplar.length - 1 ? '' : ' disabled') + ' title="Grubu arkaya al">▶</button>'
@@ -635,7 +752,7 @@
             + '<div class="yp-bilgi"><label>Yarışmanın adı<input value="' + esc(p.ad) + '" onchange="ypAlan(\'ad\',this.value)"></label><label>Tarih<input type="date" value="' + esc(p.tarih || '') + '" onchange="ypAlan(\'tarih\',this.value)"></label><label>Yer<input value="' + esc(p.yer || '') + '" onchange="ypAlan(\'yer\',this.value)"></label></div>'
             + kpiHTML(p, kl) + cizelgeHTML(p, cak)
             + '<div class="yp-ana">' + yanHTML(p, kl) + '<div class="yp-orta">' + ortaHTML(p, kl) + '</div>' + kontrolHTML(kl) + '</div>'
-            + '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="yp-b tehlike" onclick="ypProgramSil()">🗑 Bu programı sil</button><button class="yp-b" onclick="ypKopya()">⧉ Programı kopyala (gelecek yarışma için)</button></div>'
+            + '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="yp-b tehlike" onclick="ypProgramSil()">🗑 BÜTÜN programı sil</button><button class="yp-b" onclick="ypKopya()">⧉ Programı kopyala (gelecek yarışma için)</button></div>'
             + '</div>';
     }
 
@@ -711,9 +828,9 @@
             '.yp-ana{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:12px;align-items:start}.yp-orta{min-width:0}',
             '.yp-yan{display:flex;flex-direction:column;gap:6px;position:sticky;top:70px}.yp-gl{display:flex;align-items:center;gap:8px;border:1px solid var(--ke);border-left:5px solid var(--r);background:var(--k);color:var(--y);border-radius:12px;padding:9px 10px;text-align:left;width:100%}',
             '.yp-gl:hover{background:var(--k2)}.yp-gl.sec{background:var(--k2);box-shadow:0 0 0 2px var(--r)}.yp-gl.ust{outline:2px dashed var(--r);outline-offset:2px;background:var(--k2)}.yp-gl span{flex:1;min-width:0}.yp-gl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yp-gl small{display:block;font-size:12px;color:var(--s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-            '.yp-gl em{font-style:normal;font-weight:900;background:var(--r);color:#0b1020;border-radius:999px;padding:2px 9px;font-size:12px}.yp-gl .nokta{flex:none;width:9px;height:9px;border-radius:50%;background:#f59e0b}.yp-gl .nokta.h{background:#ef4444}.yp-gl.yeni{border:2px dashed var(--ke2);color:var(--s);justify-content:center}',
+            '.yp-gl em{font-style:normal;font-weight:900;background:var(--r);color:#0b1020;border-radius:999px;padding:2px 9px;font-size:12px}.yp-gl .kalem{flex:none;font-style:normal;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--s);border:1px solid transparent}.yp-gl .kalem:hover{border-color:var(--ke2);color:var(--y);background:var(--k)}.yp-gl .nokta{flex:none;width:9px;height:9px;border-radius:50%;background:#f59e0b}.yp-gl .nokta.h{background:#ef4444}.yp-gl.yeni{border:2px dashed var(--ke2);color:var(--s);justify-content:center}',
             '.yp-pg{background:var(--k);border:1px solid var(--ke);border-top:5px solid var(--r);border-radius:16px;overflow:hidden}.yp-pg-bas{display:flex;align-items:center;gap:6px;padding:10px 12px;flex-wrap:wrap}.yp-pg-bas h3{margin:0;font-size:18px;letter-spacing:0;text-transform:none;color:var(--y)}.yp-pg-bas .ipucu{flex-basis:100%;color:var(--s);font-size:12px}',
-            '.yp-pg-bas input.ad{flex:1;min-width:150px;font-weight:800;font-size:19px!important;background:transparent!important;border-color:transparent!important}.yp-pg-bas input.ad:focus{border-color:var(--ke2)!important}',
+            '.yp-pg-bas input.ad{flex:1;min-width:150px;font-weight:800;font-size:19px!important;background:transparent!important;border:1px dashed var(--ke2)!important}.yp-pg-bas input.ad:hover{border-style:solid!important}.yp-pg-bas input.ad:focus{border:1px solid var(--r)!important}',
             '.yp-pg-ayar{display:grid;grid-template-columns:1.5fr 1fr 1.3fr 1.1fr 1fr;gap:8px;padding:0 12px 10px}.yp-pg-ayar label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--s);font-weight:800;letter-spacing:.04em;min-width:0}.yp-pg-ayar input,.yp-pg-ayar select{width:100%;min-width:0}.yp-pg-ayar .genis{grid-column:span 3}.yp-pg-ayar .renk{grid-column:span 2}',
             '.yp-pg-ayar .ikili{display:flex;gap:6px;align-items:center}.yp-pg-ayar .ikili>*{flex:1;min-width:0}.yp-pg-ayar .renkler{flex-wrap:wrap;min-height:40px}.yp-pg-ayar .renkler button{flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0}',
             '.yp-yil{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--s)}.yp-yil select{min-height:36px!important;padding:4px 8px!important}.yp-yil-cip{display:flex;flex-wrap:wrap;gap:5px}.yp-yil-cip button,.yp-yil .temizle{border:1px solid var(--ke2);background:var(--k2);color:var(--y);border-radius:999px;padding:5px 11px;font-weight:800!important;font-size:12.5px!important}.yp-yil-cip button.on{background:#f97316;border-color:#f97316;color:#1a0a00}.yp-yil .temizle{color:#f87171}',
@@ -738,7 +855,7 @@
         ].join('\n');
     }
 
-    Object.assign(window, { ypPdfMenu, ypPdfSira, ypPdfKapat, ypPdfListe, ypPdfKart, ypTema });
+    Object.assign(window, { ypProgramGeriAl, ypVeli, ypVeliBicim, ypUcret, ypVeliKopya, ypVeliWp, ypVeliPdf, ypBasAyar, ypBasHazir, ypBasHedef, P_bas_sor, ypBasOnay, ypPdfMenu, ypPdfSira, ypPdfKapat, ypPdfListe, ypPdfKart, ypTema });
     Object.assign(window, { ypGorunum, ypPanoSec, ypFiltre, ypSira, ypIsaret, ypHepsiSec, ypIsaretTemizle, ypTopluTasi, ypTopluYeni, ypTopluSil, ypSurBasla, ypSurUst, ypSurCik, ypSurBirak, ypKontrolGoster, ypKontrolGit, ypKaydir, ypKtAc, ypYilSuz, ypYilTek, ypYilTemizle });
-    Object.assign(window, { ypAc, ypKapat, ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupSil, ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
+    Object.assign(window, { ypAc, ypKapat, ypProgramCiz: ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupAdDegis, ypGrupSil,ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
 })();

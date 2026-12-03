@@ -359,11 +359,64 @@ function yzKurulumTaslak() {
 }
 // ---- eleme ayarları (World Archery): set sistemi (klasik/olimpik) ya da toplam puan (makaralı), tablo boyutu, kura, bronz
 const YZ_ELEME_SISTEM = {
-    set: { ad: '🎯 Set sistemi', kisa: 'set sistemi', acik: 'Klasik / olimpik yay · set başına 3 ok · seti alan 2, berabere 1 puan · 6 puana ulaşan kazanır · 5–5\'te tek ok shoot-off' },
+    set: { ad: '🎯 Set sistemi', kisa: 'set sistemi', acik: 'Klasik / olimpik yay · set başına 3 ok · seti alan 2, berabere 1 puan · kazanma puanına (WA 6) ulaşan kazanır · eşitlikte tek ok shoot-off' },
     toplam: { ad: '➕ Toplam puan', kisa: 'toplam puan', acik: 'Makaralı yay · 5 seri × 3 ok · toplamı yüksek olan kazanır · eşitlikte tek ok shoot-off' }
 };
 function yzElemeSistem(e) { return e && e.sistem === 'toplam' ? 'toplam' : 'set'; }
-function yzSistemEtiket(e) { return yzElemeSistem(e) === 'toplam' ? 'TOPLAM PUAN · 5 SERİ × 3 OK' : 'SET SİSTEMİ · 6 PUAN'; }
+function yzSistemEtiket(e) { return yzElemeSistem(e) === 'toplam' ? 'TOPLAM PUAN · 5 SERİ × 3 OK' : 'SET SİSTEMİ · ' + yzHedefOzet(e) + ' PUAN'; }
+// 🎯 v502 tur tur kazanma puanı (2026-12-03, kullanıcı: "yarı finale kadar 4 puanda biten, diğerleri 6 puan gibi seçenekler;
+// her eleme başı sorabilir"). Set sistemi: ilk H set puanına ulaşan kazanır, en çok H−1 set, (H−1)–(H−1) → tek ok shoot-off
+// (WA 6 → 5 set, 5–5). Aşama tablodaki kalan sporcuya göre: final (2, bronz da), yarı (4), çeyrek (8), ilk turlar (16+).
+const YZ_ASAMALAR = [['erken', 'İlk turlar'], ['ceyrek', 'Çeyrek final'], ['yari', 'Yarı final'], ['final', 'Final + bronz']];
+const YZ_HEDEF_HAZIR = [
+    { id: 'wa', ad: 'Hepsi 6 (WA)', h: { erken: 6, ceyrek: 6, yari: 6, final: 6 } },
+    { id: 'yari4', ad: 'Yarı finale kadar 4, sonra 6', h: { erken: 4, ceyrek: 4, yari: 6, final: 6 } },
+    { id: 'son6', ad: 'Finale kadar 4, final 6', h: { erken: 4, ceyrek: 4, yari: 4, final: 6 } },
+    { id: 'hizli', ad: 'Hepsi 4 (hızlı)', h: { erken: 4, ceyrek: 4, yari: 4, final: 4 } }
+];
+function yzAsamaKalan(kalan) { return kalan <= 2 ? 'final' : kalan === 4 ? 'yari' : kalan === 8 ? 'ceyrek' : 'erken'; }
+function yzAsamaAd(a) { let x = YZ_ASAMALAR.find(function (y) { return y[0] === a; }); return x ? x[1] : a; }
+function yzHedefPuan(e, asama) { let h = e && e.hedefler && +e.hedefler[asama]; return h >= 2 && h <= 10 ? h : 6; }
+function yzHedefOzet(e) { let l = YZ_ASAMALAR.map(function (a) { return yzHedefPuan(e, a[0]); }); return l.every(function (x) { return x === l[0]; }) ? String(l[0]) : Array.from(new Set(l)).sort().join('/'); }
+function yzHedefHazirBul(e) { return YZ_HEDEF_HAZIR.find(function (p) { return YZ_ASAMALAR.every(function (a) { return yzHedefPuan(e, a[0]) === p.h[a[0]]; }); }); }
+// kurulum / sonuç ekranı / program için ortak seçici. fnAd(asama|'*hazir', değer) çağrılır; turSor kutusu fnSor(true/false)
+function yzHedefSeciciHTML(e, fnAd, fnSor) {
+    let cip = function (ad, aktif, fn) { return '<button type="button" class="yz-cip' + (aktif ? ' aktif' : '') + '" onclick="' + fn + '">' + ad + '</button>'; }, hz = yzHedefHazirBul(e);
+    return '<div class="yz-etiket" style="margin-top:12px">🎯 Maç kaç puanda bitsin?' + yeniRozetGuvenli() + '</div><div class="yz-cipler">'
+        + YZ_HEDEF_HAZIR.map(function (p) { return cip(p.ad, hz && hz.id === p.id, fnAd + "('*hazir','" + p.id + "')"); }).join('') + '</div>'
+        + '<div class="yz-hedef-tur" style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:8px">'
+        + YZ_ASAMALAR.map(function (a) { return '<span class="yz-alt" style="font-weight:800">' + a[1] + '</span><div class="yz-cipler" style="margin:0">' + [3, 4, 5, 6].map(function (h) { return cip(h + ' puan', yzHedefPuan(e, a[0]) === h, fnAd + "('" + a[0] + "'," + h + ")"); }).join('') + '</div>'; }).join('') + '</div>'
+        + '<div class="yz-alt">Seti alan 2, berabere 1 puan. 4 puan = en çok 3 set (3–3 shoot-off) · 6 puan = en çok 5 set (5–5 shoot-off).</div>'
+        + '<label class="yz-onay"><input type="checkbox"' + (e && e.turSor ? ' checked' : '') + ' onchange="' + fnSor + '(this.checked)"> 🗣 Her tur başında bana sor (ilk maçı açınca o turun puanını seçerim)</label>';
+}
+function yzHedefUygula(e, a, v) { e.hedefler = Object.assign({}, e.hedefler || {}); if (a === '*hazir') { let p = YZ_HEDEF_HAZIR.find(function (x) { return x.id === v; }); if (p) Object.assign(e.hedefler, p.h); } else e.hedefler[a] = v; }
+function yzKurHedef(a, v) { yzHedefUygula(yzKurulumTaslak().eleme, a, v); yzCiz(); }
+function yzKurHedefSor(v) { yzKurulumTaslak().eleme.turSor = !!v; }
+function yzSonucHedef(a, v) { yzGuncelle(function (x) { if (!x.durum) return; let e = Object.assign({}, x.durum.ayar.eleme || {}); yzHedefUygula(e, a, v); x.durum.ayar.eleme = e; }); yzCiz(); }
+function yzSonucHedefSor(v) { yzGuncelle(function (x) { if (!x.durum) return; let e = Object.assign({}, x.durum.ayar.eleme || {}); e.turSor = !!v; x.durum.ayar.eleme = e; }); }
+// eleme sürerken: bir aşamada henüz ok girilmediyse puanı değişebilir (başlamış aşama kilitli — sonuç kaymasın)
+function yzAsamaBasladi(o, asama) { return yzTumMaclar(o).some(function (m) { return m.asama === asama && m.a && m.b && ((m.setler || []).some(function (s) { return s && (s.a || s.b); }) || m.elle); }); }
+function yzElemeHedefDegis(asama, h) {
+    let o = yzOku(); if (!o.eleme) return; if (yzAsamaBasladi(o, asama)) return showToast(yzAsamaAd(asama) + ' başladı — puanı artık değişmez', 'error');
+    yzGuncelle(function (x) { if (!x.eleme) return; x.eleme.hedefler = Object.assign({}, x.eleme.hedefler || {}); x.eleme.hedefler[asama] = h; x.eleme.soruldu = Object.assign({}, x.eleme.soruldu || {}); x.eleme.soruldu[asama] = 1; });
+    let m = document.getElementById('onay-modal'); if (m) m.style.display = 'none'; yzCiz(); if (_yz.tv) yzTvCiz(); showToast(yzAsamaAd(asama) + ': ' + h + ' puan', 'success');
+}
+function yzElemeHedefMenu() {
+    let o = yzOku(), e = o.eleme; if (!e) return; let asamalar = Array.from(new Set(yzTumMaclar(o).map(function (m) { return m.asama; })));
+    onayIste('<div style="text-align:left"><b>🎯 Turların kazanma puanı</b><div class="yz-alt" style="margin:4px 0 10px">Başlamış tur kilitli (girilen setler bozulmasın).</div>'
+        + YZ_ASAMALAR.filter(function (a) { return asamalar.indexOf(a[0]) !== -1; }).map(function (a) { let kilit = yzAsamaBasladi(o, a[0]); return '<div style="margin-bottom:8px"><div class="yz-etiket">' + a[1] + (kilit ? ' 🔒 başladı' : '') + '</div><div class="yz-cipler">' + [3, 4, 5, 6].map(function (h) { return '<button class="yz-cip' + (yzHedefPuan(e, a[0]) === h ? ' aktif' : '') + '"' + (kilit ? ' disabled' : '') + ' onclick="yzElemeHedefDegis(\'' + a[0] + '\',' + h + ')">' + h + ' puan</button>'; }).join('') + '</div></div>'; }).join('')
+        + '<label class="yz-onay"><input type="checkbox"' + (e.turSor ? ' checked' : '') + ' onchange="yzElemeTurSor(this.checked)"> 🗣 Her tur başında sor</label></div>', null);
+}
+// "her tur başında sor": aşamanın ilk maçı açılırken sorar; cevap verilince asıl iş (devam) sürer
+function yzTurBasiSor(m, devam) {
+    let o = yzOku(), e = o.eleme; if (!e || !e.turSor || !m || !m.asama || e.sistem === 'toplam' || (e.soruldu && e.soruldu[m.asama]) || yzAsamaBasladi(o, m.asama)) return false;
+    _yz.turSorDevam = devam;
+    onayIste('<div style="text-align:left"><b>🎯 ' + esc(yzAsamaAd(m.asama)) + ' başlıyor</b><div class="yz-alt" style="margin:4px 0 10px">Bu turun maçları kaç puanda bitsin? (seti alan 2, berabere 1)</div><div class="yz-cipler">'
+        + [3, 4, 5, 6].map(function (h) { return '<button class="yz-cip' + (yzHedefPuan(e, m.asama) === h ? ' aktif' : '') + '" style="font-size:18px;padding:12px 18px" onclick="yzTurBasiCevap(\'' + m.asama + '\',' + h + ')">' + h + ' puan</button>'; }).join('') + '</div><div class="yz-alt" style="margin-top:8px">' + yzHedefPuan(e, m.asama) + ' önceden ayarlanan · en çok ' + (yzHedefPuan(e, m.asama) - 1) + ' set</div></div>', null);
+    return true;
+}
+function yzElemeTurSor(v) { yzGuncelle(function (x) { if (x.eleme) x.eleme.turSor = !!v; }); }
+function yzTurBasiCevap(asama, h) { yzElemeHedefDegis(asama, h); let f = _yz.turSorDevam; _yz.turSorDevam = null; if (typeof f === 'function') setTimeout(f, 50); }
 function yzIkininKuvveti(n) { let x = 1; while (x < n) x *= 2; return x; }
 // Kurulumdaki kura yöntemine göre tohum (seed) sırası: ortalama (karne son 20 seri, eşitlikte rastgele) · kura · elle
 function yzTohumSirasi(t, cek) {
@@ -400,6 +453,7 @@ function yzElemeAyarKartHTML(t, dogrudan) {
             + (e.yayAyri !== false ? '<label class="yz-onay"><input type="checkbox"' + (e.genelFinal ? ' checked' : '') + ' onchange="yzKurulumTaslak().eleme.genelFinal=this.checked"> 🏆 Genel final: klasik şampiyonu – makaralı şampiyonu (isteğe bağlı)</label>' : '');
         html += '<div class="yz-etiket" style="margin-top:12px">Set / seri süresi</div><div class="yz-cipler">' + [90, 120, 150].map(function (s) { return cip(s + ' sn', (e.setSure || 120) === s, 'yzKurEleme(\'setSure\',' + s + ')'); }).join('') + '</div><div class="yz-alt">WA standardı 3 ok için 120 sn · shoot-off 40 sn</div>';
     }
+    if (yzElemeSistem(e) === 'set') html += yzHedefSeciciHTML(e, 'yzKurHedef', 'yzKurHedefSor');
     html += '<label class="yz-onay"><input type="checkbox"' + (e.bronz !== false ? ' checked' : '') + ' onchange="yzKurulumTaslak().eleme.bronz=this.checked"> 🥉 Bronz madalya maçı (yarı finali kaybedenler — 4 ve üstü sporcuda)</label></div>';
     return html;
 }
@@ -410,7 +464,7 @@ function yzDogrudanBaslat() {
     yzGuncelle(function (o) {
         yzTurTemizle(o);
         o.durum = { asama: 'eleme', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: 'tam', kayit: !!t.kayit, lig: false, hedefBasi: 1, sure: 120, setSure: e.setSure || 120, yuz: t.yuz || '6', dogrudan: true, eleme: { sistem: yzElemeSistem(e), bronz: e.bronz !== false, kura: e.kura, boyut: e.boyut || 0 } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, 1), seri: 0, basla: Date.now() };
-        o.eleme = { id: id, tohumlar: giren, bronz: e.bronz !== false && giren.length >= 4, sistem: yzElemeSistem(e), dogrudan: true, t: Date.now() };
+        o.eleme = { id: id, tohumlar: giren, bronz: e.bronz !== false && giren.length >= 4, sistem: yzElemeSistem(e), dogrudan: true, t: Date.now(), hedefler: Object.assign({}, e.hedefler || {}), turSor: !!e.turSor, soruldu: {} };
         let sl = e.yayAyri !== false ? yzYaySlotlar(giren) : null; if (sl) { o.eleme.slotlar = sl; o.eleme.bronz = false; o.eleme.genelFinal = !!e.genelFinal; }
         o.sayac = null;
     });
@@ -488,7 +542,7 @@ function yzBaslat() {
     let id = 'yp' + Date.now().toString(36);
     yzGuncelle(function (o) {
         yzTurTemizle(o); // önceki turların skorları
-        o.durum = { asama: 'tur', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: t.format, kayit: !!t.kayit, lig: !!t.lig, hedefBasi: t.hedefBasi, sure: t.sure || yzVarsayilanSure(t.format), yuz: t.yuz || '6', siraModu: YZ_SIRA_MODLARI[t.siraModu] ? t.siraModu : 'normal', eglence: YZ_EGLENCE[t.eglence] ? t.eglence : 'biraz', minik: !!t.minik, eleme: { sistem: yzElemeSistem(t.eleme), bronz: !t.eleme || t.eleme.bronz !== false } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, t.hedefBasi), seri: 0, basla: Date.now() };
+        o.durum = { asama: 'tur', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: t.format, kayit: !!t.kayit, lig: !!t.lig, hedefBasi: t.hedefBasi, sure: t.sure || yzVarsayilanSure(t.format), yuz: t.yuz || '6', siraModu: YZ_SIRA_MODLARI[t.siraModu] ? t.siraModu : 'normal', eglence: YZ_EGLENCE[t.eglence] ? t.eglence : 'biraz', minik: !!t.minik, eleme: { sistem: yzElemeSistem(t.eleme), bronz: !t.eleme || t.eleme.bronz !== false, hedefler: Object.assign({}, (t.eleme && t.eleme.hedefler) || {}), turSor: !!(t.eleme && t.eleme.turSor), boyut: (t.eleme && t.eleme.boyut) || 0 } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, t.hedefBasi), seri: 0, basla: Date.now() };
         o.sayac = null;
         o.sonAyar = { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: t.format, kayit: !!t.kayit, lig: !!t.lig, hedefBasi: t.hedefBasi, sure: t.sure || yzVarsayilanSure(t.format), yuz: t.yuz || '6', eleme: t.eleme ? JSON.parse(JSON.stringify(t.eleme)) : undefined };
     });
@@ -1073,6 +1127,7 @@ function yzSonucHTML(o) {
             + '<div class="yz-cipler">' + Object.keys(YZ_ELEME_SISTEM).map(function (s) { return '<button class="yz-cip' + (yzElemeSistem(d.ayar.eleme) === s ? ' aktif' : '') + '" onclick="yzSonucElemeAyar(\'sistem\',\'' + s + '\')">' + YZ_ELEME_SISTEM[s].ad + '</button>'; }).join('')
             + '<button class="yz-cip' + (bronzAcik ? ' aktif' : '') + '" onclick="yzSonucElemeAyar(\'bronz\',' + !bronzAcik + ')">🥉 Bronz maçı ' + (bronzAcik ? 'açık' : 'kapalı') + '</button>' + (yzYaySlotlar(d.katilimci) ? '<button class="yz-cip' + (_yz.elemeYayAyri !== false ? ' aktif' : '') + '" onclick="_yz.elemeYayAyri=' + (_yz.elemeYayAyri === false) + ';yzCiz()">🏹⚙️ Klasik / makaralı ayrı ' + (_yz.elemeYayAyri !== false ? 'açık' : 'kapalı') + '</button>' : '') + '</div>'
             + '<div class="yz-alt">' + YZ_ELEME_SISTEM[yzElemeSistem(d.ayar.eleme)].acik + '</div>'
+            + (yzElemeSistem(d.ayar.eleme) === 'set' ? yzHedefSeciciHTML(d.ayar.eleme || {}, 'yzSonucHedef', 'yzSonucHedefSor') : '')
             + '<div class="yz-etiket" style="margin-top:10px">Tabloya kaç sporcu?</div><div class="yz-cipler">' + secenek.concat(n > varsayilan ? [n] : []).map(function (x) { return '<button class="yz-cip' + (x === varsayilan ? ' aktif' : '') + '" onclick="yzElemeBaslat(' + x + ')">' + (x === n && secenek.indexOf(x) === -1 ? 'Tümü (' + x + ', bay ile)' : 'İlk ' + x) + '</button>'; }).join('') + '</div>'
             + '<div class="yz-alt">Seçince eleme hemen başlar.</div>' + grupEleme + '</div>' : '');
     return '<div class="yz">'
@@ -2024,7 +2079,8 @@ function yzMacKey(id, macId) { return 'm_' + id + '_' + macId; }
 // Set sistemi: set başına 3 ok · seti kazanan 2, beraberlikte 1'er · 6 puana ulaşan kazanır · 5 set sonunda 5–5 → tek ok shoot-off
 // (yüksek puan kazanır; eşitse X, 10'u yener; yine eşitse koç "merkeze daha yakın" olanı seçer).
 // Toplam puan (makaralı, WA): 5 seri × 3 ok, toplam yüksek kazanır; 5 seri sonunda eşitse tek ok shoot-off (aynı kural).
-function yzMacPuan(v, sistem) {
+function yzMacPuan(v, sistem, H) {
+    H = H >= 2 ? H : 6;
     if (sistem === 'toplam') {
         let ta0 = 0, tb0 = 0, liste0 = [], tamam0 = 0;
         ((v && v.setler) || []).forEach(function (st) {
@@ -2049,11 +2105,11 @@ function yzMacPuan(v, sistem) {
     ((v && v.setler) || []).forEach(function (st) {
         st = st || {};
         let ta = st.a ? yzTop(st.a) : null, tb = st.b ? yzTop(st.b) : null, tamam = ta != null && tb != null, sayildi = false;
-        if (tamam && pa < 6 && pb < 6 && tamamSay < 5) { tamamSay++; sayildi = true; if (ta > tb) pa += 2; else if (tb > ta) pb += 2; else { pa++; pb++; } }
+        if (tamam && pa < H && pb < H && tamamSay < H - 1) { tamamSay++; sayildi = true; if (ta > tb) pa += 2; else if (tb > ta) pb += 2; else { pa++; pb++; } }
         liste.push({ a: st.a || null, b: st.b || null, ta: ta, tb: tb, tamam: tamam, sayildi: sayildi });
     });
-    let kaz = pa >= 6 ? 'a' : pb >= 6 ? 'b' : null, sh = (v && v.shoot) || null;
-    let shootGerek = !kaz && pa === 5 && pb === 5 && tamamSay >= 5;
+    let kaz = pa >= H ? 'a' : pb >= H ? 'b' : null, sh = (v && v.shoot) || null;
+    let shootGerek = !kaz && pa === H - 1 && pb === H - 1 && tamamSay >= H - 1;
     if (shootGerek && sh && sh.a && sh.b) {
         let na = YZ_DEGER[sh.a[0]], nb = YZ_DEGER[sh.b[0]];
         if (na > nb) kaz = 'a'; else if (nb > na) kaz = 'b';
@@ -2062,12 +2118,12 @@ function yzMacPuan(v, sistem) {
     }
     return { puanA: pa, puanB: pb, setler: liste, kazanan: kaz, shootGerek: shootGerek, shoot: sh, siradakiSet: liste.findIndex(function (s) { return !s.tamam; }) === -1 ? liste.length : liste.findIndex(function (s) { return !s.tamam; }) };
 }
-function yzMacOlustur(o, e, id, tur, i, a, b, turAd, hazir) {
-    let v = o[yzMacKey(e.id, id)] || null, m = { id: id, tur: tur, i: i, a: a, b: b, turAd: turAd, hazir: hazir, puanA: 0, puanB: 0, setler: [], siradakiSet: 0 };
+function yzMacOlustur(o, e, id, tur, i, a, b, turAd, hazir, asama) {
+    let H = yzHedefPuan(o.eleme || e, asama), v = o[yzMacKey(e.id, id)] || null, m = { id: id, tur: tur, i: i, a: a, b: b, turAd: turAd, hazir: hazir, puanA: 0, puanB: 0, setler: [], siradakiSet: 0, asama: asama, hedef: H };
     if (hazir && a && !b) { m.kazanan = 'a'; m.bay = true; }
     else if (hazir && b && !a) { m.kazanan = 'b'; m.bay = true; }
     else if (hazir && !a && !b) m.bos = true;
-    else if (a && b) Object.assign(m, yzMacPuan(v, yzElemeSistem(e)));
+    else if (a && b) Object.assign(m, yzMacPuan(v, yzElemeSistem(e), H));
     if (a && b && v && (v.elle === 'a' || v.elle === 'b')) { m.kazanan = v.elle; m.elle = true; m.shootGerek = false; } // v430 koç kararı: "tura çıksın"
     m.kazananK = m.kazanan === 'a' ? a : m.kazanan === 'b' ? b : null;
     m.kaybedenK = m.kazanan && a && b ? (m.kazanan === 'a' ? b : a) : null;
@@ -2112,7 +2168,7 @@ function yzElemeHesapla(o, e2) { // e2: 🔁 elenenler tablosu (o.teselli, maç 
                 hazir = true;
             }
             else { let m1 = bul(t - 1, 2 * i), m2 = bul(t - 1, 2 * i + 1); a = m1.kazananK; b = m2.kazananK; hazir = m1.bitti && m2.bitti; }
-            let m = yzMacOlustur(o, e, on + 't' + t + 'm' + i, t, i, a, b, (on ? '🔁 ' : '') + turAd(t, i), hazir);
+            let m = yzMacOlustur(o, e, on + 't' + t + 'm' + i, t, i, a, b, (on ? '🔁 ' : '') + turAd(t, i), hazir, yzAsamaKalan(ayri ? (genel && t === turSay - 1 ? 2 : n / Math.pow(2, t + 1)) : n / Math.pow(2, t)));
             if (ayri && t < turSay - 1) { m.grup = grupAd(t, i); m.grupIlk = i === 0 || i === adet / 2; }
             maclar.push(m);
         }
@@ -2131,7 +2187,7 @@ function yzElemeHesapla(o, e2) { // e2: 🔁 elenenler tablosu (o.teselli, maç 
     let fin = bul(turSay - 1, 0), br = null;
     if (e.bronz && turSay >= 2) {
         let y1 = bul(turSay - 2, 0), y2 = bul(turSay - 2, 1);
-        br = yzMacOlustur(o, e, 'bronz', turSay - 1, 1, y1.kaybedenK, y2.kaybedenK, 'Bronz Madalya', y1.bitti && y2.bitti);
+        br = yzMacOlustur(o, e, 'bronz', turSay - 1, 1, y1.kaybedenK, y2.kaybedenK, 'Bronz Madalya', y1.bitti && y2.bitti, 'final');
         maclar.push(br);
     }
     let yerler = [];
@@ -2155,7 +2211,7 @@ function yzElemeBaslat(sayi, lig) {
     if (sira.length < 2) return showToast('Eleme için en az 2 sporcu gerekli.', 'error');
     yzGuncelle(function (x) {
         Object.keys(x).forEach(function (a) { if (a.indexOf('m_') === 0) delete x[a]; });
-        let ea = d.ayar.eleme || {}; x.eleme = { id: d.id, tohumlar: sira, bronz: ea.bronz !== false && sira.length >= 4, sistem: yzElemeSistem(ea), t: Date.now(), lig: lig || null };
+        let ea = d.ayar.eleme || {}; x.eleme = { id: d.id, tohumlar: sira, bronz: ea.bronz !== false && sira.length >= 4, sistem: yzElemeSistem(ea), t: Date.now(), lig: lig || null, hedefler: Object.assign({}, ea.hedefler || {}), turSor: !!ea.turSor, soruldu: {} };
         delete x.teselli; delete x.kenar;
         if (!lig && _yz.elemeYayAyri !== false) { let sl = yzYaySlotlar(sira); if (sl) { x.eleme.slotlar = sl; x.eleme.bronz = false; x.eleme.genelFinal = false; } } // v433
         x.durum.asama = 'eleme'; x.sayac = null; if (!x.durum.ayar.setSure) x.durum.ayar.setSure = 120;
@@ -2201,14 +2257,16 @@ function yzElemeIptal() {
 function yzElemeMenu() {
     onayIste('<div style="text-align:left"><b>Eleme ayarları</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
         + (yzOku().durum && yzOku().durum.ayar.dogrudan ? '<button class="yz-btn" onclick="yzSiralamayaDon()">🏁 Sonuç ekranı</button>' : '<button class="yz-btn" onclick="yzSiralamayaDon()">📊 Sıralama turu sonuçlarına dön</button>')
+        + (yzOku().eleme && yzOku().eleme.sistem !== 'toplam' ? '<button class="yz-btn" onclick="yzElemeHedefMenu()">🎯 Turların kazanma puanı (' + yzHedefOzet(yzOku().eleme) + ')</button>' : '')
         + '<button class="yz-btn" onclick="yzSesDegis()">' + (_yz.ses ? '🔔 Düdük sesleri açık (bu cihaz)' : '🔕 Düdük sesleri kapalı (bu cihaz)') + '</button>'
         + '<button class="yz-btn tehlike" onclick="document.getElementById(\'onay-modal\').style.display=\'none\'; yzElemeIptal()">🗑 Elemeyi sil</button></div></div>', null);
 }
-function yzMacSec(id) { _yz.aktifMac = id; yzCiz(); let p = document.querySelector('.yz-mac'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function yzMacSec(id) { if (yzTurBasiSor(yzMacBul(yzOku(), id), function () { yzMacSec(id); })) return; _yz.aktifMac = id; yzCiz(); let p = document.querySelector('.yz-mac'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function yzTumMaclar(o) { let l = yzElemeHesapla(o).maclar; if (o.teselli && o.durum && o.teselli.id === o.durum.id) l = l.concat(yzElemeHesapla(o, o.teselli).maclar); return l; }
 function yzMacBul(o, macId) { return yzTumMaclar(o).find(function (x) { return x.id === macId; }); }
 function yzMacSetGir(macId, taraf, setNo) {
     let o = yzOku(), d = o.durum, m = yzMacBul(o, macId); if (!d || !m || !m[taraf]) return;
+    if (yzTurBasiSor(m, function () { yzMacSetGir(macId, taraf, setNo); })) return;
     let st = (m.setler || [])[setNo] || {}, mevcut = st[taraf];
     _yz.giris = { tip: 'set', macId: macId, taraf: taraf, setNo: setNo, id: d.id, k: m[taraf], oklar: mevcut ? mevcut.slice() : [], duzeltme: !!mevcut };
     yzGirisCiz();
@@ -2253,7 +2311,7 @@ function yzMacSifirla(macId) {
 function yzShootSayac() { yzSesHazirla(); let d = yzOku().durum; if (!d) return; yzGuncelle(function (o) { o.sayac = { basla: Date.now(), hazir: 0, sure: 40, seri: d.seri, faz: 'shoot' }; }); yzCiz(); }
 function yzSporcuEtiket(el, k, kisa) { return k ? '<span class="yz-seed">' + (el.seedOf[k] || '') + '</span>' + esc(kisa ? yzKisaAd(yzKAd(k)) : yzKAd(k)) : '<span class="yz-alt">—</span>'; }
 function yzMacPanelHTML(o, m, el) {
-    let setSay = Math.max(5, m.setler.length), aktifSet = m.siradakiSet;
+    let setSay = Math.max(el.sistem === 'toplam' ? 5 : (m.hedef || 6) - 1, m.setler.length), aktifSet = m.siradakiSet;
     let hucre = function (t, i) {
         let st = m.setler[i], v = st ? (t === 'a' ? st.ta : st.tb) : null, diger = st ? (t === 'a' ? st.tb : st.ta) : null;
         let cls = 'yz-mac-s' + (v != null && diger != null ? (v > diger ? ' kaz' : v < diger ? ' kay' : ' ber') : '') + (i === aktifSet && !m.kazanan ? ' aktif' : '');
@@ -2272,14 +2330,14 @@ function yzMacPanelHTML(o, m, el) {
         aksiyon = '<div class="yz-mac-sonuc">🏆 <b>' + esc(yzKAd(m.kazananK)) + '</b> ' + (m.elle ? 'üst tura çıktı (koç kararı)' : 'kazandı · ' + m.puanA + '–' + m.puanB) + '</div>' + (sonraki ? '<button class="yz-btn ana buyuk" onclick="yzMacSec(\'' + sonraki.id + '\')">▶ Sıradaki maç: ' + esc(sonraki.turAd) + '</button>' : '');
     } else if (m.shootGerek) {
         let sh = m.shoot || {}, esit = sh.a && sh.b && !m.kazanan;
-        aksiyon = '<div class="yz-bilgi">🎯 ' + (topM ? 'Toplamlar eşit (' + m.puanA + '–' + m.puanB + ')' : '5–5') + ' — <b>shoot-off</b>: iki sporcu da tek ok atar, yüksek puan kazanır. <button class="yz-btn" onclick="yzShootSayac()">⏱ 40 sn başlat</button></div>'
+        aksiyon = '<div class="yz-bilgi">🎯 ' + (topM ? 'Toplamlar eşit (' + m.puanA + '–' + m.puanB + ')' : m.puanA + '–' + m.puanB) + ' — <b>shoot-off</b>: iki sporcu da tek ok atar, yüksek puan kazanır. <button class="yz-btn" onclick="yzShootSayac()">⏱ 40 sn başlat</button></div>'
             + '<div class="yz-mac-btnler">' + ['a', 'b'].map(function (t) { return '<button class="yz-btn' + (sh[t] ? '' : ' ana') + ' buyuk" onclick="yzMacShootGir(\'' + m.id + '\',\'' + t + '\')">' + esc(yzKisaAd(yzKAd(m[t]))) + ' — shoot-off oku' + (sh[t] ? ' ✓' : '') + '</button>'; }).join('') + '</div>'
             + (esit ? '<div class="yz-bilgi">Oklar eşit (' + sh.a[0] + ') — merkeze hangisi daha yakın?<div class="yz-mac-btnler">' + ['a', 'b'].map(function (t) { return '<button class="yz-btn ana" onclick="yzMacYakin(\'' + m.id + '\',\'' + t + '\')">' + esc(yzKisaAd(yzKAd(m[t]))) + '</button>'; }).join('') + '</div></div>' : '');
     } else {
         let st = m.setler[aktifSet] || {};
         aksiyon = '<div class="yz-mac-btnler">' + ['a', 'b'].map(function (t) { return '<button class="yz-btn' + (st[t] ? '' : ' ana') + ' buyuk" onclick="yzMacSetGir(\'' + m.id + '\',\'' + t + '\',' + aktifSet + ')">' + esc(yzKisaAd(yzKAd(m[t]))) + ' — ' + (aktifSet + 1) + (topM ? '. seri' : '. set') + (st[t] ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
     }
-    return '<div class="yz-kart yz-mac"><div class="yz-mac-bas"><div class="yz-ust-etiket">' + esc(m.turAd).toLocaleUpperCase('tr-TR') + '</div><button class="yz-link" onclick="yzMacSifirla(\'' + m.id + '\')">Maçı sıfırla</button></div>'
+    return '<div class="yz-kart yz-mac"><div class="yz-mac-bas"><div class="yz-ust-etiket">' + esc(m.turAd).toLocaleUpperCase('tr-TR') + (el.sistem !== 'toplam' ? ' · ' + (m.hedef || 6) + ' PUAN' : '') + '</div>' + (el.sistem !== 'toplam' ? '<button class="yz-link" onclick="yzElemeHedefMenu()">🎯 Puanı değiştir</button>' : '') + '<button class="yz-link" onclick="yzMacSifirla(\'' + m.id + '\')">Maçı sıfırla</button></div>'
         + '<div class="yz-mac-skor"><div class="yz-mac-taraf' + (m.kazanan === 'a' ? ' kaz' : '') + '">' + yzSporcuEtiket(el, m.a) + '</div><div class="yz-mac-puan"><b>' + m.puanA + '</b><span>–</span><b>' + m.puanB + '</b></div><div class="yz-mac-taraf sag' + (m.kazanan === 'b' ? ' kaz' : '') + '">' + yzSporcuEtiket(el, m.b) + '</div></div>'
         + '<div class="yz-tablo-kap"><table class="yz-mac-tablo"><thead><tr>' + bas + '</tr></thead><tbody>' + satir('a') + satir('b') + '</tbody></table></div>'
         + aksiyon + yzMacYonetHTML(m) + '</div>';
@@ -2476,12 +2534,15 @@ function yzTeselliKartHTML(o, elT) {
         + bitis + '<div class="yz-tablo-kap">' + yzBracketHTML(elT) + '</div></div>';
 }
 // ⚔️ Sıralama turunu bitir → elemeye geç (v433, kullanıcı: "sıralama yarışmasını normal bitirebilirim ya da elemeli yarışa döndürebilirim")
-function yzBitirEleme() {
+function yzBitirElemeHedef(a, v) { yzSonucHedef(a, v); yzBitirEleme(true); }
+function yzBitirElemeSor(v) { yzSonucHedefSor(v); }
+function yzBitirEleme(korun) {
     let o = yzOku(), d = o.durum; if (!d) return; let n = d.katilimci.length, sec = [4, 8, 16].filter(function (x) { return x < n; }).concat([n]);
-    _yz.beN = sec.indexOf(8) !== -1 ? 8 : n; let ikiYay = !!yzYaySlotlar(d.katilimci); _yz.elemeYayAyri = ikiYay;
+    let eskiN = _yz.beN, plan = d.ayar.eleme && +d.ayar.eleme.boyut; _yz.beN = plan && sec.indexOf(plan) !== -1 ? plan : plan && plan >= n ? n : sec.indexOf(8) !== -1 ? 8 : n; if (korun && sec.indexOf(eskiN) !== -1) _yz.beN = eskiN; let ikiYay = !!yzYaySlotlar(d.katilimci); if (!korun) _yz.elemeYayAyri = ikiYay;
     onayIste('<div style="text-align:left"><b>⚔️ Turu bitir ve elemeye geç</b><div class="yz-alt" style="margin:4px 0 10px">Sıralama kaydedilir; eşleşme bu sıralamaya göre (1–son, 2–sondan bir…).</div>'
         + '<div class="yz-etiket">Tabloya kaç sporcu?</div><div class="yz-cipler">' + sec.map(function (x) { return '<button class="yz-cip' + (x === _yz.beN ? ' aktif' : '') + '" onclick="_yz.beN=' + x + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + (x === n ? 'Tümü (' + n + ')' : 'İlk ' + x) + '</button>'; }).join('') + '</div>'
-        + (ikiYay ? '<label class="yz-onay" style="margin-top:10px"><input type="checkbox" checked onchange="_yz.elemeYayAyri=this.checked"> 🏹⚙️ Klasik ve makaralı ayrı eşleşsin</label>' : '') + '</div>',
+        + (ikiYay ? '<label class="yz-onay" style="margin-top:10px"><input type="checkbox" checked onchange="_yz.elemeYayAyri=this.checked"> 🏹⚙️ Klasik ve makaralı ayrı eşleşsin</label>' : '')
+        + (yzElemeSistem(d.ayar.eleme) === 'set' ? yzHedefSeciciHTML(d.ayar.eleme || {}, 'yzBitirElemeHedef', 'yzBitirElemeSor') : '') + '</div>',
         function () { yzBitir(true); yzElemeBaslat(_yz.beN); }, '⚔️ Elemeye geç');
 }
 function yzTvKenarHTML(o) {
@@ -2547,7 +2608,7 @@ function yzTvElemeHTML(o) {
     if (elT) elT.maclar.filter(function (m) { return m.suruyor; }).forEach(function (m) { if (canli.length < 5) canli.push(m); });
     let gruplar = []; canli.forEach(function (m) { if (m.grup && gruplar.indexOf(m.grup) < 0) gruplar.push(m.grup); });
     let macKart = function (m) {
-        let setler = ''; for (let i = 0; i < Math.max(5, m.setler.length); i++) { let s = m.setler[i]; setler += '<span class="' + (s && s.tamam ? (s.ta > s.tb ? 'a' : s.tb > s.ta ? 'b' : 'e') : '') + '">' + (s && s.ta != null ? s.ta : '·') + '<i>' + (s && s.tb != null ? s.tb : '·') + '</i></span>'; }
+        let setler = ''; for (let i = 0; i < Math.max(m.toplamMi || !m.hedef ? 5 : m.hedef - 1, m.setler.length); i++) { let s = m.setler[i]; setler += '<span class="' + (s && s.tamam ? (s.ta > s.tb ? 'a' : s.tb > s.ta ? 'b' : 'e') : '') + '">' + (s && s.ta != null ? s.ta : '·') + '<i>' + (s && s.tb != null ? s.tb : '·') + '</i></span>'; }
         return '<div class="yz-tv-mac"' + (m.grup ? ' style="border-top:6px solid ' + (m.grup === 'Makaralı' ? '#38bdf8' : '#f59e0b') + '"' : '') + '><div class="yz-tv-mac-tur">' + (m.grup ? (m.grup === 'Makaralı' ? '⚙️ ' : '🏹 ') : '') + esc(m.turAd) + (m.shootGerek ? ' · SHOOT-OFF' : '') + '</div>'
             + '<div class="yz-tv-mac-sat tv-tik' + (m.kazanan === 'a' ? ' kaz' : '') + '" onclick="yzTvMacGir(\'' + m.id + '\',\'a\')" title="Skor gir"><span class="ad">' + yzFotoYuz(m.a) + '<span>' + yzSporcuEtiket(el, m.a) + '</span></span><b>' + m.puanA + '</b></div>'
             + '<div class="yz-tv-mac-sat tv-tik' + (m.kazanan === 'b' ? ' kaz' : '') + '" onclick="yzTvMacGir(\'' + m.id + '\',\'b\')" title="Skor gir"><span class="ad">' + yzFotoYuz(m.b) + '<span>' + yzSporcuEtiket(el, m.b) + '</span></span><b>' + m.puanB + '</b></div>'

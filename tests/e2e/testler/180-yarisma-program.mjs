@@ -109,6 +109,8 @@ export default async function ({ log }) {
     await p.evaluate(() => { if (yzOku().durum) yzYeniTur(); });
     await p.evaluate((g) => { ypG(g, 'mesafe', '15m'); ypG(g, 'seri', 12); }, yeni);
     await p.locator('#yp-g-' + yeni + ' button', { hasText: 'Yarışmayı başlat' }).click();
+    // v502: önce biçim penceresi (Sıralama turu varsayılan)
+    await p.locator('#yp-pdf button', { hasText: 'Yarışma kurulumuna geç' }).click();
     await p.waitForFunction(() => !document.getElementById('yp-kok'), null, { timeout: 15000 });
     await p.waitForTimeout(1200);
     const kur = await p.evaluate(() => { const t = yzKurulumTaslak(); return { n: t.katilimci.length, mesafe: t.mesafe, format: t.format }; });
