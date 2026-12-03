@@ -6475,3 +6475,21 @@ kaydet, boş = "Grup"; soldaki grup listesinde ✎ (`ypGrupAdDegis`, prompt). **
   tarih/saat/yer/atış/katılım ücreti), 📋 mesaj / 💬 api.whatsapp.com; ücret `p.ucret` (varsayılan 50).
 - **Program silme geri alınır**: silinen program içeriğiyle `sil:true` kalır, listede "↩ Geri al". Kullanıcı 03.12 03:16'da grubu yerine
   programı sildi → `daily_backups` 2026-12-02 (meta dahil) yedeğinden `yarisma_programlari` geri yazıldı (yeni `t`). Testler 183/184/185.
+
+## 193. 🧟 Zombi 3B: Kaçış Otobüsü · Sığınak Baskını · Kapı Nöbeti (v503, 2026-12-04)
+Kullanıcı: "oyunları geliştirelim, zombi oyunu mesela"; derste sorun **hep aynı · çok kolay/çok zor · sıradakiler sıkılıyor**; eski Zombi
+Salgını aynen kalsın, yeni zombi oyunu. Oynanabilir 3B taslak (https://claude.ai/artifact/Ga5nCEw8FweuZu1C2UCbzi) → "hepsi çok güzel
+hepsini yap" + "görselleri daha iyi yap". Yeni modül `public/dagsk-km-zombi3d.js` (z3*), kabuk Gölge Yolu ile aynı (`KM_Z3`, `kmOyun3BMi`).
+- **otobus**: iyi ok (kendi seviyesine göre, `esikOf` Zombi ile aynı) en yakın zombiyi düşürür, orta 2,5 geri iter. Seri sonu zombiler
+  2,4 (benzinlik 1,6; koşucu ×1,7) yaklaşır; varan kalp götürür (panzehir bir ısırığı yer); 0 kalpte motor durur, 2 iyi ok tamir.
+  Yol temiz → kavşak (8 yerden 2), koç dokunur; dokunmazsa seri başında sol yol. 6 durak (S<12 ise 4) = güvenli bölge, sonra iyi ok = kasabalı.
+- **siginak**: iyi ok evden eşya (çanta), orta sessiz, ıska +1 gürültü (ışıklı ev +2); 5'te uyanır: çanta düşer, ekip sığınağa, sonraki
+  seri yeni ev. Seri sonu DEVAM/DÖN (dokunulmazsa DEVAM); gürültü ≥3 iken "heykel oldu" −1 (seri başına bir). Sonda çanta sayılır, 3 yıldız.
+- **kapinobeti**: seri başında kapı (dokunulmazsa en tehlikeli = Σ ağırlık×hız/mesafe). İyi ok öndekini düşürür (zırhlı 2), orta geri.
+  Kapıya varan kale −1 (zırhlı −2); dalga temizlenince +2 can + rastgele gece olayı. Kale canı = S×0,35 (6–20).
+- **Ortak**: oyun 2 tur (n<10: 3, tek: 5); S = n×tur; sonuç YALNIZ son turu herkes atınca (`bitirHesapla` z3Seri içinde hemen).
+  Akıllı zorluk = iyi oran/0,42 (0,7–1,4). Denge simülasyonla (`AYAR` oto 0,145 · sig 1,1 · kp 11 · kale 0,35): %42 iyi okla otobüs ~%80,
+  kapı ~%90 kazanır (3★ %25–35); sığınak 3★ ~%50. Gerçek çocuklarla denenmedi.
+- **Görsel**: ACES ton, sRGB, gök kubbesi + ay halesi + yıldız, alçak sis dokusu, kül parçacıkları, titreyen ateş ışıkları (≤4 nokta ışık),
+  yeni zombi modeli (kambur, yırtık gömlek, parlayan göz, saç/şapka, zırhlı/koşucu), yer gölgeleri, okun izi. 2B yedek `dag_h3_2b`.
+- Kayıt: `dag_km_z3_<tid>_<konum>` (KM_OYUN_SIFIR_ONEK 'dag_km_z3_'), geri al `z3` anlık görüntüsü. Test 186 (E2E_3B=1 gerçek 3B).
