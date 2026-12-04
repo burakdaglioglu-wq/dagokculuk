@@ -517,6 +517,48 @@
         if (!confirm(x.kategori + ' · ' + tl(x.tutar) + ' (' + gunGoster(x.tarih) + ') silinsin mi?')) return;
         Promise.resolve(AP.a.gelirSil(id)).then(() => { apTost('Gelir silindi', 'success'); gelirYenile(); }, () => apTost('Silinemedi.', 'error'));
     };
+    // ⬇ Ödemeyenler listesi (2026-12-05, kullanıcı: "ödemeyenlerin listesini çıkartmak istiyorum, en son ne zaman ödemiş, ne kadar
+    // ödemiş, aidat kısmından indirebileyim"). Seçili ayın ödemeyenleri (Ödemeyenler sekmesiyle aynı hesap), en uzun gecikme üstte.
+    // Son ödeme: 36 ay geriye bakılır; paketin "dahil" ayında tutar 0 ise paketin ödendiği aydaki tutar yazılır.
+    function sonOdeme(ad, ay) {
+        for (let i = 0; i <= 36; i++) {
+            let m = ayEkle(ay, -i), r = AP.a.kayit(ad, m); if (!r || !r.odendi) continue;
+            let tut = +r.tutar || 0, not = r.notMetin || '';
+            if (!tut) for (let j = 1; j <= 12; j++) { let m2 = ayEkle(m, -j), r2 = AP.a.kayit(ad, m2); if (r2 && r2.odendi && +r2.tutar > 0) { tut = +r2.tutar; not = not || r2.notMetin || ''; break; } }
+            return { ay: m, gun: odemeGunu(r), tutar: tut, paket: !(+r.tutar) && tut > 0, not };
+        }
+        return null;
+    }
+    function odemeyenSatirlari(v) {
+        return v.bek.slice().sort((x, y) => (y.gec - x.gec) || x.k.ad.localeCompare(y.k.ad, 'tr')).map(s => {
+            let so = sonOdeme(s.k.ad, v.ay), aylar = [v.ay].concat(s.gecAylar).sort();
+            return { ad: s.k.ad, grup: s.k.grupAd || s.k.grup || '', tel: s.k.tel || '', kacAy: aylar.length, aylar: aylar.map(m => ayKisa(m) + ' ' + m.slice(2, 4)).join(', '),
+                borc: s.aylik * aylar.length, so, not: (s.rec && s.rec.notMetin) || '', ders: s.devam == null ? '' : s.devam };
+        });
+    }
+    window.apOdemeyenIndir = function (tur) {
+        let v = AP.v; if (!v || !AP.a) return;
+        let L = odemeyenSatirlari(v), ay = v.ay, kulup = (window.YN && YN.Y && YN.Y.ad) || '', baslik = (kulup ? kulup + ' · ' : '') + 'Ödemeyenler · ' + ayAd(ay);
+        if (!L.length) return apTost(ayAd(ay) + ' için ödemeyen yok.', 'info');
+        let topBorc = L.reduce((t, x) => t + x.borc, 0);
+        if (tur === 'csv') {
+            let q = x => { x = String(x == null ? '' : x); return /[;"\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }, n = x => String(Math.round((+x || 0) * 100) / 100).replace('.', ',');
+            let R = [[baslik], ['Hazırlanma', gunGoster(bugun())], ['Kişi', L.length], ['Toplam borç (TL)', n(topBorc)], [],
+                ['Sporcu', 'Grup', 'Veli telefonu', 'Kaç aydır ödemedi', 'Ödenmeyen aylar', 'Borç (TL)', 'Son ödeme ayı', 'Son ödeme tarihi', 'Son ödenen tutar (TL)', 'Son ödeme notu', 'Bu ay ders günü', 'Not']];
+            L.forEach(x => R.push([x.ad, x.grup, x.tel, x.kacAy, x.aylar, n(x.borc), x.so ? ayAd(x.so.ay) : 'Son 3 yılda yok', x.so ? gunGoster(x.so.gun) : '', x.so ? n(x.so.tutar) : '', x.so ? (x.so.paket ? 'Paket: ' : '') + x.so.not : '', x.ders, x.not]));
+            let blob = new Blob(['﻿' + R.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = 'odemeyenler-' + ay + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+            return apTost('Excel dosyası indirildi: odemeyenler-' + ay + '.csv', 'success');
+        }
+        let w = window.open('', '_blank'); if (!w) return apTost('Açılır pencere engellendi.', 'warning');
+        let sat = L.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.ad)}</b><br><small>${esc(x.grup)}${x.tel ? ' · ' + esc(x.tel) : ''}</small></td><td>${x.kacAy} ay<br><small>${esc(x.aylar)}</small></td><td class="r">${tl(x.borc)}</td><td>${x.so ? ayAd(x.so.ay) + '<br><small>' + gunGoster(x.so.gun) + '</small>' : '<small>Son 3 yılda yok</small>'}</td><td class="r">${x.so ? tl(x.so.tutar) + (x.so.paket ? '<br><small>paket</small>' : '') : '—'}</td><td>${esc(x.not || (x.so && x.so.not) || '')}</td></tr>`).join('');
+        w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(baslik)}</title><style>body{font-family:system-ui,sans-serif;color:#111;margin:24px;font-size:12px}h1{font-size:18px;margin:0}p{color:#555;margin:4px 0 12px}table{width:100%;border-collapse:collapse}th{background:#0f172a;color:#fff;text-align:left;padding:5px 6px;font-size:11px}td{padding:5px 6px;border-bottom:1px solid #e2e8f0;vertical-align:top}small{color:#666}.r{text-align:right;white-space:nowrap}tr{break-inside:avoid}</style></head><body>
+            <h1>${esc(baslik)}</h1><p>${L.length} sporcu ödemedi · toplam borç <b>${tl(topBorc)}</b> · en uzun gecikme üstte · Hazırlanma ${gunGoster(bugun())}</p>
+            <table><thead><tr><th>#</th><th>Sporcu</th><th>Kaç aydır</th><th class="r">Borç</th><th>Son ödeme</th><th class="r">Son ödenen</th><th>Not</th></tr></thead><tbody>${sat}</tbody></table>
+            <script>setTimeout(function(){print()},300)<\/script></body></html>`);
+        w.document.close();
+    };
+    window._apIc = Object.assign(window._apIc || {}, { odemeyenSatirlari: v => odemeyenSatirlari(v || AP.v) });
     // 📒 aylık muhasebe raporu (2026-10-30): NAKİT ESASI — o ay içinde eline geçen bütün aidat ödemeleri (hangi ayın aidatı olursa olsun)
     // + aidat dışı gelir − o ayın giderleri. Yazdır/PDF ya da Excel (CSV: Türkçe Excel için ; ayraç, virgüllü ondalık, BOM).
     window.apMuhasebe = function (tur) {
@@ -696,6 +738,7 @@
             <p class="ap-gir-ipucu">${aramaVar ? `<b>${L.length}</b> sonuç · bütün sporcularda arandı. <button class="ap-link" onclick="apAra(''); setTimeout(function(){let e=document.getElementById('ap-ara'); if(e) e.focus();},200)">Aramayı temizle</button>` : `İsmi yaz → yeşil <b>✓ Ödendi</b>'ye bas → tutarı kontrol et → <b>Kaydet</b>. Ya da aşağıdaki listeden seç.`}</p>
             <div class="ap-sekmeler${aramaVar ? ' sonuk' : ''}" role="group" aria-label="Liste">${sek('bekleyen', 'Ödemeyenler', v.bek.length)}${sek('olabilir', 'Ödemiş olabilir', v.olabilir.length)}${sek('geciken', 'Eski borçlu', v.geciken.length)}${sek('odedi', 'Ödeyenler', v.od.length)}${sek('muaf', 'Muaf / takipsiz', v.muaf.length + v.dondu.length + v.takipsiz.length + v.yeni.length)}</div>
             ${odediMi || muafMi || aramaVar ? '' : `<div class="ap-filtre"><label><input type="checkbox" onchange="apHepsiniSec(this.checked)" ${parca.length && parca.every(s => AP.sec[s.k.id]) ? 'checked' : ''}> Sayfadakileri seç</label><button class="ap-btn" id="ap-toplu" onclick="apToplu()" ${secSay ? '' : 'disabled'}>✓ Seçilenler ödendi${secSay ? ' (' + secSay + ')' : ''}</button></div>`}
+            ${!aramaVar && AP.liste === 'bekleyen' && v.bek.length ? `<div class="ap-filtre" id="ap-odemeyen-indir"><span style="font-weight:800">Ödemeyenler listesini indir ${typeof yeniRozet === 'function' ? yeniRozet('2026-12-19') : ''} <small style="font-weight:600;opacity:.75">(son ödeme tarihi + tutarı, kaç aydır, borç)</small></span><button class="ap-btn ana" onclick="apOdemeyenIndir('csv')">⬇ Excel</button><button class="ap-btn" onclick="apOdemeyenIndir('pdf')">🖨 PDF / yazdır</button></div>` : ''}
             <div class="ap-satirlar">${parca.length ? satir : `<div class="ap-bos">${aramaVar ? 'Bu isimde sporcu yok. Pasif ya da dondurulmuş olabilir: ana menüdeki sporcu listesinden kontrol et.' : AP.liste === 'bekleyen' ? 'Bu ay ödemeyen yok.' : 'Bu listede kimse yok.'}</div>`}</div>
             <div class="ap-alt"><span>${L.length ? (AP.sayfa * SAYFA + 1) + '–' + Math.min(L.length, AP.sayfa * SAYFA + SAYFA) + ' / ' + L.length : ''}</span>${sayfaSay > 1 ? `<span style="display:flex;gap:6px;align-items:center"><button class="ap-btn" onclick="AP.sayfa--; AP.acik=null; apTabloCiz()" ${AP.sayfa ? '' : 'disabled'}>‹ Önceki</button><span class="ap-num">${AP.sayfa + 1} / ${sayfaSay}</span><button class="ap-btn" onclick="AP.sayfa++; AP.acik=null; apTabloCiz()" ${AP.sayfa < sayfaSay - 1 ? '' : 'disabled'}>Sonraki ›</button></span>` : ''}</div>`;
     };

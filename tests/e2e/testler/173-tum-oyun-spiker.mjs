@@ -12,7 +12,8 @@ export default async function ({ log }) {
       window.__olay = []; const t0 = performance.now();
       const ss = window.speechSynthesis;
       if (ss) { ss.speak = (u) => { window.__olay.push(['konus', Math.round(performance.now() - t0), u.text]); }; ss.cancel = () => { window.__olay.push(['kes', Math.round(performance.now() - t0)]); }; }
-      const A = window.Audio; window.Audio = function (src) { const a = new A(src); a.play = () => { window.__olay.push(['cal', Math.round(performance.now() - t0), String(src)]); setTimeout(() => a.onended && a.onended(), 30); return Promise.resolve(); }; return a; };
+      const A = window.Audio; window.__anKisiKapali = true; // v504 kişiye göre katman ayrı test (189)
+      window.Audio = function (src) { const a = new A(src); a.play = () => { window.__olay.push(['cal', Math.round(performance.now() - t0), String(src)]); setTimeout(() => a.onended && a.onended(), 30); return Promise.resolve(); }; return a; };
     });
     const kur = (t) => p.evaluate((t) => {
       Object.keys(localStorage).filter((a) => a.indexOf('dag_km_gr') === 0).forEach((a) => localStorage.removeItem(a));

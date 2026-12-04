@@ -17,6 +17,7 @@ export default async function ({ log }) {
     await p.evaluate(() => {
       window.__ses = []; window.__konus = [];
       const A = window.Audio;
+      window.__anKisiKapali = true; // v504 kişiye göre katman ayrı test (189)
       window.Audio = function (src) { const a = new A(src); const k = { src }; window.__ses.push(k); a.play = () => { k.caldi = true; setTimeout(() => a.onended && a.onended(), 20); return Promise.resolve(); }; return a; };
       if (window.speechSynthesis) speechSynthesis.speak = (u) => { window.__konus.push(u.text); };
       document.querySelectorAll('.an-kural').forEach((x) => x.remove());

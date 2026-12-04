@@ -6493,3 +6493,30 @@ hepsini yap" + "görselleri daha iyi yap". Yeni modül `public/dagsk-km-zombi3d.
 - **Görsel**: ACES ton, sRGB, gök kubbesi + ay halesi + yıldız, alçak sis dokusu, kül parçacıkları, titreyen ateş ışıkları (≤4 nokta ışık),
   yeni zombi modeli (kambur, yırtık gömlek, parlayan göz, saç/şapka, zırhlı/koşucu), yer gölgeleri, okun izi. 2B yedek `dag_h3_2b`.
 - Kayıt: `dag_km_z3_<tid>_<konum>` (KM_OYUN_SIFIR_ONEK 'dag_km_z3_'), geri al `z3` anlık görüntüsü. Test 186 (E2E_3B=1 gerçek 3B).
+
+## 194. 🗺️⚔️🏯 Macera 3B: Hazine Haritası · Abordaj · Bekçinin Gözü + spiker kişiye göre + ödemeyenler listesi (v504, 2026-12-05)
+Kullanıcı: "bu yaptığın oyunları geliştirelim" → 3B oyunlar; sorunlar **hep aynı · sıradakiler sıkılıyor** + "gemini sesleri ekle ve çocukları
+farklı farklı öv ya da tavsiye ver, çok hoşlarına gitti". İlk taslak "kötü olmuş bayağı" (görüntü çok basit, kutu gemiler) → ikinci taslak
+(https://claude.ai/artifact/AtQ8JCqNKiwCwGEZWig7p1, shader deniz, kalyon, yükseklik haritalı ada, gece kalesi) → "TAMAM YAYINLA BUNU".
+Eski Hazine 3B (filo/kacis/topsavasi) ve Gölge Yolu (catikosu/ejderkule) aynen kalır.
+- Modül `public/dagsk-km-macera3d.js` (m3*), kabuk Zombi 3B ile aynı (`KM_M3`, `kmOyun3BMi`, m3SahneKur/Guncelle/Seri/Anlik/GeriYukle/Sporcu).
+- **hazineharita**: ada + yol tohumdan (`haritaUret(seed)`, aynı tohum = aynı ada). İyi ok (kendi seviyesine göre) 1 taş, ≥9 2 taş; yol ayrımında
+  durur (arta kalan taşlar `bank`ta bekler), koç sol/sağa dokunur, dokunmazsa seri başında sol. Bulut altı: 💰 +2 altın, 🦜 sonraki seri iyi ok +1,
+  🐍 bir iyi ok kovar, 🕳️ tuzak (bekleyenler 5 zıplar; "yapmadılar" = 2 taş geri, dokunulmazsa yaptılar), 🗺️ sonraki ayrımı açar. Hazine → yeni ada.
+  Tahmin kartı: "kaç taş?" parmakla, "Çoğunluk bildi" +1 altın (seride bir).
+- **abordaj**: bekleyenler hedef parçayı seçer (direk/toplar/dümen, varsayılan toplar). Parça canı = S×0,2×(1+0,15×korsanNo). Dümen kırık → hasar ×2.
+  Üçü kırılınca teslim (esir+1) → yeni korsan. Korsan her F = n×0,5 (3–6) seride ateş eder (toplar sağlamsa; Kara Sakal 2); 0 kalpte direği
+  sağlamsa kaçar (kacan+1, yeni korsan). Kaptan derste rastgele: Kızıl tamir, Kara Sakal çift ateş, Hayalet bir parçayı sise saklar.
+- **bekcigozu**: 16 taşlık yol; ≥iyi 1, ≥9 2 taş; 🎋 +2, 🐕 bir iyi ok susturur, 🔔 alarm −1. Bekçi feneri gerçek zamanlı salona döner
+  (Uykucu 28–42 sn, Baykuş 12–20, Hileci 15–24 + %40 "kandırdım"); ekran kızarır, sonra "herkes heykeldi / kıpırdayan oldu" (alarm +1);
+  3 alarm = 3 taş geri. Koç "👁 Bekçi şimdi baksın" ile de tetikler. Parşömen → yeni kale.
+- Yıldız: `yildizOf(sayı, S)`, T = max(1, round(S×0,095)); T → 2★, ≥1,3T → 3★ (abordaj: esir sayısı). Simülasyon: %42 iyi okla çoğunlukla 2★.
+- Kayıt `dag_km_m3_<tid>_<konum>` (SIFIR_ONEK 'dag_km_m3_'), geri al `m3`. Test 188 (E2E_3B=1 gerçek 3B, 9 ve 18 sporcu, 390 px).
+- **Spiker kişiye göre** (`dagsk-km-an.js` `kisiSec`): günlük geçmiş `dag_km_an_kisi` + `kmCanavarSporcuOrtalama` → rekor, ilksari, ates,
+  toparlanma, istikrar, ortalama (övgü) / sonok, ilkok, dagnik, yumusak (tavsiye). Güçlü kategoriler her zaman, diğerleri %50; sesi yoksa
+  oyunun kendi cümlesi. Cümleler `AN_CUMLE.k_<kat>[0]` (6'şar), sesler `/ses/an/k_<kat>-0-<j>.mp3` (Fenrir; 3.1-flash + 2.5-flash), AN_SES_V 3.
+  Bütün oyunlarda geçerli (AN anı ve anSpikerSoyle). Testlerde `window.__anKisiKapali`. Test 189.
+- **Ödemeyenler listesi indir** (yonetim-panel.js `apOdemeyenIndir('csv'|'pdf')`): Aidat › Ödemeyenler sekmesinde ⬇ Excel / 🖨 PDF —
+  sporcu, grup, veli tel, kaç aydır, hangi aylar, borç, son ödeme ayı/günü/tutarı (paket "dahil" ayında paketin tutarı, 36 ay geriye), not.
+  Kullanıcı: "ödemeyenlerin listesini çıkartmak istiyorum, en son ne zaman ödemiş ne kadar ödemiş". Test 187.
+- Bilinen: 173-tum-oyun-spiker eski kodda da "THREE is not defined" ile kalıyor (v504 öncesi), 44-aidat-panel Milo kısmı PIN ister.

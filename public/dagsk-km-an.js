@@ -40,9 +40,19 @@
 "blok": [["Canavara güçlü vurdu!", "Canavar sendeledi!", "Bloklar uçuşuyor!", "Ne darbe! Canavar sallanıyor!", "Kritik vuruş geliyor!", "Canavarın zırhı çatladı!"], ["İsabet ettirdi!", "Canavara bir darbe daha!", "Güzel vuruş!", "Canavar hissetti!", "Bir blok daha düştü!", "Devam, canavar yoruluyor!"], ["Canavar kükrüyor, daha güçlü vurun!", "Canavar güldü, intikam zamanı!", "Bu sefer olmadı, sıradaki vursun!", "Canavar dişlerini gösteriyor!", "Bloklar sağlam, hep birlikte kıralım!", "Canavar sinirlendi, dikkat!"]],
 "canavar": [["Canavarı sarstı!", "Arena sallanıyor!", "Zayıf noktaya tam isabet!", "Ne vuruş! Canavar dizlerinin üstünde!", "Seyirciler ayakta!", "Canavarın canı eriyor!"], ["İsabet ettirdi!", "Canavara bir darbe!", "Güzel atış!", "Canavar geriledi!", "Arena alkışlıyor!", "Devam, az kaldı!"], ["Canavar kükrüyor, daha güçlü vurun!", "Canavar kalkanını kaldırdı!", "Arena sessiz, sıradaki coştursun!", "Canavar sırıtıyor, gösterelim ona!", "Bu sefer kaçtı, bir dahakine!", "Parlayan renge nişan alalım!"]],
 "hapsirik": [["Süper gıdıkladı!", "Yaratık kahkahadan yerlere yattı!", "Hapşırık geliyor!", "Burnu kıpır kıpır!", "Ne gıdıklama! Kitap sayfası yakın!", "Yaratık gözyaşları içinde gülüyor!"], ["Gıdıkladı!", "Yaratık kıkırdadı!", "Burnu kaşınıyor!", "Güzel bir tüy darbesi!", "Çubuk doluyor!", "Biraz daha, hapşırmak üzere!"], ["Yaratık kıkırdamadı bile!", "Tüy havada kaldı!", "Yaratık esniyor, daha çok gıdıklayalım!", "Burnu rahat, bir dahakine!", "Yaratık bekliyor, sıradaki gıdıklasın!", "Hapşırık kaçtı, tekrar deneyelim!"]],
+"k_rekor": [["Bugünün en iyi serisi! Kendi rekorunu kırdı!","Bugün attığı en iyi seri bu, harika!","Kendi rekoru! Bugün daha iyisini atmamıştı!","Yeni rekor! Bugünkü en yüksek puanı geldi!","İşte bugünün zirvesi, rekor seri!","Kendini geçti! Bugünün en iyi serisi!"], [], []],
+"k_ortalama": [["Kendi ortalamasının üstüne çıktı, işte gelişim bu!","Her zamankinden iyi attı, gelişiyor!","Ortalamasını geçti, çalışmanın karşılığı!","Kendi seviyesinin üstünde bir seri, bravo!","Normalde attığından daha iyi, süper!","Bu seri ortalamasının çok üstünde!"], [], []],
+"k_toparlanma": [["Geçen seri olmamıştı, ama bak nasıl geri döndü!","İşte toparlanma! Az önceki seriyi unutturdu!","Pes etmedi, güçlü bir dönüş yaptı!","Zor bir seriden sonra harika bir cevap!","Geri döndü! Bu sefer oklar hedefte!","Az önce zorlandı, şimdi parladı!"], [], []],
+"k_istikrar": [["Üç ok da aynı renkte! Ne istikrar!","Okların hepsi aynı yerde, makine gibi!","Aynı renge üç ok, tam bir okçu!","Her ok aynı halkada, harika istikrar!","Üç ok yan yana, ne düzenli atış!","Hep aynı yer, işte istikrar budur!"], [], []],
+"k_ates": [["Üst üste üçüncü iyi seri, alev aldı!","Seri üstüne seri, durdurulamıyor!","Yine iyi bir seri, ateş gibi!","Arka arkaya iyi seriler, form zirvede!","Bugün çok sıcak, bir iyi seri daha!","Hiç durmuyor, iyi seriler devam ediyor!"], [], []],
+"k_ilksari": [["Bugünün ilk sarısı geldi, tam ortadan!","İlk sarı! Hedefin tam kalbine!","Bugün ilk kez sarıya vurdu, harika!","Sarı geldi! Bugünün ilk altın oku!","İşte ilk sarı, tam on ikiden!","Bugünün ilk sarısı, alkışlar onun için!"], [], []],
+"k_dagnik": [["Oklar biraz dağıldı. Her atışta aynı yere çek, aynı noktaya bak.","Oklar farklı yerlere gitti. Her seferinde aynı duruş, aynı çekiş.","Dağınık bir seri. Çenene aynı noktaya çek, hep aynı yere bak.","Oklar dağıldı ama sorun değil. Ayaklarını sabit tut, aynı şekilde çek.","Her ok başka yerde. Acele etme, her oku aynı şekilde at.","Biraz dağıldı. Gözün hep sarının ortasında kalsın."], [], []],
+"k_sonok": [["İlk iki ok çok iyiydi! Son okta acele etme, derin bir nefes al.","Başı harikaydı! Son okta da aynı sakinlikle at.","İki ok çok iyi! Son okta yorulma, omzunu gevşet.","Güzel başladı! Son ok kaçtı, bir dahakine nefes alıp bırak.","İlk oklar süper! Sonuncuda da sabırla nişan al.","Çok iyi gidiyordu! Son okta da acele etmeden at."], [], []],
+"k_ilkok": [["İlk ok ısınmaydı, sonrası süper! Bir dahakine ilk oktan önce bir nefes.","İlk ok kaçtı ama sonra harika toparladı!","Isınınca çok iyi attı! İlk oka da aynı dikkatle başla.","Sonraki oklar süperdi! İlk oktan önce hedefe iyice bak.","İlk ok zorladı, gerisi mükemmel! Başlamadan derin nefes.","Yavaş başladı, güçlü bitirdi! İlk okta da sakin ol."], [], []],
+"k_yumusak": [["Yayı çekince bir saniye bekle, sonra yumuşacık bırak. Sıradaki seri senin!","Sakin ol, nefes al, sonra bırak. Bir dahakine oklar hedefte!","Dik dur, omuzlarını gevşet. Sıradaki seride göstereceksin!","Hedefe iyice bak, sonra yavaşça bırak. Her ok bir ders!","Acele yok! Çek, bekle, bırak. Bir sonraki seri daha iyi olacak!","Ayaklarını sabitle, nişanı tut. Pes etmek yok, devam!"], [], []],
 "genel": [["Muhteşem bir seri!", "Tam on ikiden!", "Oklar hedefin kalbinde!", "Ne seri ama!", "Şampiyon gibi atış!", "Hedef alev aldı!"], ["Güzel bir seri!", "İsabetler geliyor!", "Sağlam atışlar!", "İyi gidiyor!", "Hedefe yaklaşıyor!", "Devam, böyle!"], ["Bu sefer olmadı, sıradaki seride!", "Derin nefes, bir dahakine!", "Pes yok, devam!", "Odaklan, hedef seni bekliyor!", "Her ok bir ders, devam!", "Sakin ol, yeniden dene!"]]
 }/*AN_CUMLE_SON*/;
-    const AN_SES_V = 2, AD_SES_V = 1; // v478: genel + 7 oyunun cümle sesleri (Fenrir; 3.1 + 2.5 modelleri)
+    const AN_SES_V = 3, AD_SES_V = 1; // v478: genel + 7 oyunun cümle sesleri (Fenrir; 3.1 + 2.5 modelleri)
     // ad → dosya adı (Türkçe harfler sadeleşir). v476 (kullanıcı: "soy isimlerini de söyle"): spiker AD SOYAD söyler →
     // "Çağrı Şükrü Yılmaz" → "cagri-sukru-yilmaz". Ad-soyad kaydı yoksa eski ilk ad kaydına ("cagri") düşer. scripts/an-ses-gemini.mjs aynısını kullanır.
     const sadele = (w) => w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');
@@ -63,6 +73,41 @@
         const l = uygun.length ? uygun : havuz, j = l[Math.floor(Math.random() * l.length)];
         son.push(j); if (son.length > Math.min(3, havuz.length - 1)) son.shift(); _sonCumle[a] = son; return j;
     }
+    // 🎙️ v504 (kullanıcı: "çocukları farklı farklı öv ya da tavsiye ver, çok hoşlarına gitti"): spiker çocuğun BUGÜNKÜ serilerine ve kendi
+    // ortalamasına bakar: rekor, ilk sarı, üst üste iyi seri, toparlanma, istikrar, ortalamasını geçti → övgü; son ok düştü, ilk ok
+    // kaçtı, dağınık, zayıf → tavsiye (hep yüreklendirerek). Cümleler AN_CUMLE.k_* (yalnız 0. kademe), sesleri /ses/an/k_<kat>-0-<j>.mp3.
+    // Kategorinin sesi yoksa oyunun kendi cümlesine düşer (robot ses yok). Geçmiş günlük: dag_km_an_kisi.
+    const KISI_GUCLU = { rekor: 1, ilksari: 1, ates: 1, toparlanma: 1, sonok: 1, ilkok: 1 };
+    function kisiGecmis() { let o = null; try { o = JSON.parse(localStorage.getItem('dag_km_an_kisi') || 'null'); } catch (e) { } const g = new Date().toLocaleDateString('sv-SE'); if (!o || o.g !== g) o = { g: g, k: {} }; return o; }
+    function kisiKategori(c, p, ort) {
+        const n = p.length, top = p.reduce((a, b) => a + b, 0), iyi = p.filter((x) => x >= 7).length, on = c.s[c.s.length - 1], en = c.s.length ? Math.max.apply(null, c.s) : -1;
+        const ilk = p[0], son = p[n - 1], ara = p.slice(1, n - 1), oA = ort > 0 ? ort * n : 6 * n;
+        if (n >= 3 && ilk >= 7 && ara.every((x) => x >= 7) && son <= 5) return 'sonok';
+        if (n >= 3 && ilk <= 5 && p.slice(1).every((x) => x >= 7)) return 'ilkok';
+        if (c.s.length && top > en && iyi >= Math.ceil(n * 0.6)) return 'rekor';
+        if (!c.sari && p.some((x) => x >= 9)) return 'ilksari';
+        if (iyi >= Math.ceil(n * 0.6) && c.iyi >= 2) return 'ates';
+        if (on != null && on < oA - 3 && top >= oA) return 'toparlanma';
+        if (n >= 3 && iyi === n && new Set(p.map((x) => (x >= 9 ? 's' : 'k'))).size === 1) return 'istikrar';
+        if (top >= oA + 2) return 'ortalama';
+        if (Math.max.apply(null, p) - Math.min.apply(null, p) >= 5) return 'dagnik';
+        if (top < oA) return 'yumusak';
+        return null;
+    }
+    function kisiSec(s, liste) {
+        if (!s || window.__anKisiKapali) return null; // testler eski oyun cümlesini denetlerken kapatır
+        const p = liste.map((v) => { const x = String(v).toUpperCase(); return x === 'X' ? 10 : x === 'M' ? 0 : (+x || 0); }); if (!p.length) return null;
+        const G = kisiGecmis(), key = s.g + '|' + s.ad, c = G.k[key] || { s: [], iyi: 0, sari: false };
+        let ort = 0; try { if (typeof kmCanavarSporcuOrtalama === 'function') ort = kmCanavarSporcuOrtalama(s.g, s.ad) || 0; } catch (e) { }
+        const kat = kisiKategori(c, p, ort), top = p.reduce((a, b) => a + b, 0);
+        c.s.push(top); if (c.s.length > 30) c.s.shift(); c.iyi = p.filter((x) => x >= 7).length >= Math.ceil(p.length * 0.6) ? c.iyi + 1 : 0; if (p.some((x) => x >= 9)) c.sari = true; c.son = kat;
+        G.k[key] = c; try { localStorage.setItem('dag_km_an_kisi', JSON.stringify(G)); } catch (e) { }
+        if (!kat) return null;
+        const t = 'k_' + kat; if (!(AN_VAR[t] && AN_VAR[t][0] && AN_VAR[t][0].length)) return null; // sesi yoksa oyunun cümlesi
+        if (!KISI_GUCLU[kat] && Math.random() < 0.5) return null; // zayıf kategoriler yarı yarıya: oyunun kendi dili de duyulsun
+        const j = cumleSec(t, 0); return j < 0 ? null : { t: t, sk: 0, j: j, kat: kat };
+    }
+    window._anKisi = { kisiKategori, kisiSec, kisiGecmis };
     let _spiker = [];
     function spikerDur() { _spiker.forEach((a) => { try { a.onended = a.onerror = null; a.pause(); } catch (e) { } }); _spiker = []; }
     // Önceden yükle; cal() çağrılınca önce ad, bitince cümle. Ad dosyası yoksa yalnız cümle; cümle de yoksa yedek (tarayıcı sesi).
@@ -237,10 +282,11 @@
         let iyi = 0, orta = 0;
         liste.forEach((v) => { const k = kademe(v); if (IYI[k]) iyi++; else if (k === 'mavi') orta++; });
         const sk = iyi / Math.max(1, liste.length) >= 0.6 ? 0 : (iyi >= 1 || orta >= 2) ? 1 : 2;
-        const cj = cumleSec(tema, sk), spikerCumle = cj >= 0 ? AN_CUMLE[tema][sk][cj] : '';
+        const ks = kisiSec(s, liste), st = ks ? ks.t : tema, ssk = ks ? 0 : sk; // v504: kişiye göre övgü / tavsiye
+        const cj = ks ? ks.j : cumleSec(tema, sk), spikerCumle = cj >= 0 ? AN_CUMLE[st][ssk][cj] : '';
         const tamAd = tamAdTR(s && s.ad) || ad; // spiker ad soyad söyler (v476)
         const ekranCumle = spikerCumle ? (tamAd ? tamAd + '! ' : '') + spikerCumle : T.ozet[sk].replace('{ad}', ad);
-        const spikerCal = cj >= 0 && sesVarMi(tema, sk, cj) ? spikerHazirla(tema, sk, cj, s && s.ad, ekranCumle) : null;
+        const spikerCal = cj >= 0 && sesVarMi(st, ssk, cj) ? spikerHazirla(st, ssk, cj, s && s.ad, ekranCumle) : null;
         liste.forEach((v, j) => zl.push(setTimeout(() => {
             const k = kademe(v);
             const d = daireler[j]; d.textContent = String(v).toUpperCase(); d.style.background = RENK[k]; d.style.borderColor = '#fff'; if (k === 'siyah') { d.style.background = '#1d222b'; d.style.color = '#fff'; } if (k === 'iska') { d.style.background = '#2b3a48'; d.style.color = '#fff'; } d.classList.add('on');
@@ -457,8 +503,9 @@
         if (sessiz() || !s) return false;
         const liste = (oklar || []).map((k) => (k && typeof k === 'object' ? k.puan : k)); if (!liste.length) return false;
         let iyi = 0, orta = 0; liste.forEach((v) => { const k = kademe(v); if (IYI[k]) iyi++; else if (k === 'mavi') orta++; });
-        const sk = iyi / liste.length >= 0.6 ? 0 : (iyi >= 1 || orta >= 2) ? 1 : 2, t = AN_CUMLE[tema] ? tema : 'genel';
-        const j = cumleSec(t, sk); if (j < 0) return false;
+        const ks = kisiSec(s, liste); // v504: kişiye göre övgü / tavsiye
+        const sk = ks ? 0 : iyi / liste.length >= 0.6 ? 0 : (iyi >= 1 || orta >= 2) ? 1 : 2, t = ks ? ks.t : AN_CUMLE[tema] ? tema : 'genel';
+        const j = ks ? ks.j : cumleSec(t, sk); if (j < 0) return false;
         const tamAd = tamAdTR(s.ad), metin = (tamAd ? tamAd + '! ' : '') + AN_CUMLE[t][sk][j];
         if (sesVarMi(t, sk, j)) { const cal = spikerHazirla(t, sk, j, s.ad, metin); setTimeout(cal, 350); } else soyle(metin, true);
         return true;
