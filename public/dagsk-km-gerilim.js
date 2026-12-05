@@ -334,6 +334,7 @@
 
     window.grTazele = grTazele;
     window.grSeriSonu = grSeriSonu;
+    window.grMesgul = () => _calisiyor || _kuyruk.length > 0; // v507: Dedektif atanın görevini perdeler bitince açar
     window.grAnlik = grAnlik;
     window.grGeriYukle = grGeriYukle;
     window.GR_TEMALAR = Object.keys(TEMA);

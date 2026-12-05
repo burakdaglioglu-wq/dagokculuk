@@ -22,7 +22,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Hazine Haritası|Abordaj|Bekçinin Gözü', 'üç tema'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.secici, 'seçicide üç kart'); dogrula(kur.ucb, '3B listesi');
     // saf kurallar
     const saf = await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-macera3d.js?v=2'); const I = _m3Ic, r = {};
+      await dagskEkYukle('dagsk-km-macera3d.js?v=3'); const I = _m3Ic, r = {};
       r.sinif = [I.sinifla(10, 9), I.sinifla(8, 9), I.sinifla(0, 9), I.sinifla(5, 5)].join(',');
       const h = I.yeniOyun('hazineharita'); I.kur(h, 9); const H = I.harita(h.seed);
       I.hhOk(h, 'iyi', 10); r.sari2 = h.konum === 2;
@@ -63,7 +63,7 @@ export default async function ({ log }) {
     const idxler = () => p.evaluate(() => _kmOyunRosterCache.map((x, j) => (turnuvaDB[x.g] && turnuvaDB[x.g][x.ad]) ? j : -1).filter((j) => j >= 0));
     const karar = async (tid, k) => {
       const l = tid === 'hazineharita' ? ['yol-' + (k % 2), 'tuzak-ok', 'tahmin'] : tid === 'abordaj' ? ['hedef-' + ['toplar', 'direk', 'dumen'][k % 3], 'hedef-direk', 'hedef-dumen', 'hedef-toplar'] : (k % 4 === 1 ? ['heykel-' + (k % 8 === 1 ? 'kipir' : 'ok')] : []);
-      if (tid === 'bekcigozu' && k % 4 === 1) { await p.evaluate(() => m3BekciBak()); await p.waitForTimeout(4100); }
+      if (tid === 'bekcigozu' && k % 4 === 1) { await p.evaluate(() => m3BekciBak()); await p.waitForSelector('#m3-kararlar button[data-m3^="heykel-"]', { timeout: 12000 }); }
       for (const ne of l) { const b = p.locator('#m3-kararlar button[data-m3="' + ne + '"]:not([disabled])'); if (await b.count()) { await b.click(); await p.waitForTimeout(150); return ne; } }
       return null;
     };

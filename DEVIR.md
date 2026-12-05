@@ -6534,3 +6534,40 @@ gerçek 3B ekran görüntüleriyle incelendi; YENİ MEKANİK EKLENMEDİ (rezalet
 - **Büyük yazı/yüzen yazı** kalın siyah konturlu (parlak gökyüzünde yeşil yazı okunmuyordu), yüzen yazı TV'de büyük.
 - **Yıldız hedefi** durum kartında: "⭐☆☆ · 2. yıldız: 2 hazine" (`yildizEsik`), sonuç yine herkes atınca.
 - Kural yazısı yalnız oyun başında (ilk 3 atış), sonra ❓ Nasıl oynanır'da.
+
+## 196. 🏯 Bekçinin Gözü 2.0: anlaşılır oyun · ninjanı seç · bakış anı · her kale başka gece (v506, 2026-12-06)
+Kullanıcı: "bekçi olayı iyi, önce onu geliştirelim, yapmadan önce tarayıcıdan göster" → taslak
+https://claude.ai/artifact/5oubbMnUXdeJoPZybDsKsa (v2: "biraz anlaşılmıyor; tehlikeye kamera odaklansın; sporcuları özelleştirelim").
+Dört sekmenin dördü de seçildi. KURAL DEĞİŞMEDİ (iyi ok 1, sarı 2 taş, 3 alarm = 3 taş geri). Hepsi `dagsk-km-macera3d.js?v=3`.
+- **1 Anlaşılır**: `odakla()` + `G3.zorla` → kamera bir an tehlikeye uçar (bekçi kıpırdanınca/bakınca kule; 🐕/🎋/🔔 taşına basınca o taş;
+  parşömende kale tepesi); yakın çekimde torii saydamlaşır. Sol üstte **ŞİMDİ satırı** (`#m3-simdi`, `simdiYaz`): kim atıyor / köpek yolu
+  kesti / HEYKEL. Yolda sıradaki işaret 3B yazı ("🐕 KÖPEK: yolu keser · 3 taş sonra", `tehlikeEtiket`), kale tepesinde "📜 PARŞÖMEN ·
+  N taş". Ok girilince ninjaların üstünden "✨ +1 taş / ⭐ +2 taş" yükselir. Köpek büyük durur, iyi ok gelince kaçar. **Nasıl oynanır turu**
+  (5 adım, kamera): bugün ilk açılışta bir kez kendiliğinden (`st.turOk`), sonra ❓ ile; "Geç ✕" ya da ok girilince biter.
+- **2 Ninjanı seç**: 🥷 Ninjalar düğmesi → seçici (sporcu çipleri + döndürülen 3B önizleme + kuşak 8 / başlık 5 / silah 4 / bayrak 8 / 🎲).
+  Kayıt `localStorage dag_km_ninja_<konum>` {kimlik: {kusak,bas,silah,amblem}} (Blok kahramanları gibi); seçmeyene kimlik özetinden hep
+  aynı ninja (`ninjaOf`). Sahnede öndeki 2× ninja = şimdi atan, yanında sıradaki 6 kişi (`takimKur`, imza değişince yeniden kurulur).
+  Seçici açıkken skor paneli gizli (`body.m3-nsec-acik`), bekçi sayacı durur.
+- **3 Bakış anı**: bekçi uyur (💤, öne eğik, fener sönük) + ŞİMDİ satırında uyku çubuğu (`_bakis.kalan/toplam`, ok animasyonu sırasında
+  durur) → çubuk bitince **kıpırdanır** 2,2 sn (sarı kenar, ayak sesi, fener titrer) → bakar. Hileci bekçi %40 "…HORRR yine uyudu".
+  Bakış sırayla **A poz kartı** (6 poz, 4 sn geri sayım, kalp atışı) / **C dev göz** (kuleye yakın çekim, göz açılır, ışık salonu soldan
+  sağa tarar; 2B'de hep poz kartı). Sonra eskisi gibi koçun tek dokunuşu. "👁 Bekçi şimdi baksın" doğrudan bakışa geçer.
+- **4 Her kale başka gece**: `GECE` = Kiraz / Karlı Dağ / Ateşböceği Bambu / Ejder (lav gölü, kor). İlk gece derste rastgele (`st.gece`),
+  parşömen → sıradaki gece (`bkYuru`). Eski kayıtlarda `gece` yok → Kiraz.
+- `etiket()` uzun yazıda tuvali genişletir (kesilmez). Test 190 (E2E_3B=1 ile tur, uyku çubuğu, dev göz, yeni gece), 188 bekleme düzeltildi.
+
+## 197. 🕵️ Dedektif: her seviyede çeşitli kadro · yavaş akış · atanın görevi (v507, 2026-12-06)
+Kullanıcı: "görseller harika ama karmaşıkta karakterleri en zordaki gibi çeşitli yap; ok atılınca her şey çok hızlı gelişiyor, ekran
+bir anda kendini yeniliyor; sporculara da görev ver, ok attıktan sonra sana (ekrana) geliyorlar".
+- **Kadro**: `vakaKur` artık her vakada `st.kadro = 'karisik'` (insan/hayvan/robot/canavar dengeli; 'tur' ipucu her seviyede).
+  Yırtık fotoğraf da karışık kadroyla (eskiden bütün şüpheliler aynı cins: 6 vampir). `K.sonCins` tekrarı yine önler.
+- **Akış**: ok uçuşu 520 → 760 ms (`OK_UCUS`), her ok sonrası 120 → 900 ms (`OK_BEKLE`), hamle animasyonu bitmeden `done()` çağrılmaz
+  (eskiden ok biter bitmez sıra sonrakine geçiyor, gerilim perdesi ve rozet aynı saniyede çıkıyordu). 3 ok ≈ 6 sn, hamleli ≈ 10 sn.
+  Emniyet süresi 6 → 18 sn.
+- **Atanın görevi** (`gorevVer/gorevGoster/gorevCevap`, `#ddk-gorev`): seri bitince, gerilim perdeleri kapandıktan sonra
+  (`window.grMesgul`, dagsk-km-gerilim.js?v=5) şüphelilerin üstündeki boşlukta ince şerit: "🕵️ DEDEKTİF GÖREVİ · ECEM: hırsız
+  OLAMAYACAK birine dokun!" (klasik/foto, açık ipucu varken, Kolay hariç) ya da "KIRMIZI ŞAPKA kimde? Dokun!" (diğerleri). Şerit dokunuşu
+  geçirir (yalnız Geç tıklanır). Doğru = şüpheli çizilir (ELE) + 👁 Keskin Göz rozeti (şeridin içinde, üstteki rozet bandı çıkmaz); yanlış = "bir daha bak", 2. yanlışta doğru gösterilir.
+  Sıradaki seri, Suçla, geri al, vaka değişimi görevi kapatır.
+- **Geri al kota düzeltmesi** (app.js `kmOyunSonGirisiGeriAl`): yerel yazma try/catch; kota doluyken geri al yarıda kalıyordu.
+- Testler 191 (yeni), 165 kadro beklentisi güncellendi; 151, 153, 164, 170, 178 yeşil. Sınıfta DENENMEDİ.
