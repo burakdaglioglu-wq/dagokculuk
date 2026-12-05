@@ -6520,3 +6520,17 @@ Eski Hazine 3B (filo/kacis/topsavasi) ve Gölge Yolu (catikosu/ejderkule) aynen 
   sporcu, grup, veli tel, kaç aydır, hangi aylar, borç, son ödeme ayı/günü/tutarı (paket "dahil" ayında paketin tutarı, 36 ay geriye), not.
   Kullanıcı: "ödemeyenlerin listesini çıkartmak istiyorum, en son ne zaman ödemiş ne kadar ödemiş". Test 187.
 - Bilinen: 173-tum-oyun-spiker eski kodda da "THREE is not defined" ile kalıyor (v504 öncesi), 44-aidat-panel Milo kısmı PIN ister.
+
+## 195. Macera 3B görsel bakım (v505, 2026-12-05)
+Kullanıcı (telefondan): "Oyunlar güzel ama geliştirilmeli, sen bak incele ve geliştir" — cevap veremeyecek. 1920×1080 + 390 px
+gerçek 3B ekran görüntüleriyle incelendi; YENİ MEKANİK EKLENMEDİ (rezalet dersi), yalnız görünürlük/anlaşılırlık:
+- **Deniz**: üçgen yüz normali (dFdx) yerine dalga türevinden düzgün normal + ince kırışık; güneş parlaması sınırlı → büyük beyaz üçgenli
+  parlama yok (Hazine sağ tarafı, Abordaj gün batımı).
+- **Sıradakinin adı sahnede** (Zombi 3B gibi): `aticiEtiket(tid)` — tayfanın / bizim geminin / ninjaların üstünde "🏹 Ad", hud() tazeler.
+- **Hazine**: tayfa 1.75× + ayağında nabız atan sarı halka, kamera tayfaya yakın; hazine sandığında uzaktan görünen ışık sütunu.
+- **Abordaj**: parça kırılınca "kırılırsa…" değil olan şey (`PARCA[k].kir`: "korsan artık kaçamaz!" …).
+- **Bekçi**: sağda kameraya yapışan dev duvar geride/kısa; torii köprü önüne (ninjaların önünü kapatmıyor), ön fenerler yana;
+  ninjaların ayağında mor halka + parıltı (karanlıkta kaybolmasın).
+- **Büyük yazı/yüzen yazı** kalın siyah konturlu (parlak gökyüzünde yeşil yazı okunmuyordu), yüzen yazı TV'de büyük.
+- **Yıldız hedefi** durum kartında: "⭐☆☆ · 2. yıldız: 2 hazine" (`yildizEsik`), sonuç yine herkes atınca.
+- Kural yazısı yalnız oyun başında (ilk 3 atış), sonra ❓ Nasıl oynanır'da.
