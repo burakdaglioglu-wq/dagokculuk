@@ -3443,7 +3443,7 @@ const YZ_SAHNE_DOSYA = 'dagsk-tv-sahne.js?v=7';
 const YZ_HATLAR_DOSYA = 'dagsk-tv-hatlar.js?v=5';
 const YZ_PERDE_DOSYA = 'dagsk-tv-perde.js?v=2'; // v470 🎬 İki perde (kullanıcı TV taslaklarından B'yi seçti) — yeni varsayılan
 const YZ_TV_GORUNUMLER = { perde: '🎬 İki perde', hatlar: '🎯 Hedef hatları', sahne: '🎭 Sahne', kartlar: '✨ Işıklı Kartlar', tablo: '📋 Tablo' };
-const YZ_KARTLAR_DOSYA = 'dagsk-tv-kartlar.js?v=3'; // v439 ✨ Işıklı Kartlar (kullanıcı 3 taslaktan 1'i seçti)
+const YZ_KARTLAR_DOSYA = 'dagsk-tv-kartlar.js?v=4'; // v439 ✨ Işıklı Kartlar (kullanıcı 3 taslaktan 1'i seçti)
 function yzTvGorunum() {
     try {
         if (!localStorage.getItem('dag_yz_tv_v418')) { localStorage.setItem('dag_yz_tv_v418', '1'); if (localStorage.getItem('dag_yz_tv_gorunum') !== 'tablo') localStorage.setItem('dag_yz_tv_gorunum', 'hatlar'); }

@@ -6571,3 +6571,26 @@ bir anda kendini yeniliyor; sporculara da görev ver, ok attıktan sonra sana (e
   Sıradaki seri, Suçla, geri al, vaka değişimi görevi kapatır.
 - **Geri al kota düzeltmesi** (app.js `kmOyunSonGirisiGeriAl`): yerel yazma try/catch; kota doluyken geri al yarıda kalıyordu.
 - Testler 191 (yeni), 165 kadro beklentisi güncellendi; 151, 153, 164, 170, 178 yeşil. Sınıfta DENENMEDİ.
+
+## 198. 🗣️ Canavar sesleri + her oyunda yeni dizi · yarışma sesli yorumu · spiker robot sese düşmez (v508, 2026-12-06)
+Kullanıcı (gece): "sesli komutlar daha iyi olsun, bütün oyunlara yay; minikler yarışmasında da yorum olarak sesli komutlar, yine Gemini;
+canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığımda farklı dizilim; karakterlerin sesi olabilir, canavar sesi gibi".
+- **Spiker**: `anSpikerSoyle` o oyunun o kademede Gemini kaydı yoksa robot (tarayıcı) sese değil, sesi tam `genel` havuza düşer.
+  Yeni sesler: tahta 12, timsah 18, bomba 18, canavar 7 (3.1 + 2.5 kotası doldu). `AN_SES_V` = 4.
+- **Ortak Canavar dizisi**: `_kmCanavar.diziTohum` her yeni oyun / yeni gün / yeniden başlatta yeni; `kmCanavarSeferDizi` 5 canavarı rastgele
+  çeker, son görülen 15 tür (`dag_km_cnv_son_<konum>`) sona atılır, dizi `_kmCanavar.diziler[sefer]`'e yazılır (cihazlar aynı sırayı görür).
+  diziTohum'u olmayan eski kayıt eski haftalık diziyle sürer.
+- **Canavar sesleri**: `kmCnvKukre(tip, olum)` her türün kendi WebAudio kükremesi (`KM_CNV_KUKRE`: nefes, kaya, cin, uluma, kabarcık,
+  kuş, tıslama, metal, uğultu, kahkaha, vızıltı…) çıkışta, karşı saldırıda, yenilince. `KM_CNV_REPLIK` (31 tür + 6 `_vur` + 6 `_yenildi`)
+  Gemini repliği `kmCnvReplik` → `/ses/canavar/<id>.mp3`; yalnız `var.json`'da varsa çalar, spiker konuşuyorsa bekler. Kritikte en çok
+  20 sn'de bir %45. **Sesler henüz ÜRETİLMEDİ (kota)**.
+- **Yarışma (Işıklı Kartlar TV)**: skor girilince "Ad Soyad!" (`/ses/ad`) + övgü türüne göre (`ovguKat`: ilk, rekor, sari2, sari1, hepsi,
+  artis, genel) Gemini cümlesi `/ses/yarisma/<kat>-<j>.mp3` (`YZ_YORUM`, 28 satır). Eğlence 'sade' iken sessiz; TV'de 🔊/🔇 Yorum
+  (`dag_yz_k_ses`). **Sesler henüz ÜRETİLMEDİ**.
+- **Betik** `scripts/an-ses-gemini.mjs`: yeni kipler `canavar` (canavar yönetmen notu + ffmpeg pitch 0,8 / bas / yankı) ve `yarisma`.
+- **Kalan üretim (kota sıfırlanınca, TR ~11:00; 3.1 + 2.5 = 20 istek):**
+  `node scripts/an-ses-gemini.mjs cumle canavar hapsirik --model=gemini-3.1-flash-tts-preview --parti=6` ·
+  `node scripts/an-ses-gemini.mjs canavar --model=gemini-3.1-flash-tts-preview` ·
+  `node scripts/an-ses-gemini.mjs yarisma --model=gemini-2.5-flash-preview-tts` → sonra `KM_CNV_SES_V`/`YZ_SES_V`/`AN_SES_V` +1.
+  3.8 modelleri talimatı da okuyor (koruma reddediyor) — kullanma.
+- Test 192 (yeni).

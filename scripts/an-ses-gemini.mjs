@@ -3,6 +3,9 @@
 //   node scripts/an-ses-gemini.mjs cumle [tema...]   → public/ses/an/<tema>-<k>-<j>.mp3   (dagsk-km-an.js AN_CUMLE)
 //   node scripts/an-ses-gemini.mjs ad                → public/ses/ad/<slug>.mp3            (uzak D1: athletes pasif=0, YALNIZ İLK AD)
 //   node scripts/an-ses-gemini.mjs kural [tema...]   → public/ses/kural/<tema>.mp3         (kural-ses-gemini.mjs SPIKER)
+//   node scripts/an-ses-gemini.mjs yarisma           → public/ses/yarisma/<kat>-<j>.mp3   (dagsk-tv-kartlar.js YZ_YORUM; minikler yarışması TV yorumu)
+//   node scripts/an-ses-gemini.mjs canavar           → public/ses/canavar/<id>.mp3, _vur-j, _yenildi-j (app.js KM_CNV_REPLIK; v508 canavar sesi:
+//                                                      tok, hırıltılı yönetmen notu + ffmpeg ile kalınlaştırma ve hafif yankı)
 // Seçenekler: --yeniden (var olanı da üret), --model=<ad> (yoksa GEMINI_TTS_MODEL, yoksa gemini-3.8-flash-tts), --parti=36
 // Anahtar: GEMINI_API_KEY ya da ~/.dagsk-gemini-key (repoya yazılmaz). ffmpeg: PATH ya da FFMPEG. Sonra AN_SES_V / AD_SES_V / KURAL_SES_V +1.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync, execSync } from 'child_process';
@@ -12,16 +15,18 @@ if (!ANAHTAR) { console.error('Anahtar yok: GEMINI_API_KEY ya da ~/.dagsk-gemini
 const FF = process.env.FFMPEG || 'ffmpeg';
 const arg = process.argv.slice(2), sec = Object.fromEntries(arg.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v == null ? true : v]; }));
 const [kip, ...temalar] = arg.filter((a) => !a.startsWith('--'));
-const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = Number(sec.parti || { cumle: 14, ad: 14, kural: 4 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
+const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = Number(sec.parti || { cumle: 14, ad: 14, kural: 4, canavar: 6, yarisma: 6 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
 // v478: talimat "YÖNETMEN NOTU" + "#### METİN" yapısında. Eski uzun talimatı (içinde parantezli not vardı) 3.8 modelleri SESLİ OKUDU (20+ sn klip).
 const TARZ = 'YÖNETMEN NOTU (bunu okuma): Heyecanlı bir Türk maç spikeri, okçuluk sınıfındaki çocuklara sesleniyor. Enerjik, sıcak, doğal. Acele etmeden, net ve orta tempoda.';
 const TALIMAT = {
   cumle: TARZ + ' Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   ad: TARZ + ' Yalnızca METİN altındaki isimleri, sahneye çıkan sporcuyu anons eder gibi, her birini bir kez söyle; her isimden sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
+  yarisma: TARZ + ' Küçük çocukların okçuluk yarışmasını sunuyorsun; sıcak, gururlandıran bir tonla. Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
+  canavar: 'YÖNETMEN NOTU (bunu okuma): Çocuk çizgi filmindeki komik ama heybetli bir CANAVAR konuşuyor. Çok derin, kalın, hırıltılı, ağır ve abartılı bir ses; korkutucu değil eğlenceli. Ünlemlerde kükrer gibi uzat. Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   kural: TARZ + ' Ünlemlerde coş, üç noktada kısa gerilim beklemesi yap. Yalnızca METİN altındaki paragrafları sırayla oku, her paragraftan sonra TAM ÜÇ SANİYE sus. Başka hiçbir şey söyleme.'
 };
 // v478: metnin makul üst süresi (harf başına ~0,13 sn + 2,5 sn, en az 4 sn) — aşarsa model metin dışında bir şey okumuştur.
-const ustSure = (m) => Math.max(4, String(m).replace(/[^\p{L}\p{N}]/gu, '').length * 0.13 + 2.5);
+const ustSure = (m) => Math.max(4, String(m).replace(/[^\p{L}\p{N}]/gu, '').length * 0.13 + 2.5) * (kip === 'canavar' ? 1.5 : 1);
 const adSlug = (ad) => String(ad || '').trim().split(/\s+/)[0].toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');
 const basHarf = (s) => s.toLocaleLowerCase('tr-TR').replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'));
 
@@ -45,7 +50,19 @@ function isler() {
     const S = new Function('return ' + s.match(/export const SPIKER = (\{[\s\S]*?\n\});/)[1])();
     return Object.entries(S).filter(([t]) => !temalar.length || temalar.includes(t)).map(([t, m]) => ({ dosya: `public/ses/kural/${t}.mp3`, metin: m }));
   }
-  throw new Error('kip: cumle | ad | kural');
+  if (kip === 'canavar') {
+    const s = fs.readFileSync(path.join(KOK, 'public/app.js'), 'utf8');
+    const C = JSON.parse(s.match(/\/\*CNV_REPLIK\*\/const KM_CNV_REPLIK = ([\s\S]*?);\s*\/\*CNV_REPLIK_SON\*\//)[1]), l = [];
+    for (const [id, m] of Object.entries(C)) { if (Array.isArray(m)) m.forEach((x, j) => l.push({ dosya: `public/ses/canavar/${id}-${j}.mp3`, metin: x })); else l.push({ dosya: `public/ses/canavar/${id}.mp3`, metin: m }); }
+    return l;
+  }
+  if (kip === 'yarisma') {
+    const s = fs.readFileSync(path.join(KOK, 'public/dagsk-tv-kartlar.js'), 'utf8');
+    const C = JSON.parse(s.match(/\/\*YZ_YORUM\*\/const YZ_YORUM = ([\s\S]*?);\s*\/\*YZ_YORUM_SON\*\//)[1]), l = [];
+    for (const [k, m] of Object.entries(C)) m.forEach((x, j) => l.push({ dosya: `public/ses/yarisma/${k}-${j}.mp3`, metin: x }));
+    return l;
+  }
+  throw new Error('kip: cumle | ad | kural | canavar | yarisma');
 }
 
 // ---------------------------------------------------------------- Gemini
@@ -100,17 +117,23 @@ function kes(wav, [a, b], dosya) {
   const bas = Math.max(0, a - 0.06), son = b + 0.1; fs.mkdirSync(path.dirname(path.join(KOK, dosya)), { recursive: true });
   execFileSync(FF, ['-y', '-loglevel', 'error', '-i', wav, '-ss', bas.toFixed(3), '-to', son.toFixed(3), '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '64k', path.join(KOK, dosya)]);
 }
+// v508: canavar repliği → daha kalın ve yavaş (pitch 0,8), bas güçlü, kısa yankı. Yalnız 'canavar' kipinde.
+function canavarEfekt(dosya) {
+  if (kip !== 'canavar') return; const a = path.join(KOK, dosya), t = a.replace(/\.mp3$/, '.tmp.mp3');
+  execFileSync(FF, ['-y', '-loglevel', 'error', '-i', a, '-af', 'asetrate=35280,aresample=44100,atempo=1.12,lowshelf=g=5:f=180,aecho=0.8:0.55:45|90:0.22|0.12,loudnorm=I=-14:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '96k', t]);
+  fs.renameSync(t, a);
+}
 async function parti(l) {
   const wav = await sentez(l.map((x) => x.metin));
   try { const h = path.join(KOK, '_ses-ornek/ham'); fs.mkdirSync(h, { recursive: true }); const ad = `${kip}-${Date.now()}`; fs.copyFileSync(wav, path.join(h, ad + '.wav')); fs.writeFileSync(path.join(h, ad + '.json'), JSON.stringify(l)); } catch (e) { } // yeniden bölmek için ham kayıt (gitignore)
   const p = bol(wav, l.map((x) => x.metin));
   if (!p) {
-    if (l.length === 1) { const s = require_spawn(wav); if (s.sure > ustSure(l[0].metin) + 1) { console.log(`  ✗ ${l[0].dosya}: ${s.sure.toFixed(1)} sn, metne göre çok uzun (talimat okunmuş olabilir) — YAZILMADI`); return; } kes(wav, [0, s.sure], l[0].dosya); console.log('✓', l[0].dosya); return; }
+    if (l.length === 1) { const s = require_spawn(wav); if (s.sure > ustSure(l[0].metin) + 1) { console.log(`  ✗ ${l[0].dosya}: ${s.sure.toFixed(1)} sn, metne göre çok uzun (talimat okunmuş olabilir) — YAZILMADI`); return; } kes(wav, [0, s.sure], l[0].dosya); canavarEfekt(l[0].dosya); console.log('✓', l[0].dosya); return; }
     const y = Math.ceil(l.length / 2); console.log(`  ${l.length} satır temiz bölünemedi → ${y} + ${l.length - y}`);
     await parti(l.slice(0, y)); await parti(l.slice(y)); return;
   }
   const uzun = l.findIndex((x, i) => p[i][1] - p[i][0] > ustSure(x.metin)); if (uzun >= 0) { console.log(`  ✗ parti reddedildi: ${l[uzun].dosya} ${(p[uzun][1] - p[uzun][0]).toFixed(1)} sn (talimat okunmuş olabilir)`); return; }
-  l.forEach((x, i) => kes(wav, p[i], x.dosya)); console.log(`✓ ${l.length} parça (${l[0].dosya} …)`);
+  l.forEach((x, i) => { kes(wav, p[i], x.dosya); canavarEfekt(x.dosya); }); console.log(`✓ ${l.length} parça (${l[0].dosya} …)`);
 }
 // yeniden bölme (istek harcamaz): node scripts/an-ses-gemini.mjs bol <kip> → _ses-ornek/ham/<kip>-*.wav dosyalarını yeniden dener
 if (kip === 'bol') {
@@ -129,6 +152,7 @@ try { for (let i = 0; i < yap.length; i += PARTI) await parti(yap.slice(i, i + P
 catch (e) { console.error(e.kota ? 'KOTA DOLDU (yarın devam: aynı komut, var olanları atlar): ' : 'HATA: ', e.message); process.exitCode = 2; }
 console.log('istek sayısı:', istek);
 // uygulama yalnız kaydı olan cümleleri seçsin: public/ses/an/var.json → { tema: [[j...], [j...], [j...]] }
+if (kip === 'canavar' || kip === 'yarisma') { const d = path.join(KOK, 'public/ses/' + kip); const v = fs.existsSync(d) ? fs.readdirSync(d).filter((x) => /\.mp3$/.test(x) && !/\.tmp\./.test(x)).map((x) => x.replace(/\.mp3$/, '')).sort() : []; if (fs.existsSync(d)) fs.writeFileSync(path.join(d, 'var.json'), JSON.stringify(v)); console.log(kip + ' var.json:', v.length); }
 if (kip === 'cumle') {
   const d = path.join(KOK, 'public/ses/an'), v = {};
   for (const f of fs.existsSync(d) ? fs.readdirSync(d) : []) { const m = /^(\w+)-(\d)-(\d+)\.mp3$/.exec(f); if (!m) continue; (v[m[1]] = v[m[1]] || [[], [], []])[+m[2]].push(+m[3]); }

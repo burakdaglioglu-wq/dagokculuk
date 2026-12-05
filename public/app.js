@@ -20781,7 +20781,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"
         const KM_AN_TEMALAR = ['topsavasi', 'kacis', 'filo', 'catikosu', 'ejderkule', 'zombi', 'tahta', 'timsah', 'bomba', 'blok', 'canavar', 'hapsirik'];
-        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=11'); }
+        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=12'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
         const KM_GR_TEMALAR = ['canavar', 'blok', 'zombi', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
@@ -26278,7 +26278,20 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // gösterilir (c.tip) — güncelleme anında yarım kalan sefer bozulmaz.
         const KM_CANAVAR_SEFER_UZUNLUK = 6;
         function kmCanavarTipById(id) { return KM_CANAVAR_TIPLERI.find(function(x) { return x.id === id; }) || KM_CANAVAR_TIPLERI[0]; }
+        // v508 (kullanıcı: "her oyunu açtığımda farklı karakter diziliminde ilerlesin"): yeni oyun / yeni gün = yeni diziTohum →
+        // seferin 5 canavarı RASTGELE çekilir, son görülenler (dag_km_cnv_son_<konum>, 15) sona atılır. Çekilen dizi duruma yazılır
+        // (_kmCanavar.diziler) ki bütün cihazlar aynı sırayı görsün. diziTohum'u olmayan eski kayıt eski haftalık diziyle sürer.
+        function kmCanavarSonGorulen() { try { return JSON.parse(localStorage.getItem('dag_km_cnv_son_' + (_kmAktifKonum || 'varsayilan')) || '[]') || []; } catch(e) { return []; } }
+        function kmCanavarSonEkle(id) { if(!id || id === 'kral') return; try { let l = kmCanavarSonGorulen().filter(function(x) { return x !== id; }).concat(id).slice(-15); localStorage.setItem('dag_km_cnv_son_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(l)); } catch(e) {} }
         function kmCanavarSeferDizi(seferNo) {
+            if(_kmCanavar && _kmCanavar.diziler && _kmCanavar.diziler[seferNo]) return _kmCanavar.diziler[seferNo];
+            if(_kmCanavar && _kmCanavar.diziTohum) {
+                let son = kmCanavarSonGorulen(), havuz = KM_CANAVAR_TIPLERI.filter(function(x) { return x.id !== 'kral'; }).map(function(x) { return x.id; });
+                for(let i = havuz.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)), tmp = havuz[i]; havuz[i] = havuz[j]; havuz[j] = tmp; }
+                let taze = havuz.filter(function(id) { return son.indexOf(id) === -1; }), eski = havuz.filter(function(id) { return son.indexOf(id) !== -1; }).sort(function(a, b) { return son.indexOf(a) - son.indexOf(b); });
+                let d = taze.concat(eski).slice(0, KM_CANAVAR_SEFER_UZUNLUK - 1).concat('kral');
+                _kmCanavar.diziler = _kmCanavar.diziler || {}; _kmCanavar.diziler[seferNo] = d; kmCanavarKaydet(); return d;
+            }
             let hafta = (_kmCanavar && _kmCanavar.hafta) || kmCanavarHafta(), anahtar = hafta + '|' + seferNo, tohum = 7;
             for(let i = 0; i < anahtar.length; i++) tohum = (Math.imul(tohum, 31) + anahtar.charCodeAt(i)) >>> 0;
             let r = kmOyunNinjaTohum(tohum), havuz = KM_CANAVAR_TIPLERI.filter(function(x) { return x.id !== 'kral'; }).map(function(x) { return x.id; });
@@ -26342,7 +26355,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             c.kalkanKapaliydi = !kmCanavarKalkanAcik();
             if(degisti) { try { kmCanavarKaydet(); } catch(e) {} try { if(_kmAktifSekme === 'oyunlar' && _kmOyunAktifTema === 'canavar') kmOyunCanavarHudGuncelle(); } catch(e) {} }
         }
-        function kmCanavarYeni(no) { let mc = kmCanavarMaxCan(no); return kmCnv6Ekle({ no: no, can: mc, maxCan: mc, tip: kmCanavarTip(no).id, ayarCarpan: kmCanavarAyarCarpan(), kalkanKapaliydi: !kmCanavarKalkanAcik() }); }
+        function kmCanavarYeni(no) { try { kmCanavarSonEkle(kmCanavarTip(no).id); } catch(e) {} let mc = kmCanavarMaxCan(no); return kmCnv6Ekle({ no: no, can: mc, maxCan: mc, tip: kmCanavarTip(no).id, ayarCarpan: kmCanavarAyarCarpan(), kalkanKapaliydi: !kmCanavarKalkanAcik() }); }
         // ===== ORTAK CANAVAR 6.0 (v435, 2026-11-19) — kullanıcı: "karakterleri geliştirelim, hep aynı olmasın, vurulurken animasyonlar
         // daha iyi olsun". Fikir sayfasından seçilen 1-5, 9, 10. 22 canavarın çizimi DEĞİŞMEDİ; hepsi üstüne katman:
         //  1 Beş kılık (c.kilik: Ateşli/Buzlu/Zehirli/Karanlık, %5 Altın) — renk süzgeci + ışık + uçuşan parçacık, ada sıfat
@@ -26432,6 +26445,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let panel = document.getElementById('km-oyun-panel-canavar'); if(panel) panel.classList.remove('km-cnv-gizli');
             let fl = document.getElementById('km-cnv-flash'); if(fl && !kmCnvAzHareket()) { fl.classList.remove('goster'); void fl.getBoundingClientRect(); fl.classList.add('goster'); }
             try { kmCnvSes('evre'); } catch(e) {}
+            try { kmCnvKukre(c.tip); kmCnvReplik(c.tip, 1100); } catch(e) {}
             let kl = c.kilik && KM_CNV_KILIK[c.kilik];
             kmCanavarYaziUcur((kl ? kl.ikon + ' ' : '✨ ') + kmCanavarAd(c.no).toLocaleUpperCase('tr-TR') + ' ÇIKTI!', KM_CANAVAR_X - 120, 100, 'kukreme');
             let hy = KM_CNV_HUY[c.huy]; if(hy) setTimeout(function() { kmCanavarYaziUcur(hy.ikon + ' Bugün ' + hy.ad.toLocaleLowerCase('tr-TR') + '!', KM_CANAVAR_X - 120, 150, 'huy'); }, 1300);
@@ -26563,12 +26577,12 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 if(veri && veri.tarih === bugunISO() && veri.aktif) { if(!veri.hafta) veri.hafta = hafta; _kmCanavar = veri; return; }
                 if(veri && veri.aktif && (veri.hafta || kmCanavarHafta(new Date(veri.tarih + 'T12:00:00'))) === hafta) {
                     // Aynı hafta, yeni gün: canavar ve sefer kalır, günlük tablo sıfırlanır.
-                    _kmCanavar = { tarih: bugunISO(), hafta: hafta, aktif: veri.aktif, hasarlar: {}, yenilenler: [], toplamHasar: 0, seriSayisi: 0, kombo: 0, seferTamam: veri.seferTamam || 0, zorluk: veri.zorluk,
+                    _kmCanavar = { tarih: bugunISO(), hafta: hafta, diziTohum: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), aktif: veri.aktif, hasarlar: {}, yenilenler: [], toplamHasar: 0, seriSayisi: 0, kombo: 0, seferTamam: veri.seferTamam || 0, zorluk: veri.zorluk,
                         takimSavasi: veri.takimSavasi ? { acik: veri.takimSavasi.acik, uyeler: veri.takimSavasi.uyeler, skor: [0, 0] } : undefined };
                     kmCanavarKaydet(); return;
                 }
             } catch(e) {}
-            _kmCanavar = { tarih: bugunISO(), hafta: hafta, aktif: null, hasarlar: {}, yenilenler: [], toplamHasar: 0, seriSayisi: 0, kombo: 0, seferTamam: 0 };
+            _kmCanavar = { tarih: bugunISO(), hafta: hafta, diziTohum: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), aktif: null, hasarlar: {}, yenilenler: [], toplamHasar: 0, seriSayisi: 0, kombo: 0, seferTamam: 0 };
             _kmCanavar.aktif = kmCanavarYeni(1);
             kmCanavarKaydet();
         }
@@ -26685,6 +26699,120 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // varsayılan açık); "ciddi mod" sadece banner/tost'u susturur.
         let _kmCnvSesAcik = (function() { try { return localStorage.getItem('dag_cnv_ses') !== '0'; } catch(e) { return true; } })();
         let _kmCnvAC = null;
+        // 🗣️ v508 CANAVAR SESLERİ (kullanıcı: "karakterlerin sesi bile olabilir, canavar sesi gibi seslendirme, yine Gemini"):
+        // 1) Her türün KENDİ kükremesi (WebAudio, dosya yok): derin hırıltı, kanat, vızıltı, metal, uğultu, tıslama, kabarcık…
+        // 2) Gemini repliği: çıkınca "Ben Sis Ejderi!…", kritik okta "Ahh! Bu acıttı!", yenilince "Tamam tamam, kazandınız!".
+        //    Dosyalar /ses/canavar/<id>.mp3, _vur-j, _yenildi-j (scripts/an-ses-gemini.mjs canavar; Fenrir + kalın/yankı efekti).
+        //    Yalnız /ses/canavar/var.json'da olan çalar (robot ses YOK); spiker konuşuyorsa bitmesini bekler (anSpikerMesgul).
+        /*CNV_REPLIK*/const KM_CNV_REPLIK = {
+            "ejder": "Sisin içinden geldim! Kim cesaret ediyor?",
+            "golem": "Ben taştan bir dağım! Oklarınız bana işlemez!",
+            "buz": "Her yeri donduracağım! Brrr!",
+            "kurt": "Gölgelerde saklanırım! Beni bulamazsınız!",
+            "volkan": "Ateşim kaynıyor! Lavlar geliyor!",
+            "kraken": "Denizin dibinden çıktım! Kollarım çok uzun!",
+            "orman": "Yüz yıllık ağacım ben! Köklerim her yerde!",
+            "anka": "Fırtınayı ben getiririm! Kanatlarıma bakın!",
+            "akrep": "Çölün kumları benim evim! Kuyruğuma dikkat!",
+            "mantar": "Mantar Kral geldi! Hepinizi küçültürüm!",
+            "tepegoz": "Tek gözüm her şeyi görür! Saklanamazsınız!",
+            "sahmeran": "Ben yılanların kraliçesiyim! Sssss!",
+            "zumruduanka": "Küllerimden yeniden doğarım! Beni yenemezsiniz!",
+            "karakoncolos": "Kışın en soğuk gecesinde gelirim! Hı hı hı!",
+            "disli": "Dişlilerim dönüyor! Çatır çutur!",
+            "kristal": "Kristal ağımı ördüm! Kim takılacak?",
+            "jole": "Blup! Vurdukça bölünürüm! Blup blup!",
+            "hayalet": "Uuuuu! Fenerim sönmeden beni yakalayın!",
+            "kaplumbaga": "Yavaşım ama kabuğum çok sert!",
+            "solucan": "Kumun altından geldim! Hap diye yutarım!",
+            "mamut": "Buz devrinden geldim! Yünüm çok kalın!",
+            "kurbaga": "Vrak vrak! Kurbağa Kral sizi bekliyordu!",
+            "ufo": "Bip bip! Uzaylılar dünyaya indi!",
+            "robot": "Robot modu açık! Hedef: okçular!",
+            "trex": "Ben dinozorların kralıyım! Rooaar!",
+            "alkarisi": "Hi hi hi! Alkarısı geldi, atlarınızı saklayın!",
+            "yarasa": "Gece benim! Kanatlarımı açtım!",
+            "cin": "Şişeden çıktım! Dileğiniz yenilmek mi?",
+            "ari": "Vızzz! Kovanımı kimse geçemez!",
+            "kardan": "Kardan Dev geldi! Kartopu savaşı başlasın!",
+            "kral": "Ben Ejder Kral! Bütün canavarların hükümdarı!",
+            "_vur": ["Ahh! Bu acıttı!", "Hey! Nişanınız çok iyi!", "Ayy! Kuyruğum!", "Yok artık! Tam ortadan!", "Ooof! Bunu beklemiyordum!", "Durun! Biraz yavaş!"],
+            "_yenildi": ["Yenildim! Ama geri döneceğim!", "Tamam tamam, kazandınız okçular!", "Hiç böyle okçu görmedim!", "Kaçııın! Okçular çok güçlü!", "Bu sınıf çok güçlü!", "Bir dahakine bu kadar kolay olmayacak!"]
+        };/*CNV_REPLIK_SON*/
+        const KM_CNV_SES_V = 1;
+        let _kmCnvSesVar = null, _kmCnvSesCalan = null, _kmCnvSonVur = 0;
+        function kmCnvSesVarYukle() { if(_kmCnvSesVar) return; _kmCnvSesVar = []; try { fetch('/ses/canavar/var.json?v=' + KM_CNV_SES_V).then(function(r) { return r.ok ? r.json() : []; }).then(function(j) { _kmCnvSesVar = Array.isArray(j) ? j : []; }).catch(function() {}); } catch(e) {} }
+        function kmCnvReplik(anahtar, gecikme) {
+            kmCnvSesVarYukle();
+            if(!_kmCnvSesAcik || kmOyunSessiz() || !anahtar) return false;
+            if(anahtar === '_vur' || anahtar === '_yenildi') { let l = (_kmCnvSesVar || []).filter(function(x) { return x.indexOf(anahtar + '-') === 0; }); if(!l.length) return false; anahtar = l[Math.floor(Math.random() * l.length)]; }
+            else if((_kmCnvSesVar || []).indexOf(anahtar) === -1) return false;
+            let deneme = 0, cal = function() {
+                if(typeof anSpikerMesgul === 'function' && anSpikerMesgul() && deneme++ < 16) { setTimeout(cal, 400); return; }
+                try { if(_kmCnvSesCalan) _kmCnvSesCalan.pause(); let a = new Audio('/ses/canavar/' + anahtar + '.mp3?v=' + KM_CNV_SES_V); a.volume = 0.95; _kmCnvSesCalan = a; a.play().catch(function() {}); } catch(e) {}
+            };
+            setTimeout(cal, gecikme || 0); return true;
+        }
+        window.kmCnvReplik = kmCnvReplik;
+        // her türün kendi kükremesi: f taban frekans, d süre, dalga, ek karakter
+        const KM_CNV_KUKRE = {
+            ejder: { f: 95, d: 1.1, t: 'sawtooth', ek: 'nefes' }, golem: { f: 60, d: 1.2, t: 'square', ek: 'kaya' }, buz: { f: 140, d: 1, t: 'triangle', ek: 'cin' },
+            kurt: { f: 220, d: 1.3, t: 'sawtooth', ek: 'uluma' }, volkan: { f: 55, d: 1.3, t: 'sawtooth', ek: 'patlama' }, kraken: { f: 70, d: 1.2, t: 'sine', ek: 'kabarcik' },
+            orman: { f: 65, d: 1.4, t: 'triangle', ek: 'gicirti' }, anka: { f: 900, d: .8, t: 'sawtooth', ek: 'kus' }, akrep: { f: 180, d: .7, t: 'square', ek: 'tislama' },
+            mantar: { f: 160, d: .9, t: 'triangle', ek: 'kabarcik' }, tepegoz: { f: 75, d: 1.2, t: 'sawtooth', ek: 'nefes' }, sahmeran: { f: 200, d: .9, t: 'triangle', ek: 'tislama' },
+            zumruduanka: { f: 800, d: 1, t: 'sawtooth', ek: 'kus' }, karakoncolos: { f: 110, d: 1.2, t: 'sawtooth', ek: 'kahkaha' }, disli: { f: 120, d: .9, t: 'square', ek: 'metal' },
+            kristal: { f: 600, d: .8, t: 'triangle', ek: 'cin' }, jole: { f: 140, d: .8, t: 'sine', ek: 'kabarcik' }, hayalet: { f: 330, d: 1.6, t: 'sine', ek: 'uguldu' },
+            kaplumbaga: { f: 70, d: 1.2, t: 'triangle', ek: 'kaya' }, solucan: { f: 85, d: 1.1, t: 'sawtooth', ek: 'tislama' }, mamut: { f: 300, d: 1, t: 'sawtooth', ek: 'boru' },
+            kurbaga: { f: 120, d: .6, t: 'square', ek: 'vrak' }, ufo: { f: 400, d: 1.1, t: 'sine', ek: 'uzay' }, robot: { f: 110, d: .9, t: 'square', ek: 'metal' },
+            trex: { f: 70, d: 1.4, t: 'sawtooth', ek: 'nefes' }, alkarisi: { f: 520, d: .9, t: 'triangle', ek: 'kahkaha' }, yarasa: { f: 1400, d: .6, t: 'triangle', ek: 'kanat' },
+            cin: { f: 260, d: 1.1, t: 'sine', ek: 'uzay' }, ari: { f: 210, d: 1, t: 'sawtooth', ek: 'vizilti' }, kardan: { f: 150, d: .9, t: 'triangle', ek: 'cin' },
+            kral: { f: 60, d: 1.6, t: 'sawtooth', ek: 'nefes' }
+        };
+        function kmCnvKukre(tip, olum) {
+            if(!_kmCnvSesAcik || kmOyunSessiz()) return;
+            let P = KM_CNV_KUKRE[tip] || KM_CNV_KUKRE.ejder;
+            try {
+                let AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+                let ac = _kmCnvAC || (_kmCnvAC = new AC()); if(ac.state === 'suspended') ac.resume();
+                let t0 = ac.currentTime + 0.02, out = ac.createGain(); out.gain.value = 0.3; out.connect(ac.destination);
+                let ton = function(f1, f2, sure, tur, vol, gec, titre) {
+                    let o = ac.createOscillator(), g = ac.createGain(), t = t0 + (gec || 0); o.type = tur || 'sine';
+                    o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + sure);
+                    if(titre) { let l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = titre; lg.gain.value = f1 * 0.08; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + sure + 0.05); }
+                    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.5, t + Math.min(0.12, sure * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+                    o.connect(g); g.connect(out); o.start(t); o.stop(t + sure + 0.05);
+                };
+                let gurultu = function(sure, filtre, fr, vol, gec, fr2) {
+                    let n = Math.max(1, Math.floor(ac.sampleRate * sure)), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+                    for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+                    let src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = t0 + (gec || 0);
+                    src.buffer = b; fl.type = filtre; fl.frequency.setValueAtTime(fr, t); if(fr2) fl.frequency.exponentialRampToValueAtTime(fr2, t + sure); g.gain.value = vol || 0.4;
+                    src.connect(fl); fl.connect(g); g.connect(out); src.start(t);
+                };
+                let f = P.f * (olum ? 0.7 : 1), d = P.d * (olum ? 1.3 : 1);
+                // gövde: türün kendi tonunda kükreme (inen frekans + hırıltı titreşimi)
+                ton(f * 1.3, f * 0.6, d, P.t, 0.42, 0, 28); ton(f * 0.66, f * 0.4, d, 'sine', 0.35, 0.03);
+                gurultu(d * 0.9, 'bandpass', f * 6, 0.3, 0, f * 2);
+                if(P.ek === 'nefes') gurultu(d, 'lowpass', 900, 0.4, 0.15, 300);
+                else if(P.ek === 'kaya') { for(let k = 0; k < 4; k++) gurultu(0.12, 'lowpass', 300, 0.55, 0.1 + k * 0.18); }
+                else if(P.ek === 'cin') { [1760, 2349, 2637].forEach(function(x, k) { ton(x, x * 1.01, 0.5, 'triangle', 0.12, 0.2 + k * 0.08); }); }
+                else if(P.ek === 'uluma') ton(f * 1.5, f * 2.4, d * 0.8, 'triangle', 0.25, 0.2);
+                else if(P.ek === 'patlama') gurultu(0.6, 'lowpass', 500, 0.6, 0.35, 120);
+                else if(P.ek === 'kabarcik') { for(let k = 0; k < 6; k++) ton(300 + Math.random() * 500, 900 + Math.random() * 400, 0.08, 'sine', 0.18, 0.1 + k * 0.1); }
+                else if(P.ek === 'gicirti') ton(f * 3, f * 2.2, d * 0.7, 'sawtooth', 0.12, 0.25, 12);
+                else if(P.ek === 'kus') { ton(f * 1.6, f * 0.8, 0.35, 'sawtooth', 0.22, 0.05); ton(f * 1.8, f, 0.35, 'triangle', 0.18, 0.4); }
+                else if(P.ek === 'tislama') gurultu(d * 0.8, 'highpass', 3500, 0.35, 0.1);
+                else if(P.ek === 'metal') { [0, 0.15, 0.3].forEach(function(g) { ton(f * 4, f * 3.9, 0.12, 'square', 0.15, g); }); gurultu(0.3, 'highpass', 2000, 0.2, 0.45); }
+                else if(P.ek === 'uguldu') ton(f * 0.8, f * 1.4, d, 'sine', 0.25, 0.1, 5);
+                else if(P.ek === 'kahkaha') { for(let k = 0; k < 4; k++) ton(f * 1.6, f * 1.2, 0.14, 'triangle', 0.22, 0.25 + k * 0.17); }
+                else if(P.ek === 'boru') ton(f * 1.8, f * 2.2, d * 0.8, 'sawtooth', 0.2, 0.1, 9);
+                else if(P.ek === 'vrak') { ton(f, f * 0.7, 0.18, 'square', 0.3, 0.25); ton(f, f * 0.7, 0.18, 'square', 0.3, 0.5); }
+                else if(P.ek === 'uzay') ton(f * 2, f * 0.5, d, 'sine', 0.2, 0.05, 7);
+                else if(P.ek === 'kanat') { for(let k = 0; k < 5; k++) gurultu(0.09, 'lowpass', 800, 0.35, 0.05 + k * 0.12); }
+                else if(P.ek === 'vizilti') ton(f, f * 1.1, d, 'sawtooth', 0.2, 0, 45);
+            } catch(e) {}
+        }
+        window.kmCnvKukre = kmCnvKukre;
         function kmCnvSesDegistir() {
             _kmCnvSesAcik = !_kmCnvSesAcik;
             try { localStorage.setItem('dag_cnv_ses', _kmCnvSesAcik ? '1' : '0'); } catch(e) {}
@@ -27226,7 +27354,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let kapali = (typeof ciddiModAcik !== 'undefined' && ciddiModAcik);
             panel.classList.remove('km-cnv-kukreme'); void panel.getBoundingClientRect(); panel.classList.add('km-cnv-kukreme');
             setTimeout(function() { panel.classList.remove('km-cnv-kukreme'); }, 1300);
-            kmCnvSes('kukreme');
+            kmCnvSes('kukreme'); try { kmCnvKukre(c && c.tip); } catch(e) {}
             // ⚔️ Epik Arena: bütün kahramanlar BİRLİKTE kalkan kaldırır (karşı saldırı yalnız görsel — kimse can kaybetmez)
             let kalkanlar = document.querySelectorAll('#km-cnv-parti .km-cnv-kalkan-k');
             kalkanlar.forEach(function(k) { k.setAttribute('opacity', 1); });
@@ -27888,7 +28016,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             kmCanavarDurumEmin();
             kmCanavarSinematikIptal();
             let eski = _kmCanavar || {};
-            _kmCanavar = { tarih: bugunISO(), hafta: kmCanavarHafta(), aktif: null, hasarlar: {}, yenilenler: [], toplamHasar: 0, seriSayisi: 0, kombo: 0, seferTamam: 0, zorluk: eski.zorluk,
+            _kmCanavar = { tarih: bugunISO(), hafta: kmCanavarHafta(), diziTohum: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), aktif: null, hasarlar: {}, yenilenler: [], toplamHasar: 0, seriSayisi: 0, kombo: 0, seferTamam: 0, zorluk: eski.zorluk,
                 takimSavasi: eski.takimSavasi ? { acik: eski.takimSavasi.acik, uyeler: eski.takimSavasi.uyeler, skor: [0, 0] } : undefined };
             _kmCanavar.aktif = kmCanavarYeni(1);
             kmCanavarKaydet();
@@ -28041,7 +28169,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let c = _kmCanavar.aktif, yenilenAd = kmCanavarAd(c.no), yenilenTip = kmCanavarTip(c.no);
             let scr = kmOyunSvgPct('km-oyun-svg-canavar', KM_CANAVAR_X, 220);
             let bittiMi = false; function bitir() { if(bittiMi) return; bittiMi = true; done(); }
-            kmCnvSes('olum');
+            kmCnvSes('olum'); try { kmCnvKukre(c.tip, true); kmCnvReplik('_yenildi', 700); } catch(e) {}
             let kazananTakim = kmCanavarTakimAcik() ? kmCanavarSporcuTakim(s.g, s.ad) : -1;
             if(kazananTakim >= 0) setTimeout(function() { let tk = KM_CANAVAR_TAKIMLAR[kazananTakim], sk = _kmCanavar.takimSavasi.skor || [0, 0]; kmCanavarYaziUcur('🏆 ' + tk.ikon + ' ' + tk.ad.toLocaleUpperCase('tr-TR') + ' TAKIM ÖNCE İNDİRDİ! (' + sk[0] + '-' + sk[1] + ')', KM_CANAVAR_X - 320, 110, 'sefer'); }, 500);
             function sonrakiDogsun() {
@@ -28184,7 +28312,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     kmOyunBurst(document.getElementById('km-oyun-burst'), scr.xPct, scr.yPct, kritikMi ? '#ffd23f' : kmCanavarTip(c.no).renk2, kritikMi ? 26 : 12, kritikMi);
                     if(kritikMi) {
                         let flash = document.getElementById('km-cnv-flash'); if(flash && !azaltilmis) { flash.classList.remove('goster'); void flash.getBoundingClientRect(); flash.classList.add('goster'); }
-                        kmCnvSes('kritik');
+                        kmCnvSes('kritik'); try { if(Date.now() - _kmCnvSonVur > 20000 && Math.random() < 0.45) { _kmCnvSonVur = Date.now(); kmCnvReplik('_vur', 500); } } catch(e) {}
                     } else kmCnvSes('vurus');
                 } else {
                     if(sar && !azaltilmis) { sar.classList.remove('km-cnv-alay'); void sar.getBoundingClientRect(); sar.classList.add('km-cnv-alay'); setTimeout(function() { sar.classList.remove('km-cnv-alay'); }, 900); }

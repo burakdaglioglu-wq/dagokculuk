@@ -52,7 +52,7 @@
 "k_yumusak": [["Yayı çekince bir saniye bekle, sonra yumuşacık bırak. Sıradaki seri senin!","Sakin ol, nefes al, sonra bırak. Bir dahakine oklar hedefte!","Dik dur, omuzlarını gevşet. Sıradaki seride göstereceksin!","Hedefe iyice bak, sonra yavaşça bırak. Her ok bir ders!","Acele yok! Çek, bekle, bırak. Bir sonraki seri daha iyi olacak!","Ayaklarını sabitle, nişanı tut. Pes etmek yok, devam!"], [], []],
 "genel": [["Muhteşem bir seri!", "Tam on ikiden!", "Oklar hedefin kalbinde!", "Ne seri ama!", "Şampiyon gibi atış!", "Hedef alev aldı!"], ["Güzel bir seri!", "İsabetler geliyor!", "Sağlam atışlar!", "İyi gidiyor!", "Hedefe yaklaşıyor!", "Devam, böyle!"], ["Bu sefer olmadı, sıradaki seride!", "Derin nefes, bir dahakine!", "Pes yok, devam!", "Odaklan, hedef seni bekliyor!", "Her ok bir ders, devam!", "Sakin ol, yeniden dene!"]]
 }/*AN_CUMLE_SON*/;
-    const AN_SES_V = 3, AD_SES_V = 1; // v478: genel + 7 oyunun cümle sesleri (Fenrir; 3.1 + 2.5 modelleri)
+    const AN_SES_V = 4, AD_SES_V = 1; // v508: + tahta, timsah, bomba, canavar (kısmi) cümle sesleri; v478: genel + 7 oyun (Fenrir; 3.1 + 2.5)
     // ad → dosya adı (Türkçe harfler sadeleşir). v476 (kullanıcı: "soy isimlerini de söyle"): spiker AD SOYAD söyler →
     // "Çağrı Şükrü Yılmaz" → "cagri-sukru-yilmaz". Ad-soyad kaydı yoksa eski ilk ad kaydına ("cagri") düşer. scripts/an-ses-gemini.mjs aynısını kullanır.
     const sadele = (w) => w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');
@@ -504,7 +504,11 @@
         const liste = (oklar || []).map((k) => (k && typeof k === 'object' ? k.puan : k)); if (!liste.length) return false;
         let iyi = 0, orta = 0; liste.forEach((v) => { const k = kademe(v); if (IYI[k]) iyi++; else if (k === 'mavi') orta++; });
         const ks = kisiSec(s, liste); // v504: kişiye göre övgü / tavsiye
-        const sk = ks ? 0 : iyi / liste.length >= 0.6 ? 0 : (iyi >= 1 || orta >= 2) ? 1 : 2, t = ks ? ks.t : AN_CUMLE[tema] ? tema : 'genel';
+        const sk = ks ? 0 : iyi / liste.length >= 0.6 ? 0 : (iyi >= 1 || orta >= 2) ? 1 : 2;
+        let t = ks ? ks.t : AN_CUMLE[tema] ? tema : 'genel';
+        // v508: o oyunun bu kademede Gemini kaydı yoksa robot sese düşme, sesi tam 'genel' havuzdan konuş
+        const sesliSay = (x) => (AN_VAR[x] && AN_VAR[x][sk] || []).length;
+        if (!ks && t !== 'genel' && !sesliSay(t) && sesliSay('genel')) t = 'genel';
         const j = ks ? ks.j : cumleSec(t, sk); if (j < 0) return false;
         const tamAd = tamAdTR(s.ad), metin = (tamAd ? tamAd + '! ' : '') + AN_CUMLE[t][sk][j];
         if (sesVarMi(t, sk, j)) { const cal = spikerHazirla(t, sk, j, s.ad, metin); setTimeout(cal, 350); } else soyle(metin, true);

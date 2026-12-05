@@ -165,6 +165,44 @@
         if (sari) [660, 880, 1100, 1320].forEach(function (fr, i) { ses(fr, 1.25 + i * 0.09, 0.25, 'triangle', 0.14); }); else [520, 700].forEach(function (fr, i) { ses(fr, 1.25 + i * 0.12, 0.22, 'sine', 0.12); });
         _yzk.spotZ = setTimeout(function () { sp.remove(); spotOynat(); }, 3650);
     }
+    // 🎙️ v508 SESLİ YORUM (kullanıcı: "minikler için yapacağımız yarışmada da yorum olarak sesli komutlar ekle, yine Gemini"):
+    // skor girilince TV'de "Ad Soyad!" (mevcut /ses/ad kaydı) + övgünün türüne göre Gemini cümlesi (/ses/yarisma/<kat>-<j>.mp3).
+    // Kayıt yoksa SESSİZ (robot ses yok). Eğlence 'sade' iken konuşmaz; TV'deki 🔇 düğmesi dag_yz_k_ses = '0'.
+    /*YZ_YORUM*/const YZ_YORUM = {
+        "ilk": ["İlk serin, hoş geldin yarışmaya!", "Yarışma başladı, ilk oklar yolda!", "İşte ilk seri, harika bir başlangıç!", "Sahneye hoş geldin, ilk okların çok güzel!"],
+        "rekor": ["Kişisel rekor! Bugünün en iyi serisi!", "Rekor kırıldı! Muhteşem!", "Bu senin en yüksek serin! Bravo!", "Yeni rekor! Alkışlar senin için!"],
+        "sari2": ["İki ok birden sarıda! Müthiş!", "Sarı, sarı! Nişan harika!", "Ortaya iki ok! Şampiyon gibi!", "Sarının içine ok yağdı!"],
+        "sari1": ["Sarıya girdi! Tam ortaya!", "Bir ok sarının içinde! Süper!", "İşte sarı! Böyle devam!", "Altın halkayı buldun!"],
+        "hepsi": ["Bütün oklar hedefte! Çok güzel!", "Hiç ıska yok! Tebrikler!", "Oklar hep hedefte! Harika kontrol!", "Hepsi isabet! Bravo!"],
+        "artis": ["Bir öncekinden daha iyi! Yükseliyorsun!", "Puanın arttı! Gelişiyorsun!", "Her seride daha iyi! Süper!", "Yukarı doğru gidiyorsun! Aferin!"],
+        "genel": ["Güzel duruş, devam et!", "Her ok seni geliştiriyor!", "Derin bir nefes, sıradaki seri senin!", "Cesur atış! Alkışlar!"]
+    };/*YZ_YORUM_SON*/
+    const YZ_SES_V = 1;
+    let _yzSesVar = null, _yzSesCalan = [], _yzSesSon = {};
+    function yzSesVarYukle() { if (_yzSesVar) return; _yzSesVar = []; try { fetch('/ses/yarisma/var.json?v=' + YZ_SES_V).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { _yzSesVar = Array.isArray(j) ? j : []; }).catch(function () {}); } catch (e) {} }
+    function yzSlug(ad, ilk) { let k = String(ad || '').trim().split(/\s+/).filter(Boolean); if (ilk) k = k.slice(0, 1); return k.map(function (w) { return w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, function (c) { return { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c]; }).replace(/[^a-z0-9]/g, ''); }).filter(Boolean).join('-'); }
+    function yzSesAcik() { try { return localStorage.getItem('dag_yz_k_ses') !== '0' && localStorage.getItem('dag_km_oyun_sessiz') !== '1'; } catch (e) { return true; } }
+    function yzSesliYorum(k, kat) {
+        yzSesVarYukle(); if (!yzSesAcik()) return;
+        let l = (_yzSesVar || []).filter(function (x) { return x.indexOf(kat + '-') === 0; }); if (!l.length) return;
+        let son = _yzSesSon[kat], uygun = l.filter(function (x) { return x !== son; }), dosya = (uygun.length ? uygun : l)[Math.floor(Math.random() * (uygun.length ? uygun : l).length)]; _yzSesSon[kat] = dosya;
+        _yzSesCalan.forEach(function (a) { try { a.onended = a.onerror = null; a.pause(); } catch (e) {} }); _yzSesCalan = [];
+        let cumle = new Audio('/ses/yarisma/' + dosya + '.mp3?v=' + YZ_SES_V), ad = new Audio('/ses/ad/' + yzSlug(yzKAd(k)) + '.mp3'), ilkAd = null, bitti = false;
+        _yzSesCalan = [ad, cumle];
+        let cumleCal = function () { if (bitti) return; bitti = true; cumle.play().catch(function () {}); };
+        ad.onended = cumleCal;
+        ad.onerror = function () { ilkAd = new Audio('/ses/ad/' + yzSlug(yzKAd(k), true) + '.mp3'); _yzSesCalan.push(ilkAd); ilkAd.onended = cumleCal; ilkAd.onerror = cumleCal; ilkAd.play().catch(cumleCal); };
+        setTimeout(function () { ad.play().catch(function () { if (ad.onerror) ad.onerror(); }); }, 900);
+    }
+    window.yzSesliYorum = yzSesliYorum;
+    window.yzKartSes = function () { try { localStorage.setItem('dag_yz_k_ses', yzSesAcik() ? '0' : '1'); } catch (e) {} let el = document.getElementById('yz-tv'), o = yzOku(); if (el && o.durum && o.durum.asama === 'tur') window.yzKartlarCiz(el, o); };
+    function ovguKat(o, k, sk, i) {
+        let ser = sk[i] || [], t = yzTop(ser), onceki = [];
+        for (let j = 0; j < i; j++) if (sk[j] && sk[j].length) onceki.push(yzTop(sk[j]));
+        let u = ser.map(function (v) { return String(v).toUpperCase(); }), sari = u.filter(function (v) { return v === 'X' || v === '10' || v === '9'; }).length, isabet = u.filter(function (v) { return v !== 'M'; }).length;
+        if (!onceki.length) return 'ilk'; if (t > Math.max.apply(null, onceki)) return 'rekor'; if (sari >= 2) return 'sari2'; if (sari === 1) return 'sari1';
+        if (isabet === u.length && u.length) return 'hepsi'; if (t > onceki[onceki.length - 1]) return 'artis'; return 'genel';
+    }
     // Övgü — her zaman olumlu (kullanıcı: "arada övgüler versin, moral yazısı çıksın")
     function ovgu(o, k, sk, i) {
         let ser = sk[i] || [], t = typeof yzTop === 'function' ? yzTop(ser) : 0, onceki = [];
@@ -226,7 +264,7 @@
         let yeni = {};
         gercek.forEach(function (r) {
             let sk = yzSkor(o, r.k), imza = sk.map(function (e) { return (e || []).join(''); }).join('|');
-            if (!_yzk.ilk && _yzk.son[r.k] != null && _yzk.son[r.k] !== imza) { let i = sonSeri(sk); if (i >= 0) { _yzk.balon[r.k] = { t: simdi, yazi: ovgu(o, r.k, sk, i), seri: i, ilk: true }; if (eg === 'cok') spotSira(r.k, i, _yzk.balon[r.k].yazi); } _yzk.sonK = r.k; }
+            if (!_yzk.ilk && _yzk.son[r.k] != null && _yzk.son[r.k] !== imza) { let i = sonSeri(sk); if (i >= 0) { _yzk.balon[r.k] = { t: simdi, yazi: ovgu(o, r.k, sk, i), seri: i, ilk: true }; if (eg === 'cok') spotSira(r.k, i, _yzk.balon[r.k].yazi); if (eg !== 'sade') { try { yzSesliYorum(r.k, ovguKat(o, r.k, sk, i)); } catch (e) {} } } _yzk.sonK = r.k; }
             _yzk.son[r.k] = imza;
             if (eg !== 'sade' && _yzk.balon[r.k] && simdi - _yzk.balon[r.k].t < 4000) yeni[r.k] = _yzk.balon[r.k];
         });
@@ -236,6 +274,7 @@
             + '<div class="yzik-arac"><button type="button" class="yzik-seffaf' + (aBoy !== 'kapali' ? ' on' : '') + '" onclick="yzKartAnaliz()" title="Atış analizi: büyük → küçük → kapalı">🎯 Analiz <b>' + { buyuk: 'Büyük', kucuk: 'Küçük', kapali: 'Kapalı' }[aBoy] + '</b></button>'
             + '<button type="button" class="yzik-seffaf' + (_yzk.tablo ? ' on' : '') + '" onclick="yzKartTablo()">📋 ' + (_yzk.tablo ? 'Kartlara dön' : 'Tabloyu göster') + '</button>'
             + '<button type="button" class="yzik-seffaf" onclick="yzKartSayac()" title="Sayaç boyu">⏱ Sayaç <b>' + (sBoy === 'buyuk' ? 'Büyük' : 'Küçük') + '</b></button>'
+            + '<button type="button" class="yzik-seffaf" onclick="yzKartSes()" title="Gemini sesli yorum">' + (yzSesAcik() ? '🔊 Yorum' : '🔇 Yorum') + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</button>'
             + '<button type="button" class="yzik-seffaf' + (eg !== 'sade' ? ' on' : '') + '" onclick="yzEglenceSec(\'' + (eg === 'sade' ? 'biraz' : eg === 'biraz' ? 'cok' : 'sade') + '\')" title="Eğlence: Sade → Biraz → Çok">' + (eg === 'cok' ? '🎉' : eg === 'biraz' ? '🎈' : '🙂') + ' Eğlence <b>' + { sade: 'Sade', biraz: 'Biraz', cok: 'Çok' }[eg] + '</b>' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</button></div>'
             + '<div class="yzik-seri"><small>SERİ</small><b>' + (seri + 1) + '<i>/' + f.seri + '</i></b></div>' + yzSayacHTML(o, 'yz-tv-sayac');
         // 🎯 analiz paneli + 📋 tablo örtüsü (kartların ölçüsü panel genişliğine göre alınsın diye önce bunlar)
