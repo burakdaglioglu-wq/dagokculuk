@@ -543,7 +543,26 @@
         let personelDB = []; let personelYoklamaDB = []; let personelAylikAy = ''; let personelDuzenleId = null; let personelGirisTarih = '';
         let fotoImg = null; let fotoMode = 'merkez'; let fotoMerkez = null; let fotoKenar = null; let fotoOklar = []; let fotoTip = '10ring'; let fotoAthlete = '';
 
+        // v515 🧹 SADE EKRAN (2026-12-06, kullanıcı: "ekranda bazen her atış sonrası çok yazılar çıkmaya başlıyor, bütün oyunlarda…
+        // bazen çok sıkıcı oluyor"). Ölçüm: Canavar'da bir seriden sonra 8–10 ayrı yazı (oyunun kendi kartı + koçluk ipucu + HARİKA
+        // SERİ + yolculuk +3 + süs yazıları). Varsayılan AÇIK: oyun açıkken 2,5 sn içinde ikinci bilgi yazısı çıkmaz, koçluk ipucu /
+        // HARİKA SERİ / sürpriz hayvan / yolculuk +3 / sollama / canavar huy-özellik uçan yazıları kapalı. Oyun ayarlarından kapatılır.
+        function kmOyunSadeEkran() { try { return localStorage.getItem('dag_km_sade_ekran') !== '0'; } catch(e) { return true; } }
+        window.kmOyunSadeEkran = kmOyunSadeEkran;
+        let _kmOyunSonMesaj = 0;
+        function kmOyunAcikMi() { let w = document.getElementById('km-oyun-wrap'); return !!(w && w.offsetParent !== null); }
+        function kmOyunMesajIzin(onemli) {
+            if(!kmOyunSadeEkran() || !kmOyunAcikMi()) return true;
+            if(!onemli && Date.now() - _kmOyunSonMesaj < 2500) return false;
+            _kmOyunSonMesaj = Date.now(); return true;
+        }
+        function kmOyunSadeDegis() {
+            let ac = !kmOyunSadeEkran(); try { localStorage.setItem('dag_km_sade_ekran', ac ? '1' : '0'); } catch(e) {}
+            if(typeof kmOyunAyarAc === 'function' && document.getElementById('km-oyun-ayar-modal')) kmOyunAyarAc();
+            showToast(ac ? '🧹 Sade ekran açık — her atıştan sonra yalnız önemli yazılar' : 'Sade ekran kapalı — bütün yazılar görünür', 'success');
+        }
         function showToast(message, type = 'success') {
+            if(type !== 'error' && !kmOyunMesajIzin(false)) return;
             const toast = document.getElementById('toast'); toast.innerText = message;
             toast.style.borderLeftColor = type === 'error' ? 'var(--neon-red)' : (type === 'warning' ? 'var(--accent-orange)' : 'var(--neon-green)');
             toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
@@ -20453,6 +20472,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 + (ozelK.length ? liste.filter(function(r) { return ozelK.indexOf(r[0]) >= 0; }).sort(function(a, b) { return ozelK.indexOf(a[0]) - ozelK.indexOf(b[0]); }).map(function(r) { return satir.apply(null, r); }).join('') : '<p class="kmoa-not">Bu oyunun ayrı bir ayarı yok — aşağıdaki genel ayarlar geçerli.</p>') + kmOyunIcerikHTML(kmOyunIcerikTema(t)) + '</div>' : '';
             let sessiz = kmOyunSessiz();
             let araclar = '<div class="kmoa-arac"><button class="' + (sessiz ? '' : 'aktif') + '" onclick="kmOyunSesTumuDegis()"><b>' + (sessiz ? '🔇 Ses kapalı' : '🔊 Ses açık') + '</b><small>bütün oyunlar · spiker dahil · dokun: ' + (sessiz ? 'aç' : 'kapat') + '</small></button>'
+                + '<button class="' + (kmOyunSadeEkran() ? 'aktif' : '') + '" onclick="kmOyunSadeDegis()"><b>' + (kmOyunSadeEkran() ? '🧹 Sade ekran açık' : '📢 Bütün yazılar açık') + ' ' + yeniRozet('2027-01-06') + '</b><small>' + (kmOyunSadeEkran() ? 'her atıştan sonra yalnız önemli yazılar · dokun: hepsini göster' : 'koçluk ipuçları, HARİKA SERİ, süs yazıları da çıkar · dokun: sadeleştir') + '</small></button>'
                 + '<button onclick="kmOyunGunOzetiAc()"><b>📜 Bugünün oyun özeti</b><small>kim attı, hangi oyunda ne oldu · WhatsApp</small></button></div>';
             let digerler = liste.filter(function(r) { return ozelK.indexOf(r[0]) < 0; }).map(function(r) { return satir.apply(null, r); }).join('');
             let acikIc = t ? kmOyunIcerikTema(t) : null, icerikler = Object.keys(KM_OYUN_ICERIK).filter(function(o) { return o !== acikIc; }).map(function(o) { return kmOyunIcerikHTML(o, true); }).join('');
@@ -20858,7 +20878,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunAnimateM3(tid, s, i, kaydedilecek, done) { kmOyunM3Hazir().then(function() { m3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         function kmOyunAnimateZ3(tid, s, i, kaydedilecek, done) { kmOyunZ3Hazir().then(function() { z3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🗺️ Sınıf Yolculuğu (v404): her iyi ok (çocuğun kendi seviyesine göre) sınıfı haritada ilerletir; bütün oyunlarda aynı sayaç. Bkz. dagsk-km-yolculuk.js.
-        function kmYolculukHazir() { return dagskEkYukle('dagsk-km-yolculuk.js?v=2'); }
+        function kmYolculukHazir() { return dagskEkYukle('dagsk-km-yolculuk.js?v=3'); }
         function kmYolculukCiz() { kmYolculukHazir().then(function() { if(typeof ykCiz === 'function') ykCiz(); }).catch(function() {}); }
         function kmYolculukSeri(s, kaydedilecek, seriId) { kmYolculukHazir().then(function() { if(typeof ykSeri === 'function') ykSeri(s, kaydedilecek, seriId); }).catch(function() {}); }
         function kmOyunZombiHazir() { return dagskEkYukle('dagsk-km-zombi.js?v=8'); }
@@ -21669,6 +21689,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmOyunBanner(baslik, alt, kategori) {
             let b = document.getElementById('km-oyun-banner'); if(!b) return;
+            if(!kmOyunMesajIzin(/rekor|bitis|evre/.test(kategori || ''))) return;
             document.getElementById('km-oyun-banner-t').textContent = baslik;
             document.getElementById('km-oyun-banner-s').textContent = alt;
             b.classList.remove('goster'); void b.offsetWidth; b.classList.add('goster');
@@ -26475,8 +26496,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             try { kmCnvKukre(c.tip); kmCnvReplik(c.tip, 1100); } catch(e) {}
             let kl = c.kilik && KM_CNV_KILIK[c.kilik];
             kmCanavarYaziUcur((kl ? kl.ikon + ' ' : '✨ ') + kmCanavarAd(c.no).toLocaleUpperCase('tr-TR') + ' ÇIKTI!', KM_CANAVAR_X - 120, 100, 'kukreme');
-            let hy = KM_CNV_HUY[c.huy]; if(hy) setTimeout(function() { kmCanavarYaziUcur(hy.ikon + ' Bugün ' + hy.ad.toLocaleLowerCase('tr-TR') + '!', KM_CANAVAR_X - 120, 150, 'huy'); }, 1300);
-            setTimeout(function() { let oz = KM_CANAVAR_OZELLIK[c.tip]; if(oz) kmCanavarYaziUcur(oz.ikon + ' ' + oz.ad + ': ' + oz.acik, KM_CANAVAR_X - 120, 190, 'ozellik'); }, 2600);
+            let hy = KM_CNV_HUY[c.huy]; if(hy && !kmOyunSadeEkran()) setTimeout(function() { kmCanavarYaziUcur(hy.ikon + ' Bugün ' + hy.ad.toLocaleLowerCase('tr-TR') + '!', KM_CANAVAR_X - 120, 150, 'huy'); }, 1300);
+            if(!kmOyunSadeEkran()) setTimeout(function() { let oz = KM_CANAVAR_OZELLIK[c.tip]; if(oz) kmCanavarYaziUcur(oz.ikon + ' ' + oz.ad + ': ' + oz.acik, KM_CANAVAR_X - 120, 190, 'ozellik'); }, 2600);
             let adEl = document.getElementById('km-cnv-ad'); let evEl = document.getElementById('km-cnv-evre'); if(evEl) evEl.textContent = 'Ortaya çıktı!'; if(adEl) adEl.textContent = kmCanavarTip(c.no).ikon + ' ' + kmCanavarAd(c.no); // can çubuğu vur()'da güncellenir (son ok inmeden düşmesin)
         }
         // 3 — Eşya düşer: kafadan dönerek uçar, yere iner; yerde kalır.
@@ -27501,7 +27522,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 T(function() { kalkanlar.forEach(function(k) { if(k.isConnected) k.setAttribute('opacity', 0); }); }, 3000);
             }
             let kafa = KM_CANAVAR_KAFA[c.tip] || [0, -240];
-            kmCanavarYaziUcur('KÜKREDİ!', KM_CANAVAR_X + kafa[0], KM_CANAVAR_ZEMIN_Y + kafa[1] - 30, 'kukreme');
+            // v515: 'KÜKREDİ!' yazısı kaldırıldı — EĞİL/ZIPLA/KALKAN komutu ne olduğunu zaten anlatıyor
             let tur = { ejder: 'ates', volkan: 'lav', golem: 'kaya', buz: 'buz', kurt: 'golge', kral: 'ates', kraken: 'murekkep', orman: 'yaprak', anka: 'simsek', akrep: 'zehir', mantar: 'spor', tepegoz: 'kaya', sahmeran: 'zehir', zumruduanka: 'ates', karakoncolos: 'buz', disli: 'disli', kristal: 'kristal', jole: 'jole', hayalet: 'golge', kaplumbaga: 'su', solucan: 'kum', mamut: 'buz', kurbaga: 'jole', ufo: 'simsek', robot: 'disli', trex: 'yaprak', alkarisi: 'golge', yarasa: 'golge', cin: 'kum', ari: 'spor', kardan: 'buz' }[c.tip] || 'ates';
             let sekil = {
                 ates: '<circle r="13" fill="#ff7a1f"/><circle r="8" fill="#ffd23f"/><circle r="4" fill="#fff6c8"/>',
@@ -29237,7 +29258,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 let scr = elMap[_kmOyunAktifTema] ? kmOyunEltPct(elMap[_kmOyunAktifTema]) : { xPct: 50, yPct: 50 };
 
                 try { sesCal(500, 0.08); } catch(e) {}
-                kmOyunFloatingSkor(scr.xPct, scr.yPct, toplam, kmOyunRenk(_kmOyunAktifTema, i));
+                if(!(_kmOyunAktifTema === 'canavar' && kmOyunSadeEkran())) kmOyunFloatingSkor(scr.xPct, scr.yPct, toplam, kmOyunRenk(_kmOyunAktifTema, i)); // v515: canavarda vuruş kartı puanı zaten gösteriyor
 
                 // Futbol (Bireysel/Takım) — "gol mü kaçtı mı" kutlaması kendi animate fonksiyonunda
                 // (kmOyunAnimateFutbol/Takim) gösteriliyor; buradaki genel checkpoint/bitiş/harika-seri
@@ -29288,7 +29309,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     // (kullanıcı talimatı). GERÇEK skora/sıralamaya dokunmuyor, sadece bir bildirim.
                     if(_kmOyunAktifTema === 'pist' && !takimAktifMi) {
                         let gecilenler = _kmOyunRosterCache.filter(function(o) { return o !== s && o.frac > eskiFrac && o.frac < yeniFrac; });
-                        if(gecilenler.length && !(typeof ciddiModAcik !== 'undefined' && ciddiModAcik)) {
+                        if(gecilenler.length && !(typeof ciddiModAcik !== 'undefined' && ciddiModAcik) && !kmOyunSadeEkran()) {
                             showToast('🏎️ ' + gecilenler.map(function(o) { return kmOyunIlkAd(o.ad); }).join(', ') + "'i geçtin!", 'success');
                         }
                     }
@@ -29306,7 +29327,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                             }
                         }
                     }
-                    if(toplam >= maxPuan * 0.9 && yeniCp <= eskiCp) { kmOyunBanner('HARİKA SERİ!', aktor + ' — ' + toplam + '/' + maxPuan, 'harika'); try { sesCal(1000, 0.2); } catch(e) {} }
+                    if(toplam >= maxPuan * 0.9 && yeniCp <= eskiCp && !kmOyunSadeEkran()) { kmOyunBanner('HARİKA SERİ!', aktor + ' — ' + toplam + '/' + maxPuan, 'harika'); try { sesCal(1000, 0.2); } catch(e) {} }
                 } else if(_kmOyunAktifTema === 'futbol' && yeniFrac >= 1 && eskiFrac < 1) {
                     kmOyunBanner(th.finish, s.ad + ' — ' + s.futbolGol + '/8 gol', 'futbol-bitis');
                     kmOyunSahneBitirmeSerisiGuncelle(d0, s.ad);
@@ -29325,7 +29346,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 // nötr serilerde (ne ıskalama ne büyük fark ne de çok yüksek puan) HİÇBİR ŞEY göstermez —
                 // her girişte bir şey çıkarsa bildirim yorgunluğu yaratır.
                 let ipucu = kmOyunTeknikIpucu(futbolOklar, toplam, maxPuan);
-                if(ipucu) setTimeout(function() { showToast(ipucu.metin, ipucu.tip); }, 700);
+                if(ipucu && !kmOyunSadeEkran()) setTimeout(function() { showToast(ipucu.metin, ipucu.tip); }, 700);
 
                 // "birden fazla kişiye skor gireceksek girişi yaptıysak diğer sporcuya otomatik geçebilir
                 // mi" — sırayla listedeki bir sonraki sporcuya geç, aynı çocuğa yanlışlıkla iki kez
@@ -29660,7 +29681,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = function() { el.remove(); };
         }
         function kmOyunSurprizGoster(temaId, xPct, yPct) {
-            let pool = KM_OYUN_TEMALAR[temaId].surprizler; if(!pool || !pool.length) return;
+            let pool = KM_OYUN_TEMALAR[temaId].surprizler; if(!pool || !pool.length || kmOyunSadeEkran()) return;
             let sr = pool[Math.floor(Math.random() * pool.length)];
             let layer = document.getElementById('km-oyun-burst'); if(!layer) return;
             let el = document.createElement('div');

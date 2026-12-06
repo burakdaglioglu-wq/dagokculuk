@@ -6643,3 +6643,14 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
   kahramanlar `km-cnv-okcu-egil/zipla`, mermiler 1,35 sn sonra başların üstünden / ayak altından geçer (kalkanda kalkanlara
   çarpar), 2,35 sn "Herkes eğildi — ıskaladı!" / "Kalkanlar tuttu!". Karşı saldırı artık vuruştan 2 sn sonra (hasar kartı okunsun),
   komut açılınca hasar kartı `#km-cnv-vk` kapanır. Kancalar `kmCnvYuzTest`, `kmCnvKomutTest`. Test 194 (yeni), 141, 192.
+
+## §205 v515 (2026-12-06) — 🧹 Sade ekran (bütün oyunlar)
+- Kullanıcı: "ekranda bazen her atış sonrası çok yazılar çıkmaya başlıyor bütün oyunlarda … bazen çok sıkıcı oluyor".
+- Ölçüm (geçici betik, her seri sonrası yeni DOM yazıları + toast + banner): Canavar 8–10, Zirve 4–5 ayrı yazı. Kaynaklar: koçluk
+  ipucu toast'ı (`kmOyunTeknikIpucu`, her ıska/yüksek seride), HARİKA SERİ banner'ı, sürpriz hayvan (`kmOyunSurprizGoster`, KN
+  banner'ıyla aynı anda), yolculuk `yk-puf` "+3", Pist sollama toast'ı, canavarda uçan puan (vuruş kartı zaten gösteriyor),
+  canavar huy/özellik uçan yazıları, "KÜKREDİ!" (v514 komutu anlatıyor → hep kaldırıldı).
+- `kmOyunSadeEkran()` (`dag_km_sade_ekran`, varsayılan AÇIK) yukarıdakileri kapatır; `kmOyunMesajIzin(onemli)`: oyun açıkken
+  2,5 sn içinde ikinci toast/banner çıkmaz (hata toast'ı ve rekor/bitiş/evre banner'ı hep çıkar). Oyun Ayarları › "🧹 Sade ekran
+  açık" düğmesi (YENİ) → "📢 Bütün yazılar açık". Oyunun kendi parçaları (tahmin, sürpriz kart, görev, vuruş kartı, balonlar) aynı.
+- Sonrası: Zirve 1–2 yazı/seri. `dagsk-km-yolculuk.js?v=3`. Test 195 (yeni), 194 (seri sınırı penceresini onaylar), 118, 141, 66, 191, 192.

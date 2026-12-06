@@ -44,7 +44,7 @@ export default async function ({ log }) {
     await kur({ tip: 'golem', gizli: false, ek: null, can: 900, maxCan: 1000 });
     const ix = await p.evaluate(() => _kmOyunRosterCache.findIndex((x) => turnuvaDB[x.g] && turnuvaDB[x.g][x.ad]));
     await p.evaluate((j) => { _kmOyunAktifIndex = j; _kmOyunSeriGirisleri = ['X', '10', '9']; _kmOyunSeriKonumlari = []; kmOyunIlerlet(); }, ix);
-    await p.waitForFunction(() => !!document.querySelector('.km-cnv-yuz-sersem'), null, { timeout: 15000 });
+    await p.waitForFunction(() => { const m = document.getElementById('onay-modal'); if (m && getComputedStyle(m).display !== 'none') onayOnayla(); return !!document.querySelector('.km-cnv-yuz-sersem'); }, null, { timeout: 15000, polling: 100 }); // günlük seri sınırı penceresi çıkarsa onaylanır
     await p.screenshot({ path: O + 'seri-sersem.png' });
     for (let k = 0; k < 60; k++) { await p.waitForTimeout(100); const m = await p.evaluate(() => { const m = document.getElementById('onay-modal'); if (m && getComputedStyle(m).display !== 'none') { onayOnayla(); return 1; } return _kmOyunKilit ? 1 : 0; }); if (!m) break; }
 

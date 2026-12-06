@@ -183,6 +183,7 @@
         ykCiz();
     }
     function puf(metin) {
+        if (typeof kmOyunSadeEkran === 'function' && kmOyunSadeEkran()) return; // v515 sade ekran: şerit sayacı zaten artıyor
         const el = $('yk-serit'); if (!el) return;
         const p = document.createElement('span'); p.className = 'yk-puf'; p.textContent = metin; el.appendChild(p);
         setTimeout(() => p.remove(), 2600);
