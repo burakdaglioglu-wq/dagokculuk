@@ -6654,3 +6654,13 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
   2,5 sn içinde ikinci toast/banner çıkmaz (hata toast'ı ve rekor/bitiş/evre banner'ı hep çıkar). Oyun Ayarları › "🧹 Sade ekran
   açık" düğmesi (YENİ) → "📢 Bütün yazılar açık". Oyunun kendi parçaları (tahmin, sürpriz kart, görev, vuruş kartı, balonlar) aynı.
 - Sonrası: Zirve 1–2 yazı/seri. `dagsk-km-yolculuk.js?v=3`. Test 195 (yeni), 194 (seri sınırı penceresini onaylar), 118, 141, 66, 191, 192.
+
+## §206 v516 (2026-12-06) — Dedektif: 👀 DİKKAT, ipucu geliyor + bulanıklaşan ipucu kartı
+- Kullanıcı (ipucu panosu fotoğrafı): "ipuçları bulanık olabilir, belki 2 saniye normal gözükebilir; gözükmeden önce ekranda kocaman
+  'birazdan bir ipucu gelecek, dikkatli bakmalısın' dedikten sonra o resim bulanıklaşabilir ama çok da değil … daha dikkat çekici".
+- Kilit kırılınca `ipSahneBasla(i)`: 1,5 sn büyük "👀 DİKKAT! Birazdan bir ipucu gelecek — çok iyi bakın!" (perde) → kart ortada
+  kocaman ve net 2,2 sn ("Aklınızda tutun!") → 0,5 sn yerine uçar → 0,8 sn içinde bulanıklaşır. Aynı anda birden çok kart açılırsa
+  sırayla (`_ipKuyruk`). Bulanıklık: kart içeriği 2× tuvale çizilir, 1/5'e küçültülüp büyütülür (her tarayıcı; ctx.filter yok);
+  başlık şeridi ("1. HIRSIZ", "3 NUMARA DEDİ Kİ") net kalır, sağ altta "👆 dokun: bak". Karta dokun → 2 sn net (`_kartBakT`).
+  faz ≠ 'oyun' (kovalamaca, çözüldü) → hepsi net. Rozet bandı sahne bitene kadar bekler (`rozetOynat`, `rozetSira` setTimeout 0).
+- `dagsk-km-dedektif.js?v=7`. Kancalar `ddkIpucuTest`, `ddkKartNokta`. Test 196 (yeni), 151, 153, 164, 165, 191, 193.

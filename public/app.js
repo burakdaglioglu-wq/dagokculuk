@@ -20793,7 +20793,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // 🏰 Kale Savunması — kabuk teması; durum + çizim public/dagsk-km-kale.js'te (ilk açılışta tembel yüklenir).
         // 🇹🇷 Fener Alayı — kabuk teması; durum + çizim public/dagsk-km-fener.js'te (ilk açılışta tembel yüklenir).
         // 🪢 Dev Halat Çekme / 🗺️ 81 İl — kabuk temaları; durum + çizim kendi dosyalarında (ilk açılışta tembel yüklenir).
-        function kmOyunDedektifHazir() { return dagskEkYukle('dagsk-km-dedektif-kadro.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dedektif.js?v=6'); }); }
+        function kmOyunDedektifHazir() { return dagskEkYukle('dagsk-km-dedektif-kadro.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dedektif.js?v=7'); }); }
         function kmOyunSahneKurDedektif() { kmOyunDedektifHazir().then(function() { if(_kmOyunAktifTema === 'dedektif' && document.getElementById('km-oyun-panel-dedektif')) ddkSahneKur(); }).catch(function() { showToast('Dedektif Okçular yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncDedektif() { if(typeof ddkGuncelle === 'function' && document.getElementById('ddk-cv')) ddkGuncelle(); else kmOyunSahneKurDedektif(); }
         function kmOyunAnimateDedektif(s, i, kaydedilecek, done) { kmOyunDedektifHazir().then(function() { ddkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
