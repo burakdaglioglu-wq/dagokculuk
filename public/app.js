@@ -26739,7 +26739,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             "_vur": ["Ahh! Bu acıttı!", "Hey! Nişanınız çok iyi!", "Ayy! Kuyruğum!", "Yok artık! Tam ortadan!", "Ooof! Bunu beklemiyordum!", "Durun! Biraz yavaş!"],
             "_yenildi": ["Yenildim! Ama geri döneceğim!", "Tamam tamam, kazandınız okçular!", "Hiç böyle okçu görmedim!", "Kaçııın! Okçular çok güçlü!", "Bu sınıf çok güçlü!", "Bir dahakine bu kadar kolay olmayacak!"]
         };/*CNV_REPLIK_SON*/
-        const KM_CNV_SES_V = 1;
+        const KM_CNV_SES_V = 2;
         let _kmCnvSesVar = null, _kmCnvSesCalan = null, _kmCnvSonVur = 0;
         function kmCnvSesVarYukle() { if(_kmCnvSesVar) return; _kmCnvSesVar = []; try { fetch('/ses/canavar/var.json?v=' + KM_CNV_SES_V).then(function(r) { return r.ok ? r.json() : []; }).then(function(j) { _kmCnvSesVar = Array.isArray(j) ? j : []; }).catch(function() {}); } catch(e) {} }
         function kmCnvReplik(anahtar, gecikme) {

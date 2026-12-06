@@ -177,7 +177,7 @@
         "artis": ["Bir öncekinden daha iyi! Yükseliyorsun!", "Puanın arttı! Gelişiyorsun!", "Her seride daha iyi! Süper!", "Yukarı doğru gidiyorsun! Aferin!"],
         "genel": ["Güzel duruş, devam et!", "Her ok seni geliştiriyor!", "Derin bir nefes, sıradaki seri senin!", "Cesur atış! Alkışlar!"]
     };/*YZ_YORUM_SON*/
-    const YZ_SES_V = 1;
+    const YZ_SES_V = 2;
     let _yzSesVar = null, _yzSesCalan = [], _yzSesSon = {};
     function yzSesVarYukle() { if (_yzSesVar) return; _yzSesVar = []; try { fetch('/ses/yarisma/var.json?v=' + YZ_SES_V).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { _yzSesVar = Array.isArray(j) ? j : []; }).catch(function () {}); } catch (e) {} }
     function yzSlug(ad, ilk) { let k = String(ad || '').trim().split(/\s+/).filter(Boolean); if (ilk) k = k.slice(0, 1); return k.map(function (w) { return w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, function (c) { return { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c]; }).replace(/[^a-z0-9]/g, ''); }).filter(Boolean).join('-'); }

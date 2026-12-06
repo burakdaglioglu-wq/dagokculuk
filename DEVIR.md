@@ -6594,3 +6594,10 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
   `node scripts/an-ses-gemini.mjs yarisma --model=gemini-2.5-flash-preview-tts` → sonra `KM_CNV_SES_V`/`YZ_SES_V`/`AN_SES_V` +1.
   3.8 modelleri talimatı da okuyor (koruma reddediyor) — kullanma.
 - Test 192 (yeni).
+
+## §199 v509 (2026-12-06) — Gemini sesleri üretildi (kısmen)
+- `public/ses/yarisma/` 28/28 hazır (2.5-flash-preview-tts). `public/ses/canavar/` 23/43 (31 türden 23'ü; `_vur`/`_yenildi` YOK).
+  `YZ_SES_V=2`, `KM_CNV_SES_V=2`, `dagsk-tv-kartlar.js?v=5`, SW `dag-sk-v509`. Kaydı olmayanlar sessiz kalır (var.json).
+- **Kalan (günlük ücretsiz kota 10 istek/model):** `node scripts/an-ses-gemini.mjs canavar --model=gemini-3.1-flash-tts-preview`
+  (eksik 20 satır; var olanları atlar) · `node scripts/an-ses-gemini.mjs cumle canavar hapsirik --model=gemini-2.5-flash-preview-tts --parti=6`
+  → sonra `KM_CNV_SES_V`/`AN_SES_V` +1. Test 192 artık `'__kaydi_yok__'` ile sessizliği sınar.

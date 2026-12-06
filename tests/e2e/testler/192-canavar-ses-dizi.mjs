@@ -19,7 +19,7 @@ export default async function ({ log }) {
       for (let i = 0; i < 6; i++) { kmOyunCanavarYeniSavas(); await new Promise((r) => setTimeout(r, 150)); ilk.push(_kmCanavar.aktif.tip); tohum.push(_kmCanavar.diziTohum); diziler.push((_kmCanavar.diziler || {})[1]); }
       const kaydedilen = JSON.parse(localStorage.getItem('dag_km_canavar_' + (_kmAktifKonum || 'varsayilan')));
       let hata = 0; for (const t of KM_CANAVAR_TIPLERI) { try { kmCnvKukre(t.id); kmCnvKukre(t.id, true); } catch (e) { hata++; } }
-      const replik = kmCnvReplik('ejder');
+      const replik = kmCnvReplik('__kaydi_yok__');
       return { ilk, tohum: new Set(tohum).size, dizi: diziler.every((d) => d && d.length === 6 && d[5] === 'kral'), kayitli: !!(kaydedilen.diziler && kaydedilen.diziler[1] && kaydedilen.diziTohum), hata, replik, tur: KM_CANAVAR_TIPLERI.length };
     });
     esit(r.tohum, 6, 'her yeni oyunda yeni dizi tohumu');
