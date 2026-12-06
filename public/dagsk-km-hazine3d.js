@@ -123,7 +123,7 @@
 
     /* ---------------------------------------------------------------- 3B yetenek */
     function webglVar() {
-        try { if (localStorage.getItem('dag_h3_2b') === '1') return false; if (window.__h3Zorla3B) return true; } catch (e) { }
+        try { if (window.__h3Zorla3B) return true; if (sessionStorage.getItem('dag_h3_2b') === '1' || localStorage.getItem('dag_h3_2b_kalici') === '1') return false; } catch (e) { }
         try { const c = document.createElement('canvas'), gl = window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')); if (!gl) return false; const d = gl.getExtension('WEBGL_debug_renderer_info'), ad = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : ''; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !/swiftshader|llvmpipe|software|basic render/i.test(ad); } catch (e) { return false; }
     }
     function threeHazir() { return typeof THREE !== 'undefined' ? Promise.resolve() : (typeof dagskEkYukle === 'function' ? dagskEkYukle('vendor/three-r128.min.js') : Promise.reject()); }
@@ -389,7 +389,7 @@
         if (document.hidden) return;
         const simdi = performance.now(), dt = Math.min(0.05, g.son ? (simdi - g.son) / 1000 : 0.016); g.son = simdi; g.t += dt;
         // yavaş cihaz: ilk 3 saniyede kare ortalaması 70 ms'yi geçerse 2B'ye düş
-        if (!g.olcuBitti) { g.kareSure.push(dt); if (g.t > 3) { g.olcuBitti = true; const ort = g.kareSure.slice(5).reduce((a, b) => a + b, 0) / Math.max(1, g.kareSure.length - 5); if (ort > 0.07 && !window.__h3Zorla3B) { try { localStorage.setItem('dag_h3_2b', '1'); } catch (e) { } const tid = g.tid; sahne3Kapat(); h3SahneKur(tid); return; } } }
+        if (!g.olcuBitti) { if (!document.hidden && dt < 1) g.kareSure.push(dt); const ks = g.kareSure.slice(30), top = ks.reduce((a, b) => a + b, 0); if (ks.length >= 90 || top > 6) { g.olcuBitti = true; const ort = top / Math.max(1, ks.length); if (ort > 0.1 && !window.__h3Zorla3B) { if (!g.dusukDenendi) { g.dusukDenendi = true; g.olcuBitti = false; g.kareSure = []; try { g.R.setPixelRatio(1); const r0 = g.kap.getBoundingClientRect(); g.R.setSize(Math.max(1, r0.width), Math.max(1, r0.height), false); } catch (e) { } } else { try { sessionStorage.setItem('dag_h3_2b', '1'); } catch (e) { } const tid = g.tid; sahne3Kapat(); h3SahneKur(tid); return; } } } }
         g.uni.t.value = g.t;
         g.bulut.forEach((b) => { b.position.x += dt * 1.5; if (b.position.x > 320) b.position.x = -320; });
         g.marti.forEach((m) => { const u = m.userData; m.position.set(g.ada.position.x + Math.cos(g.t * 0.35 + u.f) * u.r, u.h + Math.sin(g.t + u.f) * 2, g.ada.position.z + Math.sin(g.t * 0.35 + u.f) * u.r); m.rotation.y = -(g.t * 0.35 + u.f); m.children.forEach((k) => { k.rotation.z = k.userData.s * Math.sin(g.t * 7 + u.f) * 0.55; }); });
@@ -712,7 +712,7 @@
         };
         const kap = p.querySelector('.h3-sahne');
         hud(tid);
-        if (!webglVar()) { kap.classList.add('duz'); duz2B(tid); return; }
+        if (!webglVar()) { kap.classList.add('duz'); duz2B(tid); if (!kap.querySelector('.dag3b-dene')) kap.insertAdjacentHTML('beforeend', '<button type="button" class="dag3b-dene" onclick="dagsk3BDene()" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #7dd3fc;background:rgba(10,20,40,.9);color:#e0f2fe;font-weight:800;font-size:15px;cursor:pointer">🎮 3B görünümü dene</button>'); return; }
         threeHazir().then(() => {
             if (!kap.isConnected || aktifTema() !== tid) return;
             try { sahne3Kur(tid, kap); sahneOyunKur(tid); kap.classList.remove('duz'); hud(tid); G3.son = 0; G3.raf = requestAnimationFrame(dongu); }

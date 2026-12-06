@@ -20,7 +20,7 @@ export default async function ({ log }) {
     njYedek = await p.evaluate(() => localStorage.getItem('dag_km_ninja_' + (_kmAktifKonum || 'varsayilan')));
     // saf: parşömen geceyi ilerletir
     const saf = await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-macera3d.js?v=4'); const I = _m3Ic;
+      await dagskEkYukle('dagsk-km-macera3d.js?v=5'); const I = _m3Ic;
       const bk = I.yeniOyun('bekcigozu'); I.kur(bk, 9); const g0 = bk.gece;
       bk.konum = I.YOL_L - 1; bk.ozel = {}; I.bkOk(bk, 'iyi', 7);
       return { g0, g1: bk.gece, kale: bk.kale, gecerli: g0 >= 0 && g0 < 4 };

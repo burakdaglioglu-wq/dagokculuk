@@ -6664,3 +6664,15 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
   başlık şeridi ("1. HIRSIZ", "3 NUMARA DEDİ Kİ") net kalır, sağ altta "👆 dokun: bak". Karta dokun → 2 sn net (`_kartBakT`).
   faz ≠ 'oyun' (kovalamaca, çözüldü) → hepsi net. Rozet bandı sahne bitene kadar bekler (`rozetOynat`, `rozetSira` setTimeout 0).
 - `dagsk-km-dedektif.js?v=7`. Kancalar `ddkIpucuTest`, `ddkKartNokta`. Test 196 (yeni), 151, 153, 164, 165, 191, 193.
+
+## §207 v517 (2026-12-06) — 🎮 3B oyunlar geri geldi (kalıcı 2B bayrağı kaldırıldı)
+- Kullanıcı (Sığınak Baskını sade emoji görünümü fotoğrafı): "sığınak baskını oyunu neden böyle bozuldu, bu oyun çok güzeldi".
+- Sebep: dört 3B dosyası (hazine3d, ninja3d, zombi3d, macera3d) ilk 3 sn'lik kare ölçümünde ortalama > 70 ms görünce cihaza KALICI
+  `localStorage.dag_h3_2b` yazıyordu → tek bir takılma (yükleme, sekme değişimi) o cihazda bütün 3B oyunları sonsuza dek 2B yapıyordu.
+- Şimdi: ölçüm ilk 30 kareyi atar, 90 kare (ya da 6 sn) toplar, gizli sekme / 1 sn+ kareleri saymaz; ort > 100 ms ise önce
+  pixelRatio 1'e düşürüp bir kez daha ölçer (`g.dusukDenendi`), yine yavaşsa yalnız OTURUM bayrağı `sessionStorage.dag_h3_2b`.
+  `webglVar`: `__h3Zorla3B` önce; sonra oturum bayrağı ya da elle `localStorage.dag_h3_2b_kalici`. Eski `dag_h3_2b` açılışta silinir.
+- 2B görünümde üstte "🎮 3B görünümü dene" (`.dag3b-dene` → `dagsk3BDene()`: bayrakları siler, aktif temayı yeniden kurar).
+- Takım ilerleme şeridi (`km-oyun-cp-rail`) 3B oyunlarda (KM_Z3/M3/N3/H3) gizli.
+- `hazine3d?v=6`, `ninja3d?v=4`, `zombi3d?v=2`, `macera3d?v=5`. Test 197 (yeni), 188, 190 yeşil. 186 yerel veride "seri kayda
+  yazılmadı" ile düşüyor — v516 koduyla da aynı (başka temada), yani v517 kaynaklı değil.

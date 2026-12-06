@@ -20861,18 +20861,24 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncBomba() { if(typeof bmGuncelle === 'function' && document.getElementById('bm-icerik')) bmGuncelle(); else kmOyunSahneKurBomba(); }
         function kmOyunAnimateBomba(s, i, kaydedilecek, done) { kmOyunBombaHazir().then(function() { bmSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🏝️ Hazine Adası 3B (v420) — üç tema tek dosyada (three.js r128 yerel /vendor, WebGL yoksa sade 2B).
-        function kmOyunH3Hazir() { return dagskEkYukle('dagsk-km-hazine3d.js?v=5'); }
+        function kmOyunH3Hazir() { return dagskEkYukle('dagsk-km-hazine3d.js?v=6'); }
         function kmOyunSahneKurH3(tid) { kmOyunH3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) h3SahneKur(tid); }).catch(function() { showToast('Hazine Adası 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncH3(tid) { if(typeof h3Guncelle === 'function' && document.getElementById('h3-hud')) h3Guncelle(tid); else kmOyunSahneKurH3(tid); }
         function kmOyunAnimateH3(tid, s, i, kaydedilecek, done) { kmOyunH3Hazir().then(function() { h3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunN3Hazir() { return dagskEkYukle('dagsk-km-ninja3d.js?v=3'); }
+        function kmOyunN3Hazir() { return dagskEkYukle('dagsk-km-ninja3d.js?v=4'); }
         function kmOyunSahneKurN3(tid) { kmOyunN3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) n3SahneKur(tid); }).catch(function() { showToast('Gölge Yolu 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncN3(tid) { if(typeof n3Guncelle === 'function' && document.getElementById('n3-hud')) n3Guncelle(tid); else kmOyunSahneKurN3(tid); }
         function kmOyunAnimateN3(tid, s, i, kaydedilecek, done) { kmOyunN3Hazir().then(function() { n3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=1'); }
+        // v517: 3B oyunlar 2B'ye düştüyse (yavaş cihaz ölçümü / eski kalıcı bayrak) — "🎮 3B görünümü dene" düğmesi.
+        window.dagsk3BDene = function() {
+            try { sessionStorage.removeItem('dag_h3_2b'); localStorage.removeItem('dag_h3_2b_kalici'); localStorage.removeItem('dag_h3_2b'); } catch(e) {}
+            let t = typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : ''; if(t && typeof kmOyunTemaSec === 'function') kmOyunTemaSec(t);
+        };
+        try { localStorage.removeItem('dag_h3_2b'); } catch(e) {} // v517: eski KALICI bayrak artık okunmuyor; temizlensin
+        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=2'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
-        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=4'); }
+        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=5'); }
         function kmOyunSahneKurM3(tid) { kmOyunM3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) m3SahneKur(tid); }).catch(function() { showToast('Macera 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncM3(tid) { if(typeof m3Guncelle === 'function' && document.getElementById('m3-hud')) m3Guncelle(tid); else kmOyunSahneKurM3(tid); }
         function kmOyunAnimateM3(tid, s, i, kaydedilecek, done) { kmOyunM3Hazir().then(function() { m3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -21702,7 +21708,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // bir ilerleme çubuğu. kmOyunLiderCiz ile AYNI zamanlamada güncellensin diye oradan çağrılıyor.
         function kmOyunCpRailCiz() {
             let rail = document.getElementById('km-oyun-cp-rail'); if(!rail) return;
-            let gosterMi = _kmOyunTakimModu && _kmOyunCokluMu && _kmOyunTakimlar.length >= 2 && _kmOyunAktifTema !== 'futbol' && _kmOyunAktifTema !== 'futboltakim';
+            let gosterMi = _kmOyunTakimModu && _kmOyunCokluMu && _kmOyunTakimlar.length >= 2 && _kmOyunAktifTema !== 'futbol' && _kmOyunAktifTema !== 'futboltakim' && [].concat(KM_Z3, KM_M3, KM_N3, KM_H3).indexOf(_kmOyunAktifTema) === -1;
             rail.style.display = gosterMi ? '' : 'none';
             if(!gosterMi) return;
             let tikler = KM_OYUN_CP_FRAC.slice(0, -1).map(function(f) { return `<span class="km-oyun-cp-rail-tik" style="left:${(f * 100).toFixed(2)}%;"></span>`; }).join('');

@@ -21,7 +21,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Kaçış Otobüsü|Sığınak Baskını|Kapı Nöbeti', 'üç tema'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.secici, 'seçicide üç kart'); dogrula(kur.ucb, '3B listesi');
     // saf kurallar
     const saf = await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-zombi3d.js?v=1'); const I = _z3Ic, r = {};
+      await dagskEkYukle('dagsk-km-zombi3d.js?v=2'); const I = _z3Ic, r = {};
       r.sinif = [I.sinifla(10, 9), I.sinifla(8, 9), I.sinifla(0, 9), I.sinifla(5, 5)].join(',');
       const o = I.yeniOyun('otobus'); I.kur(o, 9); const n0 = o.zs.length; I.otoOk(o, 'iyi'); r.oldu = o.zs.length === n0 - 1;
       o.zs = [{ id: 99, x: 0, z: -1.5, tip: 'n' }]; const s1 = I.otoSeriSonu(o); r.isirik = s1.isiran.length === 1 && o.kalp === 2 && s1.temiz && !!o.kavsak;

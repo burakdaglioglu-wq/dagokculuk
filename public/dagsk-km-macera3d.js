@@ -235,7 +235,7 @@
 
     /* ================================================================ 3B temel */
     function webglVar() {
-        try { if (localStorage.getItem('dag_h3_2b') === '1') return false; if (window.__h3Zorla3B) return true; } catch (e) { }
+        try { if (window.__h3Zorla3B) return true; if (sessionStorage.getItem('dag_h3_2b') === '1' || localStorage.getItem('dag_h3_2b_kalici') === '1') return false; } catch (e) { }
         try { const c = document.createElement('canvas'), gl = window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')); if (!gl) return false; const d = gl.getExtension('WEBGL_debug_renderer_info'), ad = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : ''; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !/swiftshader|llvmpipe|software|basic render/i.test(ad); } catch (e) { return false; }
     }
     function threeHazir() { return typeof THREE !== 'undefined' ? Promise.resolve() : (typeof dagskEkYukle === 'function' ? dagskEkYukle('vendor/three-r128.min.js') : Promise.reject()); }
@@ -581,7 +581,7 @@
         g.raf = requestAnimationFrame(dongu);
         if (document.hidden) return;
         const simdi = performance.now(), dt = Math.min(0.05, g.son ? (simdi - g.son) / 1000 : 0.016); g.son = simdi; g.t += dt;
-        if (!g.olcuBitti) { g.kareSure.push(dt); if (g.t > 3) { g.olcuBitti = true; const ort = g.kareSure.slice(5).reduce((a, b) => a + b, 0) / Math.max(1, g.kareSure.length - 5); if (ort > 0.07 && !window.__h3Zorla3B) { try { localStorage.setItem('dag_h3_2b', '1'); } catch (e) { } const tid = g.tid; sahne3Kapat(); m3SahneKur(tid); return; } } }
+        if (!g.olcuBitti) { if (!document.hidden && dt < 1) g.kareSure.push(dt); const ks = g.kareSure.slice(30), top = ks.reduce((a, b) => a + b, 0); if (ks.length >= 90 || top > 6) { g.olcuBitti = true; const ort = top / Math.max(1, ks.length); if (ort > 0.1 && !window.__h3Zorla3B) { if (!g.dusukDenendi) { g.dusukDenendi = true; g.olcuBitti = false; g.kareSure = []; try { g.R.setPixelRatio(1); const r0 = g.kap.getBoundingClientRect(); g.R.setSize(Math.max(1, r0.width), Math.max(1, r0.height), false); } catch (e) { } } else { try { sessionStorage.setItem('dag_h3_2b', '1'); } catch (e) { } const tid = g.tid; sahne3Kapat(); m3SahneKur(tid); return; } } } }
         for (let i = g.an.length - 1; i >= 0; i--) { const a = g.an[i]; a.t += dt; if (a.t < 0) continue; const q = Math.min(1, a.t / a.sure); try { a.fn(q); } catch (e) { } if (q >= 1) { g.an.splice(i, 1); if (a.bit) try { a.bit(); } catch (e) { } } }
         g.kalici.forEach((f) => { try { f(dt); } catch (e) { } });
         g.parts = g.parts.filter((p) => { p.l -= dt; if (p.l <= 0) { if (g.dunya) g.dunya.remove(p.s); p.s.material.dispose(); return false; } p.v.y -= dt * 6; p.s.position.addScaledVector(p.v, dt); const k = p.l / p.L; p.s.material.opacity = k; p.s.scale.setScalar(p.b * (1.4 - k * 0.4)); return true; });
@@ -1041,7 +1041,7 @@
         const kap = p.querySelector('.m3-sahne');
         if (tid === 'bekcigozu') { const soru = _bakis.soru; bakisSifirla(); _bakis.soru = soru; bekciPlanla(); }
         hud(tid);
-        if (!webglVar()) { kap.classList.add('duz'); duz2B(tid); return; }
+        if (!webglVar()) { kap.classList.add('duz'); duz2B(tid); if (!kap.querySelector('.dag3b-dene')) kap.insertAdjacentHTML('beforeend', '<button type="button" class="dag3b-dene" onclick="dagsk3BDene()" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #7dd3fc;background:rgba(10,20,40,.9);color:#e0f2fe;font-weight:800;font-size:15px;cursor:pointer">🎮 3B görünümü dene</button>'); return; }
         threeHazir().then(() => {
             if (!kap.isConnected || aktifTema() !== tid) return;
             try { sahne3Kur(tid, kap); sahneOyunKur(tid); kap.classList.remove('duz'); hud(tid); G3.son = 0; G3.raf = requestAnimationFrame(dongu); if (tid === 'bekcigozu') ilkTur(); }
