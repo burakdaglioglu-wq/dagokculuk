@@ -34,6 +34,8 @@ export default async function ({ log }) {
     // v511 sıradakilere görev kartı (atanın adı + bekleyenlere iş)
     await p.waitForTimeout(600); const gorev = await p.evaluate(() => hpsGorevTest());
     dogrula(gorev.goster && gorev.yazi.length > 10 && /atıyor/.test(gorev.at) && gorev.asama === 'uyku', 'görev kartı: ' + JSON.stringify(gorev));
+    // v512 horlama 2.0: döngü yazı çıkarır, her yaratığın horlama içeriği var
+    const horla = await p.evaluate(() => hpsHorlaTest()); dogrula(horla.yazi >= 1 && horla.tumu, 'horlama: ' + JSON.stringify(horla));
     // aynı gün tekrar açınca sıra zıplamaz
     const ayni = await p.evaluate(() => { _kmOyunAktifIndex = (_kmOyunAktifIndex + 1) % _kmOyunRosterCache.length; const once = _kmOyunAktifIndex; kmOyunTemaSec('zirve'); kmOyunTemaSec('hapsirik'); return { once, sonra: _kmOyunAktifIndex }; });
     esit(ayni.sonra, ayni.once, 'aynı gün tema tekrar açılınca sıra başa zıpladı');

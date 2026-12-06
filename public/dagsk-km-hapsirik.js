@@ -49,6 +49,33 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
     }
     function P() { return (Y[_aktifTip] || Y.ejder).perde; }
     const SES = {
+        // v512 horlama: nefes alırken titreşimli (LFO) gırlama, verirken ıslık / pıf / vırık — yaratığın HORLA.ses profiline göre
+        horlaAl(guc) {
+            const a = ac(); if (!a || !sesAcik()) return; guc = guc || 1; const t = a.currentTime, d = 1.45;
+            if (_aktifTip === 'kurbaga') { ton(170, 120, .2, 'square', .06); ton(160, 105, .26, 'square', .06, .28); ton(150, 95, .3, 'square', .05, .62); return; }
+            try {
+                const o = a.createOscillator(), lp = a.createBiquadFilter(), amp = a.createGain(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(62 * P(), t); o.frequency.linearRampToValueAtTime(78 * P(), t + d);
+                lp.type = 'lowpass'; lp.frequency.value = 420 * P(); lp.Q.value = 4;
+                lfo.type = 'square'; lfo.frequency.setValueAtTime(22, t); lfo.frequency.linearRampToValueAtTime(30, t + d); lg.gain.value = .5; amp.gain.value = .5;
+                lfo.connect(lg).connect(amp.gain);
+                g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16 * guc, t + d * .75); g.gain.exponentialRampToValueAtTime(.001, t + d);
+                o.connect(lp).connect(amp).connect(g).connect(a.destination); o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
+            } catch (e) { }
+            hisirti(d, 240 * P(), 380 * P(), .05 * guc, 0, 2.5);
+        },
+        horlaVer() {
+            const tur = (HORLA[_aktifTip] || {}).ses || 'islik';
+            if (tur === 'islik') { ton(980 * P(), 1500 * P(), .45, 'sine', .045); ton(1500 * P(), 820 * P(), .6, 'sine', .04, .42); hisirti(.9, 1200, 600, .025, 0, 1); }
+            else if (tur === 'puf') { hisirti(.22, 1800, 900, .1, 0, 1.2); hisirti(.5, 900, 300, .05, .2, .8); ton(140, 90, .12, 'sine', .08); }
+            else if (tur === 'vrak') { ton(210, 150, .14, 'square', .05); ton(240, 170, .12, 'square', .045, .2); }
+            else if (tur === 'fiskiye') { hisirti(.9, 2400, 4200, .07, 0, .7); }
+            else if (tur === 'hu') { ton(420, 380, .35, 'sine', .07); ton(400, 360, .5, 'sine', .07, .45); }
+            else hisirti(1, 700, 260, .05, 0, .8);
+        },
+        patla() { ton(700, 1700, .05, 'sine', .14); hisirti(.08, 3200, 2000, .08, 0, 2); },
+        sapir() { for (let i = 0; i < 3; i++) { ton(240 * P(), 150 * P(), .07, 'triangle', .1, i * .2); hisirti(.05, 2200, 1500, .04, i * .2 + .03, 3); } },
+        himm() { ton(190 * P(), 150 * P(), .7, 'triangle', .06); ton(150 * P(), 175 * P(), .5, 'triangle', .05, .65); },
         horla() { if (_aktifTip === 'kurbaga') { ton(160, 110, .18, 'square', .05); ton(150, 100, .22, 'square', .05, .26); return; } hisirti(1.2, 260 * P(), 160 * P(), .07, 0, 3); ton(64 * P(), 52 * P(), 1.2, 'sawtooth', .035); },
         tuy() { hisirti(.4, 2600, 800, .05, 0, 1.5); },
         burun() { hisirti(.22, 4200, 5200, .08, 0, 4); hisirti(.18, 4200, 3000, .06, .25, 4); },
@@ -75,7 +102,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         return [a, b].map((p, i) => `<path id="hps-gk${i + 1}" d="M${p[0] - r} ${p[1]} q${r} ${r * .7} ${r * 2} 0" fill="none" stroke="${koyu}" stroke-width="5" stroke-linecap="round"/>`
             + `<g id="hps-go${i + 1}" opacity="0"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#fff" stroke="${koyu}" stroke-width="3"/><circle cx="${p[0] - r * .3}" cy="${p[1] + 2}" r="${r * .5}" fill="${KOYU_GOZ}"/><circle cx="${p[0] - r * .5}" cy="${p[1] - r * .2}" r="${r * .18}" fill="#fff"/></g>`).join('');
     }
-    function zzz(x, y) { return `<g id="hps-zzz"><text class="hps-zzzt" x="${x}" y="${y}" font-size="28" font-weight="800" fill="#cfe3ff">z</text><text class="hps-zzzt" style="animation-delay:.8s" x="${x + 20}" y="${y - 20}" font-size="22" font-weight="800" fill="#cfe3ff">z</text><text class="hps-zzzt" style="animation-delay:1.6s" x="${x + 36}" y="${y - 38}" font-size="17" font-weight="800" fill="#cfe3ff">z</text></g>`; }
+    function zzz(x, y) { const z = (dx, dy, b, gec, h) => `<text class="hps-zzzt" style="animation-delay:${gec}s" x="${x + dx}" y="${y + dy}" font-size="${b}" font-weight="900" fill="#e3efff" stroke="#24304d" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-family="'Baloo 2',Nunito,sans-serif">${h}</text>`; return `<g id="hps-zzz">${z(0, 0, 30, 0, 'z')}${z(16, -18, 36, 1.4, 'Z')}${z(30, -40, 44, 2.8, 'Z')}</g>`; }
     function balon(x, y, r) { return `<circle id="hps-balon" class="hps-burun-balon" style="transform-box:fill-box;transform-origin:right bottom" cx="${x}" cy="${y}" r="${r}" fill="#cfe9ff" opacity=".55" stroke="#fff" stroke-width="2"/>`; }
     function hedef(yer, x, y) { return `<circle id="hps-h-${yer}" cx="${x}" cy="${y}" r="2" opacity="0"/>`; }
     // Tüy (40×40): yumuşak bayrak + sap. Emoji kullanılmıyor — 🪶 eski tablet/Windows'ta kare görünüyordu.
@@ -752,13 +779,13 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         _gorevSira = -1; hudCiz(); hpsGuncelle();
         // v405 yumuşak geçiş: sahne her kurulumda solarak belirir (CSS hps-belir); törenden sonra yeni yaratık sağdan kayarak gelir
         if (gecis) { const y = $('hps-yaratik'); if (y) { y.style.transition = 'none'; y.style.transform = 'translate(460px,0) scale(.7)'; y.style.opacity = 0; void y.getBoundingClientRect(); y.style.transition = 'transform 1.3s cubic-bezier(.22,1.25,.4,1),opacity .5s ease'; y.style.transform = ''; y.style.opacity = 1; } }
-        clearInterval(_horT); _sonVurus = Date.now();
+        clearInterval(_horT); _sonVurus = Date.now(); _horDongu = 0; _horSurpriz = 2;
         _horT = setInterval(() => {
             if (!panel() || !panel().isConnected || (typeof _kmOyunAktifTema !== 'undefined' && _kmOyunAktifTema !== 'hapsirik') || (typeof _kmAktifSekme !== 'undefined' && _kmAktifSekme !== 'oyunlar')) { clearInterval(_horT); return; }
             if (_toren || Date.now() - _sonVurus <= 4000) return;
             if (gorevAsama(durum()) === 'gergin') { anim('hps-burun', 'hps-kipir'); anim('hps-bas', 'hps-bas-sars'); if (Math.random() < .6) { pop(rnd(['ha...', 'hıı...', 'ha... ha...']), 'hps-h-burun', -40, 26, '#ffd0dc'); SES.ha(0); } }
-            else SES.horla();
-        }, 3400);
+            else horlaDongu();
+        }, 4200);
         void c;
     }
     let _horT = null, _sonVurus = 0;
@@ -770,6 +797,66 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         $('hps-bar-ic').style.width = y + '%'; $('hps-bar-yazi').textContent = 'Gıdık %' + y;
         $('hps-ses-btn').textContent = sesAcik() ? '🔊' : '🔇';
     }
+    /* ---- v512 HORLAMA 2.0 (kullanıcı: "horlamaların içerikleri ve animasyonları daha iyi olsun"). Çizgi film horlaması: her döngü
+       (4,2 sn) nefes alır (gövde şişer, burun balonu büyür, titreşimli HRRRR, ses halkaları) → verir (balon söner, ıslık/pıf, hava
+       bulutu). Her yaratığın kendi sesi, sözleri ve uyku konuşması. 2–4 döngüde bir sürpriz: balon PATLAR (uyanır gibi, "hı?"),
+       ağız şapırdatır, uykusunda konuşur, döner. Gıdık arttıkça huzursuzlaşır (daha sık sürpriz, tedirgin sözler). ---- */
+    const HORLA = {
+        ejder: { ses: 'puf', al: ['HRRRR', 'GRRRRK'], ver: ['pfff... 🔥', 'fışşş...'], renk: '#ffb36b', soz: ['Hazinem... benim... dokunmayın...', 'Üç katlı... çilekli... pasta...', 'Ateş değil... ılık su...'] },
+        kurbaga: { ses: 'vrak', al: ['VIRAAK', 'VRAK VRAK'], ver: ['...vırık', '...vrrk'], soz: ['Sinek... gel buraya...', 'Nilüfer... yaprağı... yumuşak...', 'Zıpla... hop... hop...'] },
+        mamut: { ses: 'islik', al: ['HRRRR', 'BRRRR'], ver: ['fiiiyuuu~', 'tuuu~'], soz: ['Brrr... üşüdüm...', 'Hortumum... kaşınıyor...', 'Karpuz... kocamaaan...'] },
+        ayi: { ses: 'puf', al: ['HORRRR', 'HRRRMF'], ver: ['pıfff...', 'mışşş...'], soz: ['Bal... bir kavanoz daha...', 'Kış uykusu... beş ay daha...', 'Arılar... ısırmayın...'] },
+        timsah: { ses: 'puf', al: ['GRRRRR', 'HRRRK'], ver: ['şapşap...', 'pfff...'], soz: ['Balık... şıp diye...', 'Dişlerimi... fırçaladım anne...', 'Çamur banyosu... mis...'] },
+        kaplumbaga: { ses: 'islik', al: ['hrrrr...', 'HRRR'], ver: ['fiyuuu~', 'fiii~'], soz: ['Acele yok... yavaş yavaş...', 'Çilek... kocaman...', 'Kabuğum... evim...'] },
+        balina: { ses: 'fiskiye', al: ['HOOORRR', 'HRRRRR'], ver: ['FIŞŞŞ!', 'fıskiyeee~'], renk: '#9fd8ff', soz: ['Karides... bin tane...', 'Okyanus... masmavi...', 'Fıskiye... fışşş...'] },
+        salyangoz: { ses: 'islik', al: ['hrr...', 'hırrr'], ver: ['fii~', 'fiyu~'], soz: ['Yaprak... ıslak... lezzetli...', 'Yarış... kazandım...', 'Evim... sırtımda...'] },
+        aslan: { ses: 'puf', al: ['GRRRRR', 'HRRRAAR'], ver: ['mırrr...', 'pfff...'], soz: ['Ben... kralım... mırr...', 'Köfte... iki porsiyon...', 'Yelem... taranmış mı...'] },
+        penguen: { ses: 'islik', al: ['HRRRR', 'hrrk'], ver: ['fiiiyuuu~', 'vııı~'], soz: ['Kayaaak... buzda...', 'Balık... soğuk soğuk...', 'Uçabiliyorum... galiba...'] },
+        ahtapot: { ses: 'puf', al: ['BLURRR', 'HRRRR'], ver: ['blup blup...', 'pıfff...'], soz: ['Sekiz kol... sekiz dondurma...', 'Mürekkep... fış...', 'Yengeç... gel oyna...'] },
+        baykus: { ses: 'hu', al: ['HUUUU', 'hrrr'], ver: ['...hu hu', '...huuu'], soz: ['Gece nöbeti... uyumuyorum...', 'Fare... sessizce...', 'Sadece... göz dinlendiriyorum...'] }
+    };
+    const HORLA_HUZURSUZ = ['Hı? ...kim o?', 'Gıdıklamayın... hihi...', 'Beş dakika daha...', 'Burnum... kaşınıyor...'];
+    let _horDongu = 0, _horSurpriz = 3;
+    function horlaYazi(t, el, dy, boy, renk, cls) {
+        const u = $('hps-ust'); if (!u) return; const p = nokta(el), k = olcek(), d = document.createElement('div');
+        d.className = 'hps-hyazi ' + (cls || ''); d.style.left = p.x + 'px'; d.style.top = (p.y + (dy || 0) * k) + 'px'; d.style.fontSize = Math.max(15, (boy || 30) * k * 1.25) + 'px'; if (renk) d.style.color = renk;
+        d.innerHTML = Array.from(t).map((h, i) => '<span style="animation-delay:' + (i * .05).toFixed(2) + 's">' + (h === ' ' ? '&nbsp;' : kacis(h)) + '</span>').join('');
+        u.appendChild(d); setTimeout(() => d.remove(), 2000);
+    }
+    function horlaHalka(el, sinif, renk) {
+        const u = $('hps-ust'); if (!u) return; const p = nokta(el), k = olcek(); const d = document.createElement('div');
+        d.className = sinif; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.setProperty('--b', Math.max(28, 70 * k) + 'px'); if (renk) d.style.setProperty('--r', renk);
+        u.appendChild(d); setTimeout(() => d.remove(), 1800);
+    }
+    function horlaDongu() {
+        if (_toren || !$('hps-svg')) return; const H = HORLA[_aktifTip] || HORLA.ejder, as = gorevAsama(durum());
+        _horDongu++;
+        anim('hps-nefes', 'hps-nefes'); anim('hps-balon', 'hps-burun-balon');
+        // nefes al
+        SES.horlaAl(as === 'orta' ? 1.15 : 1);
+        horlaYazi(rnd(H.al), 'hps-h-burun', -60, 34, '#e6f1ff', 'al');
+        if (!AZ_HAREKET) { horlaHalka('hps-h-burun', 'hps-hdalga'); setTimeout(() => horlaHalka('hps-h-burun', 'hps-hdalga'), 380); }
+        // nefes ver
+        sonra(() => {
+            if (_toren) return; SES.horlaVer(); horlaYazi(rnd(H.ver), 'hps-h-burun', -30, 24, H.renk || '#cfe3ff', 'ver');
+            if (!AZ_HAREKET) horlaHalka('hps-h-burun', 'hps-hpuf', H.renk);
+        }, 2000);
+        // sürpriz
+        if (_horDongu < _horSurpriz) return;
+        _horDongu = 0; _horSurpriz = as === 'orta' ? 2 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 2);
+        const tur = rnd(as === 'orta' ? ['patla', 'konus', 'huzursuz', 'don'] : ['patla', 'konus', 'sapir', 'don']);
+        if (tur === 'patla') sonra(() => {
+            if (_toren) return; const b = $('hps-balon'); SES.patla(); horlaYazi('POP!', 'hps-balon', -10, 34, '#ffffff', 'pop'); if (b) b.style.display = 'none';
+            goz(1, true); goz(2, true); anim('hps-bas', 'hps-bas-sars'); konus(rnd(['Hı? ...ne oldu?', 'Hıı? Kim var orada?', 'Hı... bir şey mi dedin?']), 1500);
+            sonra(() => { goz(1, false); goz(2, false); }, 1200); sonra(() => { if (b && b.isConnected && !_toren) b.style.display = ''; }, 2400);
+        }, 1200);
+        else if (tur === 'konus') sonra(() => { if (!_toren) { konus(rnd(H.soz), 2400); SES.himm(); } }, 2300);
+        else if (tur === 'huzursuz') sonra(() => { if (!_toren) { goz(2, true); konus(rnd(HORLA_HUZURSUZ), 1800); sonra(() => goz(2, false), 900); } }, 2300);
+        else if (tur === 'sapir') sonra(() => { if (_toren) return; SES.sapir(); agiz('ha'); horlaYazi('nyam nyam...', 'hps-agiz', -20, 22, '#ffe9a8', 'ver'); sonra(() => agiz('uyku'), 700); }, 2400);
+        else if (tur === 'don') sonra(() => { if (_toren) return; SES.himm(); anim('hps-yuvarlan', 'hps-don'); horlaYazi('hıımm...', 'hps-h-burun', -40, 24, '#e6f1ff', 'ver'); }, 2400);
+    }
+    window.hpsHorlaTest = () => { const n0 = document.querySelectorAll('.hps-hyazi').length; horlaDongu(); return { yazi: document.querySelectorAll('.hps-hyazi').length - n0, tip: _aktifTip, var: !!HORLA[_aktifTip], tumu: Object.keys(Y).every((t) => HORLA[t] && HORLA[t].soz.length >= 3) }; };
+    window.hpsHorlaSurprizTest = () => { _horDongu = 99; horlaDongu(); };
     /* ---- v511 SIRADAKİLERE GÖREV + "HAPŞIRMAK ÜZERE" GERİLİMİ (kullanıcı: "Hapşırık oyununu da geliştir", dersteyken; önceki
        istekler: bekleyen sporcuya görev, ok anı heyecanlı olsun). Her sıra değişiminde bekleyenlere gıdık seviyesine göre bir görev;
        %75 üstünde yaratık hapşırmak üzere: burun seğirir, çubuk nabız atar, ara ara "ha..." (horlama yerine). Yalnız eski emojiler. ---- */
@@ -980,7 +1067,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         const c = Y[_aktifTip];
         const yuzde = Math.round(o.oran * 100);
         if ($('hps-bar-ic')) { $('hps-bar-ic').style.width = yuzde + '%'; $('hps-bar-yazi').textContent = 'Gıdık %' + yuzde; }
-        if (!o.yer) { SES.pit(); pop('pıt.', 'hps-h-burun', 90, 20, '#cfd6e0'); pop(_aktifTip === 'kurbaga' ? 'VIRAAK... 💤' : 'HORRR... 💤', 'hps-zzz', 10, 26, '#cfe3ff'); anim('hps-balon', 'hps-burun-balon'); setTimeout(SES.horla, 200); return; }
+        if (!o.yer) { SES.pit(); pop('pıt.', 'hps-h-burun', 90, 20, '#cfd6e0'); horlaYazi(rnd((HORLA[_aktifTip] || HORLA.ejder).al) + '... 💤', 'hps-h-burun', -60, 30, '#cfe3ff', 'al'); anim('hps-balon', 'hps-burun-balon'); anim('hps-nefes', 'hps-nefes'); setTimeout(() => SES.horlaAl(1), 200); return; }
         const st = { gidik: o.oran * 100, gerekli: 100, tip: _aktifTip };
         ruyaAsamaUygula(st);
         if (o.yer === 'gizli') {
@@ -1184,10 +1271,26 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
 .hps-dev small{display:block;font-size:.3em;font-weight:800;margin-top:8px;color:#ffe9b8;line-height:1.35}
 .hps-dev.goster{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .hps-kahr-img{width:1.6em;height:1.6em;object-fit:contain;filter:drop-shadow(0 0 18px #ffd860)}
-.hps-zzzt{animation:hpsZzz 2.4s ease-in-out infinite}
-@keyframes hpsZzz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(24px,-40px)}}
-.hps-nefes{animation:hpsNefes 3.2s ease-in-out infinite}
-@keyframes hpsNefes{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.04)}}
+.hps-zzzt{transform-box:fill-box;transform-origin:50% 50%;animation:hpsZzz 4.2s ease-in-out infinite;opacity:0}
+@keyframes hpsZzz{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(-14deg)}15%{opacity:1}35%{transform:translate(14px,-18px) scale(.8) rotate(10deg)}60%{opacity:1;transform:translate(4px,-38px) scale(1) rotate(-8deg)}100%{opacity:0;transform:translate(26px,-66px) scale(1.25) rotate(6deg)}}
+.hps-nefes{animation:hpsNefes 4.2s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes hpsNefes{0%{transform:scale(1,1)}42%{transform:scale(1.025,1.075)}48%{transform:scale(1.022,1.07)}72%{transform:scale(.995,.985)}100%{transform:scale(1,1)}}
+.hps-hyazi{position:absolute;font-weight:900;font-family:"Baloo 2",Nunito,sans-serif;color:#e6f1ff;-webkit-text-stroke:5px rgba(20,26,46,.85);paint-order:stroke fill;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none;animation:hpsHyazi 1.9s ease-out forwards;letter-spacing:.02em}
+.hps-hyazi span{display:inline-block;animation:hpsHharf .22s ease-in-out infinite alternate}
+.hps-hyazi.ver span,.hps-hyazi.pop span{animation:none}
+.hps-hyazi.ver{animation:hpsHver 1.9s ease-out forwards}
+.hps-hyazi.pop{animation:hpsHpop .8s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes hpsHyazi{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-62%,-110%) scale(1.05)}}
+@keyframes hpsHver{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(-60%,-170%) scale(1)}}
+@keyframes hpsHpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+@keyframes hpsHharf{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
+.hps-hdalga{position:absolute;width:var(--b);height:var(--b);margin:calc(var(--b) / -2) 0 0 calc(var(--b) / -2);border:4px solid rgba(230,241,255,.75);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(-80deg) scale(.4);opacity:0;pointer-events:none;animation:hpsHdalga 1.4s ease-out forwards}
+@keyframes hpsHdalga{0%{opacity:0;transform:translate(0,0) rotate(-80deg) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(-28px,-36px) rotate(-80deg) scale(2.2)}}
+.hps-hpuf{position:absolute;width:var(--b);height:var(--b);margin:calc(var(--b) / -2) 0 0 calc(var(--b) / -2);border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,var(--r,#cfe3ff) 60%,transparent 72%);opacity:0;pointer-events:none;animation:hpsHpuf 1.7s ease-out forwards}
+@keyframes hpsHpuf{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:.85}100%{opacity:0;transform:translate(-30px,-60px) scale(1.8)}}
+.hps-don{animation:hpsDon 1.4s ease-in-out}
+@keyframes hpsDon{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg) translateY(-4px)}60%{transform:rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){.hps-hyazi span{animation:none}.hps-zzzt{animation-duration:8s}}
 .hps-nefes-al{animation:hpsNefesAl 1.6s ease-in forwards}
 @keyframes hpsNefesAl{to{transform:scale(1.07,1.16)}}
 .hps-kipir{animation:hpsKipir .6s ease}
@@ -1208,8 +1311,8 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
 @keyframes hpsParilti{0%,100%{opacity:.4}50%{opacity:1}}
 .hps-bas-geri{transition:transform 1.6s ease-in;transform:rotate(-12deg)}
 .hps-bas-ileri{transition:transform .15s ease-out;transform:rotate(9deg)}
-.hps-burun-balon{animation:hpsBalon 3.2s ease-in-out infinite}
-@keyframes hpsBalon{0%,100%{transform:scale(.25)}50%{transform:scale(1)}}
+.hps-burun-balon{animation:hpsBalon 4.2s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes hpsBalon{0%{transform:scale(.2)}42%{transform:scale(1.15)}48%{transform:scale(1.1)}80%{transform:scale(.3)}100%{transform:scale(.2)}}
 .hps-bulut{animation:hpsBulut 1.4s ease-out forwards}
 @keyframes hpsBulut{0%{transform:scale(.1);opacity:1}60%{opacity:.95}100%{transform:scale(1);opacity:0}}
 .hps-savrul{animation:hpsSavrul 1s ease-out}

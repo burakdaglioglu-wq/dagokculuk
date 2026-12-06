@@ -6617,3 +6617,13 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - ≥%75 `.hps-gergin`: çubuk kırmızı nabız, kart kırmızı nabız; boşta horlama yerine burun seğirir + "ha..." (SES.ha(0)).
 - HATA DÜZELTMESİ: `hudCiz` gıdık çubuğunu ham `st.gidik` ile yazıyordu (gerekli ≈ 200–400) → sıra değişince "Gıdık %100" ama
   hapşırmıyor. Artık `gidik / gerekli`. `dagsk-km-hapsirik.js?v=5`. Test 66 (görev kartı kontrolü).
+
+## §202 v512 (2026-12-06) — Hapşırık: horlama 2.0
+- Kullanıcı: "Horlamaların içerikleri ve animasyonları daha iyi olsun." Eskiden 3,4 sn'de bir aynı uğultu, nefes/balon/ses ayrı ayrı.
+- `horlaDongu()` (4,2 sn, boşta; gerginken eski "ha..." sürer): `hps-nefes` + `hps-burun-balon` yeniden başlatılır (CSS 4,2 sn: %42'de
+  şişkin) → nefes al: `SES.horlaAl` (testere + LFO 22→30 Hz titreşim "rrrr"), harfleri titreyen `horlaYazi` (HRRRR/GRRRRK…),
+  `hps-hdalga` ses halkaları → 2 sn sonra nefes ver: `SES.horlaVer` (profil: islik / puf / vrak / fiskiye / hu), `hps-hpuf` bulut.
+- `HORLA[tip]` 12 yaratık: ses, al, ver, renk, 3 uyku konuşması. 2–4 döngüde bir sürpriz: balon PATLAR (gözler açılır "Hı? ...ne
+  oldu?"), uykuda konuşma, şapırdatma (nyam nyam), dönme (`hps-don`); gıdık %40+ iken daha sık + `HORLA_HUZURSUZ`.
+- Z'ler büyük, konturlu, dönerek yükselir. Iska tepkisi de yaratığın kendi horlaması. Kancalar `hpsHorlaTest`, `hpsHorlaSurprizTest`.
+  `dagsk-km-hapsirik.js?v=6`. Test 66.

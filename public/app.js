@@ -20016,7 +20016,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         </div>`;
         // 🐉 Ortak Canavar paneli (2026-09-24) — SVG doğrudan çocuk (.km-oyun-panel > svg deseni). Parti
         // solda, canavar sağda (x=900); HUD (can barı/evre), hasar tablosu, ganimet rafı HTML overlay.
-        // 🤧 Hapşırık (2026-10-27) — içi dagsk-km-hapsirik.js?v=5'te kurulur (hpsSahneKur).
+        // 🤧 Hapşırık (2026-10-27) — içi dagsk-km-hapsirik.js?v=6'te kurulur (hpsSahneKur).
         if(tid === 'hapsirik') return '<div class="km-oyun-panel km-oyun-panel-hapsirik" id="km-oyun-panel-hapsirik"></div>';
         // 🦸 Blok Kahramanlar (2026-11-03) — içi dagsk-km-blok.js'te kurulur (blkSahneKur, tek tuval).
         if(tid === 'blok') return '<div class="km-oyun-panel km-oyun-panel-blok" id="km-oyun-panel-blok"></div>';
@@ -20735,11 +20735,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunPartiAc() { kmOyunSeciciKapat(); kmSekme('parti'); }
         function kmOyunYuvaAc() { kmOyunSeciciKapat(); kmSekme('yuva'); }
         function kmOyunKurtarmaAc() { kmOyunSeciciKapat(); kmSekme('kurtarma'); }
-        // 🤧 Hapşırık — kabuk teması; durum + çizim public/dagsk-km-hapsirik.js?v=5'te (ilk açılışta tembel yüklenir).
+        // 🤧 Hapşırık — kabuk teması; durum + çizim public/dagsk-km-hapsirik.js?v=6'te (ilk açılışta tembel yüklenir).
         // Tam ekran TIKLAMA ANINDA istenir: tarayıcı yalnız kullanıcı hareketinin içinde izin veriyor, dosya ilk kez inerken o an
         // kaçıyordu (kullanıcı: "tanıtım tam ekran moduna geçmiyor"). vtKapat bu bayrakla tam ekrandan çıkar.
         function vitrinAc() { try { if(!document.fullscreenElement && document.documentElement.requestFullscreen) { window._vtTamIstendi = true; document.documentElement.requestFullscreen().catch(function() { window._vtTamIstendi = false; }); } } catch(e) {} dagskEkYukle('dagsk-vitrin.js').then(function() { vtAc(); }).catch(function() { showToast('Tanıtım ekranı yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
-        function kmOyunHapsirikHazir() { return dagskEkYukle('dagsk-km-hapsirik.js?v=5'); }
+        function kmOyunHapsirikHazir() { return dagskEkYukle('dagsk-km-hapsirik.js?v=6'); }
         function kmOyunSahneKurHapsirik() { kmOyunHapsirikHazir().then(function() { if(_kmOyunAktifTema === 'hapsirik' && document.getElementById('km-oyun-panel-hapsirik')) hpsSahneKur(); }).catch(function() { showToast('Hapşırık yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncHapsirik() { if(typeof hpsGuncelle === 'function' && document.getElementById('hps-svg')) hpsGuncelle(); else kmOyunSahneKurHapsirik(); }
         // 🐠 Sınıf Akvaryumu — kabuk teması; durum + çizim public/dagsk-km-akvaryum.js'te (ilk açılışta tembel yüklenir).
@@ -28882,7 +28882,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             if(_kmOyunAktifTema === 'kule') artis = 0;
             // Ortak Canavar (2026-09-24) — frac/yol YOK; hasar kmOyunAnimateCanavar'da paylaşılan cana uygulanır.
             if(_kmOyunAktifTema === 'canavar') { artis = 0; kmCanavarDurumEmin(); }
-            // 🤧 Hapşırık (2026-10-27) — frac/yol YOK; gıdık dagsk-km-hapsirik.js?v=5'te paylaşılan yaratığa uygulanır.
+            // 🤧 Hapşırık (2026-10-27) — frac/yol YOK; gıdık dagsk-km-hapsirik.js?v=6'te paylaşılan yaratığa uygulanır.
             if(_kmOyunAktifTema === 'hapsirik') artis = 0;
             if(_kmOyunAktifTema === 'zombi' || _kmOyunAktifTema === 'tahta' || _kmOyunAktifTema === 'timsah' || _kmOyunAktifTema === 'bomba' || kmOyun3BMi(_kmOyunAktifTema)) artis = 0; // 🧟 puan yok, kalabalık değişir (dagsk-km-zombi.js)
             if(_kmOyunAktifTema === 'blok') artis = 0; // 🦸 frac/yol yok; hasar dagsk-km-blok.js'te paylaşılan boss'a
