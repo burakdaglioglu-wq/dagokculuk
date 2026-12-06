@@ -3,7 +3,7 @@
    Kullanıcı 6 fikirlik sayfadan (claude.ai/artifact/7Kktd8PBRe7ryD6jFTtJuh) "Resim Avı" + "Hayalet Avcıları"nı seçti.
    OYUN: karelerle kapalı gizli bir resim. Eşiği geçen ok bir kare açar: okun hedefte gittiği YÖN resmin o köşesi
    (sarı = orta). Konum girilmediyse puana göre (sarı ortadan, düşük kenardan) rastgele kapalı kare. 10/X = kare + 2 komşu.
-   Sınıf tahmin eder, koç şıkka dokunur: doğru → az kareyle bildikçe ⭐⭐⭐; yanlış → bir can (3 can), şık çizilir.
+   Sınıf tahmin eder, koç şıkka dokunur: doğru → resim bilindi (v518: yıldız yok); yanlış → bir can (3 can), şık çizilir.
    Normal/Zor'da mürekkep lekesi açılmış bir kareyi yeniden kapatır (kaybedilebilir). 6 resim = bir albüm (kalıcı yıldızlar).
    ZORLUK: Kolay 3×3 · 5+ · 3 şık · Normal 4×4 · 7+ · 4 şık · mürekkep 3 seride bir · Zor 5×5 · 8+ · 6 şık · yakın çekim · 2 seride bir.
    KABUK: skor girişi Oyunlar'ın ortak dock'u. rsmSahneKur · rsmGuncelle · rsmSeri · rsmAnlik · rsmGeriYukle · rsmSporcu
@@ -155,10 +155,10 @@
     function ciz(zorla) {
         const st = durum(), A = albumBul(st.album), Z = DZ[st.zor] || DZ.normal, Kl = kal(), r = A.r[st.ri];
         // üst şerit: albüm, 6 resim noktası (yıldızlarıyla), canlar, şimdi bilinirse kaç yıldız
-        const noktalar = Kl.sira.map((i) => { const y = Kl.yildiz[resimId(A.id, i)]; return '<span class="' + (i === st.ri ? 'su' : y != null ? 'bitti' : '') + '">' + (y != null ? (y ? '⭐'.repeat(y) : '💨') : i === st.ri ? '🖼️' : '·') + '</span>'; }).join('');
+        const noktalar = Kl.sira.map((i) => { const y = Kl.yildiz[resimId(A.id, i)]; return '<span class="' + (i === st.ri ? 'su' : y != null ? 'bitti' : '') + '">' + (y != null ? (y ? '✅' : '💨') : i === st.ri ? '🖼️' : '·') + '</span>'; }).join('');
         $('rsm-ust').innerHTML = '<div class="rsm-al"><small>ALBÜM · ' + A.ikon + ' ' + K.kacis(A.ad.toLocaleUpperCase('tr-TR')) + '</small><b>RESİM ' + st.no + '/' + RESIM_SAY + '</b></div><div class="rsm-noktalar">' + noktalar + '</div>'
             + '<div class="rsm-can"><small>CAN</small><b>' + '❤️'.repeat(st.can) + '<i>' + '🤍'.repeat(3 - st.can) + '</i></b></div>'
-            + '<div class="rsm-yildiz"><small>ŞİMDİ BİLİRSENİZ</small><b>' + '⭐'.repeat(yildizHesap(st)) + '</b></div><div class="rsm-zor">' + Z.ad.toUpperCase() + '</div>';
+            + '<div class="rsm-zor">' + Z.ad.toUpperCase() + '</div>';
         $('rsm-ses-btn').textContent = sesAcik() ? '🔊' : '🔇';
         // resim + kareler
         const em = $('rsm-emoji'); em.textContent = r[0]; em.style.transform = st.zoom && st.faz === 'oyun' ? 'scale(' + st.zoom.s + ') translate(' + st.zoom.x + '%,' + st.zoom.y + '%)' : '';
@@ -208,13 +208,13 @@
         } else if (st.faz === 'bildi' || st.faz === 'kacti') {
             const bildi = st.faz === 'bildi', son = Kl.oynanan.length >= RESIM_SAY;
             perde('<div class="rsm-buyuk">' + r[0] + '</div><span class="rsm-etiket">' + (bildi ? 'BİLDİNİZ!' : 'Resim kayboldu') + '</span><h2>' + K.kacis(r[1]) + '</h2>'
-                + (bildi ? '<p class="rsm-yildizlar">' + '⭐'.repeat(st.yildiz) + '<span>' + '☆'.repeat(3 - st.yildiz) + '</span></p><p>' + acikSay(st) + '/' + st.kare.length + ' kare açıkken bildiniz!</p>' : '<p>3 yanlış tahmin… Bu resimden yıldız yok, sıradakinde daha dikkatli!</p>')
+                + (bildi ? '<p>' + acikSay(st) + '/' + st.kare.length + ' kare açıkken bildiniz!</p>' : '<p>3 yanlış tahmin… Sıradakinde daha dikkatli!</p>')
                 + '<p>Bu resmin okçuları:</p>' + adlarHTML(st.turAtan) + '<div class="rsm-butonlar"><button class="rsm-b" id="rsm-dev">' + (son ? '📒 Albümü gör →' : '🖼️ Sıradaki resim →') + '</button></div>', (p) => {
                     p.querySelector('#rsm-dev').onclick = () => { ileri(durum()); kaydet(); rsmGuncelle(true); };
                 });
         } else if (st.faz === 'album') {
-            const oz = st.albumOzet || { id: A.id, sira: [], yildiz: [] }, A2 = albumBul(oz.id), top = oz.yildiz.reduce((a, b) => a + b, 0), sonraki = albumBul(Kl.album);
-            perde('<span class="rsm-etiket">ALBÜM TAMAM</span><h2>' + A2.ikon + ' ' + K.kacis(A2.ad) + '</h2><div class="rsm-album">' + oz.sira.map((i, k) => '<div><span>' + A2.r[i][0] + '</span><b>' + K.kacis(A2.r[i][1]) + '</b><i>' + ('⭐'.repeat(oz.yildiz[k]) || '💨') + '</i></div>').join('') + '</div><p>Toplam <b>' + top + '/' + (RESIM_SAY * 3) + '</b> yıldız · Sıradaki albüm: ' + sonraki.ikon + ' ' + K.kacis(sonraki.ad) + '</p><p>Bu albümün okçuları:</p>' + adlarHTML(st.hepAtan)
+            const oz = st.albumOzet || { id: A.id, sira: [], yildiz: [] }, A2 = albumBul(oz.id), top = oz.yildiz.filter((y) => y > 0).length, sonraki = albumBul(Kl.album);
+            perde('<span class="rsm-etiket">ALBÜM TAMAM</span><h2>' + A2.ikon + ' ' + K.kacis(A2.ad) + '</h2><div class="rsm-album">' + oz.sira.map((i, k) => '<div><span>' + A2.r[i][0] + '</span><b>' + K.kacis(A2.r[i][1]) + '</b><i>' + (oz.yildiz[k] ? '✅' : '💨') + '</i></div>').join('') + '</div><p><b>' + top + '/' + RESIM_SAY + '</b> resmi bildiniz · Sıradaki albüm: ' + sonraki.ikon + ' ' + K.kacis(sonraki.ad) + '</p><p>Bu albümün okçuları:</p>' + adlarHTML(st.hepAtan)
                 + '<div class="rsm-butonlar"><button class="rsm-b" id="rsm-dev">' + sonraki.ikon + ' Yeni albüm →</button></div>', (p) => {
                     p.querySelector('#rsm-dev').onclick = () => { const s = durum(); resimKur(s); s.faz = 'basla'; kaydet(); rsmGuncelle(true); };
                 });
@@ -249,7 +249,7 @@
         _perdeFaz = 'nasil';
     }
     function atlaSor() {
-        perde('<h2>⏭ Bu resim atlansın mı?</h2><p>Resim albümden çıkar, yıldızı olmaz.</p><div class="rsm-butonlar"><button class="rsm-b kirmizi" id="rsm-evet">Evet, atla</button><button class="rsm-b ikincil" id="rsm-hayir">Vazgeç</button></div>', (p) => {
+        perde('<h2>⏭ Bu resim atlansın mı?</h2><p>Resim albümden çıkar.</p><div class="rsm-butonlar"><button class="rsm-b kirmizi" id="rsm-evet">Evet, atla</button><button class="rsm-b ikincil" id="rsm-hayir">Vazgeç</button></div>', (p) => {
             p.querySelector('#rsm-evet').onclick = () => { const s = durum(); bitir(s, false); kaydet(); _perdeFaz = null; rsmGuncelle(true); };
             p.querySelector('#rsm-hayir').onclick = () => { _perdeFaz = null; rsmGuncelle(); };
         });
@@ -272,7 +272,7 @@
     }
     function tahmin(s) {
         const st = durum(); if (st.faz !== 'oyun') return; const A = albumBul(st.album), dogru = A.r[st.ri][1];
-        if (s === dogru) { bitir(st, true); kaydet(); ses('dogru'); ciz(true); fx('BİLDİNİZ! ' + '⭐'.repeat(st.yildiz), '#ffd34a', 76.5, 30); sonra(() => rsmGuncelle(), 1800); }
+        if (s === dogru) { bitir(st, true); kaydet(); ses('dogru'); ciz(true); fx('BİLDİNİZ!', '#ffd34a', 76.5, 30); sonra(() => rsmGuncelle(), 1800); }
         else { st.elenen.push(s); st.can--; ses('yanlis'); const r = $('rsm-resim'); if (r) { r.classList.remove('salla'); void r.offsetWidth; r.classList.add('salla'); } fx('Yanlış! ❤️ −1', '#ff8a7a', 76.5, 30);
             if (st.can <= 0) { bitir(st, false); kaydet(); ciz(true); sonra(() => rsmGuncelle(), 1800); } else { kaydet(); ciz(); } }
     }
@@ -312,7 +312,7 @@
                     const acilan = [k].concat(o.p === 10 ? karistir(komsular(S, k)).slice(0, 2) : []);
                     acilan.forEach((j) => { S.kare[j] = 1; }); S.katki[key] = (S.katki[key] || 0) + acilan.length;
                     rozetVer(S, s, 'acti'); acilanSay(s);
-                    if (gorsel) { ses('ac'); const m = kareMerkez(S, k); fx(o.p === 10 ? '⭐ ÜÇ KARE!' : '+1 KARE', '#ffd34a', m.x, m.y - 3); }
+                    if (gorsel) { ses('ac'); const m = kareMerkez(S, k); fx(o.p === 10 ? '🎯 ÜÇ KARE!' : '+1 KARE', '#ffd34a', m.x, m.y - 3); }
                 } else if (gorsel) fx(iyi ? 'Hepsi açık!' : o.p === 0 ? 'ISKA' : o.p + ' — ' + S.esik + '+ lazım', '#e8d8c0', 76.5, 52);
                 if (!iyi && gorsel) ses('iska');
                 kaydet(); if (gorsel) ciz();

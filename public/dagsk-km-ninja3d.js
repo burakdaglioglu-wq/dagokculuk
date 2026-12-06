@@ -4,7 +4,7 @@
      · 'catikosu'  🥷 Çatı Koşusu  — bireysel: her sporcunun kendi ninjası, seri puanı kadar koşar. Çatı arasını atlamak için
                                      seride en az yarı puan (3 okta 15); 15-17 kıl payı tutunur, 27+ takla. Aynı aralıkta 2 kez kalana
                                      sensei yardım eder (eşik %40). Tur sonunda herkes kapıdaysa ya da 5. tur bittiyse bölüm biter;
-                                     kapıya varanlar ⭐ alır, yıldızlar kuşak yükseltir (Beyaz → Siyah).
+                                     kapıya varanın kuşağı yükselir (Beyaz → Siyah). v518: yıldız gösterilmez.
      · 'ejderkule' 🐉 Ejder Kulesi — hep birlikte: her ok muhafıza bir shuriken (puanı kadar hasar). Muhafız ancak herkes atınca
                                      düşer; klan bir kat çıkar. 5. kat Kızıl Ejder.
    İLERLEME: 5 bölüm (Köy Çatıları, Bambu Ormanı, Şelale Köprüsü, Kale Surları, Ejder Kulesi). Bölüm + yıldızlar
@@ -33,7 +33,7 @@
     const panel = (tid) => $('km-oyun-panel-' + tid);
     const aktifTema = () => (typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : '');
     const OYUN = {
-        catikosu: { ad: 'Çatı Koşusu', ikon: '🥷', kural: 'Her ok ninjanı ileri koşturur. Çatı arasını atlamak için seride en az yarı puan gerek (3 okta 15). Kapıya varan yıldız alır, yıldızlar kuşağı yükseltir. En çok 5 tur. 🥷 1. ve 3. tur sonunda Kızıl Klan tapınağa tırmanır: 7+ her ok birini düşürür; varanlar fener söndürür, 3 fener sönerse bölüm kaybedilir.' },
+        catikosu: { ad: 'Çatı Koşusu', ikon: '🥷', kural: 'Her ok ninjanı ileri koşturur. Çatı arasını atlamak için seride en az yarı puan gerek (3 okta 15). Kapıya varanın kuşağı yükselir. En çok 5 tur. 🥷 1. ve 3. tur sonunda Kızıl Klan tapınağa tırmanır: 7+ her ok birini düşürür; varanlar fener söndürür, 3 fener sönerse bölüm kaybedilir.' },
         ejderkule: { ad: 'Ejder Kulesi', ikon: '🐉', kural: 'Her ok muhafıza bir shuriken: puanı kadar hasar. Herkes atınca muhafızın canı bittiyse düşer, klan bir kat yukarı çıkar. 5. katta Kızıl Ejder.' }
     };
     const TIDLER = Object.keys(OYUN);
@@ -412,7 +412,7 @@
         const p = panel(tid); if (!p || !$('n3-hud')) return;
         const st = durum(tid), l = atabilenler(), s = aktifSporcu(), b = BOLUM[st.bolum] || BOLUM[0];
         const sira = st.faz === 'son' ? '<div class="n3-sira-yazi"><small>BÖLÜM BİTTİ</small><b>' + b.ikon + ' ' + esc(b.ad) + '</b></div>'
-            : s ? avatar(s, 52) + '<div class="n3-sira-yazi"><small>SIRADA · ' + st.tur + '. TUR</small><b>' + esc(ilkAd(s.ad)) + '</b>' + (tid === 'catikosu' ? '<em>' + kusak(kimlik(s))[0] + ' kuşak' + (yildizSay(tid, kimlik(s)) ? ' · ' + '⭐'.repeat(Math.min(6, yildizSay(tid, kimlik(s)))) : '') + '</em>' : '') + '</div>'
+            : s ? avatar(s, 52) + '<div class="n3-sira-yazi"><small>SIRADA · ' + st.tur + '. TUR</small><b>' + esc(ilkAd(s.ad)) + '</b>' + (tid === 'catikosu' ? '<em>' + kusak(kimlik(s))[0] + ' kuşak' + '</em>' : '') + '</div>'
                 : '<div class="n3-sira-yazi"><small>' + st.tur + '. TUR</small><b>Sporcuya dokun</b></div>';
         let d = '<div class="n3-harita">' + harita(tid, st.bolum) + '</div>';
         if (tid === 'catikosu') { const fn = st.fener == null ? FENER : st.fener; d += '<div class="n3-sat"><span>🏮 Tapınak fenerleri</span><span class="n3-fener">' + '🏮'.repeat(Math.max(0, fn)) + '<span style="opacity:.25;filter:grayscale(1)">' + '🏮'.repeat(Math.max(0, FENER - fn)) + '</span></span></div>' + (st.klan && st.klan.n > 0 ? '<div class="n3-sat"><span>🥷 Kızıl Klan</span><span style="color:#ff6b6b;font-weight:900">' + st.klan.n + ' ninja · tur sonunda tapınakta!</span></div>' : ''); }
@@ -437,7 +437,7 @@
             const v = st.varan || [], vAd = v.map((k) => ilkAd(k.slice(k.indexOf('|') + 1)));
             const kalan = adlar.filter((a) => vAd.indexOf(a) === -1);
             ic = '<h2>' + b.ikon + ' ' + esc(buyuk(b.ad)) + ' BİTTİ</h2>'
-                + '<p>Kapıya varanlar ⭐ yıldız aldı</p><div class="n3-son-adlar buyuk">' + (vAd.length ? vAd.map((a) => '<span>⭐ ' + esc(a) + '</span>').join('') : '<span>Bu sefer kimse varamadı</span>') + '</div>'
+                + '<p>Kapıya varanların kuşağı yükseldi 🥋</p><div class="n3-son-adlar buyuk">' + (vAd.length ? vAd.map((a) => '<span>🥋 ' + esc(a) + '</span>').join('') : '<span>Bu sefer kimse varamadı</span>') + '</div>'
                 + (kalan.length ? '<p>Yolda kalanlar sonraki bölümde yine koşacak</p><div class="n3-son-adlar">' + kalan.map((a) => '<span>' + esc(a) + '</span>').join('') + '</div>' : '');
         } else {
             ic = '<h2>' + (son ? '🐉 KIZIL EJDER YENİLDİ!' : esc(buyuk(b.muh)) + ' DÜŞTÜ!') + '</h2><p>' + (son ? 'Kulenin tepesine hep birlikte çıktınız' : 'Klan Kat ' + (st.bolum + 2) + "'ye çıktı. Herkesin shurikeni değdi") + '</p><div class="n3-son-adlar">' + adlar.map((a) => '<span>' + esc(a) + '</span>').join('') + '</div>';

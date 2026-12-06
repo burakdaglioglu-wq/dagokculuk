@@ -733,8 +733,7 @@
             d += sat('Parşömene', '<b>' + (YOL_L - st.konum) + '</b> taş') + cub(st.konum, YOL_L, 'linear-gradient(90deg,#7c5cff,#ff5a8a)');
             d += sat('Alarm', '🔔'.repeat(st.alarm) + '<span style="opacity:.3">' + '🔔'.repeat(3 - st.alarm) + '</span>' + (st.kopek ? ' · 🐕 köpek: bir iyi ok susturur' : ''));
         }
-        { const say = tid === 'hazineharita' ? st.hazine : tid === 'abordaj' ? st.esir : st.parsomen, E = tid === 'abordaj' ? [1, 2, 3] : yildizEsik(st.S || atabilenler().length), y = tid === 'abordaj' ? Math.min(3, say) : yildizOf(say, st.S || atabilenler().length), ne = tid === 'hazineharita' ? 'hazine' : tid === 'abordaj' ? 'esir' : 'parşömen';
-            d += sat('<span class="m3-yil">' + '⭐'.repeat(y) + '<i>' + '⭐'.repeat(3 - y) + '</i></span>', y >= 3 ? '<b style="color:#ffd23f">üç yıldız!</b>' : (y + 1) + '. yıldız: <b>' + E[y] + ' ' + ne + '</b>'); }
+        // v518: yıldız hedef satırı kaldırıldı (kullanıcı: "oyunlardaki tüm yıldızlar kalksın")
         d += sat('Tur ' + Math.min(st.tur, st.turSay) + ' / ' + st.turSay, buTurAtan(st) + ' / ' + atabilenler().length + ' attı', 'ince');
         return d;
     }
@@ -774,7 +773,7 @@
     function sonKart(tid) {
         const st = durum(tid), kap = panel(tid).querySelector('.m3-sahne'); if (!kap) return;
         const r = st.sonuc || { kazandi: false, yildiz: 0 }, adlar = st.finalAdlar || atabilenler().map((s) => ilkAd(s.ad));
-        const yild = '<div class="m3-yildiz">' + '⭐'.repeat(r.yildiz) + '<span>' + '⭐'.repeat(3 - r.yildiz) + '</span></div>';
+        const yild = ''; // v518: yıldız yok
         let h = '', p = '';
         if (tid === 'hazineharita') { h = r.kazandi ? '🏆 ' + st.hazine + ' HAZİNE BULUNDU!' : '🗺️ HAZİNE BU SEFER SAKLI KALDI'; p = r.kazandi ? 'Tayfa ' + st.hazine + ' adanın hazinesini buldu, ' + st.altin + ' altın topladı.' : 'Herkes attı. Hazineye ' + hhKalan(st) + ' taş kalmıştı. Yeniden oynayınca ada başka olacak.'; }
         else if (tid === 'abordaj') { h = r.kazandi ? '🏳️ ' + st.esir + ' KORSAN TESLİM OLDU!' : '⛵ KORSANLAR KAÇTI'; p = r.kazandi ? 'Kaptan ' + KAPTAN[st.kaptan].ad + ' ve tayfası esir.' + (st.kacan ? ' ' + st.kacan + ' korsan kaçtı.' : '') : 'Herkes attı. Bir dahaki derste önce topları kırmayı deneyin!'; }
@@ -832,7 +831,7 @@
         if (tid === 'abordaj') { topAtes(ev, p, sinif); return; }
         if (ev.sonuc === 'yilanKacti') { afis('🐍 KAÇTI!\niyi ok yılanı kovaladı', '#a3e635'); if (G3 && G3.yilanIk) { const y = G3.yilanIk; an(0.6, (q) => { y.material.opacity = 1 - q; y.position.y += 0.05; }); } SES.iyi(); hud(tid); return; }
         if (ev.sonuc === 'kopekSustu') { afis('🐕 KÖPEK SUSTU!\n' + ilkAd(s.ad) + ' yolu açtı', '#a3e635'); SES.iyi(); kopekKac(); hud(tid); return; }
-        if (ev.sonuc === 'adim') { if (tid === 'bekcigozu' && G3 && G3.nj) yukselen((p >= 9 ? '⭐ +' : '✨ +') + ev.n + ' taş', p >= 9 ? '#ffd23f' : '#ffb4d8', G3.nj.position.clone().add(V3(0, 3.2, 0))); else yuzen(tid, (p >= 9 ? '⭐ ' : '') + '+' + ev.n + ' taş', null, css); evGorsel(tid, ev.ev, once); }
+        if (ev.sonuc === 'adim') { if (tid === 'bekcigozu' && G3 && G3.nj) yukselen((p >= 9 ? '🔥 +' : '✨ +') + ev.n + ' taş', p >= 9 ? '#ffd23f' : '#ffb4d8', G3.nj.position.clone().add(V3(0, 3.2, 0))); else yuzen(tid, (p >= 9 ? '🔥 ' : '') + '+' + ev.n + ' taş', null, css); evGorsel(tid, ev.ev, once); }
         else yuzen(tid, ev.sonuc === 'iska' ? 'ıska' : 'bu ok yürütmedi', null, ev.sonuc === 'iska' ? '#9aa' : '#cfd8ff');
         hud(tid); void s;
     }
@@ -883,7 +882,7 @@
         const top = mk(new THREE.SphereGeometry(0.28, 10, 8), M(0x1a1a1a, { metalness: 0.5 }), bas.x, bas.y, bas.z); const ust = Math.max(bas.y, hed.y) + 4;
         an(0.9, (q) => { top.position.lerpVectors(bas, hed, q); top.position.y = bas.y + (hed.y - bas.y) * q + Math.sin(q * Math.PI) * (ust - Math.max(bas.y, hed.y)); }, () => {
             if (G3 && G3.dunya) G3.dunya.remove(top);
-            if (vur) { parcacik(hed, 40, 0xff9a3c, 6, 0.9, 1.1, 0.6); parcacik(hed, 14, 0x6b4a2b, 5, 1.2, 0.4, 0.8, false); SES.pat(); yuzen(tid, (p >= 9 ? '⭐ ' : '') + '−' + ev.d + ' ' + PARCA[ev.hedef].ad, hed, sinif === 'iyi' ? '#ffd23f' : '#fff'); }
+            if (vur) { parcacik(hed, 40, 0xff9a3c, 6, 0.9, 1.1, 0.6); parcacik(hed, 14, 0x6b4a2b, 5, 1.2, 0.4, 0.8, false); SES.pat(); yuzen(tid, (p >= 9 ? '🔥 ' : '') + '−' + ev.d + ' ' + PARCA[ev.hedef].ad, hed, sinif === 'iyi' ? '#ffd23f' : '#fff'); }
             else { parcacik(new THREE.Vector3(hed.x, 0.3, hed.z), 40, 0xffffff, 5, 1, 0.7, 1.2, false); SES.su(); yuzen(tid, ev.sonuc === 'iska' ? 'suya düştü' : 'sıyırdı', hed, '#9fb2c4'); }
             if (ev.kirildi) { parcaKirGorsel(ev.kirildi); afis(PARCA[ev.kirildi].ik + ' ' + buyuk(PARCA[ev.kirildi].ad) + ' KIRILDI!\n' + PARCA[ev.kirildi].kir, '#a3e635'); }
             if (ev.teslim) sonra(() => { SES.zil(); if (G3 && G3.ko && G3.ko.userData.bayrak) G3.ko.userData.bayrak.material.color.setHex(0xffffff); afis('🏳️ KORSAN TESLİM!\nsıradaki korsan ufukta…', '#ffd23f'); for (let i = 0; i < 4; i++) sonra(() => G3 && G3.ko && parcacik(G3.ko.position.clone().add(new THREE.Vector3(0, 6, 0)), 40, [0xffd23f, 0xff5a5a, 0x4aa8ff][i % 3], 7, 1.6, 0.6, 1), i * 300); sonra(() => { if (G3) sahneOyunKur(tid); hud(tid); }, 1500); }, 900);

@@ -30,6 +30,10 @@ export default async function ({ log }) {
     // v479: tahmin sorulmayan seride de atanın hedefi şeritte
     dogrula(/hedefi: \d+\+/.test(await p.textContent('#gr-serit')), 'her seride hedef görünür: ' + await p.textContent('#gr-serit'));
     await foto('gr-serit');
+    // v518: 'N kötü seride 1 saldırı' tam sayı; şeritte yuvarlaklar, yıldız yok
+    const ks = await p.evaluate(() => { const I = window._grIc, d = I.durum('canavar'); return [I.yolKotuSay('canavar', 'kolay'), I.kotuSay('canavar', d), I.yolKotuSay('canavar', 'zor')]; });
+    esit(ks.join(','), '6,4,2', '24 çocukta kolay 6 · normal 4 · zor 2 kötü seri');
+    esit(await p.locator('#gr-serit .gr-pip i').count(), 4, 'şeritte 4 yuvarlak'); dogrula(/4 kötü seri sonra saldırı/.test(await p.textContent('#gr-serit')), 'şeritte kaç kötü seri kaldığı'); dogrula(!/⭐/.test(await p.textContent('#gr-serit')), 'şeritte yıldız yok');
     // 2) kötü seri öfke doldurur; iyi seri doldurmaz
     await ayarla('canavar', 'd.olay = null; d.kalkanVerildi = true;');
     await seri(0, ['0', '0', '0']); await perdeBekle(); d = await D('canavar'); const adim = await p.evaluate(() => window._grIc.adim('canavar', window._grIc.durum('canavar')));
@@ -39,7 +43,7 @@ export default async function ({ log }) {
     // 3) saldırı: öfke dolunca 1 kalp; perde görünür
     await ayarla('canavar', 'd.ofke = 99; d.olay = null; d.kalkanVerildi = true;');
     await seri(2, ['0', '0', '0']); await p.waitForSelector('.gr-perde.kirmizi', { timeout: 8000 }); await p.waitForTimeout(500); await foto('gr-saldiri');
-    dogrula(/SALDIRDI/.test(await p.textContent('.gr-perde.kirmizi')), 'saldırı yazısı'); await perdeBekle(); d = await D('canavar'); esit(d.kalp, 2, 'saldırı 1 kalp götürür'); dogrula(Math.abs(d.ofke - Math.min(60, 99 + adim - 100)) < 0.01, 'v479: taşan öfke sonraki saldırıya aktarılır (en çok 60): ' + d.ofke);
+    dogrula(/SALDIRDI/.test(await p.textContent('.gr-perde.kirmizi')), 'saldırı yazısı'); await perdeBekle(); d = await D('canavar'); esit(d.kalp, 2, 'saldırı 1 kalp götürür'); dogrula(Math.abs(d.ofke - Math.min(100 - adim, 99 + adim - 100)) < 0.01, 'v518: taşan öfke aktarılır (bir yuvarlak eksik kalır): ' + d.ofke);
     // 4) geri al: kalp geri gelir
     await p.evaluate(() => { window.confirm = () => true; kmOyunSonGirisiGeriAl(); }); await p.waitForTimeout(700); d = await D('canavar'); esit(d.kalp, 3, 'geri al kalbi döndürür'); dogrula(d.ofke >= 98, 'geri al öfkeyi döndürür');
     // 5) kalkan görevi: saldırıdan bir adım önce; Yaptılar → öfke iner
@@ -66,13 +70,15 @@ export default async function ({ log }) {
     // 9) tur sonu: herkes attı → kazandınız + yol oyu; zor yol seviyeyi artırır, ⭐ kalıcı
     await ayarla('canavar', "d.turSeri = d.turKisi - 1; d.olay = null; d.kalkanVerildi = true; d.tahmin = null; d.kalp = 2;");
     await seri(9, ['9', '9', '9']); await p.waitForSelector('.gr-yol .z', { timeout: 10000 }); await p.waitForTimeout(500); await foto('gr-tur-kazandi');
-    dogrula(/KAZANDINIZ/.test(await p.textContent('.gr-perde')), 'tur kazanıldı'); const K1 = await p.evaluate(() => window._grIc.kalici()); esit(K1.yildiz, 1, '1 ⭐');
-    await p.click('.gr-yol .z'); await perdeBekle(); d = await D('canavar'); esit(d.tur, 2, 'tur 2'); esit(d.yol, 'zor', 'zor yol'); esit(d.kalp, 3, 'yeni turda 3 kalp'); esit(await p.evaluate(() => window._grIc.seviye('canavar', window._grIc.durum('canavar'))), 'zor', 'Normal + zor yol = Zor');
+    dogrula(/KAZANDINIZ/.test(await p.textContent('.gr-perde')), 'tur kazanıldı'); const K1 = await p.evaluate(() => window._grIc.kalici()); esit(K1.kazan, 1, 'kazanma sayıldı'); esit(K1.yildiz, undefined, 'v518: yıldız yok');
+    { const pt = await p.textContent('.gr-perde'); dogrula(!/⭐/.test(pt), 'tur sonunda yıldız yok'); dogrula(/6 kötü seride 1/.test(pt) && /2 kötü seride 1/.test(pt), 'kartlar ne olacağını yazar: ' + pt.slice(0, 160)); esit(await p.locator('.gr-yol .k .gr-pip i').count(), 6, 'kolay kartta 6 yuvarlak'); }
+    await p.click('.gr-yol .z'); await p.waitForFunction(() => /ZOR YOL BAŞLADI/.test((document.querySelector('.gr-perde') || {}).textContent || ''), null, { timeout: 5000 }); await p.waitForTimeout(400); await foto('gr-zor-yol-giris');
+    await perdeBekle(); dogrula(await p.evaluate(() => !!document.querySelector('#km-oyun-wrap .km-oyun-scene .gr-efekt.zor') && document.getElementById('gr-serit').classList.contains('yol-zor')), 'zor yol sahnede: kızıl efekt + şerit'); await foto('gr-zor-yol-sahne'); d = await D('canavar'); esit(d.tur, 2, 'tur 2'); esit(d.yol, 'zor', 'zor yol'); esit(d.kalp, 3, 'yeni turda 3 kalp'); esit(await p.evaluate(() => window._grIc.seviye('canavar', window._grIc.durum('canavar'))), 'zor', 'Normal + zor yol = Zor');
     // tur kaybı
     await ayarla('canavar', "d.turSeri = d.turKisi - 1; d.olay = null; d.kalkanVerildi = true; d.tahmin = null; d.kalp = 0;");
     await seri(10, ['0', '0', '0']); await p.waitForSelector('.gr-yol .k', { timeout: 10000 }); await p.waitForTimeout(500); await foto('gr-tur-kaybetti');
     dogrula(/KAZANDI/.test(await p.textContent('.gr-perde')) && !/KAZANDINIZ/.test(await p.textContent('.gr-perde')), 'tur kaybedildi'); esit((await p.evaluate(() => window._grIc.kalici())).kayip, 1, 'kayıp sayıldı');
-    await p.click('.gr-yol .k'); await perdeBekle(); esit((await D('canavar')).yol, 'kolay', 'kolay yol');
+    await p.click('.gr-yol .k'); await perdeBekle(); esit((await D('canavar')).yol, 'kolay', 'kolay yol'); dogrula(await p.evaluate(() => !!document.querySelector('.gr-efekt.kolay') && !document.querySelector('.gr-efekt.zor')), 'kolay yol yeşil efekt');
     // 10) ayar: kapat → şerit "kapalı", seri sonu dokunmaz; aç
     await p.click('#gr-ayar-dug'); await p.click('.gr-menu button[data-sv="kapat"]'); dogrula(/kapalı/.test(await p.textContent('#gr-serit')), 'kapalı'); const ts = (await D('canavar')).turSeri; await seri(11, ['0', '0', '0']); esit((await D('canavar')).turSeri, ts, 'kapalıyken sayılmaz'); await p.click('#gr-ac');
     // 11) diğer oyunlar: şerit çıkar; başka oyunda çıkmaz
@@ -99,7 +105,7 @@ export default async function ({ log }) {
       await t2.p.waitForTimeout(500); if (CIKTI) await t2.p.screenshot({ path: CIKTI + '/gr-tel.png' });
       const tas = await t2.p.evaluate(() => { const e = document.getElementById('gr-serit'); return Math.max(e.scrollWidth - e.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth); }); dogrula(tas <= 1, 'telefonda şerit taşmamalı: ' + tas); esit(t2.hatalar.length, 0, 'telefon: ' + t2.hatalar.join(' | ')); } finally { await t2.ctx.close(); } }
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
-    log('şerit · kişiye göre hedef · öfke · saldırı · geri al · kalkan görevi · sürpriz kart (şifa, altın) · tahmin · son şans · tur kazan/kaybet + yol oyu + ⭐ · kapat/aç · 8 oyun (v472 yanardağ, kale, ninja gerçek seri) · telefon');
+    log('şerit · kişiye göre hedef · öfke · saldırı · geri al · kalkan görevi · sürpriz kart (şifa, altın) · tahmin · son şans · tur kazan/kaybet + yol oyu (N kötü seride 1, tanıtım, sahne efekti, yıldız yok) · kapat/aç · 8 oyun (v472 yanardağ, kale, ninja gerçek seri) · telefon');
   } finally {
     await p.evaluate(() => { try { localStorage.removeItem('dag_km_an_kapali'); } catch (e) { } }).catch(() => {});
     await ctx.close();

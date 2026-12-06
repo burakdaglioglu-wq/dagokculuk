@@ -17818,7 +17818,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             topsavasi: { ad: 'Top Savaşı', ikon: '💣', renkler: ['#F59E5B', '#60A5FA', '#5EC98B', '#F472B6', '#FACC15', '#A78BFA', '#34D3D3', '#FB7185', '#84CC16', '#E8ECF3'], aciklama: '3B deniz, hep birlikte: her ok bir gülle. 9-10 tam isabet, 7-8 gövdeye, 5-6 sıyırır, altı denize. Tur sonunda korsanlar karşı ateş açar. Korsan gemisini batırın, hazine sizin.', btn: 'Ateş!', finish: '', cp: '', birim: 'hasar', bitis: '',
                 surprizler: [] },
             // 🥷 Gölge Yolu 3B (2026-11-16, v421) — kullanıcı taslakta A ve C'yi seçti: "A ve C'yi ayrı yap". Bkz. dagsk-km-ninja3d.js.
-            catikosu: { ad: 'Çatı Koşusu', ikon: '🥷', renkler: ['#7dd3fc', '#ff5a7a', '#ffd23f', '#a78bfa', '#34d399', '#ff9a3d', '#60a5fa', '#f472b6', '#a3e635', '#22d3ee'], aciklama: '3B gece, 5 bölüm (Köy Çatıları → Ejder Kulesi): her sporcunun kendi ninjası var, her ok onu koşturur. Çatı arasını atlamak için seride yarı puan (3 okta 15). Kapıya varan yıldız alır, yıldızlar kuşağı yükseltir.', btn: 'Atışı gönder', finish: '', cp: '', birim: 'yol', bitis: '',
+            catikosu: { ad: 'Çatı Koşusu', ikon: '🥷', renkler: ['#7dd3fc', '#ff5a7a', '#ffd23f', '#a78bfa', '#34d399', '#ff9a3d', '#60a5fa', '#f472b6', '#a3e635', '#22d3ee'], aciklama: '3B gece, 5 bölüm (Köy Çatıları → Ejder Kulesi): her sporcunun kendi ninjası var, her ok onu koşturur. Çatı arasını atlamak için seride yarı puan (3 okta 15). Kapıya varanın kuşağı yükselir.', btn: 'Atışı gönder', finish: '', cp: '', birim: 'yol', bitis: '',
                 surprizler: [] },
             ejderkule: { ad: 'Ejder Kulesi', ikon: '🐉', renkler: ['#7dd3fc', '#ff5a7a', '#ffd23f', '#a78bfa', '#34d399', '#ff9a3d', '#60a5fa', '#f472b6', '#a3e635', '#22d3ee'], aciklama: '3B kule, hep birlikte: her ok muhafıza bir shuriken, puanı kadar hasar. Herkes atınca muhafız düşerse klan bir kat çıkar. 5 kat, en tepede Kızıl Ejder.', btn: 'Shuriken!', finish: '', cp: '', birim: 'hasar', bitis: '',
                 surprizler: [] },
@@ -20802,7 +20802,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncYanardag() { if(typeof yngGuncelle === 'function' && document.getElementById('yng-cv')) yngGuncelle(); else kmOyunSahneKurYanardag(); }
         // 🖼️ Resim Avı + 👻 Hayalet Avcıları (v447): ortak kit (ŞİMDİ ATIYOR kartı, yüz seçimi, rozet bandı) önce yüklenir
         function kmOyunKitHazir() { return dagskEkYukle('dagsk-km-oyunkit.js?v=1'); }
-        function kmOyunResimaviHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-resimavi.js?v=1'); }); }
+        function kmOyunResimaviHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-resimavi.js?v=2'); }); }
         function kmOyunSahneKurResimavi() { kmOyunResimaviHazir().then(function() { if(_kmOyunAktifTema === 'resimavi' && document.getElementById('km-oyun-panel-resimavi')) rsmSahneKur(); }).catch(function() { showToast('Resim Avı yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncResimavi() { if(typeof rsmGuncelle === 'function' && document.getElementById('rsm-sahne')) rsmGuncelle(); else kmOyunSahneKurResimavi(); }
         function kmOyunAnimateResimavi(s, i, kaydedilecek, done) { kmOyunResimaviHazir().then(function() { rsmSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -20828,11 +20828,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"
         const KM_AN_TEMALAR = ['topsavasi', 'kacis', 'filo', 'catikosu', 'ejderkule', 'zombi', 'tahta', 'timsah', 'bomba', 'blok', 'canavar', 'hapsirik'];
-        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=12'); }
+        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=13'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
         const KM_GR_TEMALAR = ['canavar', 'blok', 'zombi', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
-        function kmOyunGerilimHazir() { return dagskEkYukle('dagsk-km-gerilim.js?v=5'); }
+        function kmOyunGerilimHazir() { return dagskEkYukle('dagsk-km-gerilim.js?v=6'); }
         // v472: Ninja'nın 'Takım' modu = bütün sınıf tek takım (hep birlikte) → katman çalışır; 'Klan' (takımlar yarışır) → kapalı
         function kmOyunGerilimTazele(t) { let el = document.getElementById('gr-serit'); if(KM_GR_TEMALAR.indexOf(t) === -1 || (_kmOyunTakimModu && _kmOyunCokluMu)) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof grTazele === 'function') { grTazele(t); return; } kmOyunGerilimHazir().then(function() { if(_kmOyunAktifTema === t && typeof grTazele === 'function') grTazele(t); }).catch(function() {}); }
         const KM_OYUN_HY_TEMALAR = ['hazine', 'zirve', 'yildiz', 'pist', 'ninja', 'dag', 'balon'];
@@ -20861,11 +20861,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncBomba() { if(typeof bmGuncelle === 'function' && document.getElementById('bm-icerik')) bmGuncelle(); else kmOyunSahneKurBomba(); }
         function kmOyunAnimateBomba(s, i, kaydedilecek, done) { kmOyunBombaHazir().then(function() { bmSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🏝️ Hazine Adası 3B (v420) — üç tema tek dosyada (three.js r128 yerel /vendor, WebGL yoksa sade 2B).
-        function kmOyunH3Hazir() { return dagskEkYukle('dagsk-km-hazine3d.js?v=6'); }
+        function kmOyunH3Hazir() { return dagskEkYukle('dagsk-km-hazine3d.js?v=7'); }
         function kmOyunSahneKurH3(tid) { kmOyunH3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) h3SahneKur(tid); }).catch(function() { showToast('Hazine Adası 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncH3(tid) { if(typeof h3Guncelle === 'function' && document.getElementById('h3-hud')) h3Guncelle(tid); else kmOyunSahneKurH3(tid); }
         function kmOyunAnimateH3(tid, s, i, kaydedilecek, done) { kmOyunH3Hazir().then(function() { h3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunN3Hazir() { return dagskEkYukle('dagsk-km-ninja3d.js?v=4'); }
+        function kmOyunN3Hazir() { return dagskEkYukle('dagsk-km-ninja3d.js?v=5'); }
         function kmOyunSahneKurN3(tid) { kmOyunN3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) n3SahneKur(tid); }).catch(function() { showToast('Gölge Yolu 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncN3(tid) { if(typeof n3Guncelle === 'function' && document.getElementById('n3-hud')) n3Guncelle(tid); else kmOyunSahneKurN3(tid); }
         function kmOyunAnimateN3(tid, s, i, kaydedilecek, done) { kmOyunN3Hazir().then(function() { n3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -20875,10 +20875,10 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let t = typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : ''; if(t && typeof kmOyunTemaSec === 'function') kmOyunTemaSec(t);
         };
         try { localStorage.removeItem('dag_h3_2b'); } catch(e) {} // v517: eski KALICI bayrak artık okunmuyor; temizlensin
-        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=2'); }
+        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=3'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
-        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=5'); }
+        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=6'); }
         function kmOyunSahneKurM3(tid) { kmOyunM3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) m3SahneKur(tid); }).catch(function() { showToast('Macera 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncM3(tid) { if(typeof m3Guncelle === 'function' && document.getElementById('m3-hud')) m3Guncelle(tid); else kmOyunSahneKurM3(tid); }
         function kmOyunAnimateM3(tid, s, i, kaydedilecek, done) { kmOyunM3Hazir().then(function() { m3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }

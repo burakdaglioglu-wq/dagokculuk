@@ -6676,3 +6676,25 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - Takım ilerleme şeridi (`km-oyun-cp-rail`) 3B oyunlarda (KM_Z3/M3/N3/H3) gizli.
 - `hazine3d?v=6`, `ninja3d?v=4`, `zombi3d?v=2`, `macera3d?v=5`. Test 197 (yeni), 188, 190 yeşil. 186 yerel veride "seri kayda
   yazılmadı" ile düşüyor — v516 koduyla da aynı (başka temada), yani v517 kaynaklı değil.
+
+## §208 v518 (2026-12-06) — ❤️ Kolay yol / Zor yol anlaşılır + oyunlardan yıldızlar kalktı
+- Kullanıcı (tur sonu fotoğrafı): "bu ne demek hiç anlamadım ama grupça bağırıyorlar zor zor kolay kolay diye … ya da burayı
+  geliştirelim". Taslak (claude.ai/artifact/67ZSo9KALGDgaUVt6GN9kF, 3 sekme) → "2 olsun" (oyunda yol görünsün + açık anlatım);
+  "yıldız yolunu da bütün oyunlardan kaldıralım" → soru: "Oyunlardaki tüm yıldızlar".
+- `dagsk-km-gerilim.js?v=6`:
+  - Denge tam sayı: saldırı için gereken kötü seri B = max(enAz, yuvarla(çocuk × f)); SV kolay f .25 / en az 3, normal .167 / 2,
+    zor .083 / 1, kâbus .042 / 1 → 8–12 çocuk 3·2·1, 24 çocuk 6·4·2. Taşan öfke en çok bir yuvarlak eksik (`100 − adım`).
+  - Şerit: öfke çubuğu yerine yuvarlaklar (`pipler`, yarım yuvarlak = tahmin yarım adım) + "CANAVAR: 2 kötü seri sonra saldırı" /
+    "BİR KÖTÜ SERİ DAHA = SALDIRI!"; ⭐ çipi kaldırıldı; seçili yolda şerit kızıl (`yol-zor`) / yeşil (`yol-kolay`).
+  - Tur sonu kartları: yuvarlaklar + "Canavar 6 kötü seride 1 saldırır" (`yolKotuSay`), alt satır "normal yol (4 kötü seride 1)".
+    Spiker iki yolu tek cümleyle anlatır. ⭐ yok (kalıcı sayaç yalnız kazan/kayıp).
+  - Seçilen yol 3 sn tanıtım kartıyla başlar (`yolTanit`: "ZOR YOL BAŞLADI! Canavar 2 kötü seride 1 saldırır" + spiker).
+  - Sahnede `.gr-efekt` (scene içinde, pointer-events yok): zor = kızıl kenar + kor + ~6 sn'de bir şimşek; kolay = yeşil + yaprak.
+    Gerilim kapalı/başka oyun → efekt silinir. Hareket azaltma tercihinde parçacık/şimşek yok.
+- Yıldızlar kaldırıldı (iç sayaçlar duruyor, ekranda yok): Macera 3B yıldız hedef satırı + sonuç yıldızları, 9-10 uçan yazıda ⭐ → 🔥;
+  Zombi 3B sonuç yıldızları; Hazine Filo ★ (etiket, final, "yıldız:" afişi → "vardı:"), kural yazısı; Ninja Çatı Koşusu ⭐ (kuşak
+  sistemi aynen; "Kapıya varanın kuşağı yükselir"); Resim Avı ⭐⭐⭐ → ✅/💨, albüm "5/6 resmi bildiniz", "ŞİMDİ BİLİRSENİZ" kutusu yok.
+  DOKUNULMADI: rozet simgesi ⭐ (Altın Göz, Kartal Göz, Süper Fener), gökyüzü yıldızları, Yuva kuralı ikonu, sporcu refleks oyunu (rfx).
+- Filo kural sesi yeniden üretildi (Gemini Fenrir, "Hadi bakalım... adaya yelken açın!"), `KURAL_SES_V` 3, `dagsk-km-an.js?v=13`.
+- hazine3d?v=7, ninja3d?v=5, zombi3d?v=3, macera3d?v=6, resimavi?v=2. Test 170 güncellendi (yuvarlak sayısı, kart yazısı, tanıtım,
+  efekt, yıldız yok).

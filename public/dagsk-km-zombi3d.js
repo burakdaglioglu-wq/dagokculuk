@@ -7,7 +7,7 @@
                                         el kaldırır, koç iki yoldan birine dokunur (8 yerden 2'si rastgele). 6 durak = güvenli bölge.
      · 'siginak'    🎒 Sığınak Baskını — iyi ok evden bir malzeme alır, ıska gürültü yapar (ışığı yanan evde 2). 5 gürültüde zombiler uyanır,
                                         çanta düşer. Her seriden sonra sınıf "DEVAM!" ya da "DÖN!" diye bağırır (dokunulmazsa DEVAM).
-                                        Gürültü 3+ iken bekleyenler heykel olursa koç bir kez −1 gürültü verir. Sonda 1–3 yıldız.
+                                        Gürültü 3+ iken bekleyenler heykel olursa koç bir kez −1 gürültü verir. (v518: sonda yıldız yok.)
      · 'kapinobeti' 🏰 Kapı Nöbeti     — her seriden önce bekleyenler en tehlikeli kapıyı gösterir, koç kapıya dokunur (dokunmazsa en
                                         tehlikeli kapı seçilir). İyi ok o kapıdaki öndeki zombiyi düşürür (zırhlı 2 ok). Kapıya varan zombi
                                         kaleden can götürür; dalga temizlenince +2 can ve yeni gece olayı (Dolunay, Dev Gece, Sis, Sürü).
@@ -755,10 +755,10 @@
     function sonKart(tid) {
         const st = durum(tid), kap = panel(tid).querySelector('.z3-sahne'); if (!kap) return;
         const r = st.sonuc || { kazandi: false, yildiz: 0 }, adlar = st.finalAdlar || atabilenler().map((s) => ilkAd(s.ad));
-        const yild = '<div class="z3-yildiz">' + '⭐'.repeat(r.yildiz) + '<span>' + '⭐'.repeat(3 - r.yildiz) + '</span></div>';
+        const yild = ''; // v518: yıldız yok
         let h = '', p = '';
         if (tid === 'otobus') { h = r.kazandi ? '🚁 GÜVENLİ BÖLGEYE VARDIK!' : '🚌 YOLDA KALDIK'; p = r.kazandi ? 'Otobüs ' + hedefDurak(st) + ' durağı geçti, kalan kalp: ' + st.kalp + (st.kurtarilan ? ' · ' + st.kurtarilan + ' kasabalı da kurtarıldı' : '') + '.' : 'Herkes attı. Otobüs ' + (st.durak - 1) + '. durağa kadar geldi. Yeniden oynayınca yollar başka olacak.'; }
-        else if (tid === 'siginak') { h = r.kazandi ? '🌅 SABAH OLDU!' : '🌅 SABAH OLDU AMA SIĞINAK BOŞ'; p = 'Sığınakta ' + st.kasa + ' malzeme var (hedef ' + st.hedef + '). Yıldızlar sığınağın kaç gün dayanacağını gösterir.'; }
+        else if (tid === 'siginak') { h = r.kazandi ? '🌅 SABAH OLDU!' : '🌅 SABAH OLDU AMA SIĞINAK BOŞ'; p = 'Sığınakta ' + st.kasa + ' malzeme var (hedef ' + st.hedef + ').'; }
         else { h = r.kazandi ? '🌅 SABAH OLDU, KALE AYAKTA!' : '🏚️ KALE DÜŞTÜ'; p = r.kazandi ? st.dalga + '. dalgaya kadar dayandınız, kalenin canı ' + st.kale + '/' + kaleMax(st) + '.' : 'Zombiler içeri girdi. Yeniden oynayınca dalgalar başka gelecek.'; }
         const d = document.createElement('div'); d.id = 'z3-son'; d.className = 'z3-son' + (r.kazandi ? ' kazan' : ' kayip');
         d.innerHTML = '<div class="z3-son-ic"><h2>' + h + '</h2>' + yild + '<p>' + esc(p) + '</p><p class="z3-hep">Hep birlikte:</p><div class="z3-son-adlar">' + adlar.map((a) => '<span>' + esc(a) + '</span>').join('') + '</div><div class="z3-son-btn"><button type="button" data-z3="yeniden">↺ Yeniden oyna</button></div></div>';

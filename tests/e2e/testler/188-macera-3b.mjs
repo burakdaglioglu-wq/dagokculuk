@@ -22,7 +22,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Hazine Haritası|Abordaj|Bekçinin Gözü', 'üç tema'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.secici, 'seçicide üç kart'); dogrula(kur.ucb, '3B listesi');
     // saf kurallar
     const saf = await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-macera3d.js?v=5'); const I = _m3Ic, r = {};
+      await dagskEkYukle('dagsk-km-macera3d.js?v=6'); const I = _m3Ic, r = {};
       r.sinif = [I.sinifla(10, 9), I.sinifla(8, 9), I.sinifla(0, 9), I.sinifla(5, 5)].join(',');
       const h = I.yeniOyun('hazineharita'); I.kur(h, 9); const H = I.harita(h.seed);
       I.hhOk(h, 'iyi', 10); r.sari2 = h.konum === 2;

@@ -307,8 +307,8 @@
             k: [['🏹', 'Ok at', 'İyi ok gemiye top atar'], ['🚢', 'Gemiyi batır', '5 korsan gemisi sırayla gelir'], ['🧨', 'Dikkat!', 'Zayıf seri korsana barut verir']] },
         kacis: { s: 'Her ok yelkenleri doldurur. Zayıf seride korsan yaklaşır. Yakalanmadan adaya kaçın!',
             k: [['💨', 'Rüzgâr ol', 'Her ok yelkeni doldurur'], ['🏴‍☠️', 'Korsan peşimizde', 'Zayıf seride yaklaşır'], ['🏝️', 'Adaya kaç', '5 ada, her biri daha zor']] },
-        filo: { s: 'Herkesin kendi gemisi var. Dokuz ve on atan arkadan rüzgâr alır. Adaya varan yıldız kazanır!',
-            k: [['⛵', 'Senin gemin', 'Her çocuğun gemisi var'], ['💨', '9-10 = rüzgâr', 'Arkadan rüzgârla uçarsın'], ['⭐', 'Adaya var', 'Varan yıldız alır']] },
+        filo: { s: 'Herkesin kendi gemisi var. Dokuz ve on atan arkadan rüzgâr alır. Hadi, adaya yelken açın!',
+            k: [['⛵', 'Senin gemin', 'Her çocuğun gemisi var'], ['💨', '9-10 = rüzgâr', 'Arkadan rüzgârla uçarsın'], ['🏝️', 'Adaya var', 'Varanın adı ekranda']] },
         catikosu: { s: 'Her ok ninjanı koşturur. Çatı arasını atlamak için yarı puan gerek. Kapıya varın!',
             k: [['🥷', 'Ninjanı koştur', 'Her ok ileri götürür'], ['🕳️', 'Çatı arası', 'Yarı puan yoksa tökezlersin'], ['🚪', 'Kapıya var', 'Bölüm bölüm ilerle']] },
         ejderkule: { s: 'Her ok muhafıza shuriken atar. Hep birlikte muhafızı düşürün, kuleye tırmanın!',
@@ -365,7 +365,7 @@
     // v473: kullanıcı "seslendirme çok kötü, heceleyerek söylüyor, ses gerçek değil" → kural cümleleri sabit olduğu için
     // önceden kaydedildi: /ses/kural/<tema>.mp3. v474: kullanıcı "daha iyi spiker" → Gemini TTS "Fenrir" (scripts/kural-ses-gemini.mjs). Her cihazda aynı ses.
     // Dosya yüklenemezse (çevrimdışı vb.) eski tarayıcı sesine düşer. Yeniden üretmek: DEVIR.md §188.
-    const KURAL_SES_V = 2;
+    const KURAL_SES_V = 3;
     let _kuralSes = null;
     function kuralSesDur() { try { if (_kuralSes) { _kuralSes.pause(); _kuralSes = null; } } catch (e) { } }
     function kuralSoyle(tema, metin) {

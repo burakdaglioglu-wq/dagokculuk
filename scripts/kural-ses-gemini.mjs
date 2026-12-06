@@ -12,7 +12,7 @@ const TARZ = 'Heyecanlı bir Türk maç spikeri gibi oku: çocuklardan oluşan b
 export const SPIKER = {
   topsavasi: 'Korsanlar geliyor! Her iyi ok, korsan gemisine bir top atar! Gemiyi batırın, sıradaki korsan gelsin! Ama dikkat... zayıf seri korsana barut verir. Dört turda bize çarpar! Hazır mısınız?',
   kacis: 'Yelkenler açıldı! Her ok yelkenleri dolduruyor! Zayıf seride korsan yaklaşıyor... Yakalanmadan adaya kaçın! Hadi!',
-  filo: 'Herkesin kendi gemisi var! Dokuz ve on atan, arkadan rüzgârı alır! Adaya varan... yıldızı kazanır!',
+  filo: 'Herkesin kendi gemisi var! Dokuz ve on atan, arkadan rüzgârı alır! Hadi bakalım... adaya yelken açın!',
   catikosu: 'Ninjalar hazır! Her ok ninjanı koşturur! Çatı arasını atlamak için... yarı puan lazım! Kapıya varın!',
   ejderkule: 'Muhafız kapıda! Her ok ona bir shuriken atar! Hep birlikte muhafızı düşürün... ve kuleye tırmanın!',
   zombi: 'Dikkat! Zombiler geliyor! Zayıf seri zombiye yem olur! Kırmızı ve sarı ok... panzehir! İki arkadaş birlikte, ısırılanı kurtarabilir!',

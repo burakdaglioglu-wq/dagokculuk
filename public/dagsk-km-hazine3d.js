@@ -32,7 +32,7 @@
     const panel = (tid) => $('km-oyun-panel-' + tid);
     const aktifTema = () => (typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : '');
     const OYUN = {
-        filo: { ad: 'Filo Yarışı', ikon: '⛵', kural: 'Her ok geminizi puanı kadar ileri sürer; 9-10 atan arkadan rüzgâr alır. Herkes atınca adaya varanlar yıldız alır, yarış sıradaki adaya devam eder (5 ada). ☠️ Her 3 turda korsanlar adaya çıkar: 7 ve üstü her ok bir korsanı denize atar; sandığa varan her korsan 1 kese çalar. Sandık boşalırsa korsan kazanır.' },
+        filo: { ad: 'Filo Yarışı', ikon: '⛵', kural: 'Her ok geminizi puanı kadar ileri sürer; 9-10 atan arkadan rüzgâr alır. Herkes atınca adaya varanların adı ekrana çıkar, yarış sıradaki adaya devam eder (5 ada). ☠️ Her 3 turda korsanlar adaya çıkar: 7 ve üstü her ok bir korsanı denize atar; sandığa varan her korsan 1 kese çalar. Sandık boşalırsa korsan kazanır.' },
         kacis: { ad: 'Korsandan Kaçış', ikon: '🏴‍☠️', kural: 'Sınıf tek gemide. Her ok yelkene rüzgâr: puanı kadar yol. Herkes atınca korsanlar yaklaşır; yakalanmadan adaya varın. 5 ada var: her adada korsanlar daha hızlı.' },
         topsavasi: { ad: 'Top Savaşı', ikon: '💣', kural: 'Her ok bir gülle: 9-10 tam isabet, 7-8 gövdeye, 5-6 sıyırır, altı denize. 5 korsan gemisi sırayla geliyor: biri batınca sıradaki gelir. Zayıf seri korsana barut verir, tur sonunda korsan ateş eder. Amiral gemisini batırın!' }
     };
@@ -343,7 +343,7 @@
             ada.position.set(84, 0, 0); ada.scale.setScalar(1.5); ada.rotation.y = -Math.PI / 2;
             const ara = l.length > 18 ? 3.4 : l.length > 12 ? 3.9 : 4.9;
             if (G3.baskinG) { G3.S.remove(G3.baskinG); G3.baskinG = null; } setTimeout(() => baskinGorsel(false), 0);
-            l.forEach((s, i) => { const key = kimlik(s), g = gemi(new T.Color(renk(tid, i)).getHex()); g.scale.setScalar(0.62); const z = (i - (l.length - 1) / 2) * ara, x = XA0 + (XA1 - XA0) * Math.min(1, st.x[key] || 0); g.position.set(x, 0, z); g.userData.hedefX = x; const y = (st.yildiz || {})[key] || 0, e = etiket((typeof kmDolapIkon === 'function' && kmDolapIkon(s.g, s.ad) ? kmDolapIkon(s.g, s.ad) + ' ' : '') + ilkAd(s.ad) + (y ? ' ★' + y : ''), renk(tid, i)); e.position.y = 12.5; e.scale.multiplyScalar(2); g.add(e); G3.oyun.add(g); G3.gemiler.push(g); G3.kids[key] = g; });
+            l.forEach((s, i) => { const key = kimlik(s), g = gemi(new T.Color(renk(tid, i)).getHex()); g.scale.setScalar(0.62); const z = (i - (l.length - 1) / 2) * ara, x = XA0 + (XA1 - XA0) * Math.min(1, st.x[key] || 0); g.position.set(x, 0, z); g.userData.hedefX = x; const y = (st.yildiz || {})[key] || 0, e = etiket((typeof kmDolapIkon === 'function' && kmDolapIkon(s.g, s.ad) ? kmDolapIkon(s.g, s.ad) + ' ' : '') + ilkAd(s.ad), renk(tid, i)); e.position.y = 12.5; e.scale.multiplyScalar(2); g.add(e); G3.oyun.add(g); G3.gemiler.push(g); G3.kids[key] = g; });
         } else if (tid === 'kacis') {
             ada.position.set(104, 0, -8); ada.scale.setScalar(1.2); ada.rotation.y = -0.6;
             G3.biz = gemi(0xf59e5b); G3.biz.scale.setScalar(1.5); murettebat(G3.biz, l, tid); G3.oyun.add(G3.biz); G3.gemiler.push(G3.biz);
@@ -464,12 +464,12 @@
         let bas = '', alt = '';
         const K = KORSAN[st.adim] || KORSAN[0];
         if (tid === 'filo' && st.kayip === 'soyuldu') { bas = '☠️ KORSANLAR SANDIĞI BOŞALTTI!'; alt = '<p>Bu sefer korsanlar kazandı. Rövanş aynı adadan: sandıkta 3 kese, gemiler kaldıkları yerde.</p>'; }
-        else if (tid === 'filo') { const v = st.kazanan || []; bas = '🏆 5 ADA BİTTİ! SON HAZİNEYİ BULANLAR'; alt = '<div class="h3-son-adlar buyuk">' + v.map((k) => '<span>' + esc(ilkAd(k.slice(k.indexOf('|') + 1))) + '</span>').join('') + '</div><p>Bütün filo 5 adayı gezdi. Yıldızlar:</p>'; }
+        else if (tid === 'filo') { const v = st.kazanan || []; bas = '🏆 5 ADA BİTTİ! SON HAZİNEYİ BULANLAR'; alt = '<div class="h3-son-adlar buyuk">' + v.map((k) => '<span>' + esc(ilkAd(k.slice(k.indexOf('|') + 1))) + '</span>').join('') + '</div><p>Bütün filo 5 adayı gezdi. Hep birlikte:</p>'; }
         else if (st.kayip === 'soyuldu') { bas = '☠️ KORSANLAR SANDIĞI BOŞALTTI!'; alt = '<p>Bu sefer korsanlar kazandı. Rövanş aynı adadan: sandıkta 3 kese, gemiler kaldıkları yerde.</p>'; }
         else if (st.kayip) { bas = st.kayip === 'batti' ? '💥 GEMİMİZ BATTI!' : '☠️ ' + esc(buyuk(K.ad)) + ' BİZE ÇARPTI!'; alt = '<p>Bu sefer ' + esc(K.ad) + ' kazandı' + (st.adim ? ' — ama filodan ' + st.adim + ' gemi batırdınız' : '') + '. Korsanın canı %' + Math.ceil(st.hp / Math.max(1, st.hpMax) * 100) + ' kaldı: Rövanş kaldığınız yerden, 6 canla.</p>'; }
         else if (tid === 'kacis') { bas = '💰 5 ADA BİTTİ! HAZİNE ADASI SİZİN'; alt = '<p>Korsanlara yakalanmadan bütün rotayı hep birlikte bitirdiniz</p>'; }
         else { bas = '👑 KORSAN FİLOSU YOK EDİLDİ!'; alt = '<p>5 korsan gemisini hep birlikte batırdınız. Hazine bütün sınıfın</p>'; }
-        const yz = st.yildiz || {}, adlar = '<div class="h3-son-adlar">' + (tid === 'filo' ? l.map((s) => ilkAd(s.ad) + (yz[kimlik(s)] ? ' ★' + yz[kimlik(s)] : '')) : (st.finalAdlar || l.map((s) => ilkAd(s.ad)))).map((a) => '<span>' + esc(a) + '</span>').join('') + '</div>';
+        const yz = st.yildiz || {}, adlar = '<div class="h3-son-adlar">' + (tid === 'filo' ? l.map((s) => ilkAd(s.ad)) : (st.finalAdlar || l.map((s) => ilkAd(s.ad)))).map((a) => '<span>' + esc(a) + '</span>').join('') + '</div>';
         const d = document.createElement('div'); d.id = 'h3-son'; d.className = 'h3-son';
         d.innerHTML = '<div class="h3-son-ic"><h2>' + bas + '</h2>' + alt + adlar + '<div class="h3-son-btn"><button type="button" id="h3-yeni-son">' + (st.kayip === 'soyuldu' ? '↺ Rövanş: sandığı koru' : st.kayip ? '↺ Rövanş: ' + K.ikon + ' ' + esc(K.ad) : '↺ Yeni sefer') + '</button>' + (st.kayip && st.adim ? '<button type="button" id="h3-bastan" class="ikincil">Seferi baştan başlat</button>' : '') + '</div></div>';
         kap.appendChild(d);
@@ -631,7 +631,7 @@
         ilerle(); if (!cizili) return son();
         if (G3) { G3.adaGoster = true; kameraYerlestir(tid); }
         sandikAc(); SES.zil();
-        afis(tid, A.ikon + ' ' + buyuk(A.ad) + '\n' + (varan ? 'yıldız: ' + varan.map((k) => ilkAd(k.slice(k.indexOf('|') + 1))).join(' · ') : 'vardınız! hep birlikte'), '#f5c542');
+        afis(tid, A.ikon + ' ' + buyuk(A.ad) + '\n' + (varan ? 'vardı: ' + varan.map((k) => ilkAd(k.slice(k.indexOf('|') + 1))).join(' · ') : 'vardınız! hep birlikte'), '#f5c542');
         sonra(() => { if (G3 && G3.tid === tid) sahneOyunKur(tid); afis(tid, 'SIRADAKİ: ' + N.ikon + ' ' + buyuk(N.ad) + '\n' + (tid === 'kacis' ? 'korsanlar daha hızlı!' : 'herkes yeniden yola!'), tid === 'kacis' ? '#ef5350' : '#fff'); if (tid === 'kacis') SES.alarm(); else SES.ruzgar(); hud(tid); }, 2900);
         sonra(son, 5000);
     }
