@@ -6601,3 +6601,10 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - **Kalan (günlük ücretsiz kota 10 istek/model):** `node scripts/an-ses-gemini.mjs canavar --model=gemini-3.1-flash-tts-preview`
   (eksik 20 satır; var olanları atlar) · `node scripts/an-ses-gemini.mjs cumle canavar hapsirik --model=gemini-2.5-flash-preview-tts --parti=6`
   → sonra `KM_CNV_SES_V`/`AN_SES_V` +1. Test 192 artık `'__kaydi_yok__'` ile sessizliği sınar.
+
+## §200 v510 (2026-12-06) — Bekçinin Gözü: ninja seçimi dokunarak
+- Kullanıcı (fotoğraf, canlı v507): "Karakterleri seçemiyorum". Seçici yalnız küçük "🥷 Ninjalar" düğmesinden açılıyordu; 🥷 eski
+  Windows'ta kutu çıkıyor, şeritteki sporcu yuvarlakları ve sahnedeki ninjalar tıklanmıyordu.
+- Artık: şeritteki yuvarlak (`data-njk`) ya da 3B sahnedeki ninja (`ninjaTikla` raycast, `userData.sp`) → `njSecAc(kimlik)` o çocukla
+  açılır (açıksa o çocuğa geçer). Düğme "🎨 Ninjanı seç", başlıkta ipucu; 🥷 kullanılmıyor (🎭 Kukuleta, 🧎 ÇÖMEL).
+  `dagsk-km-macera3d.js?v=4`. Test 190 (2B+3B).

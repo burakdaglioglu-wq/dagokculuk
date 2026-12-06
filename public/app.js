@@ -20825,7 +20825,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=1'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
-        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=3'); }
+        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=4'); }
         function kmOyunSahneKurM3(tid) { kmOyunM3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) m3SahneKur(tid); }).catch(function() { showToast('Macera 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncM3(tid) { if(typeof m3Guncelle === 'function' && document.getElementById('m3-hud')) m3Guncelle(tid); else kmOyunSahneKurM3(tid); }
         function kmOyunAnimateM3(tid, s, i, kaydedilecek, done) { kmOyunM3Hazir().then(function() { m3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
