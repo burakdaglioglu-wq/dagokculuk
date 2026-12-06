@@ -15932,6 +15932,33 @@
 .km-cnv-kukreme #km-oyun-svg-canavar{ animation:kmCnvEkranSars .6s ease-in-out; }
 @keyframes kmCnvEkranSars{ 0%,100%{ transform:translate(0,0); } 20%{ transform:translate(-7px,3px); } 40%{ transform:translate(6px,-4px); } 60%{ transform:translate(-5px,2px); } 80%{ transform:translate(3px,-2px); } }
 .km-cnv-okcu-sarsil{ animation:kmCnvOkcuSars .55s ease-in-out; }
+/* v514 B — yüz ifadesi: asıl gözler kısa süre gizlenir, yerine .km-cnv-yuz-k katmanı */
+.km-cnv-yuz-aktif #km-cnv-canavar-ic .km-cnv-goz{ opacity:0; }
+.km-cnv-yuz-k{ pointer-events:none; }
+/* v514 F — karşı saldırı komutu */
+.km-cnv-komut{ position:absolute; left:50%; top:30%; transform:translate(-50%,-10px) scale(.6); opacity:0; z-index:6; pointer-events:none; transition:opacity .25s, transform .35s cubic-bezier(.3,1.6,.5,1); z-index:11; }
+.km-cnv-komut.goster{ opacity:1; transform:translate(-50%,0) scale(1); }
+.km-cnv-komut-ic{ display:grid; justify-items:center; gap:2px; background:rgba(12,8,20,.86); border:4px solid var(--km-komut,#ff4d5e); border-radius:22px; padding:10px 26px 12px; box-shadow:0 0 0 4px rgba(0,0,0,.35), 0 0 36px var(--km-komut,#ff4d5e); }
+.km-cnv-komut-ic small{ font-size:clamp(13px,1.4vw,20px); font-weight:800; color:#fbefe4; }
+.km-cnv-komut-satir{ display:flex; align-items:center; gap:14px; }
+.km-cnv-komut-satir svg{ width:clamp(48px,6vw,92px); height:auto; fill:var(--km-komut,#ff4d5e); stroke:var(--km-komut,#ff4d5e); stroke-width:6; stroke-linecap:round; }
+.km-cnv-komut-ic b{ font-size:clamp(46px,7.5vw,120px); line-height:1; font-weight:900; color:var(--km-komut,#ff4d5e); letter-spacing:.02em; text-shadow:0 4px 0 rgba(0,0,0,.45); }
+.km-cnv-komut.goster .km-cnv-komut-ic b{ animation:kmCnvKomutNabiz .5s ease-in-out infinite; }
+.km-cnv-komut-ic span{ font-size:clamp(14px,1.6vw,24px); font-weight:800; color:#fff; }
+.km-cnv-komut.bitti .km-cnv-komut-ic{ border-color:#5fd068; box-shadow:0 0 0 4px rgba(0,0,0,.35), 0 0 36px #5fd068; }
+.km-cnv-komut.bitti .km-cnv-komut-ic span{ color:#9fe8a6; font-size:clamp(16px,2vw,30px); }
+.km-cnv-komut-kisi{ transform-box:fill-box; transform-origin:50% 100%; }
+.km-cnv-komut-kisi.egil{ animation:kmCnvKomutEgil .9s ease-in-out infinite; }
+.km-cnv-komut-kisi.zipla{ animation:kmCnvKomutZipla .6s ease-in-out infinite; }
+@keyframes kmCnvKomutNabiz{ 50%{ transform:scale(1.08); } }
+@keyframes kmCnvKomutEgil{ 0%,100%{ transform:none; } 50%{ transform:scaleY(.8); } }
+@keyframes kmCnvKomutZipla{ 0%,100%{ transform:none; } 50%{ transform:translateY(-12px); } }
+.km-cnv-okcu-ic.km-cnv-okcu-egil{ transform-origin:50% 100%; animation:kmCnvOkcuEgil 1.9s ease-in-out; }
+.km-cnv-okcu-ic.km-cnv-okcu-zipla{ animation:kmCnvOkcuZipla .62s ease-in-out 3; }
+@keyframes kmCnvOkcuEgil{ 0%,100%{ transform:none; } 15%,80%{ transform:scaleY(.6); } }
+@keyframes kmCnvOkcuZipla{ 0%,100%{ transform:none; } 45%{ transform:translateY(-34px); } }
+@media (max-width:760px){ .km-cnv-komut{ left:50%; top:20%; } .km-cnv-komut-ic{ padding:8px 16px; } }
+@media (prefers-reduced-motion: reduce){ .km-cnv-komut.goster .km-cnv-komut-ic b, .km-cnv-komut-kisi{ animation:none !important; } }
 @keyframes kmCnvOkcuSars{ 0%,100%{ transform:translate(0,0); } 25%{ transform:translate(-6px,2px) rotate(-6deg); } 60%{ transform:translate(5px,-1px) rotate(4deg); } }
 .km-cnv-mermi{ pointer-events:none; }
 /* Yıkılış + ganimet sandığı */
@@ -20100,7 +20127,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 <rect x="-200" y="-100" width="1600" height="640" fill="url(#km-cnv-vinyet)" pointer-events="none"/>
             </svg>
             <div class="km-cnv-hud">
-                <div class="km-cnv-isim"><span class="km-cnv-no" id="km-cnv-no">1. CANAVAR</span><b id="km-cnv-ad">—</b><span class="km-cnv-evre" id="km-cnv-evre">Sağlam</span></div>
+                <div class="km-cnv-isim"><span class="km-cnv-no" id="km-cnv-no">1. CANAVAR</span><b id="km-cnv-ad">—</b><span class="km-cnv-evre" id="km-cnv-evre">Sağlam</span>${yeniRozet('2027-01-06')}</div>
                 <div class="km-cnv-canbar"><div class="km-cnv-can-gec" id="km-cnv-can-gec"></div><div class="km-cnv-can-dolu" id="km-cnv-can-dolu"></div><div class="km-cnv-can-yazi" id="km-cnv-can-yazi"></div></div>
                 <div class="km-cnv-durum" id="km-cnv-durum"></div>
             </div>
@@ -27349,17 +27376,130 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             el.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-80%) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = function() { el.remove(); };
         }
         // ---- Karşı saldırı (sadece görsel — kimse puan kaybetmez) ----
+        // ===== v514 B — CANAVARIN YÜZÜ (2026-12-06, kullanıcı fikir sayfasından B'yi seçti) =====
+        // Her vuruşta yüz tepki verir; kurallar DEĞİŞMEZ. 10/X ya da kritik → gözler döner + başında yıldızlar;
+        // ıska / sekme → gözler kapanıp güler "HA HA!"; normal vuruş → gözlerini sıkar (> <); son canda (sendeliyor) → korkar
+        // (iri göz, minicik titreyen göz bebeği, ter). 22 canavarın kendi gözleri (km-cnv-gozbebek, yoksa km-cnv-goz) bulunur,
+        // gözler kısa süre gizlenip aynı yere geçici yüz çizilir.
+        let _kmCnvYuzT = null;
+        function kmCnvYuzTemizle() {
+            clearTimeout(_kmCnvYuzT); _kmCnvYuzT = null;
+            document.querySelectorAll('.km-cnv-yuz-k').forEach(function(e) { e.remove(); });
+            let p = document.getElementById('km-oyun-panel-canavar'); if(p) p.classList.remove('km-cnv-yuz-aktif');
+        }
+        function kmCnvYuzGozler() {
+            let ic = document.getElementById('km-cnv-canavar-ic'); if(!ic) return [];
+            let el = [].slice.call(ic.querySelectorAll('.km-cnv-gozbebek')); if(!el.length) el = [].slice.call(ic.querySelectorAll('.km-cnv-goz'));
+            return el.map(function(e) {
+                try {
+                    if(e.closest('.km-cnv-aksesuar-yer, .km-cnv-sis')) return null;
+                    let b = e.getBBox(); if(!b.width || !b.height) return null;
+                    let g = e.closest('.km-cnv-goz') || e, daire = /circle|ellipse/i.test(e.tagName) && e.classList.contains('km-cnv-gozbebek');
+                    return { ust: g.parentNode, x: b.x + b.width / 2, y: b.y + b.height / 2, rx: daire ? b.width / 2 * 1.5 : b.width / 2 + 4, ry: daire ? b.height / 2 * 1.4 : b.height / 2 + 4 };
+                } catch(er) { return null; }
+            }).filter(Boolean);
+        }
+        function kmCnvYuz(tip) {
+            kmCnvYuzTemizle(); if(!tip) return 0;
+            let gozler = kmCnvYuzGozler(); if(!gozler.length) return 0;
+            let az = kmCnvAzHareket(), K = '#1b1430', f = function(n) { return Math.round(n * 10) / 10; };
+            // Gözleri ortak kaba göre grupla (her kapta bir katman); baş merkezi = gözlerin ortası.
+            let kaplar = []; gozler.forEach(function(g) { let k = kaplar.find(function(x) { return x.ust === g.ust; }); if(!k) kaplar.push(k = { ust: g.ust, l: [] }); k.l.push(g); });
+            kaplar.forEach(function(k, ki) {
+                let hx = k.l.reduce(function(a, g) { return a + g.x; }, 0) / k.l.length, hy = k.l.reduce(function(a, g) { return a + g.y; }, 0) / k.l.length;
+                let r0 = Math.max(6, Math.min.apply(null, k.l.map(function(g) { return Math.min(g.rx, g.ry); })));
+                let yay = Math.max(r0 * 2.2, (Math.max.apply(null, k.l.map(function(g) { return g.x; })) - Math.min.apply(null, k.l.map(function(g) { return g.x; }))) / 2 + r0 * 1.6);
+                let h = '';
+                k.l.forEach(function(g) {
+                    let r = Math.min(g.rx, g.ry), rx = g.rx, ry = g.ry, cx = g.x, cy = g.y, sw = f(Math.max(2.5, r * 0.22));
+                    if(tip === 'sersem') {
+                        let d = 'M' + f(cx) + ' ' + f(cy); for(let i = 1; i <= 40; i++) { let a = i * 0.47, rr = r * 0.82 * i / 40; d += ' L' + f(cx + Math.cos(a) * rr) + ' ' + f(cy + Math.sin(a) * rr); }
+                        h += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="#fff8e6" stroke="' + K + '" stroke-width="' + sw + '"/>'
+                            + '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linecap="round">' + (az ? '' : '<animateTransform attributeName="transform" type="rotate" from="0 ' + f(cx) + ' ' + f(cy) + '" to="360 ' + f(cx) + ' ' + f(cy) + '" dur=".8s" repeatCount="indefinite"/>') + '</path>';
+                    } else if(tip === 'gul') {
+                        h += '<path d="M' + f(cx - rx * .85) + ' ' + f(cy + ry * .25) + ' Q' + f(cx) + ' ' + f(cy - ry * 1.1) + ' ' + f(cx + rx * .85) + ' ' + f(cy + ry * .25) + '" fill="none" stroke="' + K + '" stroke-width="' + f(sw * 1.4) + '" stroke-linecap="round"/>';
+                    } else if(tip === 'aci') {
+                        let yon = k.l.length < 2 ? 0 : (cx < hx ? 1 : -1);
+                        h += yon ? '<path d="M' + f(cx - yon * rx * .7) + ' ' + f(cy - ry * .6) + ' L' + f(cx + yon * rx * .55) + ' ' + f(cy) + ' L' + f(cx - yon * rx * .7) + ' ' + f(cy + ry * .6) + '" fill="none" stroke="' + K + '" stroke-width="' + f(sw * 1.3) + '" stroke-linecap="round" stroke-linejoin="round"/>'
+                            : '<path d="M' + f(cx - rx * .8) + ' ' + f(cy) + ' L' + f(cx + rx * .8) + ' ' + f(cy) + '" stroke="' + K + '" stroke-width="' + f(sw * 1.4) + '" stroke-linecap="round"/>';
+                    } else if(tip === 'korku') {
+                        h += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx * 1.12) + '" ry="' + f(ry * 1.18) + '" fill="#fff8e6" stroke="' + K + '" stroke-width="' + sw + '"/>'
+                            + '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(Math.max(2.5, r * 0.24)) + '" fill="' + K + '">' + (az ? '' : '<animateTransform attributeName="transform" type="translate" values="0 0;-2 1;2 -1;-1 -1;1 1;0 0" dur=".25s" repeatCount="indefinite"/>') + '</circle>';
+                    }
+                });
+                if(ki === 0) {
+                    if(tip === 'sersem') {
+                        let oy = hy - r0 * 2.4, ry2 = yay * 0.32;
+                        let yild = [0, 1, 2].map(function(i) { let a = i * 2.094; return '<path transform="translate(' + f(hx + Math.cos(a) * yay) + ',' + f(oy + Math.sin(a) * ry2) + ') scale(' + f(Math.max(0.8, r0 / 9)) + ')" d="M0 -9 L2.6 -2.8 L9 -2.8 L3.9 1.2 L5.6 8 L0 4 L-5.6 8 L-3.9 1.2 L-9 -2.8 L-2.6 -2.8 Z" fill="#ffd23f" stroke="#7a4b00" stroke-width="1.2"/>'; }).join('');
+                        h += '<g>' + yild + (az ? '' : '<animateTransform attributeName="transform" type="rotate" from="0 ' + f(hx) + ' ' + f(oy) + '" to="360 ' + f(hx) + ' ' + f(oy) + '" dur="1.1s" repeatCount="indefinite"/>') + '</g>';
+                    } else if(tip === 'gul') {
+                        let fs = f(Math.max(30, r0 * 2.2));
+                        h += '<text x="' + f(hx + yay + r0) + '" y="' + f(hy - r0 * 1.6) + '" font-size="' + fs + '" font-weight="900" fill="#fff" stroke="' + K + '" stroke-width="5" paint-order="stroke" transform="rotate(-8 ' + f(hx + yay + r0) + ' ' + f(hy - r0 * 1.6) + ')">HA HA!</text>';
+                    } else if(tip === 'korku') {
+                        [-1, 1].forEach(function(sg, i) { let x = hx + sg * (yay + r0 * .4), y = hy - r0 * .6, sc = f(Math.max(1, r0 / 8)); h += '<path transform="translate(' + f(x) + ',' + f(y) + ') scale(' + sc + ')" d="M0 -9 Q6 0 0 5 Q-6 0 0 -9Z" fill="#9fd8ff" stroke="#2a6a9a" stroke-width="1">' + (az ? '' : '<animate attributeName="opacity" values="1;1;0" dur="1.2s" begin="' + (i * .4) + 's" repeatCount="indefinite"/>') + '</path>'; });
+                    }
+                }
+                let kat = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                kat.setAttribute('class', 'km-cnv-yuz-k km-cnv-yuz-' + tip); kat.setAttribute('pointer-events', 'none'); kat.innerHTML = h;
+                k.ust.appendChild(kat);
+            });
+            let p = document.getElementById('km-oyun-panel-canavar'); if(p) p.classList.add('km-cnv-yuz-aktif');
+            _kmCnvYuzT = setTimeout(kmCnvYuzTemizle, tip === 'sersem' ? 2100 : tip === 'gul' ? 1800 : 1300);
+            return kaplar.length;
+        }
+        window.kmCnvYuzTest = function(tip) { let n = kmCnvYuz(tip); clearTimeout(_kmCnvYuzT); return { kap: n, goz: kmCnvYuzGozler().length, katman: document.querySelectorAll('.km-cnv-yuz-k').length }; };
+
+        // ===== v514 F — KARŞI SALDIRIDA HERKES KAÇAR (2026-12-06, kullanıcı fikir sayfasından F'yi seçti) =====
+        // Canavar saldırınca ekranın ortasında büyük komut: EĞİL! / ZIPLA! / KALKAN! — sıradakiler yapar, ekrandaki kahramanlar da
+        // aynısını yapar, mermiler ıskalar (kalkanda kalkanlara çarpar), "Kimse yakalanmadı!". Kural/puan YOK, dokunuş YOK.
+        const KM_CNV_KOMUT = {
+            egil: { yazi: 'EĞİL!', alt: 'Hemen çömelin!', renk: '#ff4d5e', bitti: 'Herkes eğildi — ıskaladı!' },
+            zipla: { yazi: 'ZIPLA!', alt: 'Yerinizde zıplayın!', renk: '#ffd23f', bitti: 'Herkes zıpladı — ıskaladı!' },
+            kalkan: { yazi: 'KALKAN!', alt: 'Kollar çapraz, kımıldamayın!', renk: '#58b4ff', bitti: 'Kalkanlar tuttu!' }
+        };
+        let _kmCnvKomutSon = '', _kmCnvKomutT = [];
+        function kmCnvKomutSec(zorla) {
+            if(zorla && KM_CNV_KOMUT[zorla]) return zorla;
+            let l = Object.keys(KM_CNV_KOMUT).filter(function(k) { return k !== _kmCnvKomutSon; });
+            return l[Math.floor(Math.random() * l.length)];
+        }
+        function kmCnvKomutResim(k) {
+            let govde = k === 'egil' ? '<g class="km-cnv-komut-kisi egil"><circle cx="40" cy="44" r="9"/><path d="M40 53 L40 64 M28 58 L52 58 M40 64 L30 76 M40 64 L50 76"/></g>'
+                : k === 'zipla' ? '<g class="km-cnv-komut-kisi zipla"><circle cx="40" cy="18" r="9"/><path d="M40 27 L40 50 M26 22 L40 34 L54 22 M40 50 L30 64 M40 50 L50 64"/></g>'
+                : '<g class="km-cnv-komut-kisi"><circle cx="40" cy="18" r="9"/><path d="M40 27 L40 52 M26 32 L54 46 M54 32 L26 46 M40 52 L30 76 M40 52 L50 76"/></g>';
+            return '<svg viewBox="0 0 80 82" aria-hidden="true">' + govde + '<path d="M6 79 L74 79" stroke-width="3"/></svg>';
+        }
+        function kmCnvKomutGoster(k, panel) {
+            let el = document.getElementById('km-cnv-komut');
+            if(!el) { el = document.createElement('div'); el.id = 'km-cnv-komut'; el.className = 'km-cnv-komut'; panel.appendChild(el); }
+            let d = KM_CNV_KOMUT[k];
+            el.style.setProperty('--km-komut', d.renk);
+            el.innerHTML = '<div class="km-cnv-komut-ic"><small>Canavar saldırıyor! Sıradakiler: ' + yeniRozet('2027-01-06') + '</small><div class="km-cnv-komut-satir">' + kmCnvKomutResim(k) + '<b>' + d.yazi + '</b></div><span>' + d.alt + '</span></div>';
+            el.classList.remove('goster', 'bitti'); void el.getBoundingClientRect(); el.classList.add('goster');
+            { let vk = document.getElementById('km-cnv-vk'); if(vk) vk.classList.remove('acik'); } // hasar kartı komutun altında kalmasın
+            return el;
+        }
+        window.kmCnvKomutTest = function(k) { let c = _kmCanavar && _kmCanavar.aktif; if(!c) return null; window._kmCnvKomutZorla = k; kmCanavarKarsiSaldiri(c); return _kmCnvKomutSon; };
         function kmCanavarKarsiSaldiri(c) {
             let panel = document.getElementById('km-oyun-panel-canavar'); if(!panel || kmOyunKameraAzaltilmisHareketMi()) return;
+            _kmCnvKomutT.forEach(clearTimeout); _kmCnvKomutT = [];
+            let komut = kmCnvKomutSec(window._kmCnvKomutZorla); window._kmCnvKomutZorla = null; _kmCnvKomutSon = komut;
+            let komutEl = kmCnvKomutGoster(komut, panel), T = function(fn, ms) { _kmCnvKomutT.push(setTimeout(fn, ms)); };
+            let kahramanlar = (_kmOyunRosterCache || []).map(function(s) { return s && s.canavarEl && s.canavarEl.querySelector('.km-cnv-okcu-ic'); }).filter(Boolean);
+            T(function() { if(komut !== 'kalkan') kahramanlar.forEach(function(ic) { ic.classList.remove('km-cnv-okcu-egil', 'km-cnv-okcu-zipla'); void ic.getBoundingClientRect(); ic.classList.add('km-cnv-okcu-' + komut); }); }, 1000);
+            T(function() { kahramanlar.forEach(function(ic) { ic.classList.remove('km-cnv-okcu-egil', 'km-cnv-okcu-zipla'); }); }, 3000);
+            T(function() { if(komutEl.isConnected) { komutEl.classList.add('bitti'); komutEl.querySelector('span').textContent = KM_CNV_KOMUT[komut].bitti; } }, 2350);
+            T(function() { if(komutEl.isConnected) komutEl.classList.remove('goster', 'bitti'); }, 3700);
             let kapali = (typeof ciddiModAcik !== 'undefined' && ciddiModAcik);
             panel.classList.remove('km-cnv-kukreme'); void panel.getBoundingClientRect(); panel.classList.add('km-cnv-kukreme');
             setTimeout(function() { panel.classList.remove('km-cnv-kukreme'); }, 1300);
             kmCnvSes('kukreme'); try { kmCnvKukre(c && c.tip); } catch(e) {}
             // ⚔️ Epik Arena: bütün kahramanlar BİRLİKTE kalkan kaldırır (karşı saldırı yalnız görsel — kimse can kaybetmez)
             let kalkanlar = document.querySelectorAll('#km-cnv-parti .km-cnv-kalkan-k');
-            kalkanlar.forEach(function(k) { k.setAttribute('opacity', 1); });
-            setTimeout(function() { kmCanavarYaziUcur('🛡️ KALKANLAR!', 420, 120, 'kalkan'); }, 150);
-            setTimeout(function() { kalkanlar.forEach(function(k) { if(k.isConnected) k.setAttribute('opacity', 0); }); }, 1900);
+            if(komut === 'kalkan') {
+                T(function() { kalkanlar.forEach(function(k) { k.setAttribute('opacity', 1); }); }, 1000);
+                T(function() { kalkanlar.forEach(function(k) { if(k.isConnected) k.setAttribute('opacity', 0); }); }, 3000);
+            }
             let kafa = KM_CANAVAR_KAFA[c.tip] || [0, -240];
             kmCanavarYaziUcur('KÜKREDİ!', KM_CANAVAR_X + kafa[0], KM_CANAVAR_ZEMIN_Y + kafa[1] - 30, 'kukreme');
             let tur = { ejder: 'ates', volkan: 'lav', golem: 'kaya', buz: 'buz', kurt: 'golge', kral: 'ates', kraken: 'murekkep', orman: 'yaprak', anka: 'simsek', akrep: 'zehir', mantar: 'spor', tepegoz: 'kaya', sahmeran: 'zehir', zumruduanka: 'ates', karakoncolos: 'buz', disli: 'disli', kristal: 'kristal', jole: 'jole', hayalet: 'golge', kaplumbaga: 'su', solucan: 'kum', mamut: 'buz', kurbaga: 'jole', ufo: 'simsek', robot: 'disli', trex: 'yaprak', alkarisi: 'golge', yarasa: 'golge', cin: 'kum', ari: 'spor', kardan: 'buz' }[c.tip] || 'ates';
@@ -27386,6 +27526,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             hedefler.forEach(function(hi, k) {
                 setTimeout(function() {
                     let p = kmOyunCanavarOkcuPoz(hi), x1 = p.x, y1 = p.y - 30;
+                    if(komut === 'egil') { y1 = p.y - 95; x1 = p.x - 70; } else if(komut === 'zipla') { y1 = p.y + 8; x1 = p.x - 60; }
                     let m = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                     m.setAttribute('class', 'km-cnv-mermi');
                     m.innerHTML = sekil;
@@ -27393,12 +27534,13 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     let a = m.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 90}px) scale(1.1)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(1)` }], { duration: 620, easing: 'ease-in', fill: 'forwards' });
                     a.onfinish = function() {
                         m.remove();
+                        if(komut !== 'kalkan') return; // eğilen / zıplayan çocuğu ıskaladı: patlama yok
                         let scr = kmOyunSvgPct('km-oyun-svg-canavar', x1, y1);
                         kmOyunBurst(document.getElementById('km-oyun-burst'), scr.xPct, scr.yPct, { ates: '#ff9a1f', lav: '#ff6a1f', kaya: '#c9b48d', buz: '#bfe9ff', golge: '#b388ff', murekkep: '#5ef2d0', yaprak: '#9fe06a', simsek: '#fff176', zehir: '#9cff57', spor: '#ff9ad5' }[tur], 12, false);
                         let s = roster[hi]; let ic = s && s.canavarEl && s.canavarEl.querySelector('.km-cnv-okcu-ic');
                         if(ic) { ic.classList.remove('km-cnv-okcu-sarsil'); void ic.getBoundingClientRect(); ic.classList.add('km-cnv-okcu-sarsil'); setTimeout(function() { ic.classList.remove('km-cnv-okcu-sarsil'); }, 600); }
                     };
-                }, 250 + k * 220);
+                }, 1350 + k * 220);
             });
         }
         // ---- Durum göstergeleri (zayıf nokta / kombo / kalkan) + kalkan çağrısı ----
@@ -28320,6 +28462,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     if(!kalkanSekti && !sistenCikti) kmCnvHuyIska(c);
                 }
                 kmCanavarIzlerCiz();
+                // v514 B: yüz tepkisi (yenilince sinematik kendi yüzünü yönetir)
+                try { if(!olduMu) { let ust = oklar.some(function(v) { return v === 'X' || kmOyunDegerSayi(v) >= 10; }); kmCnvYuz(hasar <= 0 ? 'gul' : (ust || kritikMi) ? 'sersem' : kmCanavarEvre(c) === 'sendeliyor' ? 'korku' : 'aci'); } else kmCnvYuzTemizle(); } catch(e) {}
                 // 🃏 Vuruş kartı (2026-10-21, kullanıcı: "her yerde bir yazı var, hangi sporcu gözükmüyor, derli toplu yapalım"):
                 // KRİTİK!, ZAYIF NOKTA, KOMBO, GÖREV, KALKAN ve canavarın özel kural notları ayrı ayrı uçmak yerine tek kartta —
                 // vuranın fotoğrafı, adı, okları, hasarı. Tek seferlik büyük olaylar (jöle bölündü, kalkan açtı, yeni zayıf nokta) aşağıda kalır.
@@ -28339,7 +28483,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 kmOyunCanavarHudGuncelle();
                 if(kalkanAcildi) setTimeout(function() { kmCnvSes('kalkan'); kmCanavarYaziUcur('🛡️ KALKAN AÇTI!', KM_CANAVAR_X, 175, 'kalkan'); if(!kapali) { try { kmOyunBanner('🛡️ CANAVAR KALKAN AÇTI!', 'Kırmak için %' + Math.round(KM_CANAVAR_KALKAN_ORAN * 100) + '+ seri gerekli', 'canavar-evre'); } catch(e) {} } }, 900);
                 if(zayifDegisti) setTimeout(function() { let z = kmCanavarZayifRenk(c); kmCanavarYaziUcur('🎯 Yeni zayıf nokta: ' + z.ad.toLocaleUpperCase('tr-TR'), KM_CANAVAR_X, 90, 'zayif'); }, kalkanAcildi ? 2000 : 900);
-                if(karsiSaldiri) setTimeout(function() { kmCanavarKarsiSaldiri(c); }, 650);
+                if(karsiSaldiri) setTimeout(function() { kmCanavarKarsiSaldiri(c); }, 2000); // v514: önce hasar kartı okunsun, sonra komut
                 if(olduMu) {
                     kmOyunCanavarYenilme(s, done);
                     if(seferBitti) _kmCanavarSeferKutlaBekliyor = true; // özet kapanınca kutlanır (özetin arkasında kalmasın)

@@ -6632,3 +6632,14 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - Kullanıcı (dersteyken, Kovalamaca fotoğrafı): "Bu oyunda bu bölümü geç yapabileyim olur mu".
 - `#ddk-kov-gec` yalnız `faz === 'kovala'` iken görünür (o sırada 🫵 Suçla gizli). 1. dokunuş "Emin misin? Dokun" (3,5 sn), 2. dokunuş
   `yakaladik()` → hırsız yakalanmış sayılır, parça +1, vaka çözülür. `dagsk-km-dedektif.js?v=6`. Test 193 (yeni), 191.
+
+## §204 v514 (2026-12-06) — Ortak Canavar: B yüz ifadeleri + F karşı saldırıda EĞİL / ZIPLA / KALKAN
+- Kullanıcı: "ortak canavardaki canavarlar ve oyun içi oynanışı geliştirelim". Fikir sayfası (9 fikir A–I)
+  https://claude.ai/artifact/JZPsxGhyQqpj8KmVV5sCuJ → seçim **B, F**. Kurallar / puan DEĞİŞMEDİ.
+- B `kmCnvYuz(tip)`: gözler `.km-cnv-gozbebek` (yoksa `.km-cnv-goz`) getBBox ile bulunur, panel `km-cnv-yuz-aktif` asıl gözleri
+  gizler, `.km-cnv-yuz-k` katmanı goz grubunun ebeveynine eklenir. vur(): hasar 0 → gul (HA HA!), X/10 ya da kritik → sersem
+  (dönen spiral + yıldız), sendeliyor → korku (iri göz, titreyen bebek, ter), diğer → aci (> <). 1,3–2,1 sn. Yenilince temizlenir.
+- F `kmCanavarKarsiSaldiri`: büyük `#km-cnv-komut` (z 11, skor kartının üstünde) EĞİL/ZIPLA/KALKAN (arka arkaya aynı değil),
+  kahramanlar `km-cnv-okcu-egil/zipla`, mermiler 1,35 sn sonra başların üstünden / ayak altından geçer (kalkanda kalkanlara
+  çarpar), 2,35 sn "Herkes eğildi — ıskaladı!" / "Kalkanlar tuttu!". Karşı saldırı artık vuruştan 2 sn sonra (hasar kartı okunsun),
+  komut açılınca hasar kartı `#km-cnv-vk` kapanır. Kancalar `kmCnvYuzTest`, `kmCnvKomutTest`. Test 194 (yeni), 141, 192.
