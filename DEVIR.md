@@ -6608,3 +6608,12 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - Artık: şeritteki yuvarlak (`data-njk`) ya da 3B sahnedeki ninja (`ninjaTikla` raycast, `userData.sp`) → `njSecAc(kimlik)` o çocukla
   açılır (açıksa o çocuğa geçer). Düğme "🎨 Ninjanı seç", başlıkta ipucu; 🥷 kullanılmıyor (🎭 Kukuleta, 🧎 ÇÖMEL).
   `dagsk-km-macera3d.js?v=4`. Test 190 (2B+3B).
+
+## §201 v511 (2026-12-06) — Hapşırık: sıradakilere görev + "hapşırmak üzere" gerilimi
+- Kullanıcı (dersteyken): "Hapşırık oyununu da geliştir, bana sorma." Önceki istekler: bekleyen sporcuya görev, ok anı heyecanı.
+- `GOREV` (uyku / orta / gergin; gıdık oranı <%40, <%75, ≥%75): sahnenin sol üstünde kart (`#hps-gorev`): "🏹 <ad> atıyor · sarı =
+  burun" + bekleyenlere iş (havada gıdıkla, fısılda, tahmin et nereye konacak, NEFESİNİZİ TUTUN, kulak kapat, kalkan yap…). Her sıra
+  değişiminde yeni iş; törende gizlenir. `hpsGorevTest()` test kancası.
+- ≥%75 `.hps-gergin`: çubuk kırmızı nabız, kart kırmızı nabız; boşta horlama yerine burun seğirir + "ha..." (SES.ha(0)).
+- HATA DÜZELTMESİ: `hudCiz` gıdık çubuğunu ham `st.gidik` ile yazıyordu (gerekli ≈ 200–400) → sıra değişince "Gıdık %100" ama
+  hapşırmıyor. Artık `gidik / gerekli`. `dagsk-km-hapsirik.js?v=5`. Test 66 (görev kartı kontrolü).

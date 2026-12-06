@@ -31,6 +31,9 @@ export default async function ({ log }) {
     // v415 Masal Kitabı: kamera grubu, kürk ışığı geçişleri, ateş böceği/kar
     const masal = await p.evaluate(() => ({ kam: !!document.getElementById('hps-kam'), boya: document.querySelectorAll('#hps-svg radialGradient[id^="hps-m-"]').length, bocek: document.querySelectorAll('#hps-bocekler circle').length }));
     dogrula(masal.kam && masal.boya >= 2 && masal.bocek > 5, 'masal görünümü yok: ' + JSON.stringify(masal));
+    // v511 sıradakilere görev kartı (atanın adı + bekleyenlere iş)
+    await p.waitForTimeout(600); const gorev = await p.evaluate(() => hpsGorevTest());
+    dogrula(gorev.goster && gorev.yazi.length > 10 && /atıyor/.test(gorev.at) && gorev.asama === 'uyku', 'görev kartı: ' + JSON.stringify(gorev));
     // aynı gün tekrar açınca sıra zıplamaz
     const ayni = await p.evaluate(() => { _kmOyunAktifIndex = (_kmOyunAktifIndex + 1) % _kmOyunRosterCache.length; const once = _kmOyunAktifIndex; kmOyunTemaSec('zirve'); kmOyunTemaSec('hapsirik'); return { once, sonra: _kmOyunAktifIndex }; });
     esit(ayni.sonra, ayni.once, 'aynı gün tema tekrar açılınca sıra başa zıpladı');

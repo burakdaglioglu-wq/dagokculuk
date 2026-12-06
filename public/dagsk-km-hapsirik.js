@@ -733,7 +733,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
           <button class="hps-btn" id="hps-zar-btn" title="Sıradakini rastgele seç">🎲</button><button class="hps-btn" id="hps-ses-btn" title="Ses">🔊</button><button class="hps-btn" id="hps-nasil-btn" title="Nasıl oynanır?">❓</button><button class="hps-btn" id="hps-yeni-btn" title="Yeni yaratık">🔄</button><button class="hps-btn hps-kitap-btn" id="hps-kitap-btn" title="Sınıfın kitabı">📖<b id="hps-kitap-say"></b></button></div>
           <div class="hps-bar"><i id="hps-bar-ic"></i><span id="hps-bar-yazi"></span></div></div>
         <div class="hps-ust" id="hps-ust"></div>
-        <div class="hps-dev" id="hps-dev"></div>${ic('rastgele') ? '<div class="hps-ipucu" id="hps-ipucu">🎲 Sıra rastgele · çocuğa dokunup seçebilirsin</div>' : ''}`;
+        <div class="hps-dev" id="hps-dev"></div><div class="hps-gorev" id="hps-gorev"><div class="hps-gorev-at" id="hps-gorev-at"></div><div class="hps-gorev-is" id="hps-gorev-is"></div></div>${ic('rastgele') ? '<div class="hps-ipucu" id="hps-ipucu">🎲 Sıra rastgele · çocuğa dokunup seçebilirsin</div>' : ''}`;
     }
     function hpsSahneKur(p, gecis) {
         p = p || panel(); if (!p) return; css();
@@ -749,25 +749,71 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         const zar = $('hps-zar-btn'); if (zar) { zar.style.display = ic('rastgele') ? '' : 'none'; zar.onclick = () => { if (_toren) return; if (typeof kmOyunRastgeleSec === 'function') kmOyunRastgeleSec(); SES.tuy && SES.tuy(); }; }
         $('hps-yeni-btn').onclick = yeniOyunSor;
         const kb = $('hps-kitap-btn'); if (kb) { kb.onclick = kitapAc; const n = kitapOku().sayfalar.length; $('hps-kitap-say').textContent = n ? n : ''; }
-        hudCiz(); hpsGuncelle();
+        _gorevSira = -1; hudCiz(); hpsGuncelle();
         // v405 yumuşak geçiş: sahne her kurulumda solarak belirir (CSS hps-belir); törenden sonra yeni yaratık sağdan kayarak gelir
         if (gecis) { const y = $('hps-yaratik'); if (y) { y.style.transition = 'none'; y.style.transform = 'translate(460px,0) scale(.7)'; y.style.opacity = 0; void y.getBoundingClientRect(); y.style.transition = 'transform 1.3s cubic-bezier(.22,1.25,.4,1),opacity .5s ease'; y.style.transform = ''; y.style.opacity = 1; } }
         clearInterval(_horT); _sonVurus = Date.now();
         _horT = setInterval(() => {
             if (!panel() || !panel().isConnected || (typeof _kmOyunAktifTema !== 'undefined' && _kmOyunAktifTema !== 'hapsirik') || (typeof _kmAktifSekme !== 'undefined' && _kmAktifSekme !== 'oyunlar')) { clearInterval(_horT); return; }
-            if (!_toren && Date.now() - _sonVurus > 4000) SES.horla();
+            if (_toren || Date.now() - _sonVurus <= 4000) return;
+            if (gorevAsama(durum()) === 'gergin') { anim('hps-burun', 'hps-kipir'); anim('hps-bas', 'hps-bas-sars'); if (Math.random() < .6) { pop(rnd(['ha...', 'hıı...', 'ha... ha...']), 'hps-h-burun', -40, 26, '#ffd0dc'); SES.ha(0); } }
+            else SES.horla();
         }, 3400);
         void c;
     }
     let _horT = null, _sonVurus = 0;
     function hudCiz() {
-        const st = durum(), c = Y[st.tip], gb = gizliBilgi(st), y = Math.min(100, Math.round(st.gidik));
+        const st = durum(), c = Y[st.tip], gb = gizliBilgi(st), y = Math.min(100, Math.round(st.gidik / (st.gerekli || 1) * 100));
         if (!$('hps-ad')) return;
         $('hps-ad').textContent = c.ikon + ' ' + yaratikAdi(st);
         $('hps-gizli-cip').style.display = ic('gizli') ? '' : 'none'; $('hps-gizli-cip').innerHTML = st.bulan ? `${gb.emoji} <b>${st.gizli.deger}</b> = ${gb.ad.toLocaleLowerCase('tr')}` : '🤫 Gizli nokta: <b>?</b>';
         $('hps-bar-ic').style.width = y + '%'; $('hps-bar-yazi').textContent = 'Gıdık %' + y;
         $('hps-ses-btn').textContent = sesAcik() ? '🔊' : '🔇';
     }
+    /* ---- v511 SIRADAKİLERE GÖREV + "HAPŞIRMAK ÜZERE" GERİLİMİ (kullanıcı: "Hapşırık oyununu da geliştir", dersteyken; önceki
+       istekler: bekleyen sporcuya görev, ok anı heyecanlı olsun). Her sıra değişiminde bekleyenlere gıdık seviyesine göre bir görev;
+       %75 üstünde yaratık hapşırmak üzere: burun seğirir, çubuk nabız atar, ara ara "ha..." (horlama yerine). Yalnız eski emojiler. ---- */
+    const GOREV = {
+        uyku: [
+            ['🤫', 'Sıradakiler: çıt yok! Parmak ucunda bekleyin, uyanmasın.'],
+            ['👐', 'Sıradakiler: havada gıdıklama yapın, gıdı gıdı gıdı!'],
+            ['🍃', 'Sıradakiler: tüy olun! Kollarınızı açıp yavaşça sallanın.'],
+            ['👃', 'Sıradakiler: burnunuzu kaşıyın, belki hapşırık bulaşır!'],
+            ['👆', 'Tahmin: tüy nereye konacak? Burun, göbek, ayak, kuyruk? Parmakla gösterin!']
+        ],
+        orta: [
+            ['😴', 'Sıradakiler: fısıldayın, "uyu... uyu..." Uyanırsa kaçar!'],
+            ['👆', 'Tahmin: tüy nereye konacak? Burun, göbek, ayak, kuyruk? Parmakla gösterin!'],
+            ['🙈', 'Sıradakiler: gözlerinizi kapatın, ok sesini dinleyin!'],
+            ['👐', 'Sıradakiler: hep birlikte havada gıdıklayın, kıkır kıkır!'],
+            ['🎵', 'Sıradakiler: ninni mırıldanın, mmm mmm mmm...']
+        ],
+        gergin: [
+            ['😮', 'HERKES NEFESİNİ TUTSUN! Hapşırmak üzere!'],
+            ['🙉', 'Sıradakiler: kulaklarınızı kapatın, HAPŞU geliyor!'],
+            ['🛡️', 'Sıradakiler: kollarınızla kalkan yapın, sümük gelmesin!'],
+            ['🤞', 'Sıradakiler: parmaklarınızı çaprazlayın, bu ok hapşırtsın!']
+        ]
+    };
+    let _gorevSon = '', _gorevSira = -1;
+    function gorevAsama(st) { const y = st.gidik / (st.gerekli || 1); return y >= .75 ? 'gergin' : y >= .4 ? 'orta' : 'uyku'; }
+    function gorevYaz(yeni) {
+        const g = $('hps-gorev'); if (!g) return; const st = durum(), l = liste(), ai = typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : 0, s = l[ai];
+        if (!s || _toren) { g.classList.remove('goster'); return; }
+        const as = gorevAsama(st);
+        if (yeni || !_gorevSon || _gorevSon.indexOf(as + '|') !== 0) {
+            const havuz = GOREV[as].filter((x) => as + '|' + x[1] !== _gorevSon); const x = rnd(havuz.length ? havuz : GOREV[as]); _gorevSon = as + '|' + x[1];
+        }
+        const is = _gorevSon.slice(_gorevSon.indexOf('|') + 1), ik = (GOREV[as].find((x) => x[1] === is) || ['👀'])[0];
+        $('hps-gorev-at').innerHTML = '🏹 <b>' + kacis(ilkAd(s.ad)) + '</b> atıyor · <span class="sari">sarı = burun</span> · en çok gıdık';
+        $('hps-gorev-is').innerHTML = '<i>' + ik + '</i><span>' + kacis(is) + '</span>';
+        g.classList.toggle('gergin', as === 'gergin'); g.classList.add('goster');
+        if (yeni) { g.classList.remove('hps-gorev-yeni'); void g.getBoundingClientRect(); g.classList.add('hps-gorev-yeni'); }
+    }
+    function gerginUygula() {
+        const p = panel(); if (!p) return; const st = durum(), gergin = !_toren && gorevAsama(st) === 'gergin'; p.classList.toggle('hps-gergin', gergin);
+    }
+    window.hpsGorevTest = () => ({ asama: gorevAsama(durum()), yazi: ($('hps-gorev-is') || {}).textContent || '', at: ($('hps-gorev-at') || {}).textContent || '', gergin: !!(panel() && panel().classList.contains('hps-gergin')), goster: !!($('hps-gorev') && $('hps-gorev').classList.contains('goster')) });
     // Sıradaki çocuğun halkası (kabuk her sıra değişiminde Resync çağırır)
     let _sonAi = -1;
     function hpsGuncelle() {
@@ -777,7 +823,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         document.querySelectorAll('#hps-cocuklar .hps-cocuk').forEach((g) => { const aktif = +g.id.slice(5) === ai, h = g.querySelector('.hps-halka'); if (h) h.setAttribute('opacity', aktif ? 1 : 0); g.classList.toggle('hps-aktif', aktif); });
         if (ai !== _sonAi && !_toren) { const c = $('hps-c' + ai); if (c && c.querySelector('.hps-ci')) { const e = c.querySelector('.hps-ci'); e.classList.remove('hps-sira-geldi'); void e.getBoundingClientRect(); e.classList.add('hps-sira-geldi'); } }
         _sonAi = ai;
-        if (!_toren) hudCiz();
+        if (!_toren) { hudCiz(); const yeni = ai !== _gorevSira; _gorevSira = ai; gorevYaz(yeni); gerginUygula(); }
     }
     function agiz(sekil) { const a = $('hps-agiz'); if (!a) return; const c = Y[_aktifTip]; a.setAttribute('d', c.agiz[sekil] || c.agiz.uyku); a.setAttribute('fill', (sekil === 'acik' || sekil === 'utanc') ? '#5a2620' : 'none'); }
     function goz(n, acik) { const o = $('hps-go' + n), k = $('hps-gk' + n); if (o) o.setAttribute('opacity', acik ? 1 : 0); if (k) k.setAttribute('opacity', acik ? 0 : 1); }
@@ -908,6 +954,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
             const sahte = olaylar.find((x) => x.sahte);
             if (hapsirdi || sahte) _toren = true; // done() sırayı ilerletir → HUD yeni yaratığa geçmesin
             try { done(); } catch (e) { }
+            if (!hapsirdi && !sahte) { gerginUygula(); gorevYaz(false); }
             if (hapsirdi) hapsirGoster(hapsirdi, !!sahte);
             else if (sahte) sahteGoster();
         };
@@ -973,11 +1020,11 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         sonra(() => {
             SES.gecti(); const n = $('hps-nefes'); if (n) n.setAttribute('class', 'hps-nefes'); const bs = $('hps-bas'); if (bs) bs.classList.remove('hps-bas-geri'); agiz('uyku');
             pop('...hıh.', 'hps-h-burun', -40, 40, '#cfe3ff'); kamGeri(1100);
-            sonra(() => { dev('Geçti! 😅<small>Biraz daha gıdıklayın!</small>', 1800); const z = $('hps-zzz'); if (z) z.style.display = ''; _toren = false; hudCiz(); ruyaAsamaUygula(durum(), true); }, 700);
+            sonra(() => { dev('Geçti! 😅<small>Biraz daha gıdıklayın!</small>', 1800); const z = $('hps-zzz'); if (z) z.style.display = ''; _toren = false; hudCiz(); ruyaAsamaUygula(durum(), true); gorevYaz(true); gerginUygula(); }, 700);
         }, 3200);
     }
     function hapsirGoster(h, sahteOnce) {
-        _toren = true; const c = Y[h.tip]; _aktifTip = h.tip;
+        _toren = true; { const g = $('hps-gorev'); if (g) g.classList.remove('goster'); const p = panel(); if (p) p.classList.remove('hps-gergin'); } const c = Y[h.tip]; _aktifTip = h.tip;
         const sure = sahteOnce ? 0 : 0; void sure;
         nefesAl();
         sonra(() => {
@@ -1190,6 +1237,22 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
 @keyframes hpsBelir{from{opacity:0}to{opacity:1}}
 .hps-tac{animation:hpsTac .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes hpsTac{from{opacity:0;transform:translateY(-14px) scale(.4)}to{opacity:1;transform:none}}
+.hps-gorev{position:absolute;left:12px;top:10px;z-index:2;width:min(430px,40%);display:grid;gap:5px;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .4s}
+.hps-gorev.goster{opacity:1;transform:none}
+.hps-gorev-at{justify-self:start;font-size:clamp(12px,1.25vw,16px);font-weight:800;color:#fff;background:rgba(16,18,24,.78);border-radius:999px;padding:5px 12px}
+.hps-gorev-at b{color:#ffd23f;font-size:1.12em}.hps-gorev-at .sari{color:#ffe08a}
+.hps-gorev-is{display:flex;gap:10px;align-items:center;font-size:clamp(14px,1.6vw,21px);font-weight:900;line-height:1.2;color:#1b1430;background:#fff6d8;border:3px solid #ffd23f;border-radius:16px;padding:8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.hps-gorev-is i{font-style:normal;font-size:1.7em;line-height:1}
+.hps-gorev.gergin .hps-gorev-is{background:#ffe1e1;border-color:#ff4d6d;color:#4a0b18;animation:hps-gorev-nabiz 1s ease-in-out infinite}
+.hps-gorev-yeni .hps-gorev-is{animation:hps-gorev-gel .6s cubic-bezier(.3,1.6,.5,1)}
+.hps-gorev.gergin.hps-gorev-yeni .hps-gorev-is{animation:hps-gorev-gel .6s cubic-bezier(.3,1.6,.5,1),hps-gorev-nabiz 1s ease-in-out .6s infinite}
+@keyframes hps-gorev-gel{0%{transform:scale(.6) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hps-gorev-nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.hps-gergin .hps-bar{box-shadow:0 0 0 3px #ff4d6d,0 0 22px #ff4d6d;animation:hps-bar-nabiz .9s ease-in-out infinite}
+.hps-gergin #hps-bar-ic{background:linear-gradient(90deg,#ff9ab0,#ff4d6d)!important}
+@keyframes hps-bar-nabiz{0%,100%{box-shadow:0 0 0 3px #ff4d6d,0 0 10px #ff4d6d}50%{box-shadow:0 0 0 3px #ff4d6d,0 0 30px #ff4d6d}}
+@media (prefers-reduced-motion:reduce){.hps-gorev.gergin .hps-gorev-is,.hps-gergin .hps-bar{animation:none}}
+@media (max-width:760px){.hps-gorev{width:auto;right:12px;top:auto;bottom:54px}}
 .hps-ipucu{position:absolute;left:10px;bottom:10px;z-index:6;font-size:12.5px;font-weight:800;color:#fff;background:rgba(20,26,40,.72);border-radius:999px;padding:6px 12px;pointer-events:none}
 @keyframes hpsHop{0%,100%{transform:translateY(0) scaleY(1)}12%{transform:translateY(0) scaleY(.9)}50%{transform:translateY(-14px) scaleY(1.04)}88%{transform:translateY(0) scaleY(.94)}}
 .hps-kahraman .hps-ci{filter:drop-shadow(0 0 10px #ffd860)}
