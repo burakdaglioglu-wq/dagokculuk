@@ -6627,3 +6627,8 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
   oldu?"), uykuda konuşma, şapırdatma (nyam nyam), dönme (`hps-don`); gıdık %40+ iken daha sık + `HORLA_HUZURSUZ`.
 - Z'ler büyük, konturlu, dönerek yükselir. Iska tepkisi de yaratığın kendi horlaması. Kancalar `hpsHorlaTest`, `hpsHorlaSurprizTest`.
   `dagsk-km-hapsirik.js?v=6`. Test 66.
+
+## §203 v513 (2026-12-06) — Dedektif: "⏭ Bölümü geç" (kovalamaca / kapı / balon finali)
+- Kullanıcı (dersteyken, Kovalamaca fotoğrafı): "Bu oyunda bu bölümü geç yapabileyim olur mu".
+- `#ddk-kov-gec` yalnız `faz === 'kovala'` iken görünür (o sırada 🫵 Suçla gizli). 1. dokunuş "Emin misin? Dokun" (3,5 sn), 2. dokunuş
+  `yakaladik()` → hırsız yakalanmış sayılır, parça +1, vaka çözülür. `dagsk-km-dedektif.js?v=6`. Test 193 (yeni), 191.

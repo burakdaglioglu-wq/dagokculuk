@@ -578,7 +578,7 @@
     function ddkSahneKur(p) {
         p = p || panel(); if (!p) return; css(); zamanTemizle(); _suclaMod = false; _tren = 0; _sonucAnim = null; _perdeFaz = null;
         p.innerHTML = `<div class="ddk-kap"><canvas id="ddk-cv"></canvas>
-          <div class="ddk-hud"><button class="ddk-btn ddk-sucla" id="ddk-sucla-btn">🫵 Suçla</button><button class="ddk-btn" id="ddk-album-btn" title="Suçlular albümü">📖</button><button class="ddk-btn" id="ddk-zor-btn" title="Zorluk">⚙️</button><button class="ddk-btn" id="ddk-ses-btn" title="Ses">🔊</button><button class="ddk-btn" id="ddk-nasil-btn" title="Nasıl oynanır?">❓</button><button class="ddk-btn" id="ddk-yeni-btn" title="Bu vakayı baştan">🔄</button></div>
+          <div class="ddk-hud"><button class="ddk-btn ddk-gec" id="ddk-kov-gec" hidden title="Bu bölümü geç: hırsız yakalanmış sayılır">⏭ Bölümü geç</button><button class="ddk-btn ddk-sucla" id="ddk-sucla-btn">🫵 Suçla</button><button class="ddk-btn" id="ddk-album-btn" title="Suçlular albümü">📖</button><button class="ddk-btn" id="ddk-zor-btn" title="Zorluk">⚙️</button><button class="ddk-btn" id="ddk-ses-btn" title="Ses">🔊</button><button class="ddk-btn" id="ddk-nasil-btn" title="Nasıl oynanır?">❓</button><button class="ddk-btn" id="ddk-yeni-btn" title="Bu vakayı baştan">🔄</button></div>
           <div class="ddk-kim" id="ddk-kim" hidden></div><div class="ddk-rozet" id="ddk-rozet" hidden></div><div class="ddk-gorev" id="ddk-gorev" hidden></div>
           <div class="ddk-perde" id="ddk-perde" hidden></div></div>`;
         _kimImza = ''; _rozetKuyruk = []; clearTimeout(_rozetZ); _rozetZ = 0; _gorev = null; animTemizle();
@@ -587,6 +587,13 @@
         boyutla();
         _cv.addEventListener('pointerdown', tiklama);
         $('ddk-sucla-btn').onclick = () => { const st = durum(); if (st.faz !== 'oyun') return; gorevKapat(); _suclaMod = !_suclaMod; ses('sec'); hudCiz(); };
+        // v513 (kullanıcı, dersteyken: "bu bölümü geç yapabileyim"): kovalamaca / kapı / balon finali iki dokunuşla geçilir →
+        // hırsız yakalanmış sayılır (sınıf onu zaten bulmuştu), parça kazanılır, vaka çözülür.
+        $('ddk-kov-gec').onclick = () => {
+            const S = durum(), b = $('ddk-kov-gec'); if (S.faz !== 'kovala' || !b) return;
+            if (!b.classList.contains('emin')) { b.classList.add('emin'); b.textContent = '⏭ Emin misin? Dokun'; ses('sec'); clearTimeout(_gecT); _gecT = setTimeout(() => { if (b.isConnected) { b.classList.remove('emin'); b.textContent = '⏭ Bölümü geç'; } }, 3500); return; }
+            clearTimeout(_gecT); b.classList.remove('emin'); b.hidden = true; fxYazi(SIRA_X0 + 372, 330, 'YAKALADIK!', '#ffd34a', 56, 100); yakaladik(S, gorunur());
+        };
         $('ddk-zor-btn').onclick = zorlukAc; $('ddk-album-btn').onclick = albumAc;
         $('ddk-ses-btn').onclick = () => { try { localStorage.setItem('dag_ddk_ses', sesAcik() ? '0' : '1'); } catch (e) { } hudCiz(); ses('sec'); };
         $('ddk-nasil-btn').onclick = nasil;
@@ -594,8 +601,10 @@
         if (!_raf) { _son = performance.now(); _raf = requestAnimationFrame(dongu); }
         ddkGuncelle();
     }
+    let _gecT = null;
     function hudCiz() {
-        const b = $('ddk-sucla-btn'); if (b) { b.textContent = _suclaMod ? '✖ Vazgeç' : '🫵 Suçla'; b.classList.toggle('acik', _suclaMod); }
+        const g = $('ddk-kov-gec'); if (g) { const k = durum().faz === 'kovala'; if (g.hidden === k) { g.hidden = !k; g.classList.remove('emin'); g.textContent = '⏭ Bölümü geç'; } }
+        const b = $('ddk-sucla-btn'); if (b) { b.textContent = _suclaMod ? '✖ Vazgeç' : '🫵 Suçla'; b.classList.toggle('acik', _suclaMod); b.hidden = durum().faz === 'kovala'; }
         const s = $('ddk-ses-btn'); if (s) s.textContent = sesAcik() ? '🔊' : '🔇';
     }
     function ddkGuncelle() {
@@ -1212,6 +1221,7 @@
 .ddk-kap #ddk-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
 .ddk-hud{position:absolute;right:8px;top:6px;display:flex;gap:5px;z-index:2}
 .ddk-btn{background:rgba(10,12,24,.85);border:1px solid #3b4680;color:#fff;border-radius:999px;min-width:36px;height:36px;font-size:16px;cursor:pointer;padding:0 10px;font-weight:900}
+.ddk-btn.ddk-gec{background:#2b3a6b;border-color:#8fb0ff;font-size:15px;padding:0 14px}.ddk-btn.ddk-gec.emin{background:#e0a400;border-color:#ffe08a;color:#1a1300}.ddk-btn[hidden]{display:none}
 .ddk-btn.ddk-sucla{background:#c2262f;border-color:#ff7a7a;font-size:17px;padding:0 16px}
 .ddk-btn.ddk-sucla.acik{background:#555}
 .ddk-perde{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:2%;background:rgba(5,6,14,.62);backdrop-filter:blur(2px)}
