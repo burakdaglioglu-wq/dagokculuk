@@ -69,7 +69,12 @@ if (kip === 'ornek') {
   for (const [i, s] of sesler.entries()) { await oku(model, s, SPIKER.blok, path.join(dir, `${i + 1}-${s}.mp3`)); console.log('✓', i + 1, s); }
 } else if (kip === 'motor') {
   // v519 Piksel Motor Gösterisi: her hareketin spiker sesi → public/ses/motor/<id>.mp3 (dagsk-km-motor.js MT_SES)
-  const MOTOR = { x: 'Çifte takla! İnanılmaz!', on: 'Takla! Muhteşem!', dokuz: 'Süpermen!', sekiz: 'Eller havada!', yedi: 'Şaha kalktı!', alti: 'Güzel atlayış!', bes: 'Temiz geçti!', dort: 'Zor geçti... ama geçti!', uc: 'Aman! Arka teker takıldı!', minder: 'Mindere düştü... ama sorun yok!', kaza: 'Kaza! Ama ayağa kalktı... bravo!', arena: 'Yeni arena açıldı!', tur: 'Herkes atladı! Harika bir gösteri!' };
+  const MOTOR = { x: 'Çifte takla! İnanılmaz!', on: 'Takla! Muhteşem!', dokuz: 'Süpermen!', sekiz: 'Eller havada!', yedi: 'Şaha kalktı!', alti: 'Güzel atlayış!', bes: 'Temiz geçti!', dort: 'Zor geçti... ama geçti!', uc: 'Aman! Arka teker takıldı!', minder: 'Mindere düştü... ama sorun yok!', kaza: 'Kaza! Ama ayağa kalktı... bravo!', arena: 'Yeni arena açıldı!', tur: 'Herkes atladı! Harika bir gösteri!',
+    // v528 hareket çeşitleri (her puanın birden çok hareketi var)
+    x2: 'Süpermen takla! Akıl almaz!', x3: 'Burgulu takla! Vay canına!', x4: 'Mum duruşlu takla! İnanılmaz!', on2: 'Öne takla! Müthiş!', on3: 'Üç yüz altmış derece burgu!', on4: 'Uçan takla! Harika!',
+    dokuz2: 'Mum duruşu! Bravo!', dokuz3: 'Uçan adam!', sekiz2: 'Bacak savurdu!', sekiz3: 'Kankan!', sekiz4: 'Tembel adam! Ne rahat!', yedi2: 'Tek ayak!', yedi3: 'Yan yatış!',
+    alti2: 'Topuk vuruşu!', alti3: 'El salladı!', bes2: 'Sakin bir iniş.', bes3: 'Seyirciye selam verdi!', dort2: 'Ayağı kaydı... ama geçti!', dort3: 'Sert iniş... ama geçti!',
+    uc2: 'Kıl payı geçti!', uc3: 'Seke seke geçti!', minder2: 'Sürücü mindere uçtu... ama sorun yok!', minder3: 'Minderde zıpladı! Hoppala!', kaza2: 'Motor stop etti! Pıt pıt pıt...', kaza3: 'Motor kaçtı! Yakala onu!' };
   const dir = path.join(KOK, 'public/ses/motor'); fs.mkdirSync(dir, { recursive: true }); const ses = a1 || 'Fenrir'; const sec = geri.length ? geri : Object.keys(MOTOR);
   for (const k of sec) { await oku(model, ses, MOTOR[k], path.join(dir, k + '.mp3')); console.log('✓', k); }
 } else if (kip === 'hayalet') {
