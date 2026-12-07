@@ -36,6 +36,17 @@ export default async function ({ log }) {
     dogrula(carp.gorev === 'tek' && carp.tamam === true && carp.t3 === false, 'görev seçildi, tutunca tamam, tutmayınca değil: ' + JSON.stringify(carp));
     dogrula(Math.abs(carp.acik / carp.kapali - 1.3) < 0.12, 'görev tutunca hasar ×1,3 (' + carp.acik + ' / ' + carp.kapali + ')');
     esit(carp.tutmadi, carp.kapali, 'görev tutmazsa ceza yok (hasar aynı)');
+    // v523 saf karar: ikisi de düşerse o turda çok hasar veren; eşitse toplam; o da eşitse 1 canla bir tur daha
+    const adil = await p.evaluate(() => {
+      const yeni = (a, b) => { const m = kmArenaMacAlanSifirla({ aIndex: 0, bIndex: 1, durum: 'etkin' }); m.aCan = a; m.bCan = b; return m; };
+      const o = [];
+      let m = yeni(20, 0); o.push(kmArenaBitisKarar(m, 0, true, 40, 27, true)); m.aCan = 0; o.push(kmArenaBitisKarar(m, 0, false, 55, 25, true));
+      m = yeni(20, 0); o.push(kmArenaBitisKarar(m, 0, true, 40, 27, true)); m.aCan = 0; o.push(kmArenaBitisKarar(m, 0, false, 40, 25, true));
+      m = yeni(20, 0); kmArenaBitisKarar(m, 0, true, 40, 27, true); m.aCan = 0; o.push(String(kmArenaBitisKarar(m, 0, false, 40, 27, true)) + m.aCan + m.bCan);
+      m = yeni(0, 50); m.tur = { atti: { a: 1 }, hasar: { a: 0, b: 0 }, toplam: { a: 0, b: 0 } }; o.push(kmArenaBitisKarar(m, 0, false, 30, 20, true));
+      return o.join(',');
+    });
+    esit(adil, 'son,b,son,a,null11,b', 'adil bitiş kararları (son şans / çok hasar / toplam / berabere / önce atmış taraf düşer)');
     // --- sahne: 6 sporcu, Düello Arena
     await p.evaluate(() => {
       localStorage.removeItem('dag_arena_ayar_v1'); _kmArenaAyar = null;
@@ -69,10 +80,15 @@ export default async function ({ log }) {
     await p.screenshot({ path: O + '2-takim-gorev.png' });
     await p.evaluate(() => { kmArenaGorevAcKapa(); });
     esit(await p.locator('.km-arena-gorev.aktif').count(), 0, 'görevler kapatılınca şerit yok');
-    // takım şampiyonu: B'nin canı 1, A2 atar
+    // v523 ADİL BİTİŞ: B'nin canı 1, A2 atar → B bu turda henüz atmadı → SON ŞANS (maç bitmez)
     await p.evaluate(() => { _kmOyunArenaMaclar[0].bCan = 1; });
     r = await seri(['9', '8', '7']);
-    esit(r.durum, 'bitti', 'maç bitti');
+    const ss = await p.evaluate(() => ({ son: _kmOyunArenaMaclar[0].sonSans, yazi: /SON ŞANS/.test(document.querySelector('.km-arena-mac-kart').textContent) }));
+    dogrula(r.durum !== 'bitti' && r.bCan === 0 && r.sira === 'b' && ss.son === 'b' && ss.yazi, 'canı biten ama bu turda atmamış taraf son şans alır: ' + JSON.stringify([r, ss]));
+    // B2 atar, A ayakta kalır → A kazanır
+    r = await seri(['3', '2', 'M']);
+    esit(r.durum, 'bitti', 'son şanstan sonra maç bitti');
+    esit(await p.evaluate(() => _kmOyunArenaMaclar[0].kazanan), 'a', 'son şansta A düşmedi → A kazandı');
     await p.waitForTimeout(400);
     dogrula(await p.isVisible('#km-oyun-arena-tur-sonu .km-arena-sampiyon-takim'), 'takım şampiyonu ekranı (üç avatar)');
     await p.screenshot({ path: O + '3-sampiyon.png' });

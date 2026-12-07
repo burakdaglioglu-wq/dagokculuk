@@ -6789,3 +6789,14 @@ Kullanıcı (ders başı harita kartının ekran görüntüsüyle): "bütün oyu
 - `#yk-serit` (oyunların üstündeki "Ormana N iyi ok kaldı" şeridi) ve ders başı harita kartı artık hiç çıkmaz.
 - app.js `kmYolculukCiz` / `kmYolculukSeri` boş; dagsk-km-yolculuk.js artık yüklenmez (sw CORE_URLS'ten çıktı, dosya duruyor).
 - Test 118-yolculuk silindi. GERİ EKLEME.
+
+## §213 v523 — Adil bitiş (2026-12-08)
+Kullanıcı: "Düello'da X'in skorunu girmeden Y'ninkini girdim, ikisinin canı az, X direkt ölüyor. Yarışmada 4-4'te ilk A takımının
+skorlarını girdim, direkt 6-4 olup maçı bitiriyor. Toplam skoru gördükten sonra karar vermesi gerekmez mi?"
+- **Düello Arena** (`kmArenaBitisKarar`): tur = iki taraf birer seri. Hedefin canı bitse de o turda henüz atmadıysa maç bitmez:
+  "⏳ SON ŞANS" banner + kartta şerit, hedef atar. Tur bitince: yalnız biri düştüyse diğeri kazanır; ikisi de düştüyse o turda
+  çok hasar veren, eşitse seri toplamı, o da eşitse ikisi 1 canla bir tur daha. Bot/canavar aynı kuralla. `mac.tur`, `mac.sonSans`.
+- **Yarışma** (takım): `_kmYarismaTurBazliPuanlar` / `_kmYarismaBracketMacTurBazliPuanlar` diziye `tamamTur` ekler (üyelerin en
+  az attığı tur sayısı). `kmYarismaMacSonucDegerlendir` yalnız tamamlanmış turlara bakar (yarım takım turu set puanı/bitiş vermez);
+  skor kartı da yarım turda set puanı yazmaz. Gösterimler yarım turu toplamda göstermeye devam eder. Tek kişilik eleme değişmedi.
+- Testler: 199 (son şans + karar tablosu), 200-adil-bitis.
