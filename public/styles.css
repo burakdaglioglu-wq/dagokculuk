@@ -2867,3 +2867,60 @@
 #seri-kuyruk-uyari { position: fixed; left: 12px; bottom: 12px; z-index: 33000; max-width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: #7c2d12; color: #fff7ed; border: 2px solid #fb923c; box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 13px; line-height: 1.35; }
 #seri-kuyruk-uyari b { font-size: 15px; }
 #seri-kuyruk-uyari button { align-self: flex-start; background: #fff7ed; color: #7c2d12; border: 0; border-radius: 9px; padding: 7px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+
+/* 📂 Geçmiş skorlarım (v529) — app.js sgsHTML(); sporcu girişinde Skor sekmesi + karnenin üstü */
+.sgs { margin: 14px 0 8px; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.sgs-bas { font-weight: 800; font-size: 15px; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+.sgs-kart { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 0; overflow: hidden; }
+.sgs-kart > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 14px; }
+.sgs-kart > summary::-webkit-details-marker { display: none; }
+.sgs-gun { font-weight: 700; font-size: 14px; color: var(--text-main); }
+.sgs-gun em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--neon-green); margin-left: 4px; }
+.sgs-top { grid-row: span 2; align-self: center; font-size: 22px; font-weight: 800; color: var(--accent-orange); }
+.sgs-top small { font-size: 12px; font-weight: 700; }
+.sgs-alt { font-size: 12px; color: var(--text-muted); }
+.sgs-seri { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-top: 1px solid var(--border-color); font-size: 13px; }
+.sgs-no { width: 18px; color: var(--text-muted); font-size: 11px; text-align: right; flex-shrink: 0; }
+.sgs-oklar { flex: 1; display: flex; flex-wrap: wrap; gap: 3px; }
+.sgs-oklar i { font-style: normal; font-weight: 700; font-size: 12px; min-width: 22px; text-align: center; padding: 2px 4px; border-radius: 5px; border: 1px solid rgba(0,0,0,.15); }
+.sgs-seri b { color: var(--accent-orange); min-width: 26px; text-align: right; }
+.sgs-bos { padding: 8px 14px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-color); }
+.sgs-daha { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+#karne-gecmis-seriler .sgs { padding-bottom: 0; margin-top: 0; }
+/* 🎯 Son antrenmanım (v529) — app.js sgsOzetHTML() */
+.sgs-oz { margin: 14px 0 4px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sgs-oz .sgs-bas { flex-wrap: wrap; }
+.sgs-oz-gun { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.sgs-oz-ust { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; align-items: center; }
+.sgs-buyuk { display: flex; flex-direction: column; align-items: flex-start; }
+.sgs-buyuk b { font-size: 44px; line-height: 1; font-weight: 900; color: var(--text-main); letter-spacing: -1px; }
+.sgs-buyuk > span { font-size: 12px; color: var(--text-muted); margin: 2px 0 4px; }
+.sgs-kucuk { display: flex; flex-direction: column; gap: 6px; }
+.sgs-kucuk > div { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 6px; }
+.sgs-kucuk b { font-size: 17px; font-weight: 800; color: var(--text-main); }
+.sgs-kucuk span { font-size: 11px; color: var(--text-muted); }
+.sgs-f { font-size: 12px; font-weight: 800; white-space: nowrap; }
+.sgs-f.up { color: #22c55e; } .sgs-f.dn { color: #f87171; } .sgs-f.es { color: var(--text-muted); }
+.sgs-karsi { font-size: 11px; color: var(--text-muted); margin-top: -4px; }
+.sgs-oz-orta { display: grid; grid-template-columns: 46% 1fr; gap: 12px; align-items: center; }
+.sgs-hedef-kut { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sgs-hedef { width: 100%; max-width: 190px; height: auto; display: block; }
+.sgs-hedef-kut small { font-size: 10px; color: var(--text-muted); text-align: center; }
+.sgs-hlist { display: flex; flex-direction: column; gap: 5px; }
+.sgs-alt-bas { font-size: 12px; font-weight: 800; color: var(--text-main); }
+.sgs-alt-bas small { font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+.sgs-hs { display: grid; grid-template-columns: 26px 1fr 36px; align-items: center; gap: 6px; }
+.sgs-hk { font-size: 11px; font-weight: 900; color: #0f172a; text-align: center; border-radius: 6px; padding: 2px 0; }
+.sgs-hb { position: relative; height: 10px; border-radius: 5px; background: rgba(148,163,184,.18); }
+.sgs-hb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+.sgs-hb u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-main); border-radius: 1px; text-decoration: none; }
+.sgs-hy { font-size: 11px; color: var(--text-muted); text-align: right; }
+.sgs-trend { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+.sgs-tc { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+.sgs-tc i { width: 100%; max-width: 30px; border-radius: 6px 6px 2px 2px; background: rgba(148,163,184,.35); }
+.sgs-tc.bu i { background: var(--accent-orange); }
+.sgs-tc small { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+.sgs-tc.bu small { color: var(--text-main); }
+.sgs-tc em { font-style: normal; font-size: 9px; color: var(--text-muted); }
+#karne-gecmis-seriler .sgs-oz { margin-top: 0; }
+.sgs-gizle { display: none !important; }

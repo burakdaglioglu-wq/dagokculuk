@@ -7936,7 +7936,7 @@
             if(_sgKapaliListe().includes(bulunanGrup + '|' + bulundu)) { // bu telefonda kapalı biliniyor → sunucuya sor, yönetici açtıysa gir
                 return sgGirisBildir(bulunanGrup, bulundu, kod).then(d => { if(d && d.ok) sporcuGirisDene(); else showToast('⛔ Uygulama girişin kapalı. Antrenörünle konuş.', 'error'); });
             }
-            loggedInSporcu = bulundu; aktifGrup = bulunanGrup; aktifPlatform = 'sporcu';
+            loggedInSporcu = bulundu; aktifGrup = bulunanGrup; aktifPlatform = 'sporcu'; _sgsHepsi = false;
             try { if(window.dagskSync && window.dagskSync.pushAboneOl) window.dagskSync.pushAboneOl(bulunanGrup, bulundu); } catch(e) {}
             try { duelloPollingBaslat(); } catch(e) {}
             try { setTimeout(iosEkleBannerGoster, 1500); } catch(e) {}
@@ -34954,6 +34954,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     </div>
                 </div>`);
             });
+            if(loggedInSporcu && turnuvaDB[aktifGrup][loggedInSporcu]) { try { _satirlar.push(sgsHTML(turnuvaDB[aktifGrup][loggedInSporcu], _sgsHepsi ? 0 : 5)); } catch(e) {} } // 📂 v529 geçmiş skorlarım
             alan.innerHTML = _satirlar.join('');
         }
         function sporcuDersiBitir(ad) {
@@ -36296,6 +36297,102 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             </div>`;
         }
         function karneFotoSec(g, ad) { fotoYukleAc(fotoAnahtar(g, ad), ad, () => { try { if(detayKarneSporcu === ad) sporcuDetayGoster(ad); } catch(e) {} try { sporcuListesiniYenile(); } catch(e) {} }); }
+        // 📂 GEÇMİŞ SKORLARIM — sgs* (v529, 2026-12-07, kullanıcı: "sporcular geçmiş skorları göremiyor"). Neden: skor girilmeyen
+        // kart 30 dk sonra temizlikYap() ile kartGecmisi'ne arşivleniyor; akşam uygulamayı açan sporcu Skor'da "Atış 0/12",
+        // karnede "Toplam 0 · Henüz atış yapılmadı" görüyordu, geçmiş kartlar karnenin en dibinde kapalı duruyordu (veri hiç
+        // kaybolmadı). Artık sporcu girişinde Skor sekmesinde ve karnenin en üstünde gün gün liste; en yeni kart açık gelir.
+        let _sgsHepsi = false;
+        function sgsKartlar(sp) {
+            let l = (sp.kartGecmisi || []).map((k, i) => ({ k, i }));
+            if((sp.seriler || []).length) l.push({ k: { tarih: (sp.seriler[0] && sp.seriler[0].tarih) || bugunISO(), seriler: sp.seriler, toplamSkor: sp.toplamSkor || 0, xAdet: sp.xAdet || 0 }, i: 1e9, aktif: true });
+            l = l.filter(x => (x.k.seriler || []).length || x.k.toplamSkor);
+            return l.sort((a, b) => String(b.k.tarih || '').localeCompare(String(a.k.tarih || '')) || b.i - a.i);
+        }
+        function sgsGunAd(iso) {
+            try { let d = new Date(iso + 'T12:00:00'); if(isNaN(d)) return formatTarih(iso); let fark = Math.round((new Date(bugunISO() + 'T12:00:00') - d) / 864e5);
+                let ek = fark === 0 ? 'Bugün · ' : fark === 1 ? 'Dün · ' : ''; return ek + d.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'long' }); } catch(e) { return formatTarih(iso); }
+        }
+        function sgsHTML(sp, adet) {
+            let l = sgsKartlar(sp); if(!l.length) return '';
+            let gor = adet ? l.slice(0, adet) : l;
+            let satir = gor.map((x, n) => {
+                let k = x.k, sr = k.seriler || [];
+                let seriH = sr.map((s, si) => `<div class="sgs-seri"><span class="sgs-no">${si + 1}</span><span class="sgs-oklar">${(s.oklar || []).map(o => { let r = getRenkForPuan(o); return `<i style="background:${r.bg};color:${r.c}">${esc(o)}</i>`; }).join('')}</span><b>${s.puan}</b></div>`).join('');
+                let okSay = sr.reduce((t, s) => t + (s.oklar || []).length, 0);
+                return `<details class="sgs-kart"${n === 0 ? ' open' : ''}><summary><span class="sgs-gun">${esc(sgsGunAd(k.tarih))}${x.aktif ? ' <em>şu anki kart</em>' : ''}</span><span class="sgs-top">${k.toplamSkor || 0}<small> P</small></span><span class="sgs-alt">${sr.length} seri · ${okSay} ok${okSay ? ' · ort. ' + ((k.toplamSkor || 0) / okSay).toFixed(1) : ''}${k.xAdet ? ' · ' + k.xAdet + ' X' : ''}</span></summary>${seriH || '<div class="sgs-bos">Seri ayrıntısı yok.</div>'}</details>`;
+            }).join('');
+            let daha = adet && l.length > adet ? `<button type="button" class="sgs-daha" onclick="_sgsHepsi=true;sporcuListesiniYenile()">Tümünü göster (${l.length} antrenman)</button>` : '';
+            let ozet = ''; try { ozet = sgsOzetHTML(l); } catch(e) {}
+            return `${ozet}<div class="sgs"><div class="sgs-bas">📂 Geçmiş skorlarım ${typeof yeniRozet === 'function' ? yeniRozet('2027-01-07') : ''}</div>${satir}${daha}</div>`;
+        }
+        // 🎯 SON ANTRENMANIM (v529, kullanıcı: "sporcu kendi platformuna girdiğinde kaç vurduğunu, nerelere vurduğunu, en son
+        // antrenmanlarla karşılaştırmasını görsün"). Kaç: ok ortalaması + toplam; nereye: halka halka kaç ok (skorların çoğu tuşla
+        // girildiği için yer yok — yeri kayıtlı oklar (detayliOklar x,y; 10'luk yüz, halka = 10 birim) nokta olarak çizilir, halka
+        // sayıları her zaman); karşılaştırma: önceki 5 antrenmanın ortalaması + son 8 antrenmanın gidişi. Yön/hata uydurulmaz.
+        const SGS_DEGER = { X: 10, M: 0 };
+        function _sgsPuan(o) { o = String(o); return SGS_DEGER[o] != null ? SGS_DEGER[o] : (parseInt(o) || 0); }
+        function _sgsOklar(k) { return (k.seriler || []).reduce((a, s) => a.concat((s.oklar || []).map(String)), []); }
+        function _sgsIstat(k) {
+            let ok = _sgsOklar(k), n = ok.length, top = ok.reduce((t, o) => t + _sgsPuan(o), 0), h = {};
+            ok.forEach(o => { let b = o === 'X' || o === 'M' ? o : (_sgsPuan(o) <= 6 ? '≤6' : o); h[b] = (h[b] || 0) + 1; });
+            return { n, top, ort: n ? top / n : 0, on: ok.filter(o => o === 'X' || o === '10').length, kacan: ok.filter(o => o === 'M').length, h };
+        }
+        function _sgsSayi(v, h) { return v.toLocaleString('tr-TR', { minimumFractionDigits: h, maximumFractionDigits: h }); }
+        function _sgsFark(v, h, ek, on) { if(Math.abs(v) < (h ? 0.05 : 0.5)) return '<span class="sgs-f es">= aynı</span>'; return `<span class="sgs-f ${v > 0 ? 'up' : 'dn'}">${v > 0 ? '▲' : '▼'} ${on || ''}${_sgsSayi(Math.abs(v), h)}${ek || ''}</span>`; }
+        function sgsOzetHTML(l) {
+            let cur = l && l[0]; if(!cur) return '';
+            let s = _sgsIstat(cur.k); if(!s.n) return '';
+            let onc = l.slice(1, 6).map(x => _sgsIstat(x.k)).filter(x => x.n), on = onc.length;
+            let ort = (f) => on ? onc.reduce((t, x) => t + f(x), 0) / on : null;
+            let oOrt = ort(x => x.ort), oOn = ort(x => 100 * x.on / x.n), oTop = ort(x => x.top);
+            let karsi = on ? `önceki ${on} antrenmanın ortalamasına göre` : 'karşılaştırmak için önceki antrenman yok';
+            // hedef: halkalar + (varsa) gerçek ok yerleri; yoksa halka sayıları
+            let yer = (cur.k.detayliOklar || []).filter(o => o && o.x != null && o.y != null && (o.spot == null) && Math.hypot(o.x, o.y) <= 110);
+            let RENK = ['--ring-white', '--ring-white', '--ring-black', '--ring-black', '--ring-blue', '--ring-blue', '--ring-red', '--ring-red', '--ring-yellow', '--ring-yellow'];
+            let halka = RENK.map((r, i) => `<circle r="${100 - i * 10}" fill="var(${r})" stroke="${i < 2 ? '#94a3b8' : i < 4 ? '#475569' : 'rgba(0,0,0,.25)'}" stroke-width="0.8"/>`).join('') + '<circle r="5" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="0.6"/>';
+            let isaret = '';
+            if(yer.length) isaret = yer.map(o => `<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="3.4" fill="#22c55e" stroke="#052e16" stroke-width="1.2"/>`).join('');
+            else {
+                // yer kaydı yok: her ok kendi halkasının bandına eşit aralıkla nokta (yön bilgisi değil — altta yazıyor)
+                let yarO = { X: [0, 4], '10': [5.5, 9], '9': [12, 18], '8': [22, 28], '7': [32, 38], '6': [42, 48], '5': [52, 58], '4': [62, 68], '3': [72, 78], '2': [82, 88], '1': [92, 98] };
+                let say = {}; _sgsOklar(cur.k).forEach(o => { if(yarO[o]) say[o] = (say[o] || 0) + 1; });
+                Object.keys(say).forEach((k, ki) => { let n = say[k], [r1, r2] = yarO[k], cevre = 2 * Math.PI * ((r1 + r2) / 2), sira = Math.max(1, Math.ceil(n * 8 / Math.max(8, cevre)));
+                    for(let i = 0; i < n; i++) { let kat = i % sira, adim = Math.ceil(n / sira), a = (Math.floor(i / sira) / adim) * 2 * Math.PI + ki * 0.9 + kat * 0.35,
+                        r = k === 'X' ? (n === 1 ? 0 : 2.6) : r1 + (r2 - r1) * (sira === 1 ? 0.5 : kat / (sira - 1));
+                        isaret += `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="2.6" fill="#22c55e" stroke="#052e16" stroke-width="1"/>`; } });
+            }
+            // yakınlaştır: okların gittiği en dış halka + bir halka pay (hepsi sarıdaysa sarı/kırmızı ekranı doldurur)
+            let enDis = yer.length ? Math.max(...yer.map(o => Math.hypot(o.x, o.y))) : Math.max(5, ..._sgsOklar(cur.k).filter(o => o !== 'M').map(o => o === 'X' ? 5 : (11 - _sgsPuan(o)) * 10));
+            let vb = Math.min(104, Math.ceil(enDis / 10) * 10 + 12), nk = Math.max(1.6, vb * 0.034);
+            isaret = isaret.replace(/r="(2.6|3.4)"/g, 'r="' + nk.toFixed(1) + '"').replace(/stroke-width="1(.2)?"/g, 'stroke-width="' + (nk * 0.35).toFixed(2) + '"');
+            let hedef = `<svg class="sgs-hedef" viewBox="${-vb} ${-vb} ${2 * vb} ${2 * vb}" role="img" aria-label="Okların halkalara dağılımı"><defs><clipPath id="sgs-kirp"><circle r="${vb - 0.5}"/></clipPath></defs><g clip-path="url(#sgs-kirp)">${halka}</g>${isaret}</svg>`;
+            let hedefNot = yer.length ? `<b>${yer.length}</b> okun gerçek yeri` : 'Her nokta bir ok · halkasına göre (yön girilmedi)';
+            // halka halka: bu antrenman vs önceki ortalama (yüzde)
+            let KOV = ['X', '10', '9', '8', '7', '≤6', 'M'];
+            let satir = KOV.map(b => {
+                let bu = 100 * (s.h[b] || 0) / s.n, o = on ? onc.reduce((t, x) => t + 100 * (x.h[b] || 0) / x.n, 0) / on : null;
+                if(!bu && !o) return '';
+                let r = b === 'X' || b === '10' || b === '9' ? 'var(--ring-yellow)' : b === '8' || b === '7' ? 'var(--ring-red)' : b === 'M' ? '#64748b' : 'var(--ring-blue)';
+                return `<div class="sgs-hs"><span class="sgs-hk" style="background:${r}">${b}</span><span class="sgs-hb"><i style="width:${bu.toFixed(0)}%;background:${r}"></i>${o != null ? `<u style="left:${Math.min(100, o).toFixed(0)}%" title="önceki ortalama %${o.toFixed(0)}"></u>` : ''}</span><span class="sgs-hy">${s.h[b] || 0} ok</span></div>`;
+            }).join('');
+            // son 8 antrenman: ok ortalaması çubukları (en sağ = bu antrenman)
+            let son8 = l.slice(0, 8).map(x => ({ t: x.k.tarih, i: _sgsIstat(x.k) })).filter(x => x.i.n).reverse();
+            let mn = Math.min(...son8.map(x => x.i.ort)), mx = Math.max(...son8.map(x => x.i.ort)), alt = Math.max(0, Math.floor(mn) - 1);
+            let cubuk = son8.length > 1 ? `<div class="sgs-trend">${son8.map((x, i) => { let h = 18 + 62 * (x.i.ort - alt) / Math.max(0.5, mx - alt); let d = new Date(x.t + 'T12:00:00');
+                return `<div class="sgs-tc${i === son8.length - 1 ? ' bu' : ''}"><small>${_sgsSayi(x.i.ort, 1)}</small><i style="height:${h.toFixed(0)}%"></i><em>${isNaN(d) ? '' : d.getDate() + '/' + (d.getMonth() + 1)}</em></div>`; }).join('')}</div>` : '';
+            return `<div class="sgs-oz">
+                <div class="sgs-bas">🎯 Son antrenmanım ${typeof yeniRozet === 'function' ? yeniRozet('2027-01-07') : ''}<span class="sgs-oz-gun">${esc(sgsGunAd(cur.k.tarih))}</span></div>
+                <div class="sgs-oz-ust">
+                    <div class="sgs-buyuk"><b>${_sgsSayi(s.ort, 1)}</b><span>ok başına puan</span>${oOrt != null ? _sgsFark(s.ort - oOrt, 1) : ''}</div>
+                    <div class="sgs-kucuk"><div><b>${s.top}</b><span>toplam · ${s.n} ok</span>${oTop != null ? _sgsFark(s.top - oTop, 0) : ''}</div>
+                    <div><b>%${(100 * s.on / s.n).toFixed(0)}</b><span>10 ve X</span>${oOn != null ? _sgsFark(100 * s.on / s.n - oOn, 0, '', '%') : ''}</div>
+                    <div><b>${s.kacan}</b><span>kaçan (M)</span></div></div>
+                </div>
+                <div class="sgs-karsi">${karsi}</div>
+                <div class="sgs-oz-orta"><div class="sgs-hedef-kut">${hedef}<small>${hedefNot}</small></div><div class="sgs-hlist"><div class="sgs-alt-bas">Halkalar <small>çizgi = önceki ortalama</small></div>${satir}</div></div>
+                ${cubuk ? `<div class="sgs-alt-bas">Son ${son8.length} antrenman · ok başına puan</div>${cubuk}` : ''}
+            </div>`;
+        }
         function sporcuDetayGoster(ad) {
             if(loggedInSporcu && ad !== loggedInSporcu) { showToast('Sadece kendi karneni görebilirsin.', 'warning'); return; }
             try {
@@ -36331,9 +36428,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 }
                 try { ustBilgi = milyonOkKartHTML(sp, aktifGrup, ad) + (typeof teknikOdakKarneHTML === 'function' ? teknikOdakKarneHTML(aktifGrup, ad) : '') + formLabKarneHTML(aktifGrup, ad) + kocNotuKarneHTML(aktifGrup, ad) + ustBilgi; } catch(e) {}
                 try { let fa = document.getElementById('karne-foto-alani'); if(fa) fa.innerHTML = loggedInSporcu ? '' : karneFotoSatirHTML(aktifGrup, ad); } catch(e) {} // 📷 adın hemen altında
-                gsAlani.innerHTML = ustBilgi;
+                let _sgs = ''; if(loggedInSporcu) { try { _sgs = sgsHTML(sp); } catch(e) {} } // sporcu: gün gün kartlar en üstte, aşağıda tekrar yok
+                gsAlani.innerHTML = _sgs + ustBilgi;
                 try { ekipmanKiyaslaGuncelle(); } catch(e) {}
-                if(seriler.length > 0) {
+                if(_sgs) { /* üstte gösterildi */ }
+                else if(seriler.length > 0) {
                     seriler.forEach((s, i) => {
                         let oklarHTML = ""; (s.oklar || []).forEach(o => { let r = getRenkForPuan(o); oklarHTML += `<span style="background:${r.bg}; color:${r.c}; border:1px solid rgba(0,0,0,0.2); border-radius:3px; padding:1px 4px; margin-right:3px;">${o}</span>`; });
                         let seriDuzBtn = loggedInSporcu ? '' : `<button onclick="seriDuzenleAc('${ad.replace(/'/g,"\\'")}', ${i})" style="background:rgba(255,98,0,0.15); border:1px solid var(--accent-orange); color:var(--text-main); border-radius:5px; padding:3px 8px; font-size:12px; font-weight:bold;">✏️</button>`;
@@ -36342,7 +36441,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 } else { gsAlani.innerHTML += "<div style='color:var(--text-muted); font-style:italic;'>Henüz atış yapılmadı.</div>"; }
 
                 let kg = sp.kartGecmisi || [];
-                if(kg.length > 0) {
+                if(kg.length > 0 && !_sgs) {
                     gsAlani.innerHTML += `<div style="margin-top:14px; font-weight:bold; font-size:12px; color:var(--neon-blue);">📂 Geçmiş Skor Kartları (${kg.length})</div>`;
                     kg.slice().reverse().forEach((kart, ri) => {
                         let realIdx = kg.length - 1 - ri;
@@ -36399,7 +36498,20 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 karneHedefTipiDegisti();
 
                 let maxOkCap = aktifGrup === 'buyukler' ? 6 : 3; let ort = seriler.length > 0 ? ((sp.toplamSkor || 0) / (seriler.length * maxOkCap)).toFixed(2) : "0.0"; document.getElementById('modal-ort-ok').innerText = ort;
-                
+                // v529: sporcunun kartı arşivlendiyse (30 dk kuralı) başlık "Toplam 0" demesin → son antrenmanın sayıları
+                try {
+                    let _tl = document.getElementById('modal-toplam-puan').parentElement.querySelector('span');
+                    let _son = (loggedInSporcu && !seriler.length) ? sgsKartlar(sp)[0] : null;
+                    if(_son) { let k = _son.k, okS = (k.seriler || []).reduce((t, s) => t + (s.oklar || []).length, 0);
+                        document.getElementById('modal-toplam-puan').innerText = k.toplamSkor || 0; document.getElementById('modal-toplam-x').innerText = k.xAdet || 0;
+                        document.getElementById('modal-ort-ok').innerText = okS ? ((k.toplamSkor || 0) / okS).toFixed(1) : '0.0';
+                        _tl.innerText = 'Son antrenman · ' + sgsGunAd(k.tarih); }
+                    else _tl.innerText = 'Toplam';
+                    // boş kartın hedefi/grafiği/YZ notu sporcuya boş kutu gösteriyordu → kart boşken gizli, "Son antrenmanım" en üstte
+                    let _hs = document.getElementById('karne-hedef-secici'), _hv = document.getElementById('karne-hedef-svg-10ring');
+                    [_hs && _hs.closest('div'), _hv && _hv.parentElement && _hv.parentElement.parentElement, document.getElementById('yapay-zeka-analizi')].forEach(el => { if(el) el.classList.toggle('sgs-gizle', !!_son); });
+                } catch(e) {}
+
                 document.getElementById('detay-modal').style.display = 'flex';
 
                 setTimeout(() => {
