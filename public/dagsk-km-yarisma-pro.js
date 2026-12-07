@@ -1120,7 +1120,7 @@ function yzSonucHTML(o) {
     let n = d.katilimci.length, secenek = [4, 8, 16].filter(function (x) { return x <= n; });
     let varsayilan = secenek.length ? secenek[secenek.length - 1] : n, bronzAcik = !d.ayar.eleme || d.ayar.eleme.bronz !== false;
     if (d.ayar.dogrudan) return yzDogrudanSonucHTML(o);
-    let ligler = yzGorunum().grup === 'ayri' ? yzLigler(d.katilimci) : [], grupEleme = ligler.length > 1 ? '<div class="yz-etiket" style="margin-top:10px">👥 Grup grup eleme <span class="yz-alt" style="text-transform:none;letter-spacing:0;font-weight:600">· her grup kendi sıralamasıyla eşleşir · biri bitince sıradakini başlat</span></div><div class="yz-cipler">'
+    let ligler = yzGorunum().grup !== 'birlikte' ? yzLigler(d.katilimci) : [], grupEleme = ligler.length > 1 ? '<div class="yz-etiket" style="margin-top:10px">👥 Grup grup eleme <span class="yz-alt" style="text-transform:none;letter-spacing:0;font-weight:600">· her grup kendi sıralamasıyla eşleşir · biri bitince sıradakini başlat</span></div><div class="yz-cipler">'
         + ligler.map(function (l) { let say = d.katilimci.filter(function (k) { return yzLig(k) === l; }).length; return say >= 2 ? '<button class="yz-cip' + (elemeVar && o.eleme.lig === l ? ' aktif' : '') + '" onclick="yzElemeBaslat(' + say + ',\'' + l + '\')">⚔️ ' + esc(yzLigAd(l)) + ' (' + say + ')</button>' : ''; }).join('') + '</div>' : '';
     let elemeKart = elemeVar ? '<div class="yz-kart" id="yz-eleme-kart"><div class="yz-etiket">⚔️ Eleme maçları' + (o.eleme.lig ? ' · ' + esc(yzLigAd(o.eleme.lig)) : '') + '</div><div class="yz-cipler"><button class="yz-btn" onclick="yzElemeyeDon()">Eleme tablosunu aç</button></div>' + grupEleme + '</div>'
         : (n >= 2 ? '<div class="yz-kart" id="yz-eleme-kart"><div class="yz-etiket">⚔️ Eleme maçları <span class="yz-alt" style="text-transform:none;letter-spacing:0;font-weight:600">· sıralamaya göre eşleşme (1–8, 2–7…) · bay en üst tohumlara</span></div>'
@@ -1523,9 +1523,14 @@ function yzPdf() {
             let x = mx; kolonlar.forEach(function (c) { pdf.text(c.b, c.s != null || c.y || c.b === 'TOPLAM' || c.b === '10+X' || c.b === 'X' ? x + c.w / 2 : x + 2, y + 5, c.s != null || c.y || c.b === 'TOPLAM' || c.b === '10+X' || c.b === 'X' ? { align: 'center' } : undefined); x += c.w; });
             y += 7.5;
         };
+        // v527: ekrandaki gruplama (kendi grupların / yaşa göre / yay) PDF'e de: her grup kendi başlığı ve kendi sıralamasıyla, yeni grup yeni sayfa
+        let gruplar = yzGruplar(o, sira).filter(function (gr) { return gr.liste.length; });
+        gruplar.forEach(function (gr, gi) {
+        if (gi > 0) { pdf.addPage(); pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, W, H, 'F'); y = 14; }
+        if (gr.ad) { pdf.setFillColor(255, 237, 213); pdf.rect(mx, y, uw, 9, 'F'); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.setTextColor(124, 45, 18); pdf.text(T(gr.ad.toLocaleUpperCase('tr-TR')) + '   (' + gr.liste.length + ' sporcu)', mx + 3, y + 6.2); y += 11; }
         basliklar();
-        sira.forEach(function (r, i) {
-            if (y + 8 > H - 16) { pdf.addPage(); pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, W, H, 'F'); y = 14; basliklar(); }
+        gr.liste.forEach(function (r, i) {
+            if (y + 8 > H - 16) { pdf.addPage(); pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, W, H, 'F'); y = 14; if (gr.ad) { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(124, 45, 18); pdf.text(T(gr.ad.toLocaleUpperCase('tr-TR')) + ' (devam)', mx + 2, y); y += 3; } basliklar(); }
             if (r.sira <= 3 && r.toplam > 0) { pdf.setFillColor(r.sira === 1 ? 255 : r.sira === 2 ? 241 : 253, r.sira === 1 ? 247 : r.sira === 2 ? 245 : 239, r.sira === 1 ? 214 : r.sira === 2 ? 249 : 230); pdf.rect(mx, y, uw, 8, 'F'); }
             else if (i % 2 === 1) { pdf.setFillColor(248, 250, 252); pdf.rect(mx, y, uw, 8, 'F'); }
             pdf.setDrawColor(226, 232, 240); pdf.setLineWidth(0.15); pdf.line(mx, y + 8, mx + uw, y + 8);
@@ -1544,6 +1549,7 @@ function yzPdf() {
                 x += c.w;
             });
             y += 8;
+        });
         });
         _kurumsalAltBilgiCiz(pdf, W, H);
         pdf.save('Siralama_Turu_' + d.ayar.mesafe + '_' + bugunISO().replace(/-/g, '') + '.pdf');
@@ -3262,15 +3268,52 @@ function yzGrupSirala(liste) {
 // 👥 GRUP YARIŞMASI (2026-11-01, kullanıcı: "yarışmada grup yarışması da olsun, isteğe göre" → "ikisi de"):
 // görünüm.grup = 'birlikte' | 'ayri' (Minikler/Küçükler/Yıldızlar/Büyükler her biri kendi sıralaması, podyumu, elemesi);
 // görünüm.arasi = true → "🏆 Gruplar arası" tablosu (yaş grupları birbirine karşı: ok başı ortalama). Yay ayrımıyla birleşir.
-const YZ_LIG_SIRA = ['minikler', 'kucukler', 'yildizlar', 'buyukler'];
-function yzLig(k) { return String(k).slice(0, String(k).indexOf('|')); }
-function yzLigAd(g) { return (typeof LIG_ETIKET !== 'undefined' && LIG_ETIKET[g]) || (g ? g.charAt(0).toLocaleUpperCase('tr-TR') + g.slice(1) : ''); }
+// v527 (2026-12-07, kullanıcı: "ayırdığım grupların çıktısını ve o düzeni yaşa göre ya da ayarlamalarıma göre düzelt · gruplar saat
+// dilimlerine göre ayarlanmış, bazı sporcular bilerek kendi yaş kategorisinde değil"): görünüm.grup = 'ayri' → 👥 KENDİ GRUPLARIN (kulüp
+// grubu, antrenörün kurduğu düzen — yaş hesaplanmaz) · 'yas' → 🎂 yaşa göre (federasyon tarzı ≤10 · 11-12 · 13-14 · 15-17 · 18+).
+// ✋ Elle taşıma her iki düzende ayrı: durum.grupElle[mod][k] = grup anahtarı (ortak durum → her cihaz, TV, PDF, tören aynı).
+const YZ_YAS_GRUP = [{ k: 'y10', ad: '10 yaş ve altı', max: 10 }, { k: 'y12', ad: '11-12 yaş', max: 12 }, { k: 'y14', ad: '13-14 yaş', max: 14 }, { k: 'y17', ad: '15-17 yaş', max: 17 }, { k: 'y18', ad: '18 yaş ve üstü', max: 999 }];
+const YZ_LIG_SIRA = ['minikler', 'kucukler', 'yildizlar', 'buyukler'].concat(YZ_YAS_GRUP.map(function (g) { return g.k; }), ['y_']);
+function yzKulupGrup(k) { return String(k).slice(0, String(k).indexOf('|')); }
+function yzYasGrup(k) { let y = yzSporcuYas(k); if (y == null) return 'y_'; for (let i = 0; i < YZ_YAS_GRUP.length; i++) if (y <= YZ_YAS_GRUP[i].max) return YZ_YAS_GRUP[i].k; return 'y18'; }
+function yzGrupModu(mod) { return mod || (yzGorunum().grup === 'yas' ? 'yas' : 'ayri'); }
+function yzGrupElle(mod) {
+    let m = _yz.grupElleMemo, simdi = Date.now();
+    if (!m || simdi - m.t > 250) { let d = yzOku().durum; m = _yz.grupElleMemo = { t: simdi, v: (d && d.grupElle) || {} }; }
+    return m.v[mod] || {};
+}
+function yzLig(k, mod) { mod = yzGrupModu(mod); let e = yzGrupElle(mod)[k]; if (e) return e; return mod === 'yas' ? yzYasGrup(k) : yzKulupGrup(k); }
+function yzLigAd(g) {
+    let y = YZ_YAS_GRUP.find(function (x) { return x.k === g; }); if (y) return y.ad; if (g === 'y_') return 'Yaşı bilinmeyen';
+    return (typeof LIG_ETIKET !== 'undefined' && LIG_ETIKET[g]) || (g ? g.charAt(0).toLocaleUpperCase('tr-TR') + g.slice(1) : '');
+}
+function yzGrupSecenekler(mod) { return mod === 'yas' ? YZ_YAS_GRUP.map(function (g) { return g.k; }) : ['minikler', 'kucukler', 'yildizlar', 'buyukler']; }
+// ✋ Grupları düzenle: her sporcu için açılır liste; değişiklik hemen ortak duruma yazılır, ekran + TV yenilenir.
+function yzGrupDuzenle() {
+    let o = yzOku(), d = o.durum; if (!d) return;
+    let mod = yzGrupModu(), sec = yzGrupSecenekler(mod), elle = (d.grupElle && d.grupElle[mod]) || {};
+    let liste = d.katilimci.slice().sort(function (a, b) { return (YZ_LIG_SIRA.indexOf(yzLig(a, mod)) - YZ_LIG_SIRA.indexOf(yzLig(b, mod))) || yzKAd(a).localeCompare(yzKAd(b), 'tr'); });
+    let satir = liste.map(function (k) {
+        let su = yzLig(k, mod), dog = mod === 'yas' ? yzYasGrup(k) : yzKulupGrup(k), yas = yzSporcuYas(k);
+        let secenek = sec.concat(sec.indexOf(su) === -1 ? [su] : []).map(function (g) { return '<option value="' + g + '"' + (g === su ? ' selected' : '') + '>' + esc(yzLigAd(g)) + (g === dog ? ' (kendi)' : '') + '</option>'; }).join('');
+        return '<div class="yz-gd-sat' + (elle[k] ? ' elle' : '') + '"><span><b>' + esc(yzKAd(k)) + '</b><small>' + (yas != null ? yas + ' yaş · ' : '') + esc(yzLigAd(yzKulupGrup(k))) + (elle[k] ? ' · ✋ elle' : '') + '</small></span><select onchange="yzGrupElleSec(\'' + yzEnc(k) + '\', this.value)">' + secenek + '</select></div>';
+    }).join('');
+    onayIste('<div class="yz-gd"><div class="yz-gd-bas">✋ ' + (mod === 'yas' ? '🎂 Yaş gruplarını' : '👥 Kendi gruplarını') + ' düzenle</div><div class="yz-gd-not">Bir sporcuyu başka gruba al: sıralama, podyum, TV, PDF ve tören o gruba göre olur. "(kendi)" = ' + (mod === 'yas' ? 'yaşına göre olduğu grup' : 'kulüpteki grubu') + '.</div><div class="yz-gd-liste">' + satir + '</div>'
+        + (Object.keys(elle).length ? '<button class="yz-btn" style="margin-top:10px" onclick="yzGrupElleSifirla()">↺ Elle değişiklikleri geri al (' + Object.keys(elle).length + ')</button>' : '') + '</div>', null, null, 'Kapat');
+}
+function yzGrupElleSec(kEnc, g) {
+    let k = decodeURIComponent(kEnc), mod = yzGrupModu(), dog = mod === 'yas' ? yzYasGrup(k) : yzKulupGrup(k);
+    yzGuncelle(function (x) { if (!x.durum) return; let e = x.durum.grupElle = x.durum.grupElle || {}; e[mod] = e[mod] || {}; if (g === dog) delete e[mod][k]; else e[mod][k] = g; });
+    _yz.grupElleMemo = null; yzCiz(); if (_yz.tv) { try { yzTvCiz(); } catch (e) {} }
+    showToast(yzKisaAd(yzKAd(k)) + ' → ' + yzLigAd(g), 'success'); yzGrupDuzenle();
+}
+function yzGrupElleSifirla() { let mod = yzGrupModu(); yzGuncelle(function (x) { if (x.durum && x.durum.grupElle) delete x.durum.grupElle[mod]; }); _yz.grupElleMemo = null; yzCiz(); if (_yz.tv) { try { yzTvCiz(); } catch (e) {} } yzGrupDuzenle(); }
 function yzLigler(liste) { let v = {}; liste.forEach(function (r) { v[yzLig(r.k || r)] = 1; }); return Object.keys(v).sort(function (a, b) { return (YZ_LIG_SIRA.indexOf(a) + 1 || 9) - (YZ_LIG_SIRA.indexOf(b) + 1 || 9); }); }
 function yzGruplar(o, sira) {
     let g = yzGorunum(), var_ = function (y) { return sira.some(function (r) { return r.yay === y; }); };
     let parca = [{ ad: null, ikon: '', f: function () { return true; } }];
     let bol = function (yeni) { let s = []; parca.forEach(function (a) { yeni.forEach(function (b) { s.push({ ad: a.ad ? a.ad + ' · ' + b.ad : b.ad, ikon: a.ikon || b.ikon, lig: b.lig || a.lig, f: function (r) { return a.f(r) && b.f(r); } }); }); }); parca = s; };
-    if (g.grup === 'ayri' && yzLigler(sira).length > 1) bol(yzLigler(sira).map(function (l) { return { ad: yzLigAd(l), ikon: '', lig: l, f: function (r) { return yzLig(r.k) === l; } }; }));
+    if (g.grup !== 'birlikte' && yzLigler(sira).length > 1) bol(yzLigler(sira).map(function (l) { return { ad: yzLigAd(l), ikon: '', lig: l, f: function (r) { return yzLig(r.k) === l; } }; }));
     if (g.yay === 'Klasik' || g.yay === 'Makaralı') bol([{ ad: g.yay, ikon: g.yay === 'Makaralı' ? '⚙️' : '🏹', f: function (r) { return r.yay === g.yay; } }]);
     else if (g.yay === 'ayri' && var_('Klasik') && var_('Makaralı')) bol(['Klasik', 'Makaralı'].map(function (y) { return { ad: y, ikon: y === 'Makaralı' ? '⚙️' : '🏹', f: function (r) { return r.yay === y; } }; }));
     if (parca.length === 1 && !parca[0].ad) return [{ ad: null, liste: sira, f: parca[0].f }];
@@ -3326,11 +3369,12 @@ function yzTelKartlarHTML(o, liste, gelisim) {
 function yzGorunumKontrolHTML(o, tv) {
     let g = yzGorunum(), d = o.durum, yaylar = {};
     (d.katilimci || []).forEach(function (k) { let i = k.indexOf('|'), sp = turnuvaDB[k.slice(0, i)] && turnuvaDB[k.slice(0, i)][k.slice(i + 1)]; yaylar[(sp && sp.yay) || 'Klasik'] = 1; });
-    let ikiYay = yaylar.Klasik && yaylar['Makaralı'], ikiLig = yzLigler(d.katilimci || []).length > 1;
+    let ikiYay = yaylar.Klasik && yaylar['Makaralı'], ikiLig = yzLigler((d.katilimci || []).map(function (k) { return yzKulupGrup(k); })).length > 1 || yzLigler((d.katilimci || []).map(function (k) { return yzYasGrup(k); })).length > 1;
     let c = function (yazi, a, v, baslik) { return '<button class="' + (tv ? 'yz-tv-k' : 'yz-cip') + (g[a] === v ? (tv ? ' ana' : ' aktif') : '') + '" onclick="event.stopPropagation(); yzGorunumAyarla(\'' + a + '\',\'' + v + '\')"' + (baslik ? ' title="' + baslik + '"' : '') + '>' + yazi + '</button>'; };
     return (d && d.asama === 'tur' ? yzSiraModuHTML(d, tv) : '') + '<span class="' + (tv ? 'yz-tv-kontrol yz-tv-gorunum' : 'yz-gorunum') + '">' + c('📊 Gerçek', 'mod', 'gercek', 'Gerçek puan sıralaması') + c('📈 Gelişim', 'mod', 'gelisim', 'İlk 3 gerçek puana göre, kalanlar kendi ortalamasına göre gelişime göre')
         + (ikiYay ? c('Tümü', 'yay', 'tumu') + c('🏹 Klasik', 'yay', 'Klasik') + c('⚙️ Makaralı', 'yay', 'Makaralı') + c('Ayrı', 'yay', 'ayri', 'Klasik ve makaralı ayrı tablolarda, ayrı sıralama') : '')
-        + (ikiLig ? c('👥 Birlikte', 'grup', 'birlikte', 'Bütün yaş grupları tek sıralamada') + c('👥 Gruplar ayrı', 'grup', 'ayri', 'Minikler, Küçükler, Yıldızlar, Büyükler ayrı sıralama, ayrı podyum, ayrı eleme')
+        + (ikiLig ? c('👥 Birlikte', 'grup', 'birlikte', 'Bütün yaş grupları tek sıralamada') + c('👥 Kendi gruplarım', 'grup', 'ayri', 'Senin kurduğun gruplar (Minikler, Küçükler, Yıldızlar, Büyükler): ayrı sıralama, podyum, tören, PDF') + c('🎂 Yaşa göre', 'grup', 'yas', '10 yaş ve altı · 11-12 · 13-14 · 15-17 · 18+: ayrı sıralama, podyum, tören, PDF')
+            + (g.grup !== 'birlikte' && !tv ? '<button class="yz-cip" onclick="event.stopPropagation(); yzGrupDuzenle()" title="Bir sporcuyu başka gruba al">✋ Düzenle</button>' : '')
             + '<button class="' + (tv ? 'yz-tv-k' : 'yz-cip') + (g.arasi ? (tv ? ' ana' : ' aktif') : '') + '" onclick="event.stopPropagation(); yzGorunumAyarla(\'arasi\',' + !g.arasi + ')" title="Yaş grupları birbirine karşı: ok başı ortalama">🏆 Gruplar arası</button>' : '') + '</span>';
 }
 function yzPodyumGrupHTML(gr) {
@@ -3366,6 +3410,7 @@ function yzEk2CssYukle() {
         '.yz-tv .yz-tablo tr.yz-ayrac td{height:auto;font-size:calc(var(--yz-satir) * .24);padding:.6vh 1vw;color:#4ade80;background:#0b1829}.yz-tv .yz-tablo .gel{font-size:1.1em}.yz-tv .yz-tablo th.gel{color:#4ade80}',
         '.yz-grup-bas{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);padding:10px 4px 4px}.yz-grup-bas small{font-weight:600;letter-spacing:0;text-transform:none}',
         '.yz-tv .yz-grup-bas{font-size:1.2vw;color:#fbbf24;padding:.8vh 1vw .4vh}',
+        '.yz-gd{text-align:left;width:100%;min-width:0;box-sizing:border-box}.yz-gd-bas{font-size:18px;font-weight:900;margin-bottom:4px}.yz-gd-not{font-size:12.5px;opacity:.75;margin-bottom:10px}.yz-gd-liste{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.yz-gd-sat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 10px;border-radius:10px;background:rgba(148,163,184,.12)}.yz-gd-sat.elle{background:rgba(251,146,60,.18);outline:1px solid rgba(251,146,60,.5)}.yz-gd-sat span{display:flex;flex-direction:column;min-width:0}.yz-gd-sat small{font-size:11.5px;opacity:.7}.yz-gd-sat span{flex:1 1 140px}.yz-gd-sat select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;flex:1 1 150px;max-width:100%;background:#fff;color:#111}',
         '.yz-ga{display:grid;gap:6px;margin:4px 0 12px;padding:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold,#e8b54a) 55%,transparent);background:color-mix(in srgb,var(--gold,#e8b54a) 7%,transparent)}',
         '.yz-ga-bas{font-weight:900;font-size:14px}.yz-ga-bas small{font-weight:600;color:var(--text-muted);margin-left:6px;font-size:11px}',
         '.yz-ga-sat{display:grid;grid-template-columns:30px minmax(0,1.3fr) minmax(60px,1fr) auto;align-items:center;gap:10px}',
@@ -5795,7 +5840,7 @@ function yzrMinikKimlerHTML(t) {
     t.katilimci.forEach(function (k) { if (havuz.indexOf(k) === -1) havuz.push(k); }); // aramayla eklenenler de görünsün
     let grupAd = { minikler: 'Minikler', kucukler: 'Küçükler' };
     let yuzler = ['minikler', 'kucukler', ''].map(function (g) {
-        let l = havuz.filter(function (k) { return g ? yzLig(k) === g : ['minikler', 'kucukler'].indexOf(yzLig(k)) === -1; }); if (!l.length) return '';
+        let l = havuz.filter(function (k) { return g ? yzKulupGrup(k) === g : ['minikler', 'kucukler'].indexOf(yzKulupGrup(k)) === -1; }); if (!l.length) return '';
         return '<div class="yzr-blok"><h4>' + (g ? grupAd[g] : 'Eklenenler') + ' <span class="yz-alt">' + l.filter(function (k) { return t.katilimci.indexOf(k) !== -1; }).length + '/' + l.length + ' geldi</span></h4><div class="yzr-yuzler">' + l.map(function (k) {
             let var_ = t.katilimci.indexOf(k) !== -1;
             return '<button type="button" class="yzr-yuz' + (var_ ? '' : ' yok') + '" onclick="yzKurMinikDegis(\'' + yzEnc(k) + '\')" aria-pressed="' + var_ + '"><span class="yzr-rozet2">' + (var_ ? '✓' : 'yok') + '</span>' + yzrAvatar(k) + '<b>' + esc(yzKisaAd(yzKAd(k))) + '</b><small>' + (var_ ? 'hedef ' + ha[k] : 'gelmedi · dokun: geldi') + '</small></button>';
