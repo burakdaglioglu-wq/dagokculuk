@@ -6800,3 +6800,15 @@ skorlarını girdim, direkt 6-4 olup maçı bitiriyor. Toplam skoru gördükten 
   az attığı tur sayısı). `kmYarismaMacSonucDegerlendir` yalnız tamamlanmış turlara bakar (yarım takım turu set puanı/bitiş vermez);
   skor kartı da yarım turda set puanı yazmaz. Gösterimler yarım turu toplamda göstermeye devam eder. Tek kişilik eleme değişmedi.
 - Testler: 199 (son şans + karar tablosu), 200-adil-bitis.
+
+## §214 v524 — Düello Arena 4.0 (2026-12-08)
+Kullanıcı: "Düello maçı çok kötü" → seçtiği dört sorun: görüntü kötü, ekran kalabalık, akış karışık, heyecan yok. "Doğrudan yapabilirsin".
+- **Tek maç, büyük sahne**: `kmOyunArenaOyunHTML` yalnız AKTİF maçı büyük kartla çizer (`.km-arena-mac-kart.buyuk[data-idx]`), diğer
+  maçlar altta kuyruk çipleri (`kmArenaKuyrukHTML`, dokununca `kmOyunArenaMacSec`). Dövüş oyunu HUD'u (kalın can barları, büyük
+  isimler), altında tek satır "🏹 SIRADA: ALİ". Bütün düğmeler "⋯" menüsünde. `kmOyunArenaCanBarGuncelle` kartı data-idx ile bulur.
+- **Çarpışma akışı**: `kmArenaGirisEkle` — bir taraf girince kimse vurulmaz, "✓ HAZIR" (mac.bekleyen), sıra karşıya geçer; karşı taraf
+  da girince `kmArenaCarpisma` iki tarafın oklarını AYNI ANDA uçurur, karar tur sonunda (ikisi de düşerse o turda çok hasar veren,
+  eşitse toplam, o da eşitse 1 canla bir tur daha). v523'ün "son şans"ı (`kmArenaBitisKarar`) KALDIRILDI. Bot/canavar da aynı yoldan.
+- Skor girilen çocuk başka maçtaysa o maç öne gelir (`kmArenaMacBulIcin`). Maç bitince 3,2 sn sonra sıradaki maç açılır.
+- Geri al: hazır (çarpışmamış) seri silinince hazırlık kalkar, sıra geri döner (`kmArenaBekleyenGeriAl`).
+- Büyük vuruş / 10 / X: kart sarsılır (`kmArenaSars`). Test 199 güncellendi.

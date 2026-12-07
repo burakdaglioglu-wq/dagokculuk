@@ -1,6 +1,7 @@
 // Karışık Sınıf › Oyunlar › ⚔️ Düello Arena 3.0 (2026-12-08, v521). Kullanıcı: "eşleşmelere tema, karakter; üç kişiyse üçlü takım
 // halinde başka biriyle ya da birebir gibi seçenekler; 3'e 3 ise ortak canavarlardan üç tanesini karşıya ver (bağlantılı olsun);
 // görevler ver ama açıp kapatabilelim — ör. 3. ya da 4. seride tek atarsanız karşıya vereceğiniz hasar ×1,30 artar".
+// v524 4.0: tek büyük maç + kuyruk, iki taraf girince ÇARPIŞMA (hazır rozeti), geri al hazırlığı kaldırır.
 // Kontroller: görev kuralları (saf); görev ×1,3 hasar + açılıp kapanma; 3'e 3 otomatik denk takım, sıra takımda döner, can ×3;
 // canavarlara karşı (Ortak Canavar çizimi, canavar kendi saldırır, ok sayısı dersinki, düşen canavar sıradan çıkar); 1'e 1 bozulmadı;
 // karakter seçimi + sahne seçimi; takım şampiyonu; 1280 ve 390 px'te yana taşma yok; sayfa hatası yok.
@@ -36,17 +37,6 @@ export default async function ({ log }) {
     dogrula(carp.gorev === 'tek' && carp.tamam === true && carp.t3 === false, 'görev seçildi, tutunca tamam, tutmayınca değil: ' + JSON.stringify(carp));
     dogrula(Math.abs(carp.acik / carp.kapali - 1.3) < 0.12, 'görev tutunca hasar ×1,3 (' + carp.acik + ' / ' + carp.kapali + ')');
     esit(carp.tutmadi, carp.kapali, 'görev tutmazsa ceza yok (hasar aynı)');
-    // v523 saf karar: ikisi de düşerse o turda çok hasar veren; eşitse toplam; o da eşitse 1 canla bir tur daha
-    const adil = await p.evaluate(() => {
-      const yeni = (a, b) => { const m = kmArenaMacAlanSifirla({ aIndex: 0, bIndex: 1, durum: 'etkin' }); m.aCan = a; m.bCan = b; return m; };
-      const o = [];
-      let m = yeni(20, 0); o.push(kmArenaBitisKarar(m, 0, true, 40, 27, true)); m.aCan = 0; o.push(kmArenaBitisKarar(m, 0, false, 55, 25, true));
-      m = yeni(20, 0); o.push(kmArenaBitisKarar(m, 0, true, 40, 27, true)); m.aCan = 0; o.push(kmArenaBitisKarar(m, 0, false, 40, 25, true));
-      m = yeni(20, 0); kmArenaBitisKarar(m, 0, true, 40, 27, true); m.aCan = 0; o.push(String(kmArenaBitisKarar(m, 0, false, 40, 27, true)) + m.aCan + m.bCan);
-      m = yeni(0, 50); m.tur = { atti: { a: 1 }, hasar: { a: 0, b: 0 }, toplam: { a: 0, b: 0 } }; o.push(kmArenaBitisKarar(m, 0, false, 30, 20, true));
-      return o.join(',');
-    });
-    esit(adil, 'son,b,son,a,null11,b', 'adil bitiş kararları (son şans / çok hasar / toplam / berabere / önce atmış taraf düşer)');
     // --- sahne: 6 sporcu, Düello Arena
     await p.evaluate(() => {
       localStorage.removeItem('dag_arena_ayar_v1'); _kmArenaAyar = null;
@@ -69,10 +59,14 @@ export default async function ({ log }) {
       for (let k = 0, bos = 0; k < 300 && bos < 4; k++) { await new Promise((r) => setTimeout(r, 100)); const m = document.getElementById('onay-modal'); if (m && getComputedStyle(m).display !== 'none') { onayOnayla(); bos = 0; } else if (!_kmOyunKilit && !_kmOyunArenaMesgulSayisi) bos++; else bos = 0; }
       const m = _kmOyunArenaMaclar[_kmOyunArenaAktifMac]; return { aCan: m.aCan, bCan: m.bCan, aSira: m.aSira, bSira: m.bSira, sira: m.siradaki, akt: _kmOyunAktifIndex, a: m.aTakim, b: m.bTakim, durum: m.durum };
     }, oklar);
+    // v524 ÇARPIŞMA: A1 girince kimse vurulmaz, A HAZIR; B1 girince iki tarafın okları birlikte uçar
     let r = await seri(['9', '9', '8']);
-    dogrula(r.bCan < 390 && r.aSira === 1 && r.sira === 'b' && r.akt === r.b[0], 'A1 attı → B takımı hasar aldı, A sırası A2, şimdi B1: ' + JSON.stringify(r));
+    dogrula(r.bCan === 390 && r.aCan === 390 && r.aSira === 1 && r.sira === 'b' && r.akt === r.b[0], 'A1 girdi → kimse vurulmadı, A sırası A2, şimdi B1: ' + JSON.stringify(r));
+    dogrula(await p.isVisible('.km-arena-hazir.a') && /hazır/.test(await p.textContent('.km-arena-sira-buyuk')), 'A tarafında ✓ HAZIR, altta "hazır — oklar birlikte uçacak"');
+    await p.screenshot({ path: O + '1b-hazir.png' });
     r = await seri(['7', '7', '6']);
-    dogrula(r.aCan < 390 && r.bSira === 1 && r.sira === 'a' && r.akt === r.a[1], 'B1 attı → sıra A2: ' + JSON.stringify(r));
+    dogrula(r.aCan < 390 && r.bCan < 390 && r.bSira === 1 && r.sira === 'a' && r.akt === r.a[1], 'B1 girdi → çarpışma: iki taraf da hasar aldı, sıra A2: ' + JSON.stringify(r));
+    esit(await p.locator('.km-arena-hazir').count(), 0, 'çarpışmadan sonra hazır rozeti yok');
     dogrula(await p.isVisible('#km-arena-saha-0 .km-arena-uye.sirada'), 'sahada sıradaki okçu işaretli');
     // görev şeridi (3. seri) kartta
     await p.evaluate(() => { const a = kmArenaAyar(); a.gorevAcik = true; a.gorevTurlar = [2]; a.gorevler = { tek: 1, cift: 1 }; kmOyunArenaCiz(); });
@@ -80,15 +74,13 @@ export default async function ({ log }) {
     await p.screenshot({ path: O + '2-takim-gorev.png' });
     await p.evaluate(() => { kmArenaGorevAcKapa(); });
     esit(await p.locator('.km-arena-gorev.aktif').count(), 0, 'görevler kapatılınca şerit yok');
-    // v523 ADİL BİTİŞ: B'nin canı 1, A2 atar → B bu turda henüz atmadı → SON ŞANS (maç bitmez)
-    await p.evaluate(() => { _kmOyunArenaMaclar[0].bCan = 1; });
+    // ikisinin de canı 1: A2 girer (maç bitmez), B2 girer → ikisi de düşer → o turda çok hasar veren (A) kazanır
+    await p.evaluate(() => { _kmOyunArenaMaclar[0].aCan = 1; _kmOyunArenaMaclar[0].bCan = 1; });
     r = await seri(['9', '8', '7']);
-    const ss = await p.evaluate(() => ({ son: _kmOyunArenaMaclar[0].sonSans, yazi: /SON ŞANS/.test(document.querySelector('.km-arena-mac-kart').textContent) }));
-    dogrula(r.durum !== 'bitti' && r.bCan === 0 && r.sira === 'b' && ss.son === 'b' && ss.yazi, 'canı biten ama bu turda atmamış taraf son şans alır: ' + JSON.stringify([r, ss]));
-    // B2 atar, A ayakta kalır → A kazanır
+    dogrula(r.durum !== 'bitti' && r.bCan === 1 && r.sira === 'b', 'canı az olsa da tek taraf girince maç bitmez: ' + JSON.stringify(r));
     r = await seri(['3', '2', 'M']);
-    esit(r.durum, 'bitti', 'son şanstan sonra maç bitti');
-    esit(await p.evaluate(() => _kmOyunArenaMaclar[0].kazanan), 'a', 'son şansta A düşmedi → A kazandı');
+    esit(r.durum, 'bitti', 'iki taraf da girince maç bitti');
+    esit(await p.evaluate(() => _kmOyunArenaMaclar[0].kazanan), 'a', 'ikisi de düştü → o turda çok hasar veren A kazandı');
     await p.waitForTimeout(400);
     dogrula(await p.isVisible('#km-oyun-arena-tur-sonu .km-arena-sampiyon-takim'), 'takım şampiyonu ekranı (üç avatar)');
     await p.screenshot({ path: O + '3-sampiyon.png' });
@@ -99,7 +91,7 @@ export default async function ({ log }) {
     await p.evaluate(() => kmOyunArenaTuruBaslat());
     await p.waitForSelector('#km-arena-saha-0 .km-arena-cnv', { timeout: 10000 });
     const cz = await p.evaluate(() => ({ cnv: document.querySelectorAll('.km-arena-cnv').length, ic: document.querySelector('#km-arena-saha-0 .km-arena-cnv-govde').innerHTML.length, defs: !!document.querySelector('#kar-cnv-defs linearGradient'), bb: (() => { const b = document.querySelector('#km-arena-saha-0 .km-arena-cnv-govde').getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); })() }));
-    dogrula(cz.cnv === 6 && cz.ic > 400 && cz.defs, 'canavarlar Ortak Canavar çizimiyle (renk tanımları kopyalandı): ' + JSON.stringify(cz));
+    dogrula(cz.cnv === 3 && cz.ic > 400 && cz.defs, 'canavarlar Ortak Canavar çizimiyle (renk tanımları kopyalandı): ' + JSON.stringify(cz));
     await p.screenshot({ path: O + '4-canavar.png' });
     await p.evaluate(() => { _kmOyunOkSayisi = 3; });
     r = await seri(['8', '8', '8']);
@@ -120,7 +112,20 @@ export default async function ({ log }) {
     const tk = await p.evaluate(() => ({ n: _kmOyunArenaMaclar.length, tek: _kmOyunArenaMaclar.every((m) => m.aTakim.length === 1 && m.maxCan === 130), sahne: kmArenaSahneAdi(0), takimKart: document.querySelectorAll('.takim-kart').length }));
     dogrula(tk.n === 3 && tk.tek && tk.sahne === 'uzay' && tk.takimKart === 0, '1\'e 1: 3 düello, can 130, uzay sahnesi: ' + JSON.stringify(tk));
     r = await seri(['10', '9', '9']);
-    dogrula(r.bCan < 130 && r.sira === 'b', '1\'e 1 hasar + sıra değişimi');
+    dogrula(r.bCan === 130 && r.sira === 'b', '1\'e 1: A girdi, hazır, sıra B');
+    r = await seri(['8', '8', '8']);
+    dogrula(r.bCan < 130 && r.aCan < 130 && r.sira === 'a', '1\'e 1 çarpışma: iki taraf da hasar aldı');
+    esit(await p.locator('.km-arena-mac-kart').count(), 1, 'tek büyük maç kartı');
+    esit(await p.locator('.km-arena-kuyruk-cip').count(), 3, 'altta 3 maçlık kuyruk');
+    // başka maçtaki çocuğa skor girilince o maç öne gelir
+    await p.evaluate(() => { _kmOyunAktifIndex = _kmOyunArenaMaclar[2].aIndex; });
+    r = await seri(['7', '7', '7']);
+    esit(await p.evaluate(() => _kmOyunArenaAktifMac), 2, 'skor girilen çocuğun maçı (3.) öne geldi');
+    dogrula(await p.isVisible('.km-arena-hazir.a'), '3. maçta A hazır');
+    // geri al: hazır olan seri silinince hazırlık kalkar, sıra geri döner
+    await p.evaluate(() => { window.confirm = () => true; kmOyunSonGirisiGeriAl(); });
+    const ga = await p.evaluate(() => { const m = _kmOyunArenaMaclar[2]; return { b: m.bekleyen, s: m.siradaki }; });
+    dogrula(!ga.b && ga.s === 'a', 'geri al → hazırlık kalktı, sıra yine A: ' + JSON.stringify(ga));
     await p.screenshot({ path: O + '6-tekli-uzay.png' });
     // --- telefon
     for (const w of [1280, 390]) {
