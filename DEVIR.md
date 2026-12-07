@@ -6757,3 +6757,29 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
   an / canavar / yarisma / ad klasörleri temiz (hepsi < 7 sn). Kırpılmış sesler kulakla dinlenmedi: kota açılınca yeniden üretmek
   daha iyi (`node scripts/kural-ses-gemini.mjs motor Fenrir`, `hayalet Fenrir`, `hepsi Fenrir blok catikosu ejderkule kacis
   topsavasi filo motor`).
+
+## §211 v521 (2026-12-08) — ⚔️ Düello Arena 3.0: takım maçları, canavarlara karşı, sahne/karakter seçimi, açılıp kapanan görevler
+Kullanıcı (gece, "geliştir ve yayınla"): eşleşmelere tema ve karakter; üç kişiyse üçlü takım halinde başka bir takımla ya da birebir
+seçenekleri; 3'e 3'te Ortak Canavar'ın canavarlarından üçünü karşıya ver ("bağlantılı olsun"); görevler, ama açıp kapatılabilsin —
+"3. ya da 4. seride tek atarsanız karşıya vereceğiniz hasar ×1,30 artar".
+- Kurulum kartı (eşleştirme ekranının üstü, `kmArenaKurulumHTML`): Maç türü `⚔️ 1'e 1 / 👥 2'ye 2 / 👥 3'e 3 / 👾 Canavarlara karşı`,
+  Sahne (Karışık + kolezyum, orman, kale, kar, gece, YENİ volkan, uzay), 🎯 Görevler (Açık/Kapalı · hangi seri 1–8 · ödül ×1,3/×1,5/×2 ·
+  7 görev tek tek). Ayar cihazda kalıcı: `dag_arena_ayar_v1` (12 saat sıfırlamasına girmez).
+- Model: maçta `aTakim/bTakim` dizisi (tekli maçta tek eleman), `aSira/bSira`; `aIndex/bIndex` = o tarafın ŞU AN sıradaki okçusu, eski
+  kodun tamamı bunu okumaya devam ediyor. `mac.maxCan = 130 × büyük takımın boyu` (iki taraf eşit; artan sporcu bir takıma eklenince
+  4'e 3 olabilir, can yine eşit). Her seriden sonra atan takımda sıra bir sonrakine geçer (`kmArenaSiraIlerle`); takımın sırası gelmeyen
+  bir üyesi atarsa sıra ona çekilir. Sıra değişimi artık "atan taraf değil öteki" (eskiden düz tersine çevirme). Kartta "👤 Takımda
+  sonraki" ve "🔁 Diğer takım"; takım maçında Eşleşme Değiştir yok (Yeni Oyun var).
+- Otomatik takım: sporcuların son 30 seri ortalamasına (`kmCanavarSporcuOrtalama`) göre yılan sırası → denk takımlar.
+- Canavarlara karşı: karşı taraf `'bot:<kolay|denk|zor>:<canavarTip>'` (bot altyapısı). Canavarlar Ortak Canavar'ın kaydından gelir
+  (`dag_km_canavar_<konum>`: aktif canavar + bu seferin dizisi, sonra son görülenler) — Ortak Canavar durumuna YAZILMAZ. Çizim
+  `kmOyunCanavarSVG(tip)` küçültülmüş; degrade/desen tanımları gizli canavar panelinden `#kar-cnv-defs`e kopyalanır (id öneki kar-cnv-).
+  Canavar gücü: karşısındaki takımın kendi ortalaması −1,2 / −0,3 / +0,7. Can azaldıkça arkadaki canavarlar devrilir (n canavar: her
+  1/n can bir canavar, `kmArenaUyeDustu`), devrilen sıradan çıkar. Canavar saldırısı ateş topu. Canavar maçında turnuva/şampiyon yok.
+- Bot/canavar ok sayısı DÜZELTİLDİ: eskiden her seride 3–6 RASTGELE ok (çocuk 3 atarken bot 6) → artık dersin ok sayısı.
+- Görev (`KM_ARENA_GOREVLER`: tek, çift, kendi seviyen 5/7/9+, ortaya bir ok, ikiz, ıskasız, merdiven): tur = her iki tarafın N. serisi
+  (`floor(seriSayisi/2)+1`); ayarda seçili turda maç+tura göre açık görevlerden biri, iki taraf aynı görevi alır. Tutarsa o serinin hasarı
+  × ödül (`kmArenaSeriPlani`), kartta "✅ GÖREV TAMAM ×1,3" uçan yazısı (yeni popup değil, mevcut kart yazısı). Tutmazsa ceza yok. Bot ve
+  canavar görev yapmaz. Kartta altın görev şeridi; görev yoksa "🎯 3. seride görev var".
+- Karakter seçimi: "🎭 Karakter seç" → havuzdaki sporcuya dokun → 15 karakterden seç (`_kmOyunArenaKarakterMap`, günlük).
+- Takım şampiyonu ekranı üç avatarla. Test 199-arena-takim. Sınıfta DENENMEDİ.

@@ -17246,6 +17246,66 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
 @keyframes kmArenaKo{ from{ transform:translate(-50%,-50%) rotate(-12deg) scale(3); opacity:0; } to{ transform:translate(-50%,-50%) rotate(-12deg) scale(1); opacity:1; } }
 .km-arena-kart-yazi{ position:absolute; pointer-events:none; white-space:nowrap; font-family:var(--font-display); font-weight:800; font-size:13px; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.8); z-index:4; }
 .km-arena-kart-yazi.kombo{ color:#ffb347; } .km-arena-kart-yazi.kalkan{ color:#9fe3ff; } .km-arena-kart-yazi.kalkan-kirik{ color:#ffffff; font-size:14px; }
+/* v521 Düello Arena 3.0 — kurulum (maç türü / sahne / görevler), takım ve canavar maçları */
+.km-arena-kurulum{ display:flex; flex-direction:column; gap:7px; background:var(--panel-hi); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; }
+.km-arena-kur-satir{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; }
+.km-arena-kur-etiket{ font-family:var(--font-display); font-weight:700; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); min-width:74px; }
+.km-arena-cipler{ display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+.km-arena-cip{ font-family:var(--font-body); font-weight:800; font-size:12px; color:var(--ink); background:rgba(255,255,255,.06); border:1.5px solid var(--line); border-radius:999px; padding:6px 12px; min-height:34px; cursor:pointer; }
+.km-arena-cip.secili{ background:var(--a1); border-color:var(--a1); color:#1a0505; }
+.km-arena-gorev-ozet{ font-size:11px; font-weight:700; color:var(--ink-dim); }
+.km-arena-cnv-not{ font-size:11.5px; font-weight:700; color:var(--ink-dim); line-height:1.45; }
+.km-arena-cnv-not small{ font-weight:600; color:var(--ink-faint); }
+.km-arena-gorev-panel{ display:flex; flex-direction:column; gap:7px; border-top:1px dashed var(--line); padding-top:8px; }
+.km-arena-gorev-liste{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:6px; }
+.km-arena-gorev-sec{ display:grid; grid-template-columns:auto 1fr; column-gap:7px; text-align:left; background:rgba(255,255,255,.04); border:1.5px solid var(--line); border-radius:10px; padding:7px 9px; color:var(--ink); cursor:pointer; font-family:var(--font-body); }
+.km-arena-gorev-sec.secili{ border-color:var(--a4, #3ddc84); background:color-mix(in srgb, var(--a4, #3ddc84) 12%, transparent); }
+.km-arena-gorev-sec b{ font-size:12px; } .km-arena-gorev-sec small{ grid-column:2; font-size:10.5px; color:var(--ink-faint); font-weight:600; }
+.km-arena-gorev-tik{ grid-row:span 2; font-size:15px; }
+.km-arena-baslik-satir{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.km-arena-havuz-kart{ position:relative; }
+.km-arena-havuz-rozet{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; border-radius:10px; background:var(--_c); color:#111; font-family:var(--font-display); font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; padding:0 5px; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+.km-arena-havuz-karakter{ display:flex; align-items:flex-end; justify-content:center; width:36px; height:42px; overflow:hidden; }
+.km-arena-karakter-secici{ background:var(--panel-hi); border:1.5px solid var(--a1); border-radius:12px; padding:8px 10px; }
+.km-arena-karakter-liste{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.km-arena-karakter-btn{ background:rgba(255,255,255,.05); border:2px solid var(--line); border-radius:10px; padding:4px 6px; cursor:pointer; display:flex; align-items:flex-end; min-height:68px; }
+.km-arena-karakter-btn.secili{ border-color:var(--a1); background:color-mix(in srgb, var(--a1) 18%, transparent); }
+.km-arena-secim-not{ font-size:12px; font-weight:700; color:var(--ink); background:color-mix(in srgb, var(--a1) 12%, transparent); border:1px solid var(--a1); border-radius:10px; padding:7px 10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.km-arena-gorev{ font-family:var(--font-body); font-size:11.5px; font-weight:700; line-height:1.35; border-radius:9px; padding:6px 9px; }
+.km-arena-gorev.aktif{ background:linear-gradient(90deg, rgba(255,210,63,.22), rgba(255,159,67,.12)); border:1.5px solid #ffd23f; color:var(--ink); animation:kmArenaGorevNabiz 1.8s ease-in-out infinite; }
+.km-arena-gorev.aktif b{ color:#ffd23f; margin-right:4px; }
+.km-arena-gorev.sonra{ color:var(--ink-faint); border:1px dashed var(--line); }
+.km-arena-gorev-odul{ display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; background:#ffd23f; color:#2a1800; font-weight:900; }
+.km-arena-gorev-ok{ color:#3ddc84; font-weight:800; }
+@keyframes kmArenaGorevNabiz{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,210,63,.0); } 50%{ box-shadow:0 0 12px 1px rgba(255,210,63,.35); } }
+.km-arena-kart-yazi.gorev{ color:#ffd23f; font-size:14px; }
+.km-arena-takim-av{ display:flex; flex-shrink:0; }
+.km-arena-takim-av .km-arena-can-av{ width:26px; height:26px; margin-right:-7px; border:2px solid var(--panel-hi); }
+.km-arena-can-taraf.saga .km-arena-takim-av{ flex-direction:row-reverse; }
+.km-arena-can-taraf.saga .km-arena-takim-av .km-arena-can-av{ margin-right:0; margin-left:-7px; }
+.km-arena-can-av.sirada{ outline:2.5px solid #ffd23f; outline-offset:1px; position:relative; z-index:1; }
+.km-arena-can-av.dustu{ filter:grayscale(1) brightness(.6); }
+.takim-kart .km-arena-can-ad{ white-space:normal; line-height:1.25; }
+.km-arena-ad-sirada{ color:#ffd23f; }
+.km-arena-sira-ikili{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.km-arena-sira-kim{ font-size:12px; font-weight:700; color:var(--ink-dim); margin-right:auto; }
+.km-arena-sira-kim b{ color:#ffd23f; }
+.km-arena-sira-isaret{ font-size:11px; fill:#ffd23f; opacity:0; pointer-events:none; }
+.km-arena-uye.sirada .km-arena-sira-isaret{ opacity:1; animation:kmArenaSiraOk 1s ease-in-out infinite; }
+.km-arena-uye.sirada .km-arena-golge{ fill:#ffd23f; opacity:.75; }
+@keyframes kmArenaSiraOk{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(3px); } }
+.km-arena-cnv{ transform-box:fill-box; transform-origin:50% 100%; }
+.km-arena-cnv.yenildi{ filter:grayscale(1) brightness(.55); opacity:.6; transform:rotate(-8deg) translateY(4px); transition:transform .8s ease, opacity .8s ease, filter .8s ease; }
+.km-arena-ucan-ok.ates{ width:12px; height:12px; border-radius:50%; clip-path:none; background:radial-gradient(circle at 40% 40%, #fff3c2, #ff9f43 45%, #ff3b1f 80%); box-shadow:0 0 8px 2px rgba(255,120,40,.7); }
+.km-arena-lav{ animation:kmArenaLav 1.6s ease-in-out infinite alternate; }
+@keyframes kmArenaLav{ from{ opacity:.55; } to{ opacity:1; } }
+.km-arena-kor{ animation:kmArenaKor 2.4s linear infinite; }
+@keyframes kmArenaKor{ from{ transform:translateY(0); opacity:1; } to{ transform:translateY(-26px); opacity:0; } }
+.km-arena-yildiz{ animation:kmArenaYildiz 2s ease-in-out infinite alternate; }
+@keyframes kmArenaYildiz{ from{ opacity:.3; } to{ opacity:1; } }
+.km-arena-sampiyon-takim{ display:flex; justify-content:center; gap:6px; margin-bottom:6px; }
+.km-arena-sampiyon-av-k{ width:54px !important; height:54px !important; font-size:16px; }
+@media (prefers-reduced-motion: reduce){ .km-arena-gorev.aktif, .km-arena-uye.sirada .km-arena-sira-isaret, .km-arena-lav, .km-arena-kor, .km-arena-yildiz{ animation:none !important; } }
 .km-arena-kart-yazi.kritik{ color:#ffd23f; font-size:18px; text-shadow:0 0 10px #ff8a3d, 0 2px 0 #7c2d12; }
 .km-arena-hasar-sayi.kritik{ color:#ffd23f; font-size:19px; text-shadow:0 0 8px #ff8a3d, 0 1px 3px rgba(0,0,0,.7); }
 .km-arena-hasar-sayi.zayif{ color:#ff9f43; }
@@ -17751,7 +17811,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // "kendi mekaniği" emsaliyle aynı kategori). Fonksiyon/id öneki BİLEREK "duello"/"duelo"
             // DEĞİL "arena" — mevcut #duello-modal (davet-tabanlı, SİMÜLE rakipli, tamamen ayrı bir
             // özellik) ile karışmasın diye.
-            arena: { ad: 'Düello Arena', ikon: '⚔️', renkler: ['#ff3b3b', '#3fa9ff', '#ffd23f', '#3ddc84', '#c77dff'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — çoklu düello: eşleştirin, herkes aynı anda kendi hedefine atar, otomatik rakip yoktur.', btn: '🏹 İlerlet', finish: 'ARENA TAMAMLANDI!', cp: 'İSABET!', birim: 'isabet', bitis: 'Maçı kazandı! ⚔️',
+            arena: { ad: 'Düello Arena', ikon: '⚔️', renkler: ['#ff3b3b', '#3fa9ff', '#ffd23f', '#3ddc84', '#c77dff'], aciklama: 'Çoklu düello: 1’e 1, 2’ye 2, 3’e 3 takım ya da Ortak Canavar’ın canavarlarına karşı. Sahne ve karakter seçilir; açılıp kapanan görevler (ör. 3. seride hepsi tek sayı → hasar ×1,3).', btn: '🏹 İlerlet', finish: 'ARENA TAMAMLANDI!', cp: 'İSABET!', birim: 'isabet', bitis: 'Maçı kazandı! ⚔️',
                 surprizler: [] },
             // Faz 15, 2. sürüm (2026-09-17) — Sis Haritası artık kare/sis mekaniğini TERK ETTİ; kullanıcı
             // "diğer oyunlar gibi olsun" dedi. Şimdi Zirve/Yıldız/Hazine/Dağ ile AYNI frac→yol iskeletini
@@ -20762,7 +20822,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 let aktifMi = tid === _kmOyunAktifTema;
                 return '<div class="card" onclick="kmOyunKartSec(\'' + tid + '\')" style="cursor:pointer; display:flex; flex-direction:column; gap:6px; min-height:44px;' + (aktifMi ? ' border-color:var(--accent);' : '') + '">'
                     + '<div style="font-size:22px; line-height:1;">' + t.ikon + '</div>'
-                    + '<div style="font-weight:800; font-size:12.5px;">' + t.ad + ((tid === 'dedektif' || tid === 'yanardag' || tid === 'resimavi' || tid === 'hayalet' || tid === 'zombi' || tid === 'hapsirik' || tid === 'canavar' || kmOyun3BMi(tid)) && typeof yeniRozet === 'function' ? yeniRozet() : '') + '</div>'
+                    + '<div style="font-weight:800; font-size:12.5px;">' + t.ad + ((tid === 'arena' || tid === 'dedektif' || tid === 'yanardag' || tid === 'resimavi' || tid === 'hayalet' || tid === 'zombi' || tid === 'hapsirik' || tid === 'canavar' || kmOyun3BMi(tid)) && typeof yeniRozet === 'function' ? yeniRozet() : '') + '</div>'
                     + '<div style="font-size:10px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + t.aciklama + '</div>'
                     + '</div>';
             }).join('')
@@ -30469,10 +30529,12 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // Bu görünüm SADECE bu panelin İÇİNDE (kmOyunPanelHTML('arena')'nın govde div'i) çalışıyor —
         // ortak kabuk/skor paneline hiç dokunulmadı.
         let _kmOyunArenaGorunum = 'eslestirme'; // 'eslestirme' | 'oyun'
-        let _kmOyunArenaEslesmeler = []; // [{a: rosterIndex, b: rosterIndex}]
+        let _kmOyunArenaEslesmeler = []; // [{a: rosterIndex, b: rosterIndex}] — v521: a/b takım maçında DİZİ ([i,j,k] / ['bot:denk:ejder',…])
         let _kmOyunArenaSecili = null; // eşleştirme bekleyen, tek dokunulmuş roster indexi
+        function kmArenaDizi(x) { return Array.isArray(x) ? x : [x]; }
         function kmOyunArenaEslesmeIndex(i) {
-            for(let k = 0; k < _kmOyunArenaEslesmeler.length; k++) { if(_kmOyunArenaEslesmeler[k].a === i || _kmOyunArenaEslesmeler[k].b === i) return k; }
+            for(let k = 0; k < _kmOyunArenaEslesmeler.length; k++) { let e = _kmOyunArenaEslesmeler[k]; if(kmArenaDizi(e.a).indexOf(i) !== -1 || kmArenaDizi(e.b).indexOf(i) !== -1) return k; }
+            if(_kmArenaSecimListe.indexOf(i) !== -1) return -2; // takım kuruluyor (henüz eşleşme değil)
             return -1;
         }
         // Skor dok'unun GERÇEK render yüksekliğini --km-arena-dok-h'a yazar — Faz 4a'nın #alt-bar
@@ -30532,28 +30594,30 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmOyunArenaEslestirmeHTML() {
             let roster = _kmOyunRosterCache;
+            let a = kmArenaAyar(), n = kmArenaTakimBoy(), takimModu = a.mod !== 'tekli';
             let acikta = roster.map(function(s, i) { return i; }).filter(function(i) { return kmOyunArenaEslesmeIndex(i) === -1; });
             let havuzHTML = roster.map(function(s, i) {
                 let esIdx = kmOyunArenaEslesmeIndex(i);
                 let renk = kmOyunRenk('arena', i);
-                let sinif = 'km-arena-havuz-kart' + (esIdx !== -1 ? ' eslesmis' : '') + (_kmOyunArenaSecili === i ? ' secili' : '');
+                let sp = _kmArenaSecimListe.indexOf(i), rozet = '';
+                if(sp !== -1) rozet = a.mod === 'canavar' ? '✓' : (sp < n ? 'A' : 'B');
+                let sinif = 'km-arena-havuz-kart' + (esIdx >= 0 && !_kmArenaKarakterMod ? ' eslesmis' : '') + ((_kmOyunArenaSecili === i || sp !== -1 || _kmArenaKarakterSecili === i) ? ' secili' : '') + (_kmArenaKarakterMod ? ' karakter-mod' : '');
+                let av = _kmArenaKarakterMod ? `<span class="km-arena-havuz-karakter">${kmArenaKarakterResim(_kmOyunArenaKarakterAta(s), 40)}</span>` : `<span class="km-arena-havuz-av">${kmOyunAvatarHTML(s)}</span>`;
                 return `<div class="${sinif}" onclick="kmOyunArenaHavuzTikla(${i})" style="--_c:${renk};">
-                    <span class="km-arena-havuz-av">${kmOyunAvatarHTML(s)}</span>
-                    <span class="km-arena-havuz-ad">${esc(kmOyunIlkAd(s.ad))}</span>
+                    ${av}
+                    <span class="km-arena-havuz-ad">${esc(kmOyunIlkAd(s.ad))}</span>${rozet ? `<span class="km-arena-havuz-rozet">${rozet}</span>` : ''}
                 </div>`;
             }).join('');
             let listeHTML = _kmOyunArenaEslesmeler.length ? _kmOyunArenaEslesmeler.map(function(e, idx) {
-                let adA = kmOyunArenaTarafBilgi(e.a).ad.split(' ')[0];
-                let adB = kmOyunArenaTarafBilgi(e.b).ad.split(' ')[0];
-                return `<div class="km-arena-eslesme-satir"><span>${idx + 1}. ${esc(adA)} <b>VS</b> ${esc(adB)}</span><button onclick="kmOyunArenaEslesmeSil(${idx})" title="Eşleşmeyi kaldır">✕</button></div>`;
-            }).join('') : '<div class="km-arena-bos-not">Henüz eşleşme yok — havuzdan iki sporcuya dokunun.</div>';
+                return `<div class="km-arena-eslesme-satir"><span>${idx + 1}. ${kmArenaEslesmeEtiket(e)}</span><button onclick="kmOyunArenaEslesmeSil(${idx})" title="Eşleşmeyi kaldır">✕</button></div>`;
+            }).join('') : `<div class="km-arena-bos-not">Henüz eşleşme yok — ${takimModu ? '🎲 Otomatik ile denk takımlar kurun ya da havuzdan sırayla dokunun.' : 'havuzdan iki sporcuya dokunun.'}</div>`;
             // Tek sayıda sporcu kalırsa (kimse seçili değilken) açıkta kalan TEK kişi bu — hem manuel
             // eşleştirmede hem "Otomatik Eşleştir" sonrasında aynı satır kullanılıyor (kullanıcı talimatı:
             // sadece belirtme, "bu turda açıkta" gibi net bir cümle). Faz 15 (2026-09-14) — kullanıcı
             // istedi: "fazladan 1 sporcu varsa onun için bot atanabilsin" — artık bekletmek yerine 3
             // zorluk seviyesinden (Hayali Rakip'in AYNI seviyeleri) biriyle eşleştirilebiliyor.
             let acikNot = '';
-            if(acikta.length === 1) {
+            if(!takimModu && acikta.length === 1) {
                 let ai = acikta[0];
                 let ad = roster[ai] ? kmOyunIlkAd(roster[ai].ad) : '?';
                 acikNot = `<div class="km-arena-acikta-not">⚠️ ${esc(ad)} bu turda açıkta — eşi yok.
@@ -30565,20 +30629,37 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     </div>
                 </div>`;
             }
+            let secimNot = '';
+            if(takimModu && _kmArenaSecimListe.length) {
+                let ad = function(l) { return l.map(function(i) { return esc(kmOyunIlkAd(roster[i] ? roster[i].ad : '?')); }).join(', '); };
+                let l = _kmArenaSecimListe, metin;
+                if(a.mod === 'canavar') metin = `Takım: <b>${ad(l)}</b> (${l.length}/${n})`;
+                else metin = `A: <b>${ad(l.slice(0, n))}</b>${l.length > n ? ` · B: <b>${ad(l.slice(n))}</b>` : ''} (${l.length}/${2 * n})`;
+                let kurBtn = (a.mod === 'canavar' ? l.length >= 1 : l.length >= 2) ? `<button class="km-oyun-geri-al-btn" onclick="kmArenaTakimSimdiKur()">✔ Böyle kur</button>` : '';
+                secimNot = `<div class="km-arena-secim-not">👥 Kuruluyor — ${metin} ${kurBtn}</div>`;
+            }
+            let baslik = _kmArenaKarakterMod ? '🎭 Karakter seçimi — bir sporcuya dokunun, sonra karakterini seçin'
+                : a.mod === 'tekli' ? '⚔️ Eşleştirme — sporcu havuzundan iki kişiye dokunun'
+                : a.mod === 'canavar' ? `👾 Takım kurun — ${n} kişiye dokunun (ya da 🎲 Otomatik), karşılarına canavarlar gelsin`
+                : `👥 Takım kurun — önce A takımının ${n} kişisine, sonra B takımının ${n} kişisine dokunun (ya da 🎲 Otomatik: denk takımlar)`;
             return `<div class="km-arena-eslestirme">
-                <div class="km-arena-baslik">⚔️ Eşleştirme — sporcu havuzundan iki kişiye dokunun</div>
+                ${kmArenaKurulumHTML()}
+                <div class="km-arena-baslik-satir"><div class="km-arena-baslik">${baslik}</div><button class="km-arena-cip${_kmArenaKarakterMod ? ' secili' : ''}" onclick="kmArenaKarakterModTikla()">${_kmArenaKarakterMod ? '✔ Karakterler tamam' : '🎭 Karakter seç'}</button></div>
                 <div class="km-arena-havuz">${havuzHTML}</div>
-                ${acikNot}
+                ${_kmArenaKarakterMod ? kmArenaKarakterSeciciHTML() : ''}
+                ${_kmArenaKarakterMod ? '' : secimNot + acikNot}
                 <div class="km-arena-liste-baslik">Kurulan Eşleşmeler</div>
                 <div class="km-arena-liste">${listeHTML}</div>
                 <div class="km-arena-eslestirme-btnler">
-                    <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaOtomatikEslestir()">🎲 Otomatik Eşleştir</button>
+                    <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaOtomatikEslestir()">🎲 Otomatik ${takimModu ? 'Takım Kur' : 'Eşleştir'}</button>
                     <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaTemizle()">🗑️ Temizle</button>
                     <button class="km-oyun-ilerlet-btn" ${_kmOyunArenaEslesmeler.length ? '' : 'disabled'} onclick="kmOyunArenaTuruBaslat()">▶ Turu Başlat</button>
                 </div>
             </div>`;
         }
         function kmOyunArenaHavuzTikla(i) {
+            if(_kmArenaKarakterMod) { kmArenaKarakterAc(i); return; }
+            if(kmArenaTakimBoy() > 1 || kmArenaAyar().mod === 'canavar') { kmArenaTakimSecimTikla(i); return; }
             if(kmOyunArenaEslesmeIndex(i) !== -1) return; // zaten eşleşmiş, dokunulmaz
             if(_kmOyunArenaSecili === i) { _kmOyunArenaSecili = null; kmOyunArenaCiz(); return; }
             if(_kmOyunArenaSecili === null) { _kmOyunArenaSecili = i; kmOyunArenaCiz(); return; }
@@ -30591,6 +30672,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             kmOyunArenaCiz();
         }
         function kmOyunArenaOtomatikEslestir() {
+            if(kmArenaTakimBoy() > 1 || kmArenaAyar().mod === 'canavar') { kmArenaTakimOtomatik(); return; }
             let kalanlar = _kmOyunRosterCache.map(function(s, i) { return i; }).filter(function(i) { return kmOyunArenaEslesmeIndex(i) === -1; });
             for(let i = kalanlar.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); let tmp = kalanlar[i]; kalanlar[i] = kalanlar[j]; kalanlar[j] = tmp; }
             while(kalanlar.length >= 2) { let a = kalanlar.pop(), b = kalanlar.pop(); _kmOyunArenaEslesmeler.push({ a: a, b: b }); }
@@ -30600,6 +30682,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunArenaTemizle() {
             _kmOyunArenaEslesmeler = [];
             _kmOyunArenaSecili = null;
+            _kmArenaSecimListe = [];
             kmOyunArenaCiz();
         }
         // ---- DÜELLO ARENA — Stage 2: Çoklu arena ızgarası ----
@@ -30610,8 +30693,15 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // (maçlar yine 3-5 seride bitsin — eski "3-4 set" kalibrasyonunun korunması).
         const KM_OYUN_ARENA_CAN_BASLANGIC = 130;
         let _kmArenaNesil = 0;
+        // v521: taraflar TAKIM dizisi (aTakim/bTakim; tekli maçta tek elemanlı). aIndex/bIndex = o tarafın ŞU AN
+        // sıradaki okçusu (eski kodun tamamı bunu okumaya devam ediyor). Can takım büyüklüğüyle ölçeklenir (iki taraf eşit).
         function kmArenaMacAlanSifirla(m) {
-            m.aCan = KM_OYUN_ARENA_CAN_BASLANGIC; m.bCan = KM_OYUN_ARENA_CAN_BASLANGIC; m.siradaki = 'a'; m.kazanan = null;
+            if(!Array.isArray(m.aTakim) || m.aTakim.length <= 1) m.aTakim = [m.aIndex];
+            if(!Array.isArray(m.bTakim) || m.bTakim.length <= 1) m.bTakim = [m.bIndex];
+            m.aSira = 0; m.bSira = 0; m.aIndex = m.aTakim[0]; m.bIndex = m.bTakim[0];
+            m.maxCan = KM_OYUN_ARENA_CAN_BASLANGIC * Math.max(m.aTakim.length, m.bTakim.length);
+            m.aCan = m.maxCan; m.bCan = m.maxCan; m.siradaki = 'a'; m.kazanan = null;
+            m.gorevSonuc = {};
             m.aOk = 0; m.bOk = 0; m.aEnIyiSeri = 0; m.bEnIyiSeri = 0;
             m.aKombo = 0; m.bKombo = 0; m.aKalkan = 'yok'; m.bKalkan = 'yok'; m.aX = 0; m.bX = 0; m.seriSayisi = 0; m.koZaman = 0;
             m.nesil = ++_kmArenaNesil;
@@ -30623,7 +30713,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             if(!_kmOyunArenaEslesmeler.length) return;
             if(!_kmArenaTurnuva.katilimci || _kmArenaTurnuva.tur === 1) _kmArenaTurnuva.katilimci = _kmOyunArenaEslesmeler.length * 2 + (_kmArenaTurnuva.bay || []).length;
             _kmOyunArenaMaclar = _kmOyunArenaEslesmeler.map(function(e) {
-                return kmArenaMacAlanSifirla({ aIndex: e.a, bIndex: e.b, durum: 'bekliyor' });
+                let at = kmArenaDizi(e.a).slice(), bt = kmArenaDizi(e.b).slice();
+                return kmArenaMacAlanSifirla({ aTakim: at, bTakim: bt, aIndex: at[0], bIndex: bt[0], durum: 'bekliyor' });
             });
             _kmOyunArenaAktifMac = 0;
             if(_kmOyunArenaMaclar.length) _kmOyunArenaMaclar[0].durum = 'etkin';
@@ -30641,6 +30732,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // seçimi, ok atışı sonrası sıra değişimi, eşleşme değiştirme) tek bir merkezden kapsanmış olur.
         function kmOyunArenaAktifIndexGuncelle() {
             let mac = _kmOyunArenaMaclar[_kmOyunArenaAktifMac]; if(!mac) return;
+            kmArenaSiraDuzelt(mac, mac.siradaki);
             let deger = (mac.siradaki === 'a') ? mac.aIndex : mac.bIndex;
             if(kmOyunArenaBotMu(deger)) { kmOyunArenaBotSirasiKontrol(_kmOyunArenaAktifMac); return; }
             _kmOyunAktifIndex = deger;
@@ -30675,12 +30767,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunArenaMacYenile(idx) {
             let mac = _kmOyunArenaMaclar[idx]; if(!mac) return;
             if(mac.durum !== 'bitti') {
-                let a = kmOyunArenaTarafBilgi(mac.aIndex), b = kmOyunArenaTarafBilgi(mac.bIndex);
-                let isim = (a && b) ? (kmOyunIlkAd(a.ad) + ' vs ' + kmOyunIlkAd(b.ad)) : 'Bu eşleşme';
+                let isim = kmArenaTarafAd(mac, 'a') + ' vs ' + kmArenaTarafAd(mac, 'b');
                 if(!confirm(isim + ' henüz bitmedi — yeniden başlatılırsa şu anki can/ok durumu kaybolur.\n\nYeni bir oyunla baştan başlansın mı?')) return;
             }
             kmOyunArenaBotZamanlayiciTemizle(idx);
-            _kmOyunArenaMaclar[idx] = kmArenaMacAlanSifirla({ aIndex: mac.aIndex, bIndex: mac.bIndex, durum: 'bekliyor' });
+            _kmOyunArenaMaclar[idx] = kmArenaMacAlanSifirla({ aTakim: (mac.aTakim || [mac.aIndex]).slice(), bTakim: (mac.bTakim || [mac.bIndex]).slice(), aIndex: mac.aIndex, bIndex: mac.bIndex, durum: 'bekliyor' });
             kmOyunArenaMacSec(idx);
         }
         // Faz 15 (2026-09-14) — bot'lu maçlarda sıra otomatik döndüğü için bu manuel geçiş anlamsız
@@ -30691,6 +30782,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let mac = _kmOyunArenaMaclar[idx]; if(!mac) return;
             if(kmOyunArenaBotMu(mac.aIndex) || kmOyunArenaBotMu(mac.bIndex)) return;
             mac.siradaki = (mac.siradaki === 'a') ? 'b' : 'a';
+            kmArenaSiraEsitle(mac);
             if(idx === _kmOyunArenaAktifMac) kmOyunArenaAktifIndexGuncelle();
             kmOyunArenaCizGuvenli();
         }
@@ -30766,31 +30858,83 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // CSS animasyonu HİÇ dokunmuyor (Pist'in araba-ölçekleme dersiyle AYNI risk: bir CSS transform
         // kuralı SVG öznitelik transform'unu SESSİZCE ezip pozisyonu/yön çevirmesini bozardı) — YAPI
         // AYNEN korundu, içeriği (paths → image) değişti.
-        function kmOyunArenaOkcuSVG(s, x, uid, sagaBakiyorMu, rolSinifi) {
-            let yon = sagaBakiyorMu ? 1 : -1;
+        function kmOyunArenaOkcuSVG(s, x, uid, sagaBakiyorMu, rolSinifi, olcek, yAyar, k) {
+            let yon = sagaBakiyorMu ? 1 : -1, o = olcek || 1;
             let karakter = _kmOyunArenaKarakterAta(s);
             let boy = 64, en = boy * ((KM_OYUN_ARENA_KARAKTER_EN[karakter] || 350) / 440);
-            return `<g transform="translate(${x},55) scale(${yon},1)">
-                <g class="${rolSinifi}">
+            return `<g transform="translate(${x},${55 + (yAyar || 0)}) scale(${yon * o},${o})">
+                <g class="${rolSinifi}" data-k="${k || 0}">
                     <ellipse class="km-arena-golge" cx="0" cy="38" rx="14" ry="4"/>
                     <image href="/okcu-karakterler/${karakter}.webp" x="${(-en / 2).toFixed(1)}" y="${(38 - boy).toFixed(1)}" width="${en.toFixed(1)}" height="${boy}" preserveAspectRatio="xMidYMax meet"/>
                     <ellipse class="km-arena-kalkan-balon" cx="0" cy="8" rx="30" ry="36"/>
                     <text class="km-arena-kupa" x="0" y="-32" text-anchor="middle">🏆</text>
                     <text class="km-arena-ter" x="-14" y="-18" text-anchor="middle">💢</text>
+                    <text class="km-arena-sira-isaret" x="0" y="-30" text-anchor="middle">▼</text>
                 </g>
             </g>`;
+        }
+        // v521: Ortak Canavar'ın kendi canavar çizimi, küçültülmüş (yüzü zaten sola, okçulara dönük).
+        function kmArenaCanavarUyeSVG(tip, x, k, o) {
+            kmArenaCnvDefsEmin();
+            let svg = ''; try { svg = kmOyunCanavarSVG(tip).replace(/url\(#km-cnv-/g, 'url(#kar-cnv-'); } catch(e) { svg = ''; }
+            let sc = 0.165 * (o || 1);
+            return `<g transform="translate(${x},${93 - k * 3})">
+                <g class="km-arena-okcu-b km-arena-uye km-arena-uye-b km-arena-cnv" data-k="${k}">
+                    <ellipse class="km-arena-golge" cx="0" cy="0" rx="20" ry="4"/>
+                    <g class="km-arena-cnv-govde" transform="scale(${sc.toFixed(3)})">${svg}</g>
+                    <ellipse class="km-arena-kalkan-balon" cx="0" cy="-26" rx="32" ry="34"/>
+                    <text class="km-arena-kupa" x="0" y="-62" text-anchor="middle">🏆</text>
+                    <text class="km-arena-ter" x="-14" y="-48" text-anchor="middle">💢</text>
+                    <text class="km-arena-sira-isaret" x="0" y="-60" text-anchor="middle">▼</text>
+                </g>
+            </g>`;
+        }
+        // Takım dizilişi: k=0 en önde (ortaya yakın), arkadakiler biraz yukarıda — arkadan öne doğru çizilir.
+        function kmArenaUyeX(taraf, n, k) {
+            let ax = n <= 1 ? [45] : n === 2 ? [52, 27] : n === 3 ? [56, 36, 16] : [58, 43, 28, 13];
+            let x = ax[Math.min(k, ax.length - 1)];
+            return taraf === 'a' ? x : 220 - x;
+        }
+        function kmArenaTarafSahaSVG(mac, idx, taraf) {
+            let l = (taraf === 'a' ? mac.aTakim : mac.bTakim) || [taraf === 'a' ? mac.aIndex : mac.bIndex];
+            let n = l.length, out = '';
+            if(n <= 1) {
+                let b = kmOyunArenaTarafBilgi(l[0]); if(!b) return '';
+                if(b.canavarMu) return kmArenaCanavarUyeSVG(b.tip, kmArenaUyeX(taraf, 1, 0), 0, 1.15);
+                return kmOyunArenaOkcuSVG(b, kmArenaUyeX(taraf, 1, 0), idx + taraf, taraf === 'a', 'km-arena-okcu-' + taraf + ' km-arena-uye km-arena-uye-' + taraf, 1, 0, 0);
+            }
+            let o = n >= 3 ? 0.84 : 0.92;
+            for(let k = n - 1; k >= 0; k--) {
+                let b = kmOyunArenaTarafBilgi(l[k]); if(!b) continue;
+                let x = kmArenaUyeX(taraf, n, k);
+                out += b.canavarMu ? kmArenaCanavarUyeSVG(b.tip, x, k, o) : kmOyunArenaOkcuSVG(b, x, idx + taraf + k, taraf === 'a', 'km-arena-okcu-' + taraf + ' km-arena-uye km-arena-uye-' + taraf, o, -k * 3 + (1 - o) * 38, k);
+            }
+            return out;
+        }
+        function kmArenaTarafAvHTML(mac, taraf) {
+            let l = (taraf === 'a' ? mac.aTakim : mac.bTakim) || [taraf === 'a' ? mac.aIndex : mac.bIndex];
+            let sira = taraf === 'a' ? mac.aSira : mac.bSira;
+            if(l.length <= 1) { let b = kmOyunArenaTarafBilgi(l[0]); return b ? `<span class="km-arena-can-av" style="background:${kmOyunArenaTarafRenk(l[0])};">${kmOyunAvatarHTML(b)}</span>` : ''; }
+            return '<span class="km-arena-takim-av">' + l.map(function(v, k) { let b = kmOyunArenaTarafBilgi(v); if(!b) return ''; return `<span class="km-arena-can-av km-arena-can-av-k${(mac.siradaki === taraf && sira === k && mac.durum !== 'bitti') ? ' sirada' : ''}${kmArenaUyeDustu(mac, taraf, k) ? ' dustu' : ''}" style="background:${kmOyunArenaTarafRenk(v)};">${kmOyunAvatarHTML(b)}</span>`; }).join('') + '</span>';
+        }
+        function kmArenaTarafAdHTML(mac, taraf) {
+            let l = (taraf === 'a' ? mac.aTakim : mac.bTakim) || [taraf === 'a' ? mac.aIndex : mac.bIndex];
+            let sira = taraf === 'a' ? mac.aSira : mac.bSira;
+            if(l.length <= 1) return esc(kmArenaUyeAd(l[0]));
+            return l.map(function(v, k) { let ad = esc(kmArenaUyeAd(v)); return (mac.siradaki === taraf && sira === k && mac.durum !== 'bitti') ? '<b class="km-arena-ad-sirada">' + ad + '</b>' : ad; }).join(' · ');
         }
         function kmOyunArenaMacKartHTML(mac, idx) {
             let a = kmOyunArenaTarafBilgi(mac.aIndex), b = kmOyunArenaTarafBilgi(mac.bIndex);
             if(!a || !b) return '';
-            let renkA = kmOyunArenaTarafRenk(mac.aIndex), renkB = kmOyunArenaTarafRenk(mac.bIndex);
-            let yuzdeA = Math.round(Math.max(0, mac.aCan) / KM_OYUN_ARENA_CAN_BASLANGIC * 100);
-            let yuzdeB = Math.round(Math.max(0, mac.bCan) / KM_OYUN_ARENA_CAN_BASLANGIC * 100);
+            let takimMi = kmArenaTakimMi(mac);
+            let renkA = takimMi ? kmArenaTakimRenk(idx, 'a', mac) : kmOyunArenaTarafRenk(mac.aIndex), renkB = takimMi ? kmArenaTakimRenk(idx, 'b', mac) : kmOyunArenaTarafRenk(mac.bIndex);
+            let yuzdeA = Math.round(Math.max(0, mac.aCan) / kmArenaMaxCan(mac) * 100);
+            let yuzdeB = Math.round(Math.max(0, mac.bCan) / kmArenaMaxCan(mac) * 100);
             let durumEtiket = { etkin: 'ETKİN', bekliyor: 'BEKLİYOR', bitti: 'BİTTİ' }[mac.durum] || '';
             let bittiMi = mac.durum === 'bitti';
             let siradakiTaraf = mac.siradaki === 'a' ? a : b;
-            let siradakiAd = kmOyunIlkAd(siradakiTaraf.ad);
-            let kazananAd = bittiMi ? kmOyunIlkAd((mac.kazanan === 'a' ? a : b).ad) : '';
+            let siradakiAd = kmArenaUyeAd(mac.siradaki === 'a' ? mac.aIndex : mac.bIndex);
+            let kazananAd = bittiMi ? kmArenaTarafAd(mac, mac.kazanan === 'a' ? 'a' : 'b') : '';
             kmArenaEksikAlan(mac);
             let zayif = kmArenaZayifRenk(mac, idx);
             let rozet = function(taraf) {
@@ -30799,49 +30943,53 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 if(kl === 'aktif') out += '<span class="km-arena-mini km-arena-mini-kalkan" title="Son Direniş kalkanı: bir sonraki %70 altı seri seker">🛡️</span>';
                 return out;
             };
-            let dusukA = mac.aCan > 0 && mac.aCan <= KM_OYUN_ARENA_CAN_BASLANGIC * 0.3, dusukB = mac.bCan > 0 && mac.bCan <= KM_OYUN_ARENA_CAN_BASLANGIC * 0.3;
+            let dusukA = mac.aCan > 0 && mac.aCan <= kmArenaMaxCan(mac) * 0.3, dusukB = mac.bCan > 0 && mac.bCan <= kmArenaMaxCan(mac) * 0.3;
             let kazanan = bittiMi ? (mac.kazanan === 'a' ? 'a' : 'b') : null;
             let kazananOk = kazanan === 'a' ? mac.aOk : mac.bOk, kazananEnIyi = kazanan === 'a' ? mac.aEnIyiSeri : mac.bEnIyiSeri, kazananCan = kazanan === 'a' ? mac.aCan : mac.bCan;
             let koYeni = mac.koZaman && (Date.now() - mac.koZaman < 1600);
-            let anahtar = idx + '|' + mac.aIndex + '|' + mac.bIndex + '|' + mac.nesil;
+            let anahtar = idx + '|' + (mac.aTakim || [mac.aIndex]).join(',') + '|' + (mac.bTakim || [mac.bIndex]).join(',') + '|' + mac.nesil + '|' + kmArenaSahneAdi(idx);
+            let cnvMac = kmArenaCanavarMac(mac);
             // Faz 15 (2026-09-14, bot rakip) — bot'un sırası otomatik döndüğü için "diğer okçuya geç"
             // yerine bir "bekleme" göstergesi var, tıklanabilir değil.
             // DÜZELTME (2026-09-18) — eskiden bittiMi iken bu satır TAMAMEN boştu, yani maç bitince
             // koçun taraf değiştirip kaybedene (ya da kazanana) gerçek antrenman skoru girmeye devam
             // etmesinin HİÇBİR yolu kalmıyordu. Artık bittiğinde de gösteriliyor (bot değilse).
             let siraSatiri = siradakiTaraf.botMu
-                ? `<div class="km-oyun-geri-al-btn km-arena-sira-btn km-arena-bot-bekleme">🤖 ${esc(siradakiAd)} ok atıyor…</div>`
-                : `<button class="km-oyun-geri-al-btn km-arena-sira-btn" onclick="event.stopPropagation(); kmOyunArenaDigerOkcuyaGec(${idx})">🔁 Diğer okçuya geç (${esc(siradakiAd)} sırada)</button>`;
-            return `<div class="km-arena-mac-kart ${mac.durum}${mac.durum === 'etkin' ? ' aktif-kart' : ''}" onclick="kmOyunArenaMacSec(${idx})">
+                ? `<div class="km-oyun-geri-al-btn km-arena-sira-btn km-arena-bot-bekleme">${siradakiTaraf.canavarMu ? '👾 ' + esc(siradakiAd) + ' saldırıyor…' : '🤖 ' + esc(siradakiAd) + ' ok atıyor…'}</div>`
+                : (takimMi
+                    ? `<div class="km-arena-sira-ikili"><span class="km-arena-sira-kim">🏹 Sırada: <b>${esc(siradakiAd)}</b></span><button class="km-oyun-geri-al-btn km-arena-sira-btn" onclick="event.stopPropagation(); kmArenaTakimdaSonraki(${idx})">👤 Takımda sonraki</button>${cnvMac ? '' : `<button class="km-oyun-geri-al-btn km-arena-sira-btn" onclick="event.stopPropagation(); kmOyunArenaDigerOkcuyaGec(${idx})">🔁 Diğer takım</button>`}</div>`
+                    : `<button class="km-oyun-geri-al-btn km-arena-sira-btn" onclick="event.stopPropagation(); kmOyunArenaDigerOkcuyaGec(${idx})">🔁 Diğer okçuya geç (${esc(siradakiAd)} sırada)</button>`);
+            let baslikAd = cnvMac ? '👾 Canavarlara karşı' : (takimMi ? '👥 Takım maçı' : 'Eşleşme');
+            return `<div class="km-arena-mac-kart ${mac.durum}${mac.durum === 'etkin' ? ' aktif-kart' : ''}${takimMi ? ' takim-kart' : ''}" onclick="kmOyunArenaMacSec(${idx})">
                 <div class="km-arena-mac-baslik">
-                    <span>${idx + 1}. Eşleşme</span>
+                    <span>${idx + 1}. ${baslikAd}</span>
                     ${bittiMi ? '' : `<span class="km-arena-zayif-cip" style="--zr:${zayif.renk}" title="Bu turun zayıf noktası — bu renge düşen oklar iki kat hasar">🎯 ${zayif.ad} ×2</span>`}
                     <span class="km-arena-durum-rozet ${mac.durum}">${durumEtiket}</span>
                 </div>
-                ${bittiMi ? `<div class="km-arena-kazanan-satir">🏆 ${esc(kazananAd)} kazandı! <span class="km-arena-kazanan-istat">🎯 ${kazananOk} ok · ⭐ en iyi seri ${kazananEnIyi} · ❤️ kalan %${Math.round(Math.max(0, kazananCan) / KM_OYUN_ARENA_CAN_BASLANGIC * 100)}</span></div>` : ''}
+                ${bittiMi ? `<div class="km-arena-kazanan-satir">🏆 ${esc(kazananAd)} kazandı! <span class="km-arena-kazanan-istat">🎯 ${kazananOk} ok · ⭐ en iyi seri ${kazananEnIyi} · ❤️ kalan %${Math.round(Math.max(0, kazananCan) / kmArenaMaxCan(mac) * 100)}</span></div>` : kmArenaGorevSeritHTML(mac, idx)}
                 <div class="km-arena-can-satir">
                     <div class="km-arena-can-taraf">
-                        <span class="km-arena-can-av" style="background:${renkA};">${kmOyunAvatarHTML(a)}</span>
-                        <div class="km-arena-can-bilgi"><span class="km-arena-can-ad">${esc(kmOyunIlkAd(a.ad))}${rozet('a')}</span><div class="km-arena-can-bar${dusukA ? ' dusuk' : ''}"><div class="km-arena-can-hayalet" style="width:${yuzdeA}%;"></div><div class="km-arena-can-ic" style="width:${yuzdeA}%; background:${renkA};"></div></div><span class="km-arena-can-yuzde">${yuzdeA}%</span></div>
+                        ${kmArenaTarafAvHTML(mac, 'a')}
+                        <div class="km-arena-can-bilgi"><span class="km-arena-can-ad">${kmArenaTarafAdHTML(mac, 'a')}${rozet('a')}</span><div class="km-arena-can-bar${dusukA ? ' dusuk' : ''}"><div class="km-arena-can-hayalet" style="width:${yuzdeA}%;"></div><div class="km-arena-can-ic" style="width:${yuzdeA}%; background:${renkA};"></div></div><span class="km-arena-can-yuzde">${yuzdeA}%</span></div>
                     </div>
                     <div class="km-arena-vs">VS</div>
                     <div class="km-arena-can-taraf saga">
-                        <div class="km-arena-can-bilgi"><span class="km-arena-can-ad">${rozet('b')}${esc(kmOyunIlkAd(b.ad))}</span><div class="km-arena-can-bar${dusukB ? ' dusuk' : ''}"><div class="km-arena-can-hayalet" style="width:${yuzdeB}%;"></div><div class="km-arena-can-ic" style="width:${yuzdeB}%; background:${renkB};"></div></div><span class="km-arena-can-yuzde">${yuzdeB}%</span></div>
-                        <span class="km-arena-can-av" style="background:${renkB};">${kmOyunAvatarHTML(b)}</span>
+                        <div class="km-arena-can-bilgi"><span class="km-arena-can-ad">${rozet('b')}${kmArenaTarafAdHTML(mac, 'b')}</span><div class="km-arena-can-bar${dusukB ? ' dusuk' : ''}"><div class="km-arena-can-hayalet" style="width:${yuzdeB}%;"></div><div class="km-arena-can-ic" style="width:${yuzdeB}%; background:${renkB};"></div></div><span class="km-arena-can-yuzde">${yuzdeB}%</span></div>
+                        ${kmArenaTarafAvHTML(mac, 'b')}
                     </div>
                 </div>
                 <div class="km-arena-saha-wrap" id="km-arena-saha-${idx}" data-anahtar="${anahtar}">
                     <svg class="km-arena-saha-svg" viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet">
                         ${kmArenaSahneSVG(idx)}
                         <ellipse class="km-arena-zemin" cx="110" cy="96" rx="95" ry="8"/>
-                        ${kmOyunArenaOkcuSVG(a, 45, idx + 'a', true, 'km-arena-okcu-a')}
-                        ${kmOyunArenaOkcuSVG(b, 175, idx + 'b', false, 'km-arena-okcu-b')}
+                        ${kmArenaTarafSahaSVG(mac, idx, 'a')}
+                        ${kmArenaTarafSahaSVG(mac, idx, 'b')}
                     </svg>
                     ${bittiMi ? `<div class="km-arena-ko${koYeni ? ' yeni' : ''}">K.O.!</div>` : ''}
                 </div>
                 ${siraSatiri}
-                <button class="km-oyun-geri-al-btn km-arena-sira-btn" onclick="event.stopPropagation(); kmOyunArenaDegistirAc(${idx})">🔀 Eşleşme Değiştir</button>
-                <button class="km-oyun-geri-al-btn km-arena-sira-btn km-arena-yeni-oyun-btn" onclick="event.stopPropagation(); kmOyunArenaMacYenile(${idx})">🆕 Yeni Oyun (${esc(kmOyunIlkAd(a.ad))} vs ${esc(kmOyunIlkAd(b.ad))})</button>
+                ${takimMi ? '' : `<button class="km-oyun-geri-al-btn km-arena-sira-btn" onclick="event.stopPropagation(); kmOyunArenaDegistirAc(${idx})">🔀 Eşleşme Değiştir</button>`}
+                <button class="km-oyun-geri-al-btn km-arena-sira-btn km-arena-yeni-oyun-btn" onclick="event.stopPropagation(); kmOyunArenaMacYenile(${idx})">🆕 Yeni Oyun${takimMi ? '' : ` (${esc(kmOyunIlkAd(a.ad))} vs ${esc(kmOyunIlkAd(b.ad))})`}</button>
             </div>`;
         }
         // ---- DÜELLO ARENA — Stage 3: Ok uçuşu ve hasar ----
@@ -30859,7 +31007,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let macIdx = _kmOyunArenaAktifMac, mac = _kmOyunArenaMaclar[macIdx];
             if(!mac) { done(); return; }
             // Hangi taraf attı (roster indeksi `i`, GERÇEKTEN skoru giren okçu) — hasar KARŞI tarafa.
+            // v521 takım: atan takımın HERHANGİ bir üyesi olabilir; sırası gelmeyen biri attıysa sıra ona çekilir.
             let atanA = (mac.aIndex === i);
+            if((mac.aTakim || []).indexOf(i) !== -1) atanA = true; else if((mac.bTakim || []).indexOf(i) !== -1) atanA = false;
+            let _tl = atanA ? mac.aTakim : mac.bTakim, _tp = _tl ? _tl.indexOf(i) : -1;
+            if(_tp !== -1) { if(atanA) mac.aSira = _tp; else mac.bSira = _tp; kmArenaSiraEsitle(mac); }
             let hedefA = !atanA;
             // DÜZELTME (2026-09-11, canlı ortamda "oklar uçmuyor" bulgusunun 1. nedeni): ciddiModAcik
             // VARSAYILAN AÇIK (bkz. app.js ~18293) — `kapali` ok uçuşunun GÖRSELİNİN KENDİSİNİ de
@@ -30916,13 +31068,15 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     mac.kazanan = atanA ? 'a' : 'b';
                     kmArenaKoUygula(mac, macIdx, kapali);
                     if(!kapali) {
-                        let kazananAd = _kmOyunRosterCache[atanA ? mac.aIndex : mac.bIndex].ad;
                         try { sesCal(750, 0.14); setTimeout(function() { try { sesCal(950, 0.14); } catch(e) {} }, 130); } catch(e) {}
-                        kmOyunBanner('🏆 EŞLEŞME BİTTİ!', kazananAd.split(' ')[0] + ' kazandı!', 'bitis');
+                        kmOyunBanner(kmArenaCanavarMac(mac) ? '👾 CANAVARLAR DEVRİLDİ!' : '🏆 EŞLEŞME BİTTİ!', kmArenaTarafAd(mac, atanA ? 'a' : 'b') + ' kazandı!', 'bitis');
                     }
                     if(kmOyunArenaTumMaclarBittiMi()) kmOyunArenaTurSonucGoster();
                 } else {
-                    mac.siradaki = (mac.siradaki === 'a') ? 'b' : 'a';
+                    // v521: atan takımda sıra bir sonrakine geçer; hedef canavar takımıysa düşen canavar sıradan çıkar.
+                    kmArenaSiraIlerle(mac, atanA ? 'a' : 'b');
+                    kmArenaSiraDuzelt(mac, hedefA ? 'a' : 'b');
+                    mac.siradaki = atanA ? 'b' : 'a';
                 }
                 if(macIdx === _kmOyunArenaAktifMac) kmOyunArenaAktifIndexGuncelle();
                 _kmOyunArenaMesgulSayisi = Math.max(0, _kmOyunArenaMesgulSayisi - 1);
@@ -30937,6 +31091,256 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmOyunArenaTumMaclarBittiMi() {
             return _kmOyunArenaMaclar.length > 0 && _kmOyunArenaMaclar.every(function(m) { return m.durum === 'bitti'; });
+        }
+        // ===== DÜELLO ARENA 3.0 (v521, 2026-12-08) =====
+        // Kullanıcı: "eşleşmelere tema, karakter; üç kişiyse üçlü takım halinde başka biriyle ya da birebir gibi
+        // seçenekler; 3'e 3 ise ortak canavarlardan üç tanesini karşıya ver, bağlantılı olsun; görevler ver ama
+        // açıp kapatabilelim — ör. 3. ya da 4. seride tek atarsanız karşıya vereceğiniz hasar ×1,30 artar".
+        // Kurulum ekranı: maç türü (1'e 1 / 2'ye 2 / 3'e 3 / canavarlara karşı) · sahne · karakter seçimi · görevler.
+        // Takım maçında taraflar dizi (mac.aTakim/bTakim), sıra her seride takımda bir sonrakine geçer, can
+        // takım büyüklüğüyle ölçeklenir (iki taraf eşit). Canavarlar Ortak Canavar'ın bu haftaki seferinden gelir
+        // ve "bot" gibi kendileri saldırır (ok sayısı dersinki, gücü takımın kendi ortalamasına göre).
+        const KM_ARENA_AYAR_ANAHTAR = 'dag_arena_ayar_v1';
+        const KM_ARENA_MODLAR = [{ id: 'tekli', ad: "⚔️ 1'e 1" }, { id: 'takim2', ad: "👥 2'ye 2" }, { id: 'takim3', ad: "👥 3'e 3" }, { id: 'canavar', ad: '👾 Canavarlara karşı' }];
+        const KM_ARENA_CNV_ZORLUK = { kolay: { ad: '🟢 Kolay', fark: -1.2 }, denk: { ad: '🟡 Denk', fark: -0.3 }, zor: { ad: '🔴 Zor', fark: 0.7 } };
+        const KM_ARENA_SAHNELER = [['oto', '🎲 Karışık'], ['kolezyum', '🏛️ Kolezyum'], ['orman', '🌲 Orman'], ['kale', '🏰 Kale'], ['kar', '❄️ Karlı dağ'], ['gece', '🌙 Gece'], ['volkan', '🌋 Volkan'], ['uzay', '🚀 Uzay']];
+        const KM_ARENA_TAKIM_RENK = [['Kırmızı', '#ff4d4d'], ['Mavi', '#3fa9ff'], ['Yeşil', '#3ddc84'], ['Sarı', '#ffd23f'], ['Mor', '#c77dff'], ['Turuncu', '#ff9f43']];
+        function kmArenaOkN(v) { return v === 'M' ? -1 : v === 'X' ? 10 : parseInt(v, 10); }
+        const KM_ARENA_GOREVLER = [
+            { id: 'tek', ikon: '1️⃣', ad: 'Tek sayılar', acik: 'Bütün oklar tek sayı (1, 3, 5, 7, 9)', test: function(o) { return o.length > 0 && o.every(function(v) { let n = kmArenaOkN(v); return n > 0 && n % 2 === 1; }); } },
+            { id: 'cift', ikon: '2️⃣', ad: 'Çift sayılar', acik: 'Bütün oklar çift sayı (2, 4, 6, 8, 10, X)', test: function(o) { return o.length > 0 && o.every(function(v) { let n = kmArenaOkN(v); return n > 0 && n % 2 === 0; }); } },
+            { id: 'seviye', ikon: '💪', ad: 'Kendi seviyen', acik: 'Bütün oklar kendi iyi ok puanın ya da üstü (5+ / 7+ / 9+)', test: function(o, esik) { return o.length > 0 && o.every(function(v) { return kmArenaOkN(v) >= esik; }); } },
+            { id: 'ortaya', ikon: '🎯', ad: 'Ortaya bir ok', acik: 'En az bir ok 10 ya da X', test: function(o) { return o.some(function(v) { return v === 'X' || v === '10'; }); } },
+            { id: 'ikiz', ikon: '👯', ad: 'İkiz oklar', acik: 'En az iki ok aynı puan', test: function(o) { let g = {}; return o.some(function(v) { if(v === 'M') return false; let k = v === 'X' ? '10' : v; if(g[k]) return true; g[k] = 1; return false; }); } },
+            { id: 'iskasiz', ikon: '🛡️', ad: 'Iskasız seri', acik: 'Hiç ıska (M) yok', test: function(o) { return o.length > 0 && o.indexOf('M') === -1; } },
+            { id: 'merdiven', ikon: '🪜', ad: 'Merdiven', acik: 'Her ok bir öncekinden yüksek ya da eşit', test: function(o) { if(o.length < 2) return false; for(let i = 1; i < o.length; i++) if(kmArenaOkN(o[i]) < kmArenaOkN(o[i - 1]) || o[i] === 'M') return false; return o[0] !== 'M'; } }
+        ];
+        let _kmArenaAyar = null;
+        let _kmArenaSecimListe = [];      // takım kurarken dokunulanlar (sırayla: önce A takımı, sonra B)
+        let _kmArenaKarakterMod = false;  // 🎭 açıkken havuza dokunmak karakter seçtirir
+        let _kmArenaKarakterSecili = null;
+        let _kmArenaGorevPanel = false;
+        function kmArenaAyar() {
+            if(_kmArenaAyar) return _kmArenaAyar;
+            let a = {}; try { a = JSON.parse(localStorage.getItem(KM_ARENA_AYAR_ANAHTAR) || '{}') || {}; } catch(e) { a = {}; }
+            _kmArenaAyar = Object.assign({ mod: 'tekli', cnvKisi: 3, cnvZorluk: 'denk', sahne: 'oto', gorevAcik: true, gorevTurlar: [3, 4], gorevCarpan: 1.3, gorevler: { tek: 1, cift: 1, seviye: 1, ortaya: 1, ikiz: 1 } }, a);
+            if(!KM_ARENA_MODLAR.some(function(m) { return m.id === _kmArenaAyar.mod; })) _kmArenaAyar.mod = 'tekli';
+            if(!Array.isArray(_kmArenaAyar.gorevTurlar)) _kmArenaAyar.gorevTurlar = [3, 4];
+            if(!_kmArenaAyar.gorevler || typeof _kmArenaAyar.gorevler !== 'object') _kmArenaAyar.gorevler = {};
+            return _kmArenaAyar;
+        }
+        function kmArenaAyarKaydet() { try { localStorage.setItem(KM_ARENA_AYAR_ANAHTAR, JSON.stringify(kmArenaAyar())); } catch(e) {} }
+        function kmArenaTakimBoy() { let a = kmArenaAyar(); return a.mod === 'takim2' ? 2 : a.mod === 'takim3' ? 3 : a.mod === 'canavar' ? Math.max(1, Math.min(3, a.cnvKisi || 3)) : 1; }
+        function kmArenaModSec(id) {
+            let a = kmArenaAyar(); if(a.mod === id) return;
+            if(_kmOyunArenaEslesmeler.length && !confirm('Maç türü değişince kurulan eşleşmeler silinir. Devam edilsin mi?')) return;
+            a.mod = id; kmArenaAyarKaydet();
+            _kmOyunArenaEslesmeler = []; _kmArenaSecimListe = []; _kmOyunArenaSecili = null;
+            kmOyunArenaCiz();
+        }
+        function kmArenaAyarSec(alan, deger) {
+            let a = kmArenaAyar(); a[alan] = deger; kmArenaAyarKaydet();
+            if(alan === 'cnvKisi') _kmArenaSecimListe = [];
+            kmOyunArenaCiz();
+        }
+        function kmArenaGorevAcKapa() { let a = kmArenaAyar(); a.gorevAcik = !a.gorevAcik; kmArenaAyarKaydet(); kmOyunArenaCizGuvenli(); }
+        function kmArenaGorevPanelAc() { _kmArenaGorevPanel = !_kmArenaGorevPanel; kmOyunArenaCiz(); }
+        function kmArenaGorevTikla(id) { let a = kmArenaAyar(); a.gorevler[id] = a.gorevler[id] ? 0 : 1; kmArenaAyarKaydet(); kmOyunArenaCizGuvenli(); }
+        function kmArenaGorevTurTikla(n) { let a = kmArenaAyar(), l = a.gorevTurlar.slice(), p = l.indexOf(n); if(p === -1) l.push(n); else l.splice(p, 1); a.gorevTurlar = l.sort(function(x, y) { return x - y; }); kmArenaAyarKaydet(); kmOyunArenaCizGuvenli(); }
+        function kmArenaCarpanYazi(c) { return '×' + String(Math.round(c * 100) / 100).replace('.', ','); }
+        // Görev: maçın o turu (her iki tarafın N. serisi) ayarda seçiliyse, açık görevlerden biri (maç+tura göre sırayla).
+        function kmArenaGorevFor(mac, macIdx, tur) {
+            let a = kmArenaAyar(); if(!a.gorevAcik || a.gorevTurlar.indexOf(tur) === -1) return null;
+            let acik = KM_ARENA_GOREVLER.filter(function(g) { return a.gorevler[g.id]; }); if(!acik.length) return null;
+            return acik[(macIdx * 2 + tur + (mac.nesil || 0)) % acik.length];
+        }
+        function kmArenaSporcuOrt(deger) {
+            if(typeof deger !== 'number') return null;
+            let s = _kmOyunRosterCache[deger]; if(!s || !s.g || typeof kmCanavarSporcuOrtalama !== 'function') return null;
+            return kmCanavarSporcuOrtalama(s.g, s.ad);
+        }
+        // Kulübün "iyi ok" kuralı (Zombi/Hayalet ile aynı): ort ≥7 → 9+, ≥5 → 7+, altı → 5+; verisi yoksa 7+.
+        function kmArenaUyeEsik(deger) { let o = kmArenaSporcuOrt(deger); if(o == null) return 7; return o >= 7 ? 9 : o >= 5 ? 7 : 5; }
+        function kmArenaGorevSeritHTML(mac, idx) {
+            let a = kmArenaAyar(); if(!a.gorevAcik) return '';
+            let tur = Math.floor((mac.seriSayisi || 0) / 2) + 1, g = kmArenaGorevFor(mac, idx, tur);
+            if(g) {
+                let sonA = mac.gorevSonuc && mac.gorevSonuc[tur + 'a'];
+                return `<div class="km-arena-gorev aktif"><b>🎯 GÖREV · ${tur}. seri</b> ${g.ikon} ${esc(g.ad)} — ${esc(g.acik)} <span class="km-arena-gorev-odul">hasar ${kmArenaCarpanYazi(a.gorevCarpan)}</span>${sonA === 1 ? ' <span class="km-arena-gorev-ok">✅ ' + esc(kmArenaTarafAd(mac, 'a')) + '</span>' : ''}</div>`;
+            }
+            let sonra = a.gorevTurlar.filter(function(n) { return n > tur; })[0];
+            if(sonra && KM_ARENA_GOREVLER.some(function(x) { return a.gorevler[x.id]; })) return `<div class="km-arena-gorev sonra">🎯 ${sonra}. seride görev var · hasar ${kmArenaCarpanYazi(a.gorevCarpan)}</div>`;
+            return '';
+        }
+        // ---- Takım yardımcıları ----
+        function kmArenaMaxCan(mac) { return (mac && mac.maxCan) || KM_OYUN_ARENA_CAN_BASLANGIC; }
+        function kmArenaCanavarMac(mac) { return !!mac && (mac.bTakim || [mac.bIndex]).some(function(v) { return typeof v === 'string' && !!v.split(':')[2]; }); }
+        function kmArenaTakimMi(mac) { return !!mac && ((mac.aTakim || []).length > 1 || (mac.bTakim || []).length > 1 || kmArenaCanavarMac(mac)); }
+        function kmArenaUyeAd(deger) { let b = kmOyunArenaTarafBilgi(deger); if(!b) return '?'; return (b.botMu || b.canavarMu) ? b.ad : kmOyunIlkAd(b.ad); }
+        function kmArenaTarafAd(mac, taraf) { let l = (taraf === 'a' ? mac.aTakim : mac.bTakim) || [taraf === 'a' ? mac.aIndex : mac.bIndex]; return l.map(kmArenaUyeAd).join(' · '); }
+        function kmArenaTakimRenk(idx, taraf, mac) {
+            if(taraf === 'b' && kmArenaCanavarMac(mac)) return kmOyunArenaTarafRenk(mac.bTakim[0]);
+            return KM_ARENA_TAKIM_RENK[(idx * 2 + (taraf === 'a' ? 0 : 1)) % KM_ARENA_TAKIM_RENK.length][1];
+        }
+        function kmArenaSiraEsitle(mac) {
+            if(Array.isArray(mac.aTakim) && mac.aTakim.length) mac.aIndex = mac.aTakim[(mac.aSira || 0) % mac.aTakim.length];
+            if(Array.isArray(mac.bTakim) && mac.bTakim.length) mac.bIndex = mac.bTakim[(mac.bSira || 0) % mac.bTakim.length];
+        }
+        // Canavar takımında can azaldıkça arkadaki canavarlar devrilir (n canavar: her 1/n can bir canavar).
+        function kmArenaUyeDustu(mac, taraf, k) {
+            let l = (taraf === 'a' ? mac.aTakim : mac.bTakim) || []; if(l.length <= 1) return false;
+            let v = l[k]; if(!(typeof v === 'string' && v.split(':')[2])) return false;
+            let can = taraf === 'a' ? mac.aCan : mac.bCan; if(can <= 0) return true;
+            let ayakta = Math.max(1, Math.ceil(can / kmArenaMaxCan(mac) * l.length - 1e-9));
+            return k >= ayakta;
+        }
+        function kmArenaSiraIlerle(mac, taraf) {
+            let l = (taraf === 'a' ? mac.aTakim : mac.bTakim) || []; if(l.length <= 1) return;
+            let s = taraf === 'a' ? (mac.aSira || 0) : (mac.bSira || 0);
+            for(let d = 1; d <= l.length; d++) { let c = (s + d) % l.length; if(!kmArenaUyeDustu(mac, taraf, c)) { s = c; break; } }
+            if(taraf === 'a') mac.aSira = s; else mac.bSira = s;
+            kmArenaSiraEsitle(mac);
+        }
+        function kmArenaSiraDuzelt(mac, taraf) {
+            let s = taraf === 'a' ? (mac.aSira || 0) : (mac.bSira || 0);
+            if(kmArenaUyeDustu(mac, taraf, s)) kmArenaSiraIlerle(mac, taraf);
+        }
+        function kmArenaTakimdaSonraki(idx) {
+            let mac = _kmOyunArenaMaclar[idx]; if(!mac) return;
+            let t = mac.siradaki, d = t === 'a' ? mac.aIndex : mac.bIndex;
+            if(kmOyunArenaBotMu(d)) return;
+            kmArenaSiraIlerle(mac, t);
+            if(idx === _kmOyunArenaAktifMac) kmOyunArenaAktifIndexGuncelle();
+            kmOyunArenaCizGuvenli();
+        }
+        function kmArenaUyeTaraf(mac, taraf) { return (taraf === 'a' ? mac.aTakim : mac.bTakim) || [taraf === 'a' ? mac.aIndex : mac.bIndex]; }
+        function kmArenaAtanYuzde(mac, taraf) {
+            let l = kmArenaUyeTaraf(mac, taraf), s = taraf === 'a' ? (mac.aSira || 0) : (mac.bSira || 0);
+            return kmArenaUyeX(taraf, l.length, l.length > 1 ? s % l.length : 0) / 220 * 100 + (taraf === 'a' ? 2 : -2);
+        }
+        function kmArenaHedefYuzde(mac, taraf) { let l = kmArenaUyeTaraf(mac, taraf); return kmArenaUyeX(taraf, l.length, 0) / 220 * 100; }
+        // Canavar gücü: karşısındaki takımın kendi ortalamasına göre (Kolay -1,2 / Denk -0,3 / Zor +0,7 puan).
+        function kmArenaCanavarOrt(mac, deger) {
+            let l = (mac.aTakim || [mac.aIndex]).map(kmArenaSporcuOrt).filter(function(x) { return x != null; });
+            let o = l.length ? l.reduce(function(t, x) { return t + x; }, 0) / l.length : 6;
+            let z = KM_ARENA_CNV_ZORLUK[String(deger).split(':')[1]] || KM_ARENA_CNV_ZORLUK.denk;
+            return Math.max(2.5, Math.min(9.3, o + z.fark));
+        }
+        // Ortak Canavar bağlantısı: önce bu haftaki seferin canavarları (sahnedeki aktif canavar ilk sırada), sonra son görülenler, sonra kalanlar.
+        function kmArenaCanavarAdaylar() {
+            let out = [], ekle = function(id) { if(id && out.indexOf(id) === -1 && KM_CANAVAR_TIPLERI.some(function(t) { return t.id === id; })) out.push(id); };
+            try {
+                let v = JSON.parse(localStorage.getItem(kmCanavarAnahtari()) || 'null');
+                if(v && v.aktif && v.aktif.tip) {
+                    ekle(v.aktif.tip);
+                    let sn = Math.floor(((v.aktif.no || 1) - 1) / KM_CANAVAR_SEFER_UZUNLUK) + 1, d = v.diziler && v.diziler[sn];
+                    if(Array.isArray(d)) d.forEach(ekle);
+                }
+            } catch(e) {}
+            try { kmCanavarSonGorulen().slice().reverse().forEach(ekle); } catch(e) {}
+            KM_CANAVAR_TIPLERI.forEach(function(t) { if(t.id !== 'kral') ekle(t.id); });
+            return out;
+        }
+        function kmArenaCanavarTakim(n, macNo) {
+            let l = kmArenaCanavarAdaylar(), z = kmArenaAyar().cnvZorluk || 'denk', out = [];
+            for(let k = 0; k < n; k++) out.push('bot:' + z + ':' + l[(macNo * n + k) % l.length]);
+            return out;
+        }
+        function kmArenaTakimSecimTikla(i) {
+            if(kmOyunArenaEslesmeIndex(i) >= 0) return; // zaten bir maçta
+            let p = _kmArenaSecimListe.indexOf(i);
+            if(p !== -1) { _kmArenaSecimListe.splice(p, 1); kmOyunArenaCiz(); return; }
+            _kmArenaSecimListe.push(i);
+            let n = kmArenaTakimBoy();
+            if(kmArenaAyar().mod === 'canavar' ? _kmArenaSecimListe.length >= n : _kmArenaSecimListe.length >= 2 * n) kmArenaSecimdenMac();
+            kmOyunArenaCiz();
+        }
+        function kmArenaSecimdenMac() {
+            let l = _kmArenaSecimListe.slice(); if(!l.length) return;
+            if(kmArenaAyar().mod === 'canavar') _kmOyunArenaEslesmeler.push({ a: l, b: kmArenaCanavarTakim(Math.min(4, l.length), _kmOyunArenaEslesmeler.length) });
+            else { if(l.length < 2) return; let y = Math.ceil(l.length / 2); _kmOyunArenaEslesmeler.push({ a: l.slice(0, y), b: l.slice(y) }); }
+            _kmArenaSecimListe = [];
+        }
+        function kmArenaTakimSimdiKur() { kmArenaSecimdenMac(); kmOyunArenaCiz(); }
+        // Otomatik: ortalamaya göre yılan sırası → takımlar denk; artan sporcu bir takıma eklenir (can iki tarafta eşit kalır).
+        function kmArenaTakimOtomatik() {
+            let a = kmArenaAyar(), n = kmArenaTakimBoy();
+            _kmArenaSecimListe = [];
+            let kalan = _kmOyunRosterCache.map(function(s, i) { return i; }).filter(function(i) { return kmOyunArenaEslesmeIndex(i) === -1; });
+            if(!kalan.length) { kmOyunArenaCiz(); return; }
+            for(let i = kalan.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)), t = kalan[i]; kalan[i] = kalan[j]; kalan[j] = t; }
+            let ort = function(i) { let o = kmArenaSporcuOrt(i); return o == null ? 6 : o; };
+            kalan.sort(function(x, y) { return ort(y) - ort(x); });
+            let T;
+            if(a.mod === 'canavar') T = Math.max(1, Math.floor(kalan.length / n));
+            else { if(kalan.length < 2) { kmOyunArenaCiz(); return; } T = Math.floor(kalan.length / n); if(T % 2) T--; if(T < 2) T = 2; }
+            let takimlar = Array.from({ length: T }, function() { return []; });
+            kalan.forEach(function(i, j) { let r = Math.floor(j / T), p = j % T; takimlar[r % 2 === 0 ? p : T - 1 - p].push(i); });
+            if(a.mod === 'canavar') takimlar.forEach(function(t) { if(t.length) _kmOyunArenaEslesmeler.push({ a: t, b: kmArenaCanavarTakim(Math.min(4, t.length), _kmOyunArenaEslesmeler.length) }); });
+            else for(let k = 0; k + 1 < T; k += 2) _kmOyunArenaEslesmeler.push({ a: takimlar[k], b: takimlar[k + 1] });
+            kmOyunArenaCiz();
+        }
+        // ---- Sahne ----
+        function kmArenaSahneAdi(idx) {
+            let s = kmArenaAyar().sahne;
+            if(s && s !== 'oto' && KM_ARENA_SAHNELER.some(function(x) { return x[0] === s; })) return s;
+            return ['kolezyum', 'orman', 'kale', 'kar', 'gece', 'volkan', 'uzay'][idx % 7];
+        }
+        // Ortak Canavar çizimlerinin degrade/desen tanımları canavar panelinde (gizli olabilir) — kopyası arenaya, kendi id'leriyle.
+        function kmArenaCnvDefsEmin() {
+            if(document.getElementById('kar-cnv-defs')) return;
+            let parca = [];
+            document.querySelectorAll('defs > [id^="km-cnv-"]').forEach(function(el) { parca.push(el.outerHTML.replace(/id="km-cnv-/g, 'id="kar-cnv-').replace(/#km-cnv-/g, '#kar-cnv-')); });
+            if(!parca.length) return; // canavar paneli henüz kurulmadı — bir sonraki çizimde tekrar denenir
+            let sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            sv.setAttribute('id', 'kar-cnv-defs'); sv.setAttribute('width', '0'); sv.setAttribute('height', '0'); sv.setAttribute('aria-hidden', 'true');
+            sv.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+            sv.innerHTML = '<defs>' + parca.join('') + '</defs>';
+            document.body.appendChild(sv);
+        }
+        // ---- Karakter seçimi ----
+        function kmArenaKarakterModTikla() { _kmArenaKarakterMod = !_kmArenaKarakterMod; _kmArenaKarakterSecili = null; kmOyunArenaCiz(); }
+        function kmArenaKarakterAc(i) { _kmArenaKarakterSecili = (_kmArenaKarakterSecili === i) ? null : i; kmOyunArenaCiz(); }
+        function kmArenaKarakterSec(id) {
+            let s = _kmOyunRosterCache[_kmArenaKarakterSecili]; if(!s) return;
+            _kmOyunArenaKarakterYukle(); _kmOyunArenaKarakterMap[s.ad] = id; _kmOyunArenaKarakterKaydet();
+            _kmArenaKarakterSecili = null; kmOyunArenaCiz();
+        }
+        function kmArenaKarakterResim(id, boy) { let en = Math.round(boy * ((KM_OYUN_ARENA_KARAKTER_EN[id] || 350) / 440)); return `<img src="/okcu-karakterler/${id}.webp" alt="" style="height:${boy}px;width:${en}px;object-fit:contain" loading="lazy">`; }
+        function kmArenaKarakterSeciciHTML() {
+            let s = _kmOyunRosterCache[_kmArenaKarakterSecili]; if(!s) return '';
+            let simdiki = _kmOyunArenaKarakterAta(s);
+            let hepsi = KM_OYUN_ARENA_KARAKTERLER_KADIN.concat(KM_OYUN_ARENA_KARAKTERLER_ERKEK, [KM_OYUN_ARENA_KARAKTER_NOTR]);
+            return `<div class="km-arena-karakter-secici"><div class="km-arena-kur-etiket">🎭 ${esc(kmOyunIlkAd(s.ad))} için karakter</div><div class="km-arena-karakter-liste">${hepsi.map(function(id) { return `<button class="km-arena-karakter-btn${id === simdiki ? ' secili' : ''}" onclick="kmArenaKarakterSec('${id}')">${kmArenaKarakterResim(id, 58)}</button>`; }).join('')}</div></div>`;
+        }
+        function kmArenaEslesmeEtiket(e) {
+            let ad = function(x) { return kmArenaDizi(x).map(kmArenaUyeAd).join(', '); };
+            let cnv = kmArenaDizi(e.b).some(function(v) { return typeof v === 'string' && !!v.split(':')[2]; });
+            return esc(ad(e.a)) + ' <b>VS</b> ' + (cnv ? kmArenaDizi(e.b).map(function(v) { let b = kmOyunArenaTarafBilgi(v); return b ? b.kisa + ' ' + esc(b.ad) : ''; }).join(', ') : esc(ad(e.b)));
+        }
+        function kmArenaKurulumHTML() {
+            let a = kmArenaAyar();
+            let cip = function(aktif, onclick, metin, ek) { return `<button class="km-arena-cip${aktif ? ' secili' : ''}${ek ? ' ' + ek : ''}" onclick="${onclick}">${metin}</button>`; };
+            let html = `<div class="km-arena-kurulum">
+                <div class="km-arena-kur-satir"><span class="km-arena-kur-etiket">Maç türü${yeniRozet('2027-01-08')}</span><div class="km-arena-cipler">${KM_ARENA_MODLAR.map(function(m) { return cip(a.mod === m.id, "kmArenaModSec('" + m.id + "')", m.ad); }).join('')}</div></div>`;
+            if(a.mod === 'canavar') {
+                let ad = kmArenaCanavarAdaylar().slice(0, Math.max(3, kmArenaTakimBoy())).map(function(id) { let t = kmCanavarTipById(id); return t.ikon + ' ' + esc(t.ad); }).join(' · ');
+                html += `<div class="km-arena-kur-satir"><span class="km-arena-kur-etiket">Takım</span><div class="km-arena-cipler">${[1, 2, 3].map(function(n) { return cip(a.cnvKisi === n, 'kmArenaAyarSec(\'cnvKisi\',' + n + ')', n + ' kişi'); }).join('')}</div>
+                    <span class="km-arena-kur-etiket">Canavar</span><div class="km-arena-cipler">${Object.keys(KM_ARENA_CNV_ZORLUK).map(function(z) { return cip(a.cnvZorluk === z, "kmArenaAyarSec('cnvZorluk','" + z + "')", KM_ARENA_CNV_ZORLUK[z].ad); }).join('')}</div></div>
+                    <div class="km-arena-cnv-not">👾 Ortak Canavar'ın bu haftaki canavarları geliyor: ${ad}<br><small>Çocuklar gerçek okla vurur; canavarlar sırası gelince kendi saldırır (gücü takımın kendi ortalamasına göre). Can azaldıkça canavarlar tek tek devrilir.</small></div>`;
+            }
+            html += `<div class="km-arena-kur-satir"><span class="km-arena-kur-etiket">Sahne</span><div class="km-arena-cipler">${KM_ARENA_SAHNELER.map(function(s) { return cip(a.sahne === s[0], "kmArenaAyarSec('sahne','" + s[0] + "')", s[1]); }).join('')}</div></div>`;
+            let acikSay = KM_ARENA_GOREVLER.filter(function(g) { return a.gorevler[g.id]; }).length;
+            html += `<div class="km-arena-kur-satir"><span class="km-arena-kur-etiket">🎯 Görevler${yeniRozet('2027-01-08')}</span><div class="km-arena-cipler">${cip(a.gorevAcik, 'kmArenaGorevAcKapa()', a.gorevAcik ? '✅ Açık' : '⛔ Kapalı')}${a.gorevAcik ? `<span class="km-arena-gorev-ozet">${a.gorevTurlar.length ? a.gorevTurlar.join('. ve ') + '. seride' : 'seri seçilmedi'} · ${acikSay} görev · hasar ${kmArenaCarpanYazi(a.gorevCarpan)}</span>` : ''}${cip(_kmArenaGorevPanel, 'kmArenaGorevPanelAc()', _kmArenaGorevPanel ? '▲ Kapat' : '⚙️ Görevleri seç')}</div></div>`;
+            if(_kmArenaGorevPanel) {
+                html += `<div class="km-arena-gorev-panel">
+                    <div class="km-arena-kur-satir"><span class="km-arena-kur-etiket">Hangi seride</span><div class="km-arena-cipler">${[1, 2, 3, 4, 5, 6, 7, 8].map(function(n) { return cip(a.gorevTurlar.indexOf(n) !== -1, 'kmArenaGorevTurTikla(' + n + ')', n + '.'); }).join('')}</div></div>
+                    <div class="km-arena-kur-satir"><span class="km-arena-kur-etiket">Ödül</span><div class="km-arena-cipler">${[1.3, 1.5, 2].map(function(c) { return cip(a.gorevCarpan === c, "kmArenaAyarSec('gorevCarpan'," + c + ')', 'hasar ' + kmArenaCarpanYazi(c)); }).join('')}</div></div>
+                    <div class="km-arena-gorev-liste">${KM_ARENA_GOREVLER.map(function(g) { return `<button class="km-arena-gorev-sec${a.gorevler[g.id] ? ' secili' : ''}" onclick="kmArenaGorevTikla('${g.id}')"><span class="km-arena-gorev-tik">${a.gorevler[g.id] ? '✅' : '⬜'}</span><b>${g.ikon} ${esc(g.ad)}</b><small>${esc(g.acik)}</small></button>`; }).join('')}</div>
+                    <div class="km-arena-cnv-not"><small>Seçilen serilerde her maçın kartında görev yazar; iki taraf da aynı görevi alır. Görevi tutturan okçunun o serideki hasarı ${kmArenaCarpanYazi(a.gorevCarpan)} olur. Görev tutmazsa ceza yok.</small></div>
+                </div>`;
+            }
+            return html + '</div>';
         }
         // ===== DÜELLO ARENA 2.0 (2026-09-26) =====
         // Ortak Canavar 2.0 ile aynı aile: ZAYIF NOKTA (maçın o turunun renginde oklar ×2), SERİ ATEŞİ
@@ -30965,6 +31369,12 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             k = (oran >= KM_ARENA_KOMBO_ORAN && toplam > 0) ? k + 1 : 0;
             if(atanA) mac.aKombo = k; else mac.bKombo = k;
             let carpan = kmArenaKomboCarpan(k);
+            // v521 GÖREV: seçilen serilerde (ör. 3. ve 4.) görev tutarsa hasar ×1,3 (ayardan). Sadece gerçek okçular.
+            let atanDeger = atanA ? mac.aIndex : mac.bIndex, gorevTur = Math.floor((mac.seriSayisi || 0) / 2) + 1;
+            let gorev = kmOyunArenaBotMu(atanDeger) ? null : kmArenaGorevFor(mac, macIdx, gorevTur);
+            let gorevTamam = !!(gorev && gorev.test(oklar, kmArenaUyeEsik(atanDeger)));
+            if(gorev) { mac.gorevSonuc = mac.gorevSonuc || {}; mac.gorevSonuc[gorevTur + (atanA ? 'a' : 'b')] = gorevTamam ? 1 : 0; }
+            if(gorevTamam) carpan *= kmArenaAyar().gorevCarpan;
             let zayif = kmArenaZayifRenk(mac, macIdx);
             let hedefKalkan = atanA ? mac.bKalkan : mac.aKalkan;
             let kalkanSekti = hedefKalkan === 'aktif' && oran < KM_ARENA_KALKAN_ORAN;
@@ -30979,7 +31389,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let xSay = oklar.filter(function(v) { return v === 'X'; }).length;
             if(atanA) mac.aX = (mac.aX || 0) + xSay; else mac.bX = (mac.bX || 0) + xSay;
             mac.seriSayisi = (mac.seriSayisi || 0) + 1;
-            return { hasarlar: hasarlar, zayifOk: zayifOk, zayif: zayif, kombo: k, carpan: carpan, kalkanSekti: kalkanSekti, kalkanKirildi: kalkanKirildi };
+            return { hasarlar: hasarlar, zayifOk: zayifOk, zayif: zayif, kombo: k, carpan: carpan, komboCarpan: kmArenaKomboCarpan(k), kalkanSekti: kalkanSekti, kalkanKirildi: kalkanKirildi, gorev: gorev, gorevTamam: gorevTamam };
         }
         function kmArenaKartYazi(macIdx, metin, xPct, yPct, sinif) {
             let wrap = document.getElementById('km-arena-saha-' + macIdx); if(!wrap) return;
@@ -30992,20 +31402,21 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmArenaPlanDuyur(macIdx, plan, atanA, kapali) {
             let x = atanA ? 22 : 78, hx = atanA ? 78 : 22;
-            if(plan.kombo >= 2) setTimeout(function() { kmArenaKartYazi(macIdx, '🔥 SERİ ATEŞİ ×' + plan.carpan.toFixed(1), x, 8, 'kombo'); }, 100);
+            if(plan.kombo >= 2) setTimeout(function() { kmArenaKartYazi(macIdx, '🔥 SERİ ATEŞİ ×' + (plan.komboCarpan || plan.carpan).toFixed(1), x, 8, 'kombo'); }, 100);
+            if(plan.gorev && plan.gorevTamam && !plan.kalkanSekti) setTimeout(function() { kmArenaKartYazi(macIdx, '✅ GÖREV TAMAM ' + kmArenaCarpanYazi(kmArenaAyar().gorevCarpan), x, 24, 'gorev'); if(!kapali) { try { sesCal(1320, 0.12); setTimeout(function() { try { sesCal(1760, 0.16); } catch(e) {} }, 110); } catch(e) {} } }, 300);
             if(plan.kalkanSekti) setTimeout(function() { kmArenaKartYazi(macIdx, '🛡️ SEKTİ!', hx, 20, 'kalkan'); }, 500);
             if(plan.kalkanKirildi) setTimeout(function() { kmArenaKartYazi(macIdx, '🛡️ KALKAN KIRILDI!', hx, 20, 'kalkan-kirik'); if(!kapali) { try { sesCal(1500, 0.08); } catch(e) {} } }, 500);
         }
         function kmArenaAtisPozu(macIdx, atanA) {
             let wrap = document.getElementById('km-arena-saha-' + macIdx); if(!wrap) return;
-            let g = wrap.querySelector(atanA ? '.km-arena-okcu-a' : '.km-arena-okcu-b'); if(!g) return;
+            let g = wrap.querySelector(atanA ? '.km-arena-okcu-a.sirada' : '.km-arena-okcu-b.sirada') || wrap.querySelector(atanA ? '.km-arena-okcu-a' : '.km-arena-okcu-b'); if(!g) return;
             g.classList.remove('atiyor'); void g.getBoundingClientRect(); g.classList.add('atiyor');
             setTimeout(function() { g.classList.remove('atiyor'); }, 260);
         }
         // Son Direniş: canı İLK kez %30'un altına inen (ölmemiş) okçu tek seferlik kalkan kazanır.
         function kmArenaKalkanKontrol(mac, macIdx, hedefA) {
             let can = hedefA ? mac.aCan : mac.bCan, kl = hedefA ? mac.aKalkan : mac.bKalkan;
-            if(can > 0 && can <= KM_OYUN_ARENA_CAN_BASLANGIC * KM_ARENA_KALKAN_ESIK && kl === 'yok') {
+            if(can > 0 && can <= kmArenaMaxCan(mac) * KM_ARENA_KALKAN_ESIK && kl === 'yok') {
                 if(hedefA) mac.aKalkan = 'aktif'; else mac.bKalkan = 'aktif';
                 setTimeout(function() { kmArenaKartYazi(macIdx, '🛡️ SON DİRENİŞ!', hedefA ? 22 : 78, 10, 'kalkan'); kmArenaSahaDurumUygula(macIdx); }, 250);
             }
@@ -31023,18 +31434,24 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmArenaSahaDurumUygula(macIdx) {
             let mac = _kmOyunArenaMaclar[macIdx]; let wrap = document.getElementById('km-arena-saha-' + macIdx); if(!mac || !wrap) return;
             [['a', '.km-arena-okcu-a'], ['b', '.km-arena-okcu-b']].forEach(function(p) {
-                let g = wrap.querySelector(p[1]); if(!g) return;
                 let can = p[0] === 'a' ? mac.aCan : mac.bCan, kl = p[0] === 'a' ? mac.aKalkan : mac.bKalkan;
-                let bitti = mac.durum === 'bitti';
-                g.classList.toggle('yarali', !bitti && can > 0 && can <= KM_OYUN_ARENA_CAN_BASLANGIC * KM_ARENA_KALKAN_ESIK);
-                g.classList.toggle('kalkanli', !bitti && kl === 'aktif');
-                g.classList.toggle('kazandi', bitti && mac.kazanan === p[0]);
-                g.classList.toggle('yenildi', bitti && mac.kazanan !== p[0]);
+                let bitti = mac.durum === 'bitti', takim = ((p[0] === 'a' ? mac.aTakim : mac.bTakim) || []).length > 1;
+                let sira = p[0] === 'a' ? (mac.aSira || 0) : (mac.bSira || 0);
+                wrap.querySelectorAll(p[1]).forEach(function(g) {
+                    let k = +(g.getAttribute('data-k') || 0), dustu = kmArenaUyeDustu(mac, p[0], k);
+                    g.classList.toggle('yarali', !bitti && !dustu && can > 0 && can <= kmArenaMaxCan(mac) * KM_ARENA_KALKAN_ESIK);
+                    g.classList.toggle('kalkanli', !bitti && !dustu && kl === 'aktif');
+                    g.classList.toggle('kazandi', bitti && mac.kazanan === p[0] && !dustu);
+                    g.classList.toggle('yenildi', (bitti && mac.kazanan !== p[0]) || dustu);
+                    g.classList.toggle('sirada', takim && !bitti && mac.siradaki === p[0] && sira === k);
+                });
             });
         }
         // Tema sahneleri — maç sırasına göre değişir (kolezyum, orman, kale, kar, gece).
         function kmArenaSahneSVG(idx) {
-            let tema = ['kolezyum', 'orman', 'kale', 'kar', 'gece'][idx % 5];
+            let tema = kmArenaSahneAdi(idx);
+            if(tema === 'volkan') return '<rect x="0" y="0" width="220" height="110" rx="10" fill="#2a0c08"/><rect x="0" y="0" width="220" height="70" rx="10" fill="#4a160c"/><path d="M60 72 L100 22 L120 22 L160 72 Z" fill="#3a1a12"/><path d="M100 22 L110 30 L120 22 Z" fill="#ff7a1f"/><path class="km-arena-lav" d="M106 26 Q104 44 96 60 M114 26 Q118 46 126 62" stroke="#ff9a2a" stroke-width="2.4" fill="none"/>' + [30, 70, 150, 190].map(function(x, k) { return '<circle class="km-arena-kor" cx="' + x + '" cy="' + (30 + k * 6) + '" r="1.6" fill="#ffb347" style="animation-delay:-' + (k * 0.6).toFixed(1) + 's"/>'; }).join('') + '<rect x="0" y="70" width="220" height="40" fill="#3b2016"/><path d="M0 84 Q55 78 110 86 T220 82" stroke="#ff6a1f" stroke-width="2" fill="none" opacity=".7"/>';
+            if(tema === 'uzay') return '<rect x="0" y="0" width="220" height="110" rx="10" fill="#070b24"/>' + [12, 34, 58, 81, 104, 128, 151, 176, 199, 214].map(function(x, k) { return '<circle cx="' + x + '" cy="' + (6 + (k * 13) % 52) + '" r="' + (k % 3 ? 0.8 : 1.3) + '" fill="#fff" class="km-arena-yildiz" style="animation-delay:-' + (k * 0.4).toFixed(1) + 's"/>'; }).join('') + '<circle cx="170" cy="26" r="14" fill="#7c5cff"/><ellipse cx="170" cy="26" rx="22" ry="5" fill="none" stroke="#c9b8ff" stroke-width="1.6"/><circle cx="46" cy="20" r="6" fill="#4fd1ff" opacity=".8"/><rect x="0" y="70" width="220" height="40" fill="#3a3550"/>' + [30, 90, 150, 196].map(function(x, k) { return '<ellipse cx="' + x + '" cy="' + (82 + (k % 2) * 10) + '" rx="' + (7 + k % 3 * 3) + '" ry="2.6" fill="#2a2640"/>'; }).join('');
             if(tema === 'kolezyum') return '<rect x="0" y="0" width="220" height="110" rx="10" fill="#e8b875"/><rect x="0" y="0" width="220" height="62" rx="10" fill="#7fb4dd"/><path d="M0 62 Q110 30 220 62 L220 70 L0 70 Z" fill="#c98f52"/>' + [20, 50, 80, 140, 170, 200].map(function(x) { return '<rect x="' + (x - 4) + '" y="38" width="8" height="26" fill="#f1dcb4"/><rect x="' + (x - 6) + '" y="35" width="12" height="4" fill="#e6c894"/>'; }).join('') + '<path d="M60 22 l0 16 M160 22 l0 16" stroke="#6b3d1a" stroke-width="1.2"/><path d="M60 22 l14 4 l-14 4 Z" fill="#d9483b"/><path d="M160 22 l14 4 l-14 4 Z" fill="#3b82f6"/><rect x="0" y="70" width="220" height="40" fill="#e3b06b"/>';
             if(tema === 'orman') return '<rect x="0" y="0" width="220" height="110" rx="10" fill="#f6b26b"/><circle cx="110" cy="58" r="20" fill="#ffe0a3" opacity=".8"/>' + [8, 34, 62, 150, 180, 206].map(function(x, k) { let h = 44 + (k % 3) * 8; return '<path d="M' + x + ' 72 L' + (x - 13) + ' 72 L' + x + ' ' + (72 - h) + ' L' + (x + 13) + ' 72 Z" fill="#2f5d3a"/>'; }).join('') + '<rect x="0" y="70" width="220" height="40" fill="#4f7d3e"/><rect x="0" y="70" width="220" height="3" fill="#6fa34f"/>';
             if(tema === 'kale') return '<rect x="0" y="0" width="220" height="110" rx="10" fill="#5c6a8a"/><rect x="0" y="30" width="220" height="42" fill="#7a7f8c"/>' + Array.from({ length: 11 }, function(_, k) { return '<rect x="' + (k * 20 + 2) + '" y="22" width="12" height="9" fill="#7a7f8c"/>'; }).join('') + '<rect x="14" y="40" width="3" height="12" fill="#3a2a18"/><circle cx="15.5" cy="38" r="3.4" fill="#ffb347" class="km-arena-mesale"/><rect x="203" y="40" width="3" height="12" fill="#3a2a18"/><circle cx="204.5" cy="38" r="3.4" fill="#ffb347" class="km-arena-mesale"/><rect x="0" y="70" width="220" height="40" fill="#6b5a45"/>';
@@ -31049,7 +31466,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             return _kmArenaTurnuva.tur + '. TUR';
         }
         function kmArenaIlerleyenler() {
-            let out = _kmOyunArenaMaclar.filter(function(m) { return m.durum === 'bitti' && m.kazanan; }).map(function(m) { return m.kazanan === 'a' ? m.aIndex : m.bIndex; });
+            let out = _kmOyunArenaMaclar.filter(function(m) { return m.durum === 'bitti' && m.kazanan; }).map(function(m) { let t = m.kazanan === 'a' ? (m.aTakim || [m.aIndex]) : (m.bTakim || [m.bIndex]); return t.length > 1 ? t.slice() : t[0]; });
             return out.concat(_kmArenaTurnuva.bay || []);
         }
         function kmArenaSonrakiTur() {
@@ -31073,16 +31490,19 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmArenaSampiyonGoster(deger) {
             let modal = document.getElementById('km-oyun-arena-tur-sonu'); if(!modal) return;
-            let t = kmOyunArenaTarafBilgi(deger); if(!t) return;
-            let final = _kmOyunArenaMaclar.find(function(m) { return m.durum === 'bitti' && (m.aIndex === deger || m.bIndex === deger); });
-            let ikinci = final ? kmOyunArenaTarafBilgi(final.aIndex === deger ? final.bIndex : final.aIndex) : null;
+            let uyeler = kmArenaDizi(deger), ilk = uyeler[0];
+            let t = kmOyunArenaTarafBilgi(ilk); if(!t) return;
+            let final = _kmOyunArenaMaclar.find(function(m) { return m.durum === 'bitti' && ((m.aTakim || [m.aIndex]).indexOf(ilk) !== -1 || (m.bTakim || [m.bIndex]).indexOf(ilk) !== -1); });
+            let finalTaraf = final ? ((final.aTakim || [final.aIndex]).indexOf(ilk) !== -1 ? 'a' : 'b') : null;
+            let ikinci = final ? { ad: kmArenaTarafAd(final, finalTaraf === 'a' ? 'b' : 'a') } : null;
+            let sampiyonAd = uyeler.map(kmArenaUyeAd).join(' · ');
             let liste = document.getElementById('km-oyun-arena-tur-sonu-liste');
-            let renk = kmOyunArenaTarafRenk(deger);
+            let renk = kmOyunArenaTarafRenk(ilk);
             if(liste) liste.innerHTML = `<div class="km-arena-sampiyon">
-                    <div class="km-arena-sampiyon-av" style="--_c:${renk}; background:${renk};">${kmOyunAvatarHTML(t)}</div>
-                    <div class="km-arena-sampiyon-ad">${esc(kmOyunIlkAd(t.ad))}</div>
+                    ${uyeler.length > 1 ? '' : `<div class="km-arena-sampiyon-av" style="--_c:${renk}; background:${renk};">${kmOyunAvatarHTML(t)}</div>`}
+                    ${uyeler.length > 1 ? '<div class="km-arena-sampiyon-takim">' + uyeler.map(function(v) { let b = kmOyunArenaTarafBilgi(v); return b ? '<span class="km-arena-sampiyon-av km-arena-sampiyon-av-k" style="background:' + kmOyunArenaTarafRenk(v) + ';">' + kmOyunAvatarHTML(b) + '</span>' : ''; }).join('') + '</div>' : ''}<div class="km-arena-sampiyon-ad">${esc(sampiyonAd)}</div>
                     <div class="km-arena-sampiyon-alt">ARENA ŞAMPİYONU</div>
-                    ${ikinci ? `<div class="km-arena-sampiyon-ikinci">🥈 Finalist: ${esc(kmOyunIlkAd(ikinci.ad))}</div>` : ''}
+                    ${ikinci ? `<div class="km-arena-sampiyon-ikinci">🥈 Finalist: ${esc(ikinci.ad)}</div>` : ''}
                 </div>`;
             let bslk = modal.querySelector('.km-arena-tur-sonu-baslik'); if(bslk) bslk.textContent = '🏆 ŞAMPİYON';
             let btn = document.getElementById('km-arena-sonraki-tur-btn'); if(btn) btn.style.display = 'none';
@@ -31102,23 +31522,22 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let modal = document.getElementById('km-oyun-arena-tur-sonu'); if(!modal) return;
             // Turnuva: bu turdan çıkan (kazanan + bay geçen) tek kişi kaldıysa ŞAMPİYON ekranı.
             let ilerleyen = kmArenaIlerleyenler();
-            if(ilerleyen.length === 1 && _kmArenaTurnuva.tur >= 1 && _kmOyunArenaMaclar.length >= 1) { kmArenaSampiyonGoster(ilerleyen[0]); return; }
+            if(ilerleyen.length === 1 && _kmArenaTurnuva.tur >= 1 && _kmOyunArenaMaclar.length >= 1 && !_kmOyunArenaMaclar.some(kmArenaCanavarMac)) { kmArenaSampiyonGoster(ilerleyen[0]); return; }
             let btn = document.getElementById('km-arena-sonraki-tur-btn');
-            if(btn) { let ad = kmArenaTurAdi(ilerleyen.length); btn.textContent = '🏆 Kazananlarla ' + ad; btn.style.display = ilerleyen.length >= 2 ? '' : 'none'; }
+            if(btn) { let ad = kmArenaTurAdi(ilerleyen.length); btn.textContent = '🏆 Kazananlarla ' + ad; btn.style.display = (ilerleyen.length >= 2 && !_kmOyunArenaMaclar.some(kmArenaCanavarMac)) ? '' : 'none'; }
             let bslk = modal.querySelector('.km-arena-tur-sonu-baslik'); if(bslk) bslk.textContent = kmArenaTurAdi(_kmArenaTurnuva.katilimci || (_kmOyunArenaMaclar.length * 2)) + ' Bitti';
             let ciddi = (typeof ciddiModAcik !== 'undefined' && ciddiModAcik);
             let liste = document.getElementById('km-oyun-arena-tur-sonu-liste');
             if(liste) {
                 liste.innerHTML = _kmOyunArenaMaclar.map(function(mac, idx) {
-                    let a = kmOyunArenaTarafBilgi(mac.aIndex), b = kmOyunArenaTarafBilgi(mac.bIndex);
-                    if(!a || !b) return '';
+                    let a = { ad: kmArenaTarafAd(mac, 'a') }, b = { ad: kmArenaTarafAd(mac, 'b') };
                     let kazanan = mac.kazanan === 'a' ? a : b, kaybeden = mac.kazanan === 'a' ? b : a;
                     let kazananOk = mac.kazanan === 'a' ? mac.aOk : mac.bOk;
                     let enIyi = Math.max(mac.aEnIyiSeri, mac.bEnIyiSeri);
                     let enIyiSahibi = mac.aEnIyiSeri >= mac.bEnIyiSeri ? a : b;
                     return `<div class="km-arena-tur-sonu-satir">
-                        <div class="km-arena-tur-sonu-satir-baslik">${idx + 1}. Eşleşme — <b>${esc(kmOyunIlkAd(kazanan.ad))}</b> kazandı (vs ${esc(kmOyunIlkAd(kaybeden.ad))})</div>
-                        <div class="km-arena-tur-sonu-satir-detay">🎯 ${kazananOk} ok attı ${enIyi > 0 ? '· ⭐ En iyi seri: ' + esc(kmOyunIlkAd(enIyiSahibi.ad)) + ' — ' + enIyi + 'p' : ''}</div>
+                        <div class="km-arena-tur-sonu-satir-baslik">${idx + 1}. Eşleşme — <b>${esc(kazanan.ad)}</b> kazandı (vs ${esc(kaybeden.ad)})</div>
+                        <div class="km-arena-tur-sonu-satir-detay">🎯 ${kazananOk} ok attı ${enIyi > 0 ? '· ⭐ En iyi seri: ' + esc(enIyiSahibi.ad) + ' — ' + enIyi + 'p' : ''}</div>
                     </div>`;
                 }).join('');
             }
@@ -31143,6 +31562,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             _kmOyunArenaMaclar = [];
             _kmOyunArenaEslesmeler = [];
             _kmOyunArenaSecili = null;
+            _kmArenaSecimListe = [];
             _kmOyunArenaGorunum = 'eslestirme';
             kmOyunArenaCiz();
             kmOyunArenaIlerletBtnGuncelle();
@@ -31152,8 +31572,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // bitince bir kez daha çağrılıyor, bu ondan BAĞIMSIZ ara güncelleme).
         function kmOyunArenaCanBarGuncelle(macIdx, mac) {
             let kart = document.querySelectorAll('.km-arena-mac-kart')[macIdx]; if(!kart) return;
-            let yuzdeA = Math.round(Math.max(0, mac.aCan) / KM_OYUN_ARENA_CAN_BASLANGIC * 100);
-            let yuzdeB = Math.round(Math.max(0, mac.bCan) / KM_OYUN_ARENA_CAN_BASLANGIC * 100);
+            let yuzdeA = Math.round(Math.max(0, mac.aCan) / kmArenaMaxCan(mac) * 100);
+            let yuzdeB = Math.round(Math.max(0, mac.bCan) / kmArenaMaxCan(mac) * 100);
             let taraflar = kart.querySelectorAll('.km-arena-can-taraf');
             [[taraflar[0], yuzdeA], [taraflar[1], yuzdeB]].forEach(function(p) {
                 if(!p[0]) return;
@@ -31169,9 +31589,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // davranışına girmemek için). Uçuş stili kullanıcının verdiği 4 kademeye birebir uyuyor.
         function kmOyunArenaOkUcurGorsel(macIdx, atanA, tier, cb, kritikMi) {
             let wrap = document.getElementById('km-arena-saha-' + macIdx); if(!wrap) { cb(); return; }
-            let baslaYuzde = atanA ? 20.5 : 79.5, bitisYuzde = atanA ? 79.5 : 20.5, dx = bitisYuzde - baslaYuzde;
+            let _m = _kmOyunArenaMaclar[macIdx];
+            let baslaYuzde = _m ? kmArenaAtanYuzde(_m, atanA ? 'a' : 'b') : (atanA ? 20.5 : 79.5), bitisYuzde = _m ? kmArenaHedefYuzde(_m, atanA ? 'b' : 'a') : (atanA ? 79.5 : 20.5), dx = bitisYuzde - baslaYuzde;
             let ok = document.createElement('div');
-            ok.className = 'km-arena-ucan-ok ' + tier + (kritikMi ? ' kritik' : '');
+            let _atanB = _m ? kmOyunArenaTarafBilgi(atanA ? _m.aIndex : _m.bIndex) : null;
+            ok.className = 'km-arena-ucan-ok ' + tier + (kritikMi ? ' kritik' : '') + (_atanB && _atanB.canavarMu ? ' ates' : '');
             // Yön: sabit inline transform (WAAPI SADECE left/top'u animasyonluyor, bu satıra dokunmuyor).
             ok.style.transform = 'translate(-50%,-50%) rotate(' + (atanA ? 0 : 180) + 'deg)';
             ok.style.left = baslaYuzde + '%'; ok.style.top = '50%';
@@ -31206,7 +31628,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // !kapali (ciddi/azaltılmış hareket KAPALIYKEN) çağrılıyor.
         function kmOyunArenaHasarGoster(macIdx, hasar, hedefA, kritikMi, zayifMi) {
             let wrap = document.getElementById('km-arena-saha-' + macIdx); if(!wrap) return;
-            let yuzde = hedefA ? 20.5 : 79.5;
+            let _m = _kmOyunArenaMaclar[macIdx];
+            let yuzde = _m ? kmArenaHedefYuzde(_m, hedefA ? 'a' : 'b') : (hedefA ? 20.5 : 79.5);
             let el = document.createElement('div');
             el.className = 'km-arena-hasar-sayi' + (kritikMi ? ' kritik' : '') + (zayifMi ? ' zayif' : '');
             el.style.left = (yuzde + (Math.random() * 8 - 4)) + '%'; el.style.top = '30%';
@@ -31217,8 +31640,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 { transform: 'translate(-50%,-50%)', opacity: 1 },
                 { transform: 'translate(-50%,-160%)', opacity: 0 }
             ], { duration: 700, easing: 'ease-out' }).onfinish = function() { el.remove(); };
-            let hedefG = wrap.querySelector(hedefA ? '.km-arena-okcu-a' : '.km-arena-okcu-b');
-            if(hedefG) { hedefG.classList.add('sarsiliyor'); setTimeout(function() { hedefG.classList.remove('sarsiliyor'); }, 320); }
+            wrap.querySelectorAll(hedefA ? '.km-arena-okcu-a' : '.km-arena-okcu-b').forEach(function(hedefG) { hedefG.classList.add('sarsiliyor'); setTimeout(function() { hedefG.classList.remove('sarsiliyor'); }, 320); });
         }
         // Skor paneli HİÇ değişmiyor (kullanıcı kuralı) — sadece "İlerlet" düğmesinin ÜZERİNDEKİ yazı,
         // eşleştirme ekranındayken ne yapılması gerektiğini söylüyor ("boş buton" izlenimi olmasın diye).
@@ -31242,13 +31664,15 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunArenaBotZorluk(deger) { return deger.split(':')[1]; }
         function kmOyunArenaTarafBilgi(deger) {
             if(kmOyunArenaBotMu(deger)) {
+                let _p = deger.split(':');
+                if(_p[2]) { let ct = kmCanavarTipById(_p[2]); return { ad: ct.ad, kisa: ct.ikon, foto: null, cinsiyet: null, g: null, botMu: true, canavarMu: true, tip: ct.id, renk: ct.renk, zorluk: _p[1] }; }
                 let z = kmOyunArenaBotZorluk(deger), zb = HAYALI_ZORLUKLER[z] || HAYALI_ZORLUKLER.dengeli;
                 return { ad: zb.ad, kisa: zb.avatar, foto: null, cinsiyet: null, g: null, botMu: true, zorluk: z };
             }
             return _kmOyunRosterCache[deger] || null;
         }
         function kmOyunArenaTarafRenk(deger) {
-            if(kmOyunArenaBotMu(deger)) return '#8b93a1';
+            if(kmOyunArenaBotMu(deger)) { let _p = deger.split(':'); return _p[2] ? kmCanavarTipById(_p[2]).renk : '#8b93a1'; }
             return kmOyunRenk('arena', deger);
         }
         function kmOyunArenaBotAta(rosterIdx, zorluk) {
@@ -31282,8 +31706,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let taraf = mac.siradaki, deger = taraf === 'a' ? mac.aIndex : mac.bIndex;
             if(!kmOyunArenaBotMu(deger)) return; // sıra bu arada değişmiş olabilir (ör. Eşleşme Değiştir)
             let atanA = (taraf === 'a'), hedefA = !atanA;
-            let ort = (HAYALI_ZORLUKLER[kmOyunArenaBotZorluk(deger)] || HAYALI_ZORLUKLER.dengeli).ort;
-            let okSayisi = 3 + Math.floor(Math.random() * 4);
+            let ort = kmOyunArenaTarafBilgi(deger).canavarMu ? kmArenaCanavarOrt(mac, deger) : (HAYALI_ZORLUKLER[kmOyunArenaBotZorluk(deger)] || HAYALI_ZORLUKLER.dengeli).ort;
+            // v521: eskiden 3–6 arası RASTGELE ok atıyordu (çocuk 3 atarken bot 6) — artık dersin ok sayısı.
+            let okSayisi = Math.max(1, _kmOyunOkSayisi || 3);
             let azaltilmisHareket = kmOyunKameraAzaltilmisHareketMi();
             let kapali = azaltilmisHareket || (typeof ciddiModAcik !== 'undefined' && ciddiModAcik);
             _kmOyunArenaMesgulSayisi++;
@@ -31317,12 +31742,13 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     mac.durum = 'bitti'; mac.kazanan = atanA ? 'a' : 'b';
                     kmArenaKoUygula(mac, macIdx, kapali);
                     if(!kapali) {
-                        let kazananBilgi = kmOyunArenaTarafBilgi(atanA ? mac.aIndex : mac.bIndex);
                         try { sesCal(750, 0.14); setTimeout(function() { try { sesCal(950, 0.14); } catch(e) {} }, 130); } catch(e) {}
-                        kmOyunBanner('🏆 EŞLEŞME BİTTİ!', kmOyunIlkAd(kazananBilgi.ad) + ' kazandı!', 'bitis');
+                        kmOyunBanner(kmArenaCanavarMac(mac) ? '👾 CANAVARLAR KAZANDI' : '🏆 EŞLEŞME BİTTİ!', kmArenaCanavarMac(mac) ? 'Yeni Oyun ile tekrar deneyin!' : kmArenaTarafAd(mac, atanA ? 'a' : 'b') + ' kazandı!', 'bitis');
                     }
                     if(kmOyunArenaTumMaclarBittiMi()) kmOyunArenaTurSonucGoster();
                 } else {
+                    kmArenaSiraIlerle(mac, atanA ? 'a' : 'b');
+                    kmArenaSiraDuzelt(mac, hedefA ? 'a' : 'b');
                     mac.siradaki = atanA ? 'b' : 'a';
                 }
                 _kmOyunArenaMesgulSayisi = Math.max(0, _kmOyunArenaMesgulSayisi - 1);
@@ -31363,8 +31789,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let mesgul = new Set();
             _kmOyunArenaMaclar.forEach(function(m, i) {
                 if(i === macIdx || m.durum === 'bitti') return;
-                if(typeof m.aIndex === 'number') mesgul.add(m.aIndex);
-                if(typeof m.bIndex === 'number') mesgul.add(m.bIndex);
+                (m.aTakim || [m.aIndex]).concat(m.bTakim || [m.bIndex]).forEach(function(v) { if(typeof v === 'number') mesgul.add(v); });
             });
             if(typeof digerTarafDeger === 'number') mesgul.add(digerTarafDeger);
             if(typeof eskiDeger === 'number') mesgul.add(eskiDeger); // zaten O tarafta olan kişi kendi yerine aday olamaz
@@ -31403,7 +31828,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let mac = _kmOyunArenaMaclar[macIdx]; if(!mac || !taraf) return;
             let eskiDeger = taraf === 'a' ? mac.aIndex : mac.bIndex;
             if(eskiDeger === yeniDeger) { kmOyunArenaDegistirKapat(); return; }
-            let ilerlemeVarMi = mac.aCan !== KM_OYUN_ARENA_CAN_BASLANGIC || mac.bCan !== KM_OYUN_ARENA_CAN_BASLANGIC || mac.aOk > 0 || mac.bOk > 0;
+            let ilerlemeVarMi = mac.aCan !== kmArenaMaxCan(mac) || mac.bCan !== kmArenaMaxCan(mac) || mac.aOk > 0 || mac.bOk > 0;
             if(ilerlemeVarMi && !confirm('Bu eşleşmede ilerleme var — değiştirilirse maç sıfırdan başlar.\n\nEmin misiniz?')) return;
             kmOyunArenaBotZamanlayiciTemizle(macIdx);
             if(typeof yeniDeger === 'number') {
