@@ -21,6 +21,7 @@ export const SPIKER = {
   bomba: 'Fitil yanıyor! İyi ok süre kazandırır! İmha ekibi renge atar, o renkteki kablo kesilir! Bütün kablolar kesilince... bomba söner!',
   blok: 'Dikkat dikkat! Karşımızda dev bir canavar var! Hep birlikte vuruyoruz! Sarı ok... kritik vuruş! Ve herkes atınca, canavar yıkılıyor! Hazır mısınız? Başlıyoruz!',
   canavar: 'Arena hazır! Hep birlikte canavarı deviriyoruz! Göğsünde parlayan renge giren ok... iki kat vurur! Başlıyoruz!',
+  motor: 'Motor gösterisi başlıyor! Her ok... bir atlayış! On gelirse takla, X gelirse çifte takla! Iska gelirse... mindere uçuyoruz! Hazır mısınız?',
   hapsirik: 'Her ok yaratığı gıdıklıyor! Çubuk dolunca... hapşırır! Ve masal kitabımıza yeni bir sayfa eklenir!'
 };
 const API = 'https://generativelanguage.googleapis.com/v1beta';
@@ -60,6 +61,11 @@ if (kip === 'ornek') {
   const sesler = (a1 || 'Fenrir,Puck,Orus,Sadachbia,Algenib,Charon').split(',');
   const dir = path.join(KOK, '_ses-ornek'); fs.mkdirSync(dir, { recursive: true });
   for (const [i, s] of sesler.entries()) { await oku(model, s, SPIKER.blok, path.join(dir, `${i + 1}-${s}.mp3`)); console.log('✓', i + 1, s); }
+} else if (kip === 'motor') {
+  // v519 Piksel Motor Gösterisi: her hareketin spiker sesi → public/ses/motor/<id>.mp3 (dagsk-km-motor.js MT_SES)
+  const MOTOR = { x: 'Çifte takla! İnanılmaz!', on: 'Takla! Muhteşem!', dokuz: 'Süpermen!', sekiz: 'Eller havada!', yedi: 'Şaha kalktı!', alti: 'Güzel atlayış!', bes: 'Temiz geçti!', dort: 'Zor geçti... ama geçti!', uc: 'Aman! Arka teker takıldı!', minder: 'Mindere düştü... ama sorun yok!', kaza: 'Kaza! Ama ayağa kalktı... bravo!', arena: 'Yeni arena açıldı!', tur: 'Herkes atladı! Harika bir gösteri!' };
+  const dir = path.join(KOK, 'public/ses/motor'); fs.mkdirSync(dir, { recursive: true }); const ses = a1 || 'Fenrir'; const sec = geri.length ? geri : Object.keys(MOTOR);
+  for (const k of sec) { await oku(model, ses, MOTOR[k], path.join(dir, k + '.mp3')); console.log('✓', k); }
 } else if (kip === 'hepsi') {
   if (!a1) throw new Error('ses adı gerekli');
   const dir = path.join(KOK, 'public/ses/kural'); const temalar = geri.length ? geri : Object.keys(SPIKER);

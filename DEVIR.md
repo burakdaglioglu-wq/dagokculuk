@@ -6698,3 +6698,25 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - Filo kural sesi yeniden üretildi (Gemini Fenrir, "Hadi bakalım... adaya yelken açın!"), `KURAL_SES_V` 3, `dagsk-km-an.js?v=13`.
 - hazine3d?v=7, ninja3d?v=5, zombi3d?v=3, macera3d?v=6, resimavi?v=2. Test 170 güncellendi (yuvarlak sayısı, kart yazısı, tanıtım,
   efekt, yıldız yok).
+
+## §209 v519 (2026-12-07) — 🏍️ Piksel Motor Gösterisi (yeni Oyunlar teması 'motor')
+- Kullanıcı: "8 bit bir oyun" → iki 3'lü taslak beğenilmedi ("daha yaratıcı olabilirsin", "yok beğenmedim") → kendi fikri:
+  "motosiklet oynuyorsun, iyi atıyorsa takla atarak ya da alevlerin üstünden geçsin, kötü atıyorsa ona göre geçsin, puanlara göre
+  hareketler yapsın" → taslak (claude.ai/artifact/LtzGQyWhG7nLrV7roXEZo1) "sevdim, daha da geliştir, sonra yayınla, skor girmeyi
+  daha düzgün yap".
+- `public/dagsk-km-motor.js` (mt*): 8-bit tuval (yükseklik 180 mantıksal px, genişlik ekran oranından 260–520; 2× çizilir, oran
+  korunur, alta yaslı). Her ok bir istasyon (rampa → engel → iniş rampası; çukurda minder — kimse yanmaz):
+  X çifte takla + havai fişek · 10 takla · 9 süpermen · 8 eller havada · 7 şaha kalkış · 6–5 temiz · 4 zor geçer · 3 arka teker
+  takılır · 2–1 mindere düşer (alevler bir an söner) · M rampadan önce kaza, sürücü samana uçar, kalkar 👍.
+  KOLAYLIK (⚙️, varsayılan açık): ortalaması 5–7 olana zayıf okta +1, 5'in altına +2 hareket (en çok 8; 9/10/X/M aynı).
+- SKOR: uygulamanın kendi Skor Gir paneli (sağda); Kaydet'ten SONRA üç atlayış sırayla — girerken düzeltilebilir, geri al çalışır
+  (`mtAnlik`/`mtGeriYukle`, günlük + kalıcı durum birlikte).
+- SINIF: her ok tribün coşkusu (puan, X 12); coşku hedefi ≈ bir tur (çocuk × 3 × 6,5). Dolunca YENİ ARENA: Çöl → Gece Şehri
+  (otobüs) → Volkan (lav) → Buzul (buz, penguen) → Ay (düşük yerçekimi, krater, UFO). Kalıcı `dag_km_mtk_<konum>`; günlük tur
+  `dag_km_motor_<konum>` (KM_OYUN_SIFIR_ONEK). Herkes atınca "HERKES ATLADI! n. TUR TAMAM". Kazanan / sıralama / yıldız yok.
+- Sıradakiler: takla gelince "🙌 SIRADAKİLER: OOOO!". İlk açılışta (günde bir) 📜 hareket tablosu kartı + Gemini kural sesi.
+- SES: Gemini Fenrir `/ses/motor/{x,on,dokuz,sekiz,yedi,alti,bes,dort,uc,minder,kaza,arena,tur}.mp3` + `/ses/kural/motor.mp3`
+  (`node scripts/kural-ses-gemini.mjs motor Fenrir` / `hepsi Fenrir motor`). Motor, iniş, tezahürat, havai fişek 8-bit sesleri.
+- app.js: `KM_PX = ['motor']`, `kmOyun3BMi` artık KM_PX'i de kapsar (kendi HUD'lu kabuk: takım modu, yol ilerlemesi, takım şeridi
+  yok); KM_OYUN_TEMALAR.motor, dok 'sag', panel, yükleyici `dagsk-km-motor.js?v=1`, Animate/Resync/SahneKur, geri al anlığı,
+  `mt-yeni-btn`. Test 198 (yeni). Testte kural kartı yalnız `window.__mtTest` ile açılır (webdriver'da kapalı).
