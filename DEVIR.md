@@ -6783,3 +6783,9 @@ seçenekleri; 3'e 3'te Ortak Canavar'ın canavarlarından üçünü karşıya ve
   canavar görev yapmaz. Kartta altın görev şeridi; görev yoksa "🎯 3. seride görev var".
 - Karakter seçimi: "🎭 Karakter seç" → havuzdaki sporcuya dokun → 15 karakterden seç (`_kmOyunArenaKarakterMap`, günlük).
 - Takım şampiyonu ekranı üç avatarla. Test 199-arena-takim. Sınıfta DENENMEDİ.
+
+## §212 v522 — Sınıf Yolculuğu kaldırıldı (2026-12-08)
+Kullanıcı (ders başı harita kartının ekran görüntüsüyle): "bütün oyunlardan şu kısmı kaldır, çok saçma, gereksiz yer kaplıyor".
+- `#yk-serit` (oyunların üstündeki "Ormana N iyi ok kaldı" şeridi) ve ders başı harita kartı artık hiç çıkmaz.
+- app.js `kmYolculukCiz` / `kmYolculukSeri` boş; dagsk-km-yolculuk.js artık yüklenmez (sw CORE_URLS'ten çıktı, dosya duruyor).
+- Test 118-yolculuk silindi. GERİ EKLEME.

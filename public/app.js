@@ -20299,7 +20299,6 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                      olarak görünür. .km-arac-izgara/.card Faz 2/7'den — burada yeni stil yazılmadı. -->
                 <div id="km-oyun-secici" class="km-arac-izgara" style="display:none; margin:10px 0;"></div>
                 <div id="km-oyun-govde">
-                <div id="yk-serit"></div>
                 <div id="an-simdi"></div>
                 <div class="km-oyun-takim-toggle-row" id="km-oyun-takim-toggle-row" style="${(_kmOyunAktifTema === 'futbol' || _kmOyunAktifTema === 'futboltakim' || _kmOyunAktifTema === 'canavar' || _kmOyunAktifTema === 'hapsirik' || _kmOyunAktifTema === 'blok' || _kmOyunAktifTema === 'zombi' || _kmOyunAktifTema === 'tahta' || _kmOyunAktifTema === 'timsah' || _kmOyunAktifTema === 'bomba' || KM_H3.indexOf(_kmOyunAktifTema) !== -1 || _kmOyunAktifTema === 'akvaryum' || _kmOyunAktifTema === 'kale' || _kmOyunAktifTema === 'fener' || _kmOyunAktifTema === 'halat' || _kmOyunAktifTema === 'il' || _kmOyunAktifTema === 'yukselis' || _kmOyunAktifTema === 'dedektif' || _kmOyunAktifTema === 'yanardag' || _kmOyunAktifTema === 'resimavi' || _kmOyunAktifTema === 'hayalet') ? 'display:none;' : ''}">
                     <div class="km-oyun-takim-toggle">
@@ -20963,8 +20962,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunAnimateZ3(tid, s, i, kaydedilecek, done) { kmOyunZ3Hazir().then(function() { z3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🗺️ Sınıf Yolculuğu (v404): her iyi ok (çocuğun kendi seviyesine göre) sınıfı haritada ilerletir; bütün oyunlarda aynı sayaç. Bkz. dagsk-km-yolculuk.js.
         function kmYolculukHazir() { return dagskEkYukle('dagsk-km-yolculuk.js?v=3'); }
-        function kmYolculukCiz() { kmYolculukHazir().then(function() { if(typeof ykCiz === 'function') ykCiz(); }).catch(function() {}); }
-        function kmYolculukSeri(s, kaydedilecek, seriId) { kmYolculukHazir().then(function() { if(typeof ykSeri === 'function') ykSeri(s, kaydedilecek, seriId); }).catch(function() {}); }
+        // v522 (kullanıcı: "bütün oyunlardan şu kısmı kaldır, çok saçma, gereksiz yer kaplıyor"): Sınıf Yolculuğu kartı + şeridi KALDIRILDI.
+        function kmYolculukCiz() { }
+        function kmYolculukSeri(s, kaydedilecek, seriId) { }
         function kmOyunZombiHazir() { return dagskEkYukle('dagsk-km-zombi.js?v=8'); }
         function kmOyunSahneKurZombi() { kmOyunZombiHazir().then(function() { if(_kmOyunAktifTema === 'zombi' && document.getElementById('km-oyun-panel-zombi')) zbSahneKur(); }).catch(function() { showToast('Zombi Salgını yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZombi() { if(typeof zbGuncelle === 'function' && document.getElementById('zb-icerik')) zbGuncelle(); else kmOyunSahneKurZombi(); }
