@@ -6812,3 +6812,17 @@ Kullanıcı: "Düello maçı çok kötü" → seçtiği dört sorun: görüntü 
 - Skor girilen çocuk başka maçtaysa o maç öne gelir (`kmArenaMacBulIcin`). Maç bitince 3,2 sn sonra sıradaki maç açılır.
 - Geri al: hazır (çarpışmamış) seri silinince hazırlık kalkar, sıra geri döner (`kmArenaBekleyenGeriAl`).
 - Büyük vuruş / 10 / X: kart sarsılır (`kmArenaSars`). Test 199 güncellendi.
+
+## §215 v525 — Sığınak Baskını heyecan (2026-12-07)
+Kullanıcı: "3d sığınak baskınını geliştirelim biraz heyecan katalım". `public/dagsk-km-zombi3d.js` (yükleme `?v=4`).
+- Gerilim: gürültü 3+ → kalp atışı sesi (`SES.kalp`) + sahnede kırmızı nabız kenarı (`.z3-sahne.ger1/.ger2/.kova`); 4'te evin bir
+  zombisi doğrulur, 💤 kaybolur, zombiler titrer.
+- KOVALAMACA (kural): 5 gürültüde çanta hemen düşmez. `st.kova = {z, top, faz}`, z = evdeki zombi sayısı (1, ışıklı evde 2).
+  O serinin kalan okları + sıradaki seri: her iyi ok bir kovalayanı devirir (`sigOk` → devirdi/kurtuldu). Hepsi devrilirse çanta
+  sığınağa (kasa). Sıradaki serinin sonunda zombi kaldıysa `sigSeriSonu` → 'yakalandi', çanta gider. Kovalamaca sürerken ev değişmez,
+  DEVAM/DÖN çıkmaz; yerine kırmızı "KOVALAMACA!" kartı (bekleyenler yerinde koşsun). Oyun kovalamacada biterse çanta sayılır.
+- 💎 Altın sandık: sokakların ~%75'inde bir evde (`ev.sandik`). Açan ok = `ustEsik(esik)`: 5→7, 7→9, 9→10 (X). +3 💎 çantaya.
+  Sandık evde kalıp iyi ok gelirse önce eşya alınır; eşya bitince ev geçilir (sandık geride kalabilir).
+- DÖN: eşyalar sığınağa uçar + sığınak işareti zıplar (`sigDonusGorsel`).
+- Denge (node sim, 9 kişi 3 ok): kovalamaca ~%50 kurtulur; hedef `AYAR.sig` 1,1 → 1,18 ile kazanma oranı eskisiyle aynı.
+- 2B modda `okGorsel` THREE'ye dokunmadan döner (önceden THREE yokken sayfa hatası atıyordu). Test 186 güncellendi.

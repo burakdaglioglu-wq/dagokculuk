@@ -21,19 +21,29 @@ export default async function ({ log }) {
     esit(kur.ad, 'Kaçış Otobüsü|Sığınak Baskını|Kapı Nöbeti', 'üç tema'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.secici, 'seçicide üç kart'); dogrula(kur.ucb, '3B listesi');
     // saf kurallar
     const saf = await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-zombi3d.js?v=3'); const I = _z3Ic, r = {};
+      await dagskEkYukle('dagsk-km-zombi3d.js?v=4'); const I = _z3Ic, r = {};
       r.sinif = [I.sinifla(10, 9), I.sinifla(8, 9), I.sinifla(0, 9), I.sinifla(5, 5)].join(',');
       const o = I.yeniOyun('otobus'); I.kur(o, 9); const n0 = o.zs.length; I.otoOk(o, 'iyi'); r.oldu = o.zs.length === n0 - 1;
       o.zs = [{ id: 99, x: 0, z: -1.5, tip: 'n' }]; const s1 = I.otoSeriSonu(o); r.isirik = s1.isiran.length === 1 && o.kalp === 2 && s1.temiz && !!o.kavsak;
       const y = I.otoKavsakSec(o, 'b', 9); r.kavsak = !!y && !o.kavsak && o.zs.length > 0;
       const g = I.yeniOyun('siginak'); I.kur(g, 9); g.evler[g.i].tehlike = true; I.sigOk(g, 'iyi'); const c1 = g.canta.length; I.sigOk(g, 'iska'); I.sigOk(g, 'iska'); const u = I.sigOk(g, 'iska');
-      r.uyandi = c1 === 1 && u.sonuc === 'uyandi' && g.canta.length === 0 && g.kacti;
+      r.uyandi = c1 === 1 && u.sonuc === 'uyandi' && g.canta.length === 1 && g.kacti && g.kova && g.kova.z === 2;
+      // v525 kovalamaca: çanta hemen düşmez; kalan ok + sıradaki seri, her iyi ok bir zombiyi devirir
+      const kv = [I.sigOk(g, 'orta').sonuc, I.sigSeriSonu(g).kova, I.sigSeriBasi(g).ev, I.sigOk(g, 'iyi').sonuc, I.sigOk(g, 'iyi').sonuc, g.kasa, I.sigOk(g, 'iyi').sonuc];
+      r.kova = kv.join(',');
+      const y2 = I.yeniOyun('siginak'); I.kur(y2, 9); y2.evler[y2.i].tehlike = false; I.sigOk(y2, 'iyi'); I.sigOk(y2, 'iyi'); for (let q = 0; q < 5; q++) I.sigOk(y2, 'iska');
+      const s1y = I.sigSeriSonu(y2); I.sigSeriBasi(y2); I.sigOk(y2, 'orta'); const s2y = I.sigSeriSonu(y2); r.yakalandi = [s1y.kova, s2y.kova, s2y.kayip, y2.canta.length, y2.kova].join(',');
+      const sd = I.yeniOyun('siginak'); I.kur(sd, 9); sd.evler[sd.i].sandik = true; const a1 = I.sigOk(sd, 'iyi', false).sonuc, a2 = I.sigOk(sd, 'iyi', true);
+      r.sandik = [a1, a2.sonuc, sd.canta.length, sd.evler[sd.i].sandik, I.ustEsik(5), I.ustEsik(7), I.ustEsik(9)].join(',');
       const k = I.yeniOyun('kapinobeti'); I.kur(k, 9); k.zs = [{ id: 1, s: 2, x: 6, z: -3, tip: 't', can: 2 }]; k.sec = 0; r.bos = I.kpOk(k, 'iyi').sonuc === 'bos'; k.sec = 2; r.zirh = I.kpOk(k, 'iyi').sonuc === 'zirh' && I.kpOk(k, 'iyi').sonuc === 'oldu';
       return r;
     });
     esit(saf.sinif, 'iyi,orta,iska,iyi', 'iyi ok kendi seviyesine göre');
     dogrula(saf.oldu && saf.isirik && saf.kavsak, 'otobüs: iyi ok düşürür, ısırık kalp götürür, yol temizse kavşak');
-    dogrula(saf.uyandi, 'sığınak: ışıklı evde ıska 2 gürültü, 5te uyanır, çanta düşer');
+    dogrula(saf.uyandi, 'sığınak: ışıklı evde ıska 2 gürültü, 5te uyanır, kovalamaca başlar (2 zombi)');
+    esit(saf.kova, 'kovaliyor,surer,,devirdi,kurtuldu,1,kaciyor', 'sığınak: kovalamaca sıradaki seride sürer, 2 iyi ok çantayı kurtarır');
+    esit(saf.yakalandi, 'surer,yakalandi,2,0,', 'sığınak: kovalamaca bitince devrilmeyen zombi çantayı kapar');
+    esit(saf.sandik, 'al,sandik,4,false,7,9,10', 'sığınak: altın sandık bir halka üstü okla açılır, +3');
     dogrula(saf.bos && saf.zirh, 'kapı: boş kapıya ok boşa, zırhlı 2 ok');
 
     const seri = (oklar, hedef) => p.evaluate(async ([oklar, hedef]) => {
@@ -59,7 +69,7 @@ export default async function ({ log }) {
       await ac(tid, 9);
       esit(await p.locator('#km-oyun-rightpanel').isVisible().catch(() => false), false, tid + ': puan sıralaması görünmemeli');
       const r1 = await seri(['X', '10', '10'], 0);
-      esit(r1.sonra, r1.once + 1, tid + ': seri kayda yazılmadı'); esit(r1.st.atan[r1.key], 1, tid + ': atan');
+      esit(r1.sonra, r1.once + 1, tid + ': seri kayda yazılmadı ' + hatalar.join(' | ').slice(0, 600)); esit(r1.st.atan[r1.key], 1, tid + ': atan');
       const ga = await p.evaluate((tid) => { window.confirm = () => true; try { kmOyunSonGirisiGeriAl(); } catch (e) { if (/quota/i.test(String(e))) return 'kota'; throw e; } return z3Durum(tid).atan; }, tid);
       if (ga === 'kota') { kota = true; await p.evaluate((tid) => { const st = z3Durum(tid); st.atan = {}; }, tid); } else esit(Object.keys(ga).length, 0, tid + ': geri al');
       const idx = await idxler(); let son = null, tiklanan = 0, kk = 0;
@@ -83,6 +93,24 @@ export default async function ({ log }) {
       const yeni = await p.evaluate((tid) => ({ atan: Object.keys(z3Durum(tid).atan).length, faz: z3Durum(tid).faz, son: !!document.getElementById('z3-son') }), tid);
       esit(JSON.stringify(yeni), JSON.stringify({ atan: 0, faz: 'oyun', son: false }), tid + ': Yeniden oyna');
       sonuclar.push(tid + ' ' + (son.st.sonuc && son.st.sonuc.yildiz) + '★ ' + tiklanan + ' karar');
+    }
+    // v525 sığınak kovalamaca ekranı: afiş + kırmızı nabız, X X X ile kurtulur
+    {
+      await ac('siginak', 9);
+      const idx = await idxler();
+      await p.evaluate(() => { const st = z3Durum('siginak'); Object.assign(st, { kova: { z: 2, top: 2, faz: 1 }, kacti: true, karar: false, canta: ['🥫', '💊', '💧'] }); z3Guncelle('siginak'); });
+      await p.waitForTimeout(1500);
+      const kg = await p.evaluate(() => ({ yazi: (document.querySelector('#z3-kararlar .z3-kova') || {}).innerText || '', sinif: document.querySelector('.z3-sahne').classList.contains('kova') }));
+      dogrula(/KOVALAMACA/.test(kg.yazi) && /3/.test(kg.yazi) && kg.sinif, 'kovalamaca afişi: ' + kg.yazi.slice(0, 80));
+      await p.screenshot({ path: O + 'siginak-kova.png' });
+      const kasa0 = await p.evaluate(() => z3Durum('siginak').kasa);
+      const rk = await seri(['X', 'X', 'X'], idx[0]);
+      esit([rk.st.kova, rk.st.kasa - kasa0, rk.st.canta.length].join(','), ',3,0', 'kovalamaca: iki iyi ok, çanta sığınağa');
+      await p.evaluate(() => { const st = z3Durum('siginak'); st.kacti = false; st.evler[st.i].sandik = true; st.gurultu = 4; st.sokak += 1; z3Guncelle('siginak'); });
+      await p.waitForTimeout(2500);
+      const sg = await p.evaluate(() => ({ sira: document.getElementById('z3-sira').innerText, ger2: document.querySelector('.z3-sahne').classList.contains('ger2') }));
+      dogrula(/Sandık/.test(sg.sira) && sg.ger2, 'sandık satırı + gürültü 4 gerilim: ' + sg.sira.split(String.fromCharCode(10)).join(' '));
+      await p.screenshot({ path: O + 'siginak-sandik.png' });
     }
     // 18 sporcu: oyun ortası ekranlar
     for (const tid of TID) {
