@@ -7271,6 +7271,28 @@
             // DÜZELTME: kuyruk artık önceden boşaltılmıyor — seriler yalnızca sunucu onayıyla kuyruktan düşer
             [..._seriBekleyen].forEach(s => seriBulutaYaz(s));
         }
+        // ☁️ Gönderilemeyen skor uyarısı (v526, 2026-12-07): bir sıralama turu boyunca laptop internetsiz kaldı, 83 seri yalnız
+        // o cihazda bekledi — sporcular kendi girişlerinde skorlarını göremedi, kimse fark etmedi (küçük bulut yazısı). Artık
+        // 30 sn'den eski bekleyen seri varsa antrenör cihazında köşede kalıcı bir şerit: kaç skor, ne zamandan beri, "Tekrar dene".
+        // Kuyruk boşalınca kendiliğinden kaybolur. Sporcu girişinde gösterilmez.
+        function seriKuyrukUyari() {
+            let el = document.getElementById('seri-kuyruk-uyari');
+            let simdi = Date.now(), eski = _seriBekleyen.filter(s => s && s.t && simdi - s.t > 30000);
+            if(!eski.length || loggedInSporcu) { if(el) el.remove(); return; }
+            let ilk = Math.min(...eski.map(s => s.t)), dk = Math.max(1, Math.round((simdi - ilk) / 60000));
+            let sure = dk < 60 ? dk + ' dakikadır' : Math.floor(dk / 60) + ' saattir';
+            if(!el) { el = document.createElement('div'); el.id = 'seri-kuyruk-uyari'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+            let cevrim = navigator.onLine === false;
+            el.innerHTML = `<b>⚠️ ${_seriBekleyen.length} skor sunucuya gitmedi</b><span>${cevrim ? 'Bu cihazda internet yok' : 'Bağlantı kurulamıyor'} · ${sure} bekliyor. Skorlar bu cihazda güvende; internet gelince kendiliğinden gider. O zamana kadar sporcular kendi girişlerinde bu skorları göremez.</span><button type="button" onclick="seriKuyrukTekrarDene()">↻ Tekrar dene</button>`;
+        }
+        function seriKuyrukTekrarDene() {
+            _seriGonderZamani = {};
+            if(!bulutHazir || !dbBulut) { showToast('Sunucuya bağlanılamadı — interneti kontrol et.', 'warning'); return; }
+            seriBekleyenleriGonder();
+            showToast('Gönderiliyor…', 'info');
+            setTimeout(seriKuyrukUyari, 4000);
+        }
+        setInterval(() => { try { seriKuyrukUyari(); } catch(e) {} }, 10000);
 
         // Eski taşıma kuyruğu (2026-09-29'da kaldırıldı): isim/grup değişimi artık anında POST /rename ile
         // veri kaybısız yapılıyor. Güncellemeden önce çevrimdışıyken kuyruğa düşmüş bir taşıma kaldıysa bir
