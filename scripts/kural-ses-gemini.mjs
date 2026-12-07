@@ -8,7 +8,10 @@ const KOK = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(
 const ANAHTAR = (process.env.GEMINI_API_KEY || (() => { try { return fs.readFileSync(path.join(os.homedir(), '.dagsk-gemini-key'), 'utf8'); } catch (e) { return ''; } })()).trim();
 if (!ANAHTAR) { console.error('Anahtar yok: GEMINI_API_KEY ya da ~/.dagsk-gemini-key'); process.exit(1); }
 const FF = process.env.FFMPEG || 'ffmpeg';
-const TARZ = 'Heyecanlı bir Türk maç spikeri gibi oku: çocuklardan oluşan bir okçuluk sınıfına sesleniyorsun, enerjik, sıcak ve doğal; ACELE ETME, net ve orta tempoda konuş; ünlem cümlelerinde coş, üç noktada kısa bir gerilim beklemesi yap. Metni aynen oku, hiçbir şey ekleme:';
+// v520: talimat "YÖNETMEN NOTU (bunu okuma)" + "#### METİN" yapısında (an-ses-gemini.mjs v478 ile aynı). Eski düz talimatı 3.8 modelleri
+// SESLİ OKUYORDU: v474–v519 kural / motor / hayalet kayıtlarının başında ~15 sn talimat vardı (v520'de kırpıldı). Uzun çıkan kayıt reddedilir.
+const TARZ = 'YÖNETMEN NOTU (bunu okuma): Heyecanlı bir Türk maç spikeri, okçuluk sınıfındaki çocuklara sesleniyor. Enerjik, sıcak, doğal; acele etmeden, net ve orta tempoda. Ünlemlerde coş, üç noktada kısa bir gerilim beklemesi yap. Yalnızca METİN altındakini aynen oku, başka hiçbir şey söyleme.';
+const ustSure = (m) => Math.max(4, String(m).replace(/[^\p{L}\p{N}]/gu, '').length * 0.13 + 2.5); // metnin makul en uzun süresi (sn)
 export const SPIKER = {
   topsavasi: 'Korsanlar geliyor! Her iyi ok, korsan gemisine bir top atar! Gemiyi batırın, sıradaki korsan gelsin! Ama dikkat... zayıf seri korsana barut verir. Dört turda bize çarpar! Hazır mısınız?',
   kacis: 'Yelkenler açıldı! Her ok yelkenleri dolduruyor! Zayıf seride korsan yaklaşıyor... Yakalanmadan adaya kaçın! Hadi!',
@@ -22,6 +25,7 @@ export const SPIKER = {
   blok: 'Dikkat dikkat! Karşımızda dev bir canavar var! Hep birlikte vuruyoruz! Sarı ok... kritik vuruş! Ve herkes atınca, canavar yıkılıyor! Hazır mısınız? Başlıyoruz!',
   canavar: 'Arena hazır! Hep birlikte canavarı deviriyoruz! Göğsünde parlayan renge giren ok... iki kat vurur! Başlıyoruz!',
   motor: 'Motor gösterisi başlıyor! Her ok... bir atlayış! On gelirse takla, X gelirse çifte takla! Iska gelirse... mindere uçuyoruz! Hazır mısınız?',
+  hayalet: 'Konakta hayaletler saklanıyor! Fenerin baktığı eşyaya iyi ok atarsan... hayaleti yakalarsın! Zayıf ok atarsan, hayalet kaçar... ama nereye kaçtığını görürsün, peşinden! Süre dolmadan hepsini kavanoza koyun!',
   hapsirik: 'Her ok yaratığı gıdıklıyor! Çubuk dolunca... hapşırır! Ve masal kitabımıza yeni bir sayfa eklenir!'
 };
 const API = 'https://generativelanguage.googleapis.com/v1beta';
@@ -40,13 +44,15 @@ async function oku(_m, ses, metin, cikti) {
   for (let deneme = 1; ; deneme++) {
     const model = MODELLER[0];
     const r = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': ANAHTAR, 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: TARZ + '\n\n' + metin }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: ses } } } } }) });
+      body: JSON.stringify({ contents: [{ parts: [{ text: TARZ + '\n\n#### METİN\n' + metin }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: ses } } } } }) });
     const j = await r.json();
     const d = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.find((p) => p.inlineData);
     if (r.ok && d) {
       const pcm = path.join(os.tmpdir(), 'dagsk-tts.pcm'); fs.writeFileSync(pcm, Buffer.from(d.inlineData.data, 'base64'));
       const oran = (/rate=(\d+)/.exec(d.inlineData.mimeType || '') || [0, 24000])[1];
       execFileSync(FF, ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', String(oran), '-ac', '1', '-i', pcm, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-14:TP=-1.5', '-ar', '44100', '-b:a', '96k', cikti]);
+      const sn = +execFileSync((FF.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1') || 'ffprobe'), ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', cikti]).toString().trim();
+      if (sn > ustSure(metin)) { fs.unlinkSync(cikti); throw new Error(path.basename(cikti) + ': ' + sn.toFixed(1) + ' sn (en çok ' + ustSure(metin).toFixed(1) + ') — model metin dışında bir şey okudu, kayıt silindi'); }
       return;
     }
     // ücretsiz katmanda bu model hiç yoksa (kota 0 / izin yok) bir sonrakine geç
@@ -66,6 +72,11 @@ if (kip === 'ornek') {
   const MOTOR = { x: 'Çifte takla! İnanılmaz!', on: 'Takla! Muhteşem!', dokuz: 'Süpermen!', sekiz: 'Eller havada!', yedi: 'Şaha kalktı!', alti: 'Güzel atlayış!', bes: 'Temiz geçti!', dort: 'Zor geçti... ama geçti!', uc: 'Aman! Arka teker takıldı!', minder: 'Mindere düştü... ama sorun yok!', kaza: 'Kaza! Ama ayağa kalktı... bravo!', arena: 'Yeni arena açıldı!', tur: 'Herkes atladı! Harika bir gösteri!' };
   const dir = path.join(KOK, 'public/ses/motor'); fs.mkdirSync(dir, { recursive: true }); const ses = a1 || 'Fenrir'; const sec = geri.length ? geri : Object.keys(MOTOR);
   for (const k of sec) { await oku(model, ses, MOTOR[k], path.join(dir, k + '.mp3')); console.log('✓', k); }
+} else if (kip === 'hayalet') {
+  // v520 Hayalet Avcıları: an sesleri → public/ses/hayalet/<id>.mp3 (dagsk-km-hayalet.js klip)
+  const HAYALET = { kapi: 'Hangi kapıyı açalım? A mı... B mi... C mi? El kaldırın!', ac: 'Gıcırrrt... Kapı açıldı! Hayaletler saklanıyor!', temiz: 'Oda temiz! Bütün hayaletler kavanozda!', gece: 'Süre doldu! Hayaletler pencereden kaçıyor!', patron: 'Dikkat! Konağın patronu karşınızda!', final: 'Konak tertemiz! Harikasınız, hayalet avcıları!', isik: 'Işıklar söndü! İlk iyi ok... ışığı yakar!', dans: 'Eşyalar dans ediyor! Gözünüzü ayırmayın!' };
+  const dir = path.join(KOK, 'public/ses/hayalet'); fs.mkdirSync(dir, { recursive: true }); const ses = a1 || 'Fenrir'; const sec = geri.length ? geri : Object.keys(HAYALET);
+  for (const k of sec) { await oku(model, ses, HAYALET[k], path.join(dir, k + '.mp3')); console.log('✓', k); }
 } else if (kip === 'hepsi') {
   if (!a1) throw new Error('ses adı gerekli');
   const dir = path.join(KOK, 'public/ses/kural'); const temalar = geri.length ? geri : Object.keys(SPIKER);

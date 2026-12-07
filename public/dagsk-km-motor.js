@@ -10,6 +10,7 @@
    SKOR: uygulamanın kendi Skor Gir paneli (düzeltmesi kolay); Kaydet'ten SONRA üç atlayış sırayla oynar. Geri al çalışır.
    SINIF: her okun puanı tribün coşkusunu doldurur; dolunca YENİ ARENA (Çöl → Gece Şehri → Volkan → Buzul → Ay). Arena + coşku
      kalıcı ('dag_km_mtk_<konum>', 12 saatte silinmez); günün turu 'dag_km_motor_<konum>' (12 saat kuralı). Kazanan/sıralama YOK.
+   v520: sesler ?v=2 — v519 kayıtlarının başında Gemini yönetmen talimatı da okunmuştu (~15 sn), kırpıldı.
    SES: Gemini "Fenrir" hareket sesleri /ses/motor/<id>.mp3, kural sesi /ses/kural/motor.mp3 (scripts/kural-ses-gemini.mjs motor).
    KABUK: mtSahneKur · mtGuncelle · mtSeri(s, i, kaydedilecek, done) · mtAnlik · mtGeriYukle · mtSporcu.
    ================================================================================================ */
@@ -78,7 +79,7 @@
     const SES = { tezahurat: () => gurultu(1.1, 0.18, 2200), kaza: () => { gurultu(0.5, 0.35, 700); ton(90, 0.3, 0, 'sawtooth', 0.06); }, inis: () => { gurultu(0.15, 0.3, 400); ton(80, 0.1, 0, 'square', 0.06); },
         fisek: (gec) => { gurultu(0.4, 0.25, 3000, gec); ton(1200 + Math.random() * 600, 0.15, gec); }, ding: () => [659, 880, 1046].forEach((f, i) => ton(f, 0.12, i * 0.08)) };
     let _klip = null;
-    function klip(id) { if (sessiz() || !id) return; try { if (_klip) _klip.pause(); _klip = new Audio('/ses/motor/' + id + '.mp3?v=1'); _klip.volume = 0.9; const p = _klip.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+    function klip(id) { if (sessiz() || !id) return; try { if (_klip) _klip.pause(); _klip = new Audio('/ses/motor/' + id + '.mp3?v=2'); _klip.volume = 0.9; const p = _klip.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
 
     /* ================================================================ sprite'lar */
     const MOTOR = ['...............hh.......', '..............hhhg......', '...........mmmmmmmh.....', '..ssss....mmmmmmmmmm....', '.sssssmmmmmmmmmmmeemm...', '...ttbbbbbbbbbbbbbbbtt..', '..tttt.bb.....bb..tttt..', '.tt..tt..........tt..tt.', '.t.oo.t..........t.oo.t.', '.tt..tt..........tt..tt.', '..tttt............tttt..'];
@@ -244,7 +245,7 @@
         const p = panel(); if (!p) return; const sh = p.querySelector('.mt-sahne'); if (!sh) return; kartKapat();
         const d = document.createElement('div'); d.className = 'mt-kart'; d.id = 'mt-kart'; d.innerHTML = '<div class="mt-kart-ic">' + icHtml + '</div>'; sh.appendChild(d);
         d.addEventListener('click', (e) => { if (e.target === d) kartKapat(); });
-        if (sesli && !sessiz()) { try { if (_klip) _klip.pause(); _klip = new Audio('/ses/kural/motor.mp3?v=1'); const pr = _klip.play(); if (pr && pr.catch) pr.catch(() => { }); } catch (e) { } }
+        if (sesli && !sessiz()) { try { if (_klip) _klip.pause(); _klip = new Audio('/ses/kural/motor.mp3?v=2'); const pr = _klip.play(); if (pr && pr.catch) pr.catch(() => { }); } catch (e) { } }
         return d;
     }
     let _nasilAcik = false;
@@ -253,7 +254,7 @@
         const d = kartAc('<h3>🏍️ PİKSEL MOTOR GÖSTERİSİ</h3><p>Her ok bir atlayış! Puan ne kadar yüksekse hareket o kadar çılgın. Herkesin okları tribünü coşturur; coşku dolunca yeni arena açılır.</p><div class="mt-tablo">'
             + TABLO.map((r) => '<div><b class="' + r[1] + '">' + r[0] + '</b>' + r[2] + '</div>').join('') + '</div>' + (ayar().kolay ? '<p style="font-size:13px;color:#a9a4d8">Kolaylık açık: yeni başlayanların zayıf okları bir-iki hareket yukarı sayılır.</p>' : '')
             + '<div class="mt-btn"><button type="button" data-k="kapat">▶ Başlayalım</button><button type="button" class="ikinci" data-k="dinle">🔊 Dinle</button></div>', sesli);
-        if (!d) return; _nasilAcik = true; d.querySelector('[data-k="kapat"]').onclick = () => { kartKapat(); if (_klip) try { _klip.pause(); } catch (e) { } }; d.querySelector('[data-k="dinle"]').onclick = () => { try { if (_klip) _klip.pause(); _klip = new Audio('/ses/kural/motor.mp3?v=1'); _klip.play().catch(() => { }); } catch (e) { } };
+        if (!d) return; _nasilAcik = true; d.querySelector('[data-k="kapat"]').onclick = () => { kartKapat(); if (_klip) try { _klip.pause(); } catch (e) { } }; d.querySelector('[data-k="dinle"]').onclick = () => { try { if (_klip) _klip.pause(); _klip = new Audio('/ses/kural/motor.mp3?v=2'); _klip.play().catch(() => { }); } catch (e) { } };
     }
     function ayarAc() {
         const a = ayar(), K = kal();

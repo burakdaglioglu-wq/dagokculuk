@@ -20820,7 +20820,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurResimavi() { kmOyunResimaviHazir().then(function() { if(_kmOyunAktifTema === 'resimavi' && document.getElementById('km-oyun-panel-resimavi')) rsmSahneKur(); }).catch(function() { showToast('Resim Avı yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncResimavi() { if(typeof rsmGuncelle === 'function' && document.getElementById('rsm-sahne')) rsmGuncelle(); else kmOyunSahneKurResimavi(); }
         function kmOyunAnimateResimavi(s, i, kaydedilecek, done) { kmOyunResimaviHazir().then(function() { rsmSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunHayaletHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-hayalet-kadro.js?v=1'); }).then(function() { return dagskEkYukle('dagsk-km-hayalet.js?v=3'); }); }
+        function kmOyunHayaletHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-hayalet-kadro.js?v=1'); }).then(function() { return dagskEkYukle('dagsk-km-hayalet.js?v=4'); }); }
         function kmOyunSahneKurHayalet() { kmOyunHayaletHazir().then(function() { if(_kmOyunAktifTema === 'hayalet' && document.getElementById('km-oyun-panel-hayalet')) hylSahneKur(); }).catch(function() { showToast('Hayalet Avcıları yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncHayalet() { if(typeof hylGuncelle === 'function' && document.getElementById('hyl-cv')) hylGuncelle(); else kmOyunSahneKurHayalet(); }
         function kmOyunAnimateHayalet(s, i, kaydedilecek, done) { kmOyunHayaletHazir().then(function() { hylSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -20842,7 +20842,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"
         const KM_AN_TEMALAR = ['topsavasi', 'kacis', 'filo', 'catikosu', 'ejderkule', 'zombi', 'tahta', 'timsah', 'bomba', 'blok', 'canavar', 'hapsirik'];
-        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=13'); }
+        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=14'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
         const KM_GR_TEMALAR = ['canavar', 'blok', 'zombi', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
@@ -20892,7 +20892,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=3'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
-        function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=1'); }
+        function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=2'); }
         function kmOyunSahneKurMotor() { kmOyunMotorHazir().then(function() { if(_kmOyunAktifTema === 'motor' && document.getElementById('km-oyun-panel-motor')) mtSahneKur(); }).catch(function() { showToast('Motor Gösterisi yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncMotor() { if(typeof mtGuncelle === 'function' && document.querySelector('#km-oyun-panel-motor .mt-sahne')) mtGuncelle(); else kmOyunSahneKurMotor(); }
         function kmOyunAnimateMotor(s, i, kaydedilecek, done) { kmOyunMotorHazir().then(function() { mtSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }

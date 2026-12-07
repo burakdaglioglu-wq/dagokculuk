@@ -12,6 +12,11 @@
    v467 HAYALET 2.0 (kullanıcı: "diğer oyunu da geliştir hayaleti"; Dedektif'te "hep aynı karakterler, zorluğu o kadar değildi"): eski sürüm gerçek
      puanlarla %98–100 kazanılıyor, oda 2–3 seride bitiyordu. 32 hayalet + 4 patron (dagsk-km-hayalet-kadro.js), kalıcı albüm, 12 oda (sınıf 3 kapıdan
      birini seçer), 5 seviye (kalıcı), kalpli Zırhlı, Kavanoz hırsızı, 2 görünür olay (💡 ışık söner · 💃 eşyalar dans eder). Tek hedef + tek cümle AYNI.
+   v520 KAPI KAPI (kullanıcı: "kapı kapı gezilen oyunu geliştir düzelt"): kapı seçimi artık sahnede bir KORİDOR — üç büyük kapı
+     (oda simgesi + adı + arkasındaki hayaletler buzlu camda), altta konak yolu. Kapıya dokunulur → kapı gıcırdayarak açılır, ışık taşar,
+     içeri girilir (1,4 sn), sonra oda kartı. Gemini sesleri /ses/hayalet/<id>.mp3 (kapi, ac, temiz, gece, patron, final, isik, dans;
+     spiker konuşuyorsa bitmesini bekler) + kural /ses/kural/hayalet.mp3 (❓). Kartlar 1366×768'de sığar, düğmeler hep görünür (yapışkan alt).
+     Süre dolunca / oda temizlenince DURUM HEMEN yazılır (perde animasyondan sonra açılır): hızlı skor girişinde eski "2,6 sn boşluk" yok.
    KABUK: hylSahneKur · hylGuncelle · hylSeri · hylAnlik · hylGeriYukle · hylSporcu
    DURUM 'dag_km_hayalet_<konum>' günlük · KALICI 'dag_km_hylkalici_<konum>' (oda, sezon, kavanoz, rütbe, rozet).
    ================================================================================================ */
@@ -47,21 +52,42 @@
                 uu: () => { ton(220, .9, 'sine', .08, 330); ton(330, .9, 'sine', .05, 220, .1); },
                 gece: () => { for (let i = 0; i < 6; i++) ton(523, .35, 'triangle', .08, null, i * .45); },
                 temiz: () => [523, 659, 784, 1046, 1318].forEach((f, i) => ton(f, .35, 'triangle', .12, null, i * .1)),
-                sec: () => ton(880, .07, 'square', .05)
+                sec: () => ton(880, .07, 'square', .05),
+                gicir: () => { for (let i = 0; i < 5; i++) ton(150 + i * 22, .16, 'sawtooth', .035, 190 + i * 30, i * .14); ton(70, .6, 'sine', .08, 45, .7); }
             })[t]();
         } catch (e) { }
+    }
+    // 🎙️ Gemini anlatıcı (v520): /ses/hayalet/<id>.mp3 · seri spikeri konuşuyorsa onun bitmesini bekler (en çok 5 sn), üst üste binmez
+    let _klip = null;
+    function klip(id, bekleSpiker) {
+        if (!sesAcik() || !id) return;
+        const cal = () => { try { if (_klip) _klip.pause(); _klip = new Audio('/ses/hayalet/' + id + '.mp3?v=1'); _klip.volume = .95; const p = _klip.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } };
+        if (!bekleSpiker) return cal();
+        let n = 0; const dene = () => { let m = false; try { m = typeof window.anSpikerMesgul === 'function' && window.anSpikerMesgul(); } catch (e) { } if (m && n++ < 20) setTimeout(dene, 250); else cal(); };
+        setTimeout(dene, 400);
     }
 
     /* ---------- VERİ ---------- */
     // zirh: kaç Zırhlı (zc kalp) · hirsiz: kaç Kavanoz hırsızı · olay: hangi serilerden sonra · on: 10/X → goster (onMax kez) | cift (iki kalp)
     const DZ = {
-        kolay: { ad: '🐣 Kolay', d: '5 eşya · 4 hayalet · 6 seri · 5+', es: 5, hy: 4, saat: 6, esik: 5, zirh: 0, hirsiz: 0, zc: 1, olay: [], kral: 4, on: 'goster', onMax: 2 },
-        normal: { ad: '🦊 Normal', d: '7 eşya · 5 hayalet · 5 seri · 7+', es: 7, hy: 5, saat: 5, esik: 7, zirh: 2, hirsiz: 1, zc: 2, olay: [2], kral: 4, on: 'goster', onMax: 1 },
-        zor: { ad: '🧠 Zor', d: '8 eşya · 5 hayalet · 7 seri · 8+ · kalın zırh', es: 8, hy: 5, saat: 7, esik: 8, zirh: 3, hirsiz: 1, zc: 3, olay: [2, 4], kral: 6, on: 'cift' },
-        kabus: { ad: '🌙 Kâbus', d: '8 eşya · 6 hayalet · 6 seri · 8+ · 3 olay', es: 8, hy: 6, saat: 6, esik: 8, zirh: 3, hirsiz: 2, zc: 3, olay: [1, 3, 5], kral: 6, on: 'cift' },
-        efsane: { ad: '💀 Efsane', d: '8 eşya · 6 hayalet · 7 seri · 9+ · 4 olay', es: 8, hy: 6, saat: 7, esik: 9, zirh: 3, hirsiz: 2, zc: 3, olay: [1, 2, 4, 5], kral: 7, on: 'cift' }
+        kolay: { ad: '🐣 Kolay', d: '5 eşya · 4 hayalet · 6 seri · ok 1 puan kolay', es: 5, hy: 4, saat: 6, esik: 5, ek: -1, zirh: 0, hirsiz: 0, zc: 1, olay: [], kral: 4, on: 'goster', onMax: 2 },
+        normal: { ad: '🦊 Normal', d: '6 eşya · 4 hayalet · 7 seri · herkes kendi seviyesi', es: 6, hy: 4, saat: 7, esik: 7, ek: 0, zirh: 1, hirsiz: 0, zc: 2, olay: [3], kral: 6, on: 'goster', onMax: 1 },
+        zor: { ad: '🧠 Zor', d: '7 eşya · 5 hayalet · 8 seri · zırhlı + hırsız', es: 7, hy: 5, saat: 8, esik: 8, ek: 0, zirh: 2, hirsiz: 1, zc: 2, olay: [2, 5], kral: 7, on: 'cift' },
+        kabus: { ad: '🌙 Kâbus', d: '8 eşya · 5 hayalet · 8 seri · zırhlı + hırsız · 3 olay', es: 8, hy: 5, saat: 8, esik: 8, ek: 0, zirh: 2, hirsiz: 1, zc: 2, olay: [1, 3, 5], kral: 8, on: 'cift' },
+        efsane: { ad: '💀 Efsane', d: '8 eşya · 6 hayalet · 8 seri · 2 hırsız · 4 olay', es: 8, hy: 6, saat: 8, esik: 9, ek: 0, zirh: 2, hirsiz: 2, zc: 3, olay: [1, 2, 4, 5], kral: 9, on: 'cift' }
     };
+    // v520 denge (benzetim: 20 kişilik karışık sınıf, iyi ok kendi seviyesine göre, puan = çocuğun ortalaması ± 2): oda temizleme
+    // Kolay ~%100 (3 seri) · Normal ~%77 (5 seri), patron ~%60 · Zor ~%57 · Kâbus ~%43 · Efsane ~%11. Eski değerlerle Normal %15'ti.
     const DZ_SIRA = ['kolay', 'normal', 'zor', 'kabus', 'efsane'];
+    // 👤 v520 İYİ OK ÇOCUĞUN KENDİ SEVİYESİNE GÖRE (kulübün ortak kuralı, Zombi / Sınıf Yolculuğu ile aynı): ortalaması 7+ → 9, 5+ → 7, yeni → 5;
+    // Kolay bunu 1 puan kolaylaştırır (en az 3); öteki seviyeler odayı zorlaştırır (eşya, hayalet, zırh, olay), eşiği değil. Ölçüm: herkese 7+ ile 8 yaş karışık sınıf 40 seride ilk odayı HİÇ temizleyemedi.
+    // Koç ⚙️'den tek bir puan seçerse (esikEl) herkes için o geçerli.
+    function esikOf(ort) { return ort >= 7 ? 9 : ort >= 5 ? 7 : 5; }
+    function esikFor(st, s) {
+        if (st.esikEl) return st.esikEl; const Z = DZ[st.zor] || DZ.normal; if (!s) return st.esik || Z.esik;
+        let o = 0; try { if (typeof kmCanavarSporcuOrtalama === 'function') o = kmCanavarSporcuOrtalama(s.g, s.ad) || 0; } catch (e) { }
+        return Math.max(3, Math.min(9, esikOf(o) + (Z.ek || 0)));
+    }
     const ESYA = {
         dolap: { ad: 'Dolap', h: 215, i: 'DOLABI', e: 'DOLABA' }, koltuk: { ad: 'Koltuk', h: 140, i: 'KOLTUĞU', e: 'KOLTUĞA' }, saat: { ad: 'Saat', h: 225, i: 'SAATİ', e: 'SAATE' }, sandik: { ad: 'Sandık', h: 100, i: 'SANDIĞI', e: 'SANDIĞA' },
         somine: { ad: 'Şömine', h: 190, i: 'ŞÖMİNEYİ', e: 'ŞÖMİNEYE' }, kitaplik: { ad: 'Kitaplık', h: 215, i: 'KİTAPLIĞI', e: 'KİTAPLIĞA' }, piyano: { ad: 'Piyano', h: 160, i: 'PİYANOYU', e: 'PİYANOYA' }, varil: { ad: 'Fıçı', h: 120, i: 'FIÇIYI', e: 'FIÇIYA' },
@@ -154,6 +180,7 @@
     }
 
     /* ---------- ÇİZİM ---------- */
+    let _perdeBekle = 0, _kapiSoz = ''; // v520: perde animasyon bitene kadar bekler · koridor sesi bir kez
     let _cv = null, _ctx = null, _raf = 0, _son = 0, _olcek = 1, _ox = 0, _oy = 0, _dpr = 1, _perdeFaz = null, _zaman = [], _kimSon = 0;
     const FX = { p: [], f: [], gh: [], fener: null, shake: 0, band: null, iz: null, sallan: {} };
     function band(t, alt, renk, ms) { FX.band = { t, alt: alt || '', r: renk, t0: performance.now(), ms: ms || 1500 }; }
@@ -227,14 +254,92 @@
     }
     // Duvardaki kural levhası: hep aynı üç satır
     function kuralLevha(x, st) {
-        x.save(); x.fillStyle = 'rgba(14,10,26,.86)'; yuv(x, 534, 156, 300, 156, 16); x.fill(); x.strokeStyle = '#6a5490'; x.lineWidth = 3; x.stroke(); x.restore();
-        [[st.esik + ' ve üstü', 'YAKALAR', '#5ee39b'], ['1 – ' + (st.esik - 1), 'HAYALET KAÇAR', '#ff8a7a'], ['10 ve X', (DZ[st.zor] || DZ.normal).on === 'cift' ? 'ÇİFT VURUR' : 'HAYALET GÖSTERİR', '#ffd34a']].forEach((r, i) => { const y = 183 + i * 50; yaz(x, r[0], 552, y - 10, 23, r[2], { al: 'left' }); yaz(x, r[1], 552, y + 14, 18, '#fff', { al: 'left' }); });
+        const es = esikFor(st, aktif()); x.save(); x.fillStyle = 'rgba(14,10,26,.86)'; yuv(x, 534, 156, 300, 156, 16); x.fill(); x.strokeStyle = '#6a5490'; x.lineWidth = 3; x.stroke(); x.restore();
+        [[es + ' ve üstü', 'YAKALAR', '#5ee39b'], ['1 – ' + (es - 1), 'HAYALET KAÇAR', '#ff8a7a'], ['10 ve X', (DZ[st.zor] || DZ.normal).on === 'cift' ? 'ÇİFT VURUR' : 'HAYALET GÖSTERİR', '#ffd34a']].forEach((r, i) => { const y = 183 + i * 50; yaz(x, r[0], 552, y - 10, 23, r[2], { al: 'left' }); yaz(x, r[1], 552, y + 14, 18, '#fff', { al: 'left' }); });
     }
     function sureLevha(x, st, t) {
         if (st.faz !== 'oyun') return; const k = Math.max(0, st.maxSaat - st.saat), az = k <= 2;
         x.save(); x.fillStyle = 'rgba(14,10,26,.86)'; yuv(x, 1030, 156, 230, 156, 16); x.fill(); x.strokeStyle = az ? '#ff7a6a' : '#6a5490'; x.lineWidth = az ? 5 : 3; x.stroke(); x.restore();
         yaz(x, String(k), 1145, 200, 70, az ? '#ff7a6a' : '#fff', { a: az ? .6 + Math.sin(t / 150) * .4 : 1 });
         yaz(x, k === 1 ? 'SON SERİ' : 'SERİ KALDI', 1145, 252, 24, az ? '#ff9a8a' : '#ffe2a0'); yaz(x, 'sonra pencereden kaçarlar', 1145, 286, 17, '#c8d0f0');
+    }
+    /* ---------- 🚪 KORİDOR (v520): kapı seçimi sahnede ---------- */
+    const KW = 206, KAPI_X = [L0 + 8 + KW / 2, (L0 + R0) / 2, R0 - 8 - KW / 2], KT = 236; // kapılar eşyaların alanında: sol alt köşe skor panelinin altında kalır
+    function kapiHit(qx, qy) { for (let i = 0; i < 3; i++) if (Math.abs(qx - KAPI_X[i]) <= KW / 2 + 10 && qy >= KT - 40 && qy <= ZEMIN + 20) return i; return -1; }
+    function zorHit(qx, qy) { return qx >= 24 && qx <= 484 && qy >= 236 && qy <= 292; }
+    let _korStatik = null, _korOlcek = 0;
+    function koridorStatik(x) {
+        const g = x.createLinearGradient(0, 74, 0, ZEMIN); g.addColorStop(0, '#2a1a3e'); g.addColorStop(1, '#1a1028'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        // duvar kâğıdı: soluk çizgi + küçük baklavalar
+        for (let k = 0; k < W; k += 64) { x.fillStyle = 'rgba(255,255,255,.035)'; x.fillRect(k, 74, 22, ZEMIN - 74); x.fillStyle = 'rgba(201,166,255,.07)'; for (let y = 120; y < ZEMIN - 40; y += 70) { x.beginPath(); x.moveTo(k + 43, y - 9); x.lineTo(k + 51, y); x.lineTo(k + 43, y + 9); x.lineTo(k + 35, y); x.closePath(); x.fill(); } }
+        x.fillStyle = '#3a2414'; x.fillRect(0, ZEMIN - 34, W, 34); x.fillStyle = '#4e321c'; x.fillRect(0, ZEMIN - 38, W, 6); // süpürgelik
+        const z = x.createLinearGradient(0, ZEMIN, 0, H); z.addColorStop(0, '#3a2414'); z.addColorStop(1, '#140a06'); x.fillStyle = z; x.fillRect(0, ZEMIN, W, H - ZEMIN);
+        // kırmızı halı yolu (perspektif)
+        x.fillStyle = '#6a1a2a'; x.beginPath(); x.moveTo(60, ZEMIN + 6); x.lineTo(W - 60, ZEMIN + 6); x.lineTo(W + 80, H); x.lineTo(-80, H); x.closePath(); x.fill();
+        x.strokeStyle = '#c8a050'; x.lineWidth = 3; x.beginPath(); x.moveTo(80, ZEMIN + 12); x.lineTo(W - 80, ZEMIN + 12); x.stroke();
+    }
+    function kapiCiz(x, st, i, t, acik) {
+        const k = st.kapilar[i], O = odaBul(k.id), cx = KAPI_X[i], L = cx - KW / 2, R = cx + KW / 2, U = KT, Kl = kal();
+        const ac = acik == null ? 0 : acik, sec2 = FX.kapi && FX.kapi.i === i;
+        // kasa (kemerli)
+        x.save(); x.fillStyle = '#2a170a'; x.beginPath(); x.moveTo(L - 14, ZEMIN); x.lineTo(L - 14, U + 40); x.quadraticCurveTo(cx, U - 62, R + 14, U + 40); x.lineTo(R + 14, ZEMIN); x.closePath(); x.fill();
+        x.fillStyle = '#5a3a1e'; x.beginPath(); x.moveTo(L - 7, ZEMIN); x.lineTo(L - 7, U + 40); x.quadraticCurveTo(cx, U - 52, R + 7, U + 40); x.lineTo(R + 7, ZEMIN); x.closePath(); x.fill();
+        // kapının arkası: odanın ışığı
+        const ig = x.createRadialGradient(cx, ZEMIN - 160, 20, cx, ZEMIN - 160, 300); ig.addColorStop(0, sec2 ? '#fff4c8' : '#e8d0ff'); ig.addColorStop(.45, O.duvar[0]); ig.addColorStop(1, '#05040a');
+        x.fillStyle = ig; x.beginPath(); x.moveTo(L, ZEMIN); x.lineTo(L, U + 40); x.quadraticCurveTo(cx, U - 44, R, U + 40); x.lineTo(R, ZEMIN); x.closePath(); x.fill();
+        x.save(); x.clip(); // kanat (sol menteşe; açıldıkça daralır)
+        const kw = KW * (1 - ac * .86), g = x.createLinearGradient(L, 0, L + kw, 0); g.addColorStop(0, '#5e3a1e'); g.addColorStop(.5, '#7e5230'); g.addColorStop(1, '#5a361a');
+        x.fillStyle = g; x.fillRect(L, U - 50, kw, ZEMIN - U + 50);
+        if (kw > 60) {
+            const s = kw / KW; x.save(); x.translate(L, 0); x.scale(s, 1);
+            x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 4; yuv(x, 16, U + 96, KW - 32, 108, 10); x.stroke(); yuv(x, 16, U + 216, KW - 32, ZEMIN - U - 232, 10); x.stroke();
+            // levha: KAPI A + oda simgesi + adı
+            x.fillStyle = '#f4e6c4'; yuv(x, 16, U + 6, KW - 32, 80, 14); x.fill(); x.strokeStyle = '#c8a050'; x.lineWidth = 4; x.stroke();
+            yaz(x, 'KAPI ' + 'ABC'[i], KW / 2, U + 28, 26, '#7a3ad8');
+            { const ad = O.ad.toLocaleUpperCase('tr-TR'); let fs = 26; x.font = fs + 'px ' + DF; while (x.measureText(ad).width > KW - 44 && fs > 14) { fs -= 2; x.font = fs + 'px ' + DF; } yaz(x, ad, KW / 2, U + 62, fs, '#fff'); }
+            x.font = '58px ' + DF; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(O.ik, KW / 2, U + 150);
+            // buzlu cam: arkadaki hayaletler (✨ = albümde yok)
+            const cy = U + 216, ch = ZEMIN - U - 232; x.fillStyle = 'rgba(190,210,255,.18)'; yuv(x, 24, cy + 8, KW - 48, ch - 16, 12); x.fill();
+            const n = k.kim.length, ara = Math.min(60, (KW - 56) / n);
+            k.kim.forEach((id, j) => { const hx = KW / 2 + (j - (n - 1) / 2) * ara, hy = cy + ch / 2 + 6 + Math.sin(t / 500 + j * 1.3) * 4; x.save(); x.globalAlpha = .9; x.translate(hx, hy); x.scale(n > 4 ? .36 : .42, n > 4 ? .36 : .42); HYLK.ciz(x, HYLK.bul(id), t + j * 300, {}); x.restore(); if (!Kl.album[id]) yaz(x, '✨', hx + 18, hy - 26, 18, '#ffd34a'); });
+            yaz(x, n + ' HAYALET', KW / 2, cy + ch - 2, 18, '#e8e0ff');
+            x.restore();
+            x.fillStyle = '#e0b85a'; x.beginPath(); x.arc(L + kw - 20, U + 210, 9, 0, 7); x.fill(); // tokmak
+        }
+        x.restore();
+        if (sec2) { x.globalCompositeOperation = 'lighter'; const a = Math.min(1, ac * 1.4), r = x.createRadialGradient(cx, ZEMIN, 10, cx, ZEMIN, 420); r.addColorStop(0, 'rgba(255,230,160,' + (.5 * a) + ')'); r.addColorStop(1, 'rgba(255,230,160,0)'); x.fillStyle = r; x.fillRect(cx - 420, ZEMIN - 300, 840, 420); x.globalCompositeOperation = 'source-over'; }
+        // kapının altından sızan ışık
+        x.fillStyle = 'rgba(255,226,140,' + (.35 + Math.sin(t / 300 + i) * .15) + ')'; x.fillRect(L, ZEMIN - 4, KW, 4);
+        x.restore();
+    }
+    function koridorCiz(x, st, t) {
+        const sc = _dpr * _olcek;
+        if (!_korStatik || _korOlcek !== sc) { _korStatik = document.createElement('canvas'); _korStatik.width = Math.ceil(W * sc); _korStatik.height = Math.ceil(H * sc); const s2 = _korStatik.getContext('2d'); s2.setTransform(sc, 0, 0, sc, 0, 0); koridorStatik(s2); _korOlcek = sc; }
+        x.drawImage(_korStatik, 0, 0, W, H);
+        const now = performance.now(), A = FX.kapi, u = A ? Math.min(1, (now - A.t0) / 1400) : 0;
+        // duvar şamdanları (kapı aralarında)
+        [(KAPI_X[0] + KAPI_X[1]) / 2, (KAPI_X[1] + KAPI_X[2]) / 2].forEach((sx, j) => { x.fillStyle = '#c8a050'; x.fillRect(sx - 3, 196, 6, 40); x.fillStyle = '#f4efe2'; x.fillRect(sx - 5, 170, 10, 28); const fl = Math.sin(t / 90 + j * 2) * 3; x.fillStyle = '#ffb43a'; x.beginPath(); x.ellipse(sx, 162 + fl * .3, 5, 10 + fl, 0, 0, 7); x.fill(); const gl = x.createRadialGradient(sx, 162, 2, sx, 162, 80); gl.addColorStop(0, 'rgba(255,200,100,.35)'); gl.addColorStop(1, 'rgba(255,200,100,0)'); x.fillStyle = gl; x.fillRect(sx - 80, 82, 160, 160); });
+        if (!st.kapilar) return;
+        // açılış: seçilen kapı açılır, ötekiler kararır, sonra içeri yakınlaşılır
+        x.save();
+        if (A && u > .5) { const z = 1 + (u - .5) * 2 * 1.6, cx = KAPI_X[A.i], cy = ZEMIN - 190; x.translate(cx, cy); x.scale(z, z); x.translate(-cx, -cy); }
+        for (let i = 0; i < 3; i++) kapiCiz(x, st, i, t, A && A.i === i ? Math.min(1, u / .5) : 0);
+        if (A) { for (let i = 0; i < 3; i++) if (i !== A.i) { x.fillStyle = 'rgba(5,4,10,' + Math.min(.7, u * 1.4) + ')'; x.fillRect(KAPI_X[i] - KW / 2 - 18, KT - 80, KW + 36, ZEMIN - KT + 100); } }
+        x.restore();
+        if (A && u > .7) { x.fillStyle = 'rgba(255,248,225,' + ((u - .7) / .3) + ')'; x.fillRect(0, 74, W, H - 74); }
+        if (A) return;
+        // sol üst köşe (skor paneli altta): başlık + seviye düğmesi
+        x.fillStyle = 'rgba(0,0,0,.42)'; x.fillRect(0, 74, 508, H - 74); x.fillStyle = '#0e0a14'; x.fillRect(506, 74, 6, H - 74);
+        const b = Math.sin(t / 400) * 3; yaz(x, '🚪 HANGİ KAPI?', 254, 120 + b * .4, 50, '#ffd34a'); yaz(x, 'Sınıf seçsin, koç kapıya dokunsun', 254, 168, 22, '#fff'); yaz(x, 'Seri girilirse ok rastgele bir kapı açar', 254, 200, 17, '#c8c0e0');
+        x.fillStyle = 'rgba(20,14,34,.95)'; yuv(x, 24, 236, 460, 56, 14); x.fill(); x.strokeStyle = '#c9a6ff'; x.lineWidth = 2; x.stroke(); yaz(x, '⚙️ Seviye: ' + (DZ[st.zor] || DZ.normal).ad + ' · değiştir', 254, 264, 22, '#fff');
+        // konak yolu: 5 oda + patron (kapıların altında)
+        const Kl = kal(), son = (Kl.gez || []).slice(-st.oda), w = 112, x0 = (L0 + R0) / 2 - (TOPLAM_ODA + 1) * (w + 6) / 2 + 3;
+        for (let i = 0; i <= TOPLAM_ODA; i++) {
+            const bx = x0 + i * (w + 6), by = 648, krl = i === TOPLAM_ODA, o = !krl && i < st.oda ? ODALAR.find((q) => q.id === son[i]) : null, su = i === st.oda;
+            x.fillStyle = su ? '#4a2a7a' : o ? '#1e4a34' : 'rgba(20,14,34,.88)'; yuv(x, bx, by, w, 50, 12); x.fill(); x.strokeStyle = su ? '#ffd34a' : 'rgba(201,166,255,.35)'; x.lineWidth = su ? 4 : 2; x.stroke();
+            yaz(x, krl ? '👑' : o ? '✅' : '🚪', bx + 20, by + 25, 20, '#fff', { a: su || o || krl ? 1 : .45 });
+            yaz(x, krl ? 'PATRON' : su ? 'ŞİMDİ' : 'ODA ' + (i + 1), bx + 68, by + 25, 16, su ? '#ffd34a' : o ? '#9ff0c4' : '#c8c0e0', { a: su || o || krl ? 1 : .6 });
+        }
     }
     // Her okun sonucu: ne oldu + şimdi ne olacak
     function bandCiz(x) {
@@ -250,6 +355,8 @@
         const sc = _dpr * _olcek; x.setTransform(sc, 0, 0, sc, _dpr * _ox, _dpr * _oy);
         x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip();
         if (FX.shake) { x.translate(rnd(-FX.shake, FX.shake), rnd(-FX.shake, FX.shake)); FX.shake *= .9; if (FX.shake < .3) FX.shake = 0; }
+        const korMod = korMu(st);
+        if (korMod) koridorCiz(x, st, t); else {
         if (!_statik || _statikOlcek !== sc || _statikOda !== st.oid) { _statik = document.createElement('canvas'); _statik.width = Math.ceil(W * sc); _statik.height = Math.ceil(H * sc); const s2 = _statik.getContext('2d'); s2.setTransform(sc, 0, 0, sc, 0, 0); statikCiz(s2, st); _statikOlcek = sc; _statikOda = st.oid; }
         x.drawImage(_statik, 0, 0, W, H);
         HYLK.dekor(x, st.oid, t);
@@ -282,6 +389,7 @@
         kavanozCiz(x, st, t);
         FX.p.forEach((p) => { x.globalAlpha = Math.max(0, p.l / p.m); x.fillStyle = p.r; x.beginPath(); x.arc(p.x, p.y, p.s, 0, 7); x.fill(); }); x.globalAlpha = 1;
         FX.f.forEach((f) => { const a = Math.min(1, f.l / (f.m * .4)); yaz(x, f.t, f.x, f.y, f.s, f.r, { a }); });
+        }
         x.restore();
         // üst şerit
         const O = odaBul(st.oid), Kl = kal(), Z = DZ[st.zor] || DZ.normal, kr = bosMu(st);
@@ -289,6 +397,7 @@
         yaz(x, (kr ? '👑 KULE' : 'ODA ' + (st.oda + 1) + '/5') + ' · SEZON ' + (Kl.sezon || 1), 24, 22, 20, '#c9a6ff', { al: 'left' });
         { const ad = st.faz === 'kapi' ? 'KAPI SEÇİLİYOR' : kr ? patron().ad.toLocaleUpperCase('tr-TR') : O.ad.toLocaleUpperCase('tr-TR'); let fs = 30; x.font = fs + 'px ' + DF; while (x.measureText(ad).width > 300 && fs > 16) { fs -= 2; x.font = fs + 'px ' + DF; } yaz(x, ad, 24, 52, fs, '#fff', { al: 'left' }); }
         yaz(x, Z.ad.toLocaleUpperCase('tr-TR'), 410, 38, 20, st.zor === 'efsane' ? '#ff6a8a' : st.zor === 'kabus' ? '#d8a8ff' : st.zor === 'zor' ? '#ff9a6a' : st.zor === 'kolay' ? '#9ff0c4' : '#ffd98a');
+        if (korMod) { yaz(x, '🏚️ KONAK TURU · ODA ' + (st.oda + 1) + '/5', 520, 26, 25, '#fff', { al: 'left' }); yaz(x, 'Albüm ' + Object.keys(Kl.album).length + '/' + (HYLK.LISTE.length + HYLK.BOS.length) + ' · ✨ = albümde yok', 520, 56, 18, '#c8d0f0', { al: 'left' }); return; }
         const kalanS = st.maxSaat - st.saat, cx = 520, cy = 37; x.fillStyle = '#f4efe2'; x.beginPath(); x.arc(cx, cy, 30, 0, 7); x.fill(); x.strokeStyle = '#222'; x.lineWidth = 4; x.stroke();
         for (let i = 0; i < st.maxSaat; i++) { const a = -Math.PI / 2 + i / st.maxSaat * Math.PI * 2; x.fillStyle = i < st.saat ? '#7a3ad8' : '#222'; x.beginPath(); x.arc(cx + Math.cos(a) * 21, cy + Math.sin(a) * 21, 3.4, 0, 7); x.fill(); }
         const teh = kalanS <= 2 && st.faz === 'oyun';
@@ -309,23 +418,24 @@
     }
     function simdiCumle(st) {
         const s = aktif(), e = st.secili != null ? st.es[st.secili] : null, k = st.hy.findIndex((h, j) => h === st.secili && st.gor[j]);
-        return (s ? K.ilkAd(s.ad).toLocaleUpperCase('tr-TR') + ': ' : '') + st.esik + ' ve üstü at → ' + (st.isik ? 'IŞIĞI YAK' : k >= 0 ? (st.can[k] > 1 ? 'HAYALETE VUR · ' + st.can[k] + ' KALP' : 'HAYALETİ YAKALA') : e ? ESYA[e.t].i + ' AÇ' : '');
+        return (s ? K.ilkAd(s.ad).toLocaleUpperCase('tr-TR') + ': ' : '') + esikFor(st, s) + ' ve üstü at → ' + (st.isik ? 'IŞIĞI YAK' : k >= 0 ? (st.can[k] > 1 ? 'HAYALETE VUR · ' + st.can[k] + ' KALP' : 'HAYALETİ YAKALA') : e ? ESYA[e.t].i + ' AÇ' : '');
     }
     // Telefonda sahne küçülür: aynı cümle / okun sonucu sahnenin altında büyük yazıyla
     function simdiCiz() {
-        const el = $('hyl-simdi'); if (!el) return; const st = _st || durum(), goster = st.faz === 'oyun' && _olcek < .5 && _oy > 60; el.hidden = !goster; if (!goster) return;
-        el.style.top = (_oy + H * _olcek + 8) + 'px'; const b = FX.band, h = b ? '<b style="color:' + b.r + '">' + K.kacis(b.t) + '</b><span>' + K.kacis(b.alt) + '</span>' : '<b>🏹 ' + K.kacis(simdiCumle(st)) + '</b><span>1 – ' + (st.esik - 1) + ': hayalet kaçar · 10 ve X: ' + ((DZ[st.zor] || DZ.normal).on === 'cift' ? 'çift vurur' : 'hayalet gösterir') + '</span>';
+        const el = $('hyl-simdi'); if (!el) return; const st = _st || durum(), kor = korMu(st), goster = (st.faz === 'oyun' || kor) && _olcek < .5 && _oy > 60; el.hidden = !goster; if (!goster) return;
+        el.style.top = (_oy + H * _olcek + 8) + 'px'; const b = FX.band, h = kor ? '<b>🚪 Hangi kapıyı açalım? A · B · C</b><span>Sınıf seçsin, koç kapıya dokunsun</span>' : b ? '<b style="color:' + b.r + '">' + K.kacis(b.t) + '</b><span>' + K.kacis(b.alt) + '</span>' : '<b>🏹 ' + K.kacis(simdiCumle(st)) + '</b><span>1 – ' + (esikFor(st, aktif()) - 1) + ': hayalet kaçar · 10 ve X: ' + ((DZ[st.zor] || DZ.normal).on === 'cift' ? 'çift vurur' : 'hayalet gösterir') + '</span>';
         if (el._h !== h) { el._h = h; el.innerHTML = h; }
     }
     function boyutla() {
         if (!_cv) return; const r = _cv.getBoundingClientRect(); if (!r.width || !r.height) return;
         _dpr = Math.min(2, window.devicePixelRatio || 1); _cv.width = Math.round(r.width * _dpr); _cv.height = Math.round(r.height * _dpr);
-        _olcek = Math.min(r.width / W, r.height / H); _ox = (r.width - W * _olcek) / 2; _oy = (r.height - H * _olcek) / 2; _statik = null;
+        _olcek = Math.min(r.width / W, r.height / H); _ox = (r.width - W * _olcek) / 2; _oy = (r.height - H * _olcek) / 2; _statik = null; _korStatik = null;
+        { const hud = document.querySelector('#km-oyun-panel-hayalet .hyl-hud'); if (hud) hud.style.top = r.width < 640 ? Math.max(48, Math.round(_oy - 42)) + 'px' : ''; } // v520: telefonda SIRADA etiketinin altına
         const k = $('hyl-kim'); if (k) { k.style.left = (_ox + 14 * _olcek) + 'px'; k.style.top = (_oy + 86 * _olcek) + 'px'; k.style.width = (480 * _olcek) + 'px'; k.style.fontSize = (10 * _olcek) + 'px'; }
         const p = $('hyl-pop'); if (p) { p.style.left = (_ox + 14 * _olcek) + 'px'; p.style.top = (_oy + 228 * _olcek) + 'px'; p.style.width = (480 * _olcek) + 'px'; p.style.fontSize = (8 * _olcek) + 'px'; }
     }
     function hylSahneKur(p) {
-        p = p || panel(); if (!p) return; css(); K.css(); _zaman.forEach(clearTimeout); _zaman = []; _perdeFaz = null;
+        p = p || panel(); if (!p) return; css(); K.css(); _zaman.forEach(clearTimeout); _zaman = []; _perdeFaz = null; FX.kapi = null; _perdeBekle = 0;
         p.innerHTML = `<div class="hyl-kap"><canvas id="hyl-cv"></canvas>
           <div class="hyl-hud"><button class="hyl-btn" id="hyl-album-btn" title="Hayalet albümü">📖</button><button class="hyl-btn" id="hyl-zor-btn" title="Zorluk">⚙️</button><button class="hyl-btn" id="hyl-ses-btn" title="Ses">🔊</button><button class="hyl-btn" id="hyl-nasil-btn" title="Nasıl oynanır?">❓</button><button class="hyl-btn" id="hyl-yeni-btn" title="Bu odayı baştan">🔄</button></div>
           <div class="hyl-kim" id="hyl-kim" hidden></div><div class="kk-pop" id="hyl-pop" hidden></div>
@@ -340,14 +450,22 @@
         hylGuncelle();
     }
     function hudCiz() { const s = $('hyl-ses-btn'); if (s) s.textContent = sesAcik() ? '🔊' : '🔇'; }
-    function hylGuncelle() { if (!panel()) return; const st = durum(); hudCiz(); kimCiz(true); if (st.faz !== _perdeFaz) perdeCiz(st); }
+    function hylGuncelle() { if (!panel()) return; const st = durum(); hudCiz(); kimCiz(true); if (st.faz !== _perdeFaz && performance.now() >= _perdeBekle) perdeCiz(st); }
     function kimCiz(zorla) {
         const st = _st || durum();
         K.kim($('hyl-kim'), { goster: st.faz === 'oyun', zorla, tema: 'hayalet', alt: (s) => { const r = K.rutbe(kal().fener[s.g + '|' + s.ad] || 0, RUTBE); return r[1] + ' ' + r[2]; }, rozet: (s) => ((st.turRozet || {})[s.g + '|' + s.ad] || []).map((id) => ROZET[id][0]).join(''), secAc: secAc });
     }
+    function korMu(st) { if (FX.kapi && performance.now() - FX.kapi.t0 >= 1400) FX.kapi = null; return !!(st.kapilar && (st.faz === 'kapi' || FX.kapi)); }
+    // 🚪 kapıya dokunuldu: durum HEMEN 'basla' olur; kapı 1,4 sn gıcırdayarak açılır, oda kartı ondan sonra
+    function kapiAc(i) {
+        const st = durum(); if (st.faz !== 'kapi' || FX.kapi) return;
+        kapiSec(st, i); kaydet(); FX.kapi = { i, t0: performance.now() }; _perdeBekle = performance.now() + 1400; perdeKapat();
+        ses('gicir'); klip('ac'); sonra(() => { _perdeFaz = null; hylGuncelle(); }, 1450);
+    }
     function tiklama(e) {
-        const st = durum(); if (st.faz !== 'oyun' || st.isik || _dans) return;
-        const r = _cv.getBoundingClientRect(), qx = (e.clientX - r.left - _ox) / _olcek, qy = (e.clientY - r.top - _oy) / _olcek;
+        const st = durum(), r = _cv.getBoundingClientRect(), qx = (e.clientX - r.left - _ox) / _olcek, qy = (e.clientY - r.top - _oy) / _olcek;
+        if (st.faz === 'kapi' && !FX.kapi) { if (zorHit(qx, qy)) { zorlukAc(); return; } const k = kapiHit(qx, qy); if (k >= 0) kapiAc(k); return; }
+        if (st.faz !== 'oyun' || st.isik || _dans) return;
         const i = st.es.findIndex((es) => Math.abs(qx - es.x) <= es.w / 2 + 12 && qy >= esUst(es) - 60 && qy <= ZEMIN + 40);
         if (i < 0) return;
         if (st.bos[i]) { fxYazi(st.es[i].x, esUst(st.es[i]) - 30, 'Burası boş', '#9ad8ff', 30, 50); return; }
@@ -369,19 +487,18 @@
         perde('<h2>📖 Hayalet albümü' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</h2><p>Bu sınıf <b>' + n + '/' + hep.length + '</b> hayaleti yakaladı.</p><div class="hyl-album">' + hep.map((h) => '<span class="' + (A[h.id] ? '' : 'yok') + '">' + portreHTML(h.id, !A[h.id]) + '<b>' + (A[h.id] ? K.kacis(h.ad) : '???') + '</b>' + (A[h.id] > 1 ? '<i>×' + A[h.id] + '</i>' : '') + '</span>').join('') + '</div><div class="hyl-butonlar"><button class="hyl-b ikincil" id="hyl-kapat">Kapat</button></div>', (p) => { portreCiz(p); p.querySelector('#hyl-kapat').onclick = () => { _perdeFaz = null; hylGuncelle(); }; });
         _perdeFaz = 'album';
     }
-    function kuralHTML(st) { const cift = (DZ[st.zor] || DZ.normal).on === 'cift'; return '<div class="hyl-kural"><div class="iyi"><b>' + st.esik + ' ve üstü</b><span>Fenerin baktığı eşya açılır. Hayalet oradaysa <b>yakalanır</b>. Boşsa yandan gelen tık tık sesi ipucudur.</span></div><div class="kotu"><b>1 – ' + (st.esik - 1) + '</b><span>Hayalet oradaysa <b>başka eşyaya kaçar</b>. Nereye kaçtığını görürsün, peşinden at.</span></div><div class="altin"><b>10 ve X</b><span>' + (cift ? 'Kalpli hayalete <b>iki kalp</b> birden vurur.' : 'Ayrıca saklanan bir hayaleti <b>gösterir</b>.') + '</span></div></div>'; }
-    function turHTML(st) { const v = {}; st.kim.forEach((id) => v[HYLK.bul(id).tur] = 1); const l = ['zirh', 'hirsiz'].filter((k) => v[k]).map((k) => HYLK.TUR[k].ik + ' <b>' + HYLK.TUR[k].ad + '</b>: ' + HYLK.TUR[k].k); return l.length ? '<p>' + l.join(' · ') + '</p>' : ''; }
+    function kuralHTML(st) { const cift = (DZ[st.zor] || DZ.normal).on === 'cift'; const kendi = !st.esikEl, Z = DZ[st.zor] || DZ.normal, e3 = [5, 7, 9].map((v) => Math.max(3, Math.min(9, v + (Z.ek || 0)))).join('+ / ') + '+';
+        return '<div class="hyl-kural"><div class="iyi"><b>' + (kendi ? 'İyi ok' : st.esikEl + ' ve üstü') + '</b><span>' + (kendi ? 'Herkesin kendi seviyesi (' + e3 + '). ' : '') + 'Fenerin baktığı eşya açılır, hayalet varsa <b>yakalanır</b>.</span></div><div class="kotu"><b>' + (kendi ? 'Zayıf ok' : '1 – ' + (st.esikEl - 1)) + '</b><span>Hayalet <b>başka eşyaya kaçar</b>, nereye gittiği görünür.</span></div><div class="altin"><b>10 ve X</b><span>' + (cift ? 'Kalpli hayalete <b>iki kalp</b> birden vurur.' : 'Ayrıca saklanan bir hayaleti <b>gösterir</b>.') + '</span></div></div>'; }
+    function turHTML(st) { const v = {}; st.kim.forEach((id) => v[HYLK.bul(id).tur] = 1); const l = ['zirh', 'hirsiz'].filter((k) => v[k]).map((k) => HYLK.TUR[k].ik + ' <b>' + HYLK.TUR[k].ad + '</b>: ' + HYLK.TUR[k].k); return l.length ? '<p class="hyl-tur">' + l.join(' · ') + '</p>' : ''; }
     function perdeCiz(st) {
         _perdeFaz = st.faz; const O = odaBul(st.oid), Kl = kal(), kralMi = bosMu(st);
         if (st.faz === 'oyun') { perdeKapat(); return; }
-        if (st.faz === 'kapi') {
-            perde('<span class="hyl-etiket">Oda ' + (st.oda + 1) + '/5 · Sezon ' + (Kl.sezon || 1) + ' · Albüm ' + Object.keys(Kl.album).length + '/' + (HYLK.LISTE.length + HYLK.BOS.length) + '</span><h2>Hangi kapıyı açalım?' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</h2><p>Sınıf seçsin: <b>A mı, B mi, C mi?</b> ✨ = albümde yok</p><div class="hyl-kapilar">' + st.kapilar.map((k, i) => { const o = odaBul(k.id); return '<button type="button" data-k="' + i + '"><span class="k-ust">KAPI ' + 'ABC'[i] + '</span><span class="k-ik">' + o.ik + '</span><b>' + K.kacis(o.ad) + '</b><span class="k-kim">' + k.kim.map((id) => '<i>' + portreHTML(id) + (Kl.album[id] ? '' : '<u>✨</u>') + '</i>').join('') + '</span></button>'; }).join('') + '</div>' + zorSecHTML(st.zor) + konakHTML(st.oda) + '<p class="hyl-not">Seri girilirse ok rastgele bir kapı açar ve av başlar.</p>', (p) => {
-                portreCiz(p); p.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { const s2 = durum(); kapiSec(s2, +b.dataset.k); kaydet(); ses('uu'); hylGuncelle(); });
-                p.querySelectorAll('[data-z]').forEach((b) => b.onclick = () => zorAyarla(b.dataset.z));
-            });
+        if (st.faz === 'kapi') { // v520: kapılar sahnede (koridor); perde yok
+            perdeKapat(); const soz = (st.kapilar || []).map((k) => k.id).join(); if (soz !== _kapiSoz) { _kapiSoz = soz; klip('kapi', true); }
             return;
         }
         if (st.faz === 'basla') {
+            if (kralMi && _kapiSoz !== 'kral' + (Kl.sezon || 1)) { _kapiSoz = 'kral' + (Kl.sezon || 1); klip('patron'); }
             perde('<span class="hyl-etiket">' + (kralMi ? '👑 SON ODA' : 'Oda ' + (st.oda + 1) + '/5') + ' · Sezon ' + (Kl.sezon || 1) + '</span><h2>' + (kralMi ? K.kacis(patron().ad) + '!' : O.ik + ' ' + K.kacis(O.ad)) + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</h2>' + kadroHTML(st.kim)
                 + '<p>' + (kralMi ? 'Konağın patronu bu eşyalardan birinde. <b>' + st.canTop[0] + ' kalbi</b> var; her vuruşta yeniden saklanır. ' : 'Eşyaların arkasında <b>' + st.hy.length + ' hayalet</b> saklanıyor. ') + '<b>' + st.maxSaat + ' seride</b> hepsini yakalayın, yoksa kalanlar pencereden kaçar.</p>' + turHTML(st) + kuralHTML(st)
                 + '<div class="hyl-butonlar"><button class="hyl-b" id="hyl-bas">🔦 Avı başlat</button></div>' + (st.olaylar.length ? '<p class="hyl-not">Dikkat: bu odada ışık sönebilir, eşyalar dans edebilir!</p>' : '') + '<p class="hyl-not">📣 Koç söyler: "Kendi hedefine at. ' + st.esik + ' ve üstü eşyayı açar, zayıf ok hayaleti kaçırır!" · Sınıf başka eşya isterse koç o eşyaya dokunur.</p>', (p) => {
@@ -408,17 +525,19 @@
     function zorAyarla(z) { const st = durum(); st.zor = z; st.esikEl = 0; kal().zor = z; kal().ust = 0; kalKaydet(); yeniOda(st); kaydet(); ses('sec'); _perdeFaz = null; hylGuncelle(); }
     function zorlukAc() {
         const st = durum();
-        perde('<h2>⚙️ Zorluk</h2><p>Değiştirirsen bu oda yeniden seçilir.</p>' + zorSecHTML(st.zor) + '<p><b>Yakalamak için gereken puan:</b></p><div class="hyl-esik">' + [5, 6, 7, 8, 9].map((v) => '<button type="button" data-e="' + v + '" class="' + (v === st.esik ? 'on' : '') + '">' + v + '+</button>').join('') + '</div><div class="hyl-butonlar"><button class="hyl-b ikincil" id="hyl-kapat">Kapat</button></div>', (p) => {
+        perde('<h2>⚙️ Zorluk</h2><p>Değiştirirsen bu oda yeniden seçilir.</p>' + zorSecHTML(st.zor) + '<p><b>Yakalamak için gereken puan:</b></p><div class="hyl-esik"><button type="button" data-e="0" class="' + (!st.esikEl ? 'on' : '') + '">👤 Herkes kendi seviyesi</button>' + [5, 6, 7, 8, 9].map((v) => '<button type="button" data-e="' + v + '" class="' + (v === st.esikEl ? 'on' : '') + '">' + v + '+</button>').join('') + '</div><div class="hyl-butonlar"><button class="hyl-b ikincil" id="hyl-kapat">Kapat</button></div>', (p) => {
             p.querySelectorAll('[data-z]').forEach((b) => b.onclick = () => zorAyarla(b.dataset.z));
-            p.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => { const s = durum(); s.esik = +b.dataset.e; s.esikEl = s.esik; kaydet(); ses('sec'); zorlukAc(); });
+            p.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => { const s = durum(), v = +b.dataset.e; s.esikEl = v; s.esik = v || (DZ[s.zor] || DZ.normal).esik; kaydet(); ses('sec'); zorlukAc(); });
             p.querySelector('#hyl-kapat').onclick = () => { _perdeFaz = null; hylGuncelle(); };
         });
         _perdeFaz = 'ayar';
     }
+    let _kural = null;
     function nasil() {
         const st = durum();
-        perde('<h2>👻 Nasıl oynanır?</h2><p>Herkes <b>kendi hedefine</b> atar. Fenerin baktığı eşya sarı çerçevelidir; sınıf başka eşya isterse koç ona dokunur.</p>' + kuralHTML(st) + '<p>Hayalet <b>yalnız zayıf okla</b> kaçar. Süre dolunca kalanlar pencereden gider, oda baştan oynanır. 5 oda + patron = konak temiz. Her sezon başka patron.</p><p>🛡️ <b>Zırhlı</b>: kalpleri bitene kadar vurulur. 🎒 <b>Kavanoz hırsızı</b>: zayıf okta kaçarken kavanozdaki bir hayaleti de salar. 💡 Işık sönerse ilk iyi ok yakar. 💃 Eşyalar dans ederse gözünü ayırma: hayalet eşyasıyla gider.</p><div class="hyl-butonlar"><button class="hyl-b" id="hyl-tamam">Tamam</button></div>', (p) => { p.querySelector('#hyl-tamam').onclick = () => { _perdeFaz = null; hylGuncelle(); }; });
+        perde('<h2>👻 Nasıl oynanır?</h2><p>Herkes <b>kendi hedefine</b> atar. Fenerin baktığı eşya sarı çerçevelidir; sınıf başka eşya isterse koç ona dokunur.</p>' + kuralHTML(st) + '<p>Hayalet <b>yalnız zayıf okla</b> kaçar. Süre dolunca kalanlar pencereden gider, oda baştan oynanır. 5 oda + patron = konak temiz. Her sezon başka patron.</p><p>🛡️ <b>Zırhlı</b>: kalpleri bitene kadar vurulur. 🎒 <b>Kavanoz hırsızı</b>: zayıf okta kaçarken kavanozdaki bir hayaleti de salar. 💡 Işık sönerse ilk iyi ok yakar. 💃 Eşyalar dans ederse gözünü ayırma: hayalet eşyasıyla gider.</p><div class="hyl-butonlar"><button class="hyl-b" id="hyl-tamam">Tamam</button></div>', (p) => { p.querySelector('#hyl-tamam').onclick = () => { try { if (_kural) _kural.pause(); } catch (e) { } _perdeFaz = null; hylGuncelle(); }; });
         _perdeFaz = 'nasil';
+        if (sesAcik()) { try { if (_kural) _kural.pause(); _kural = new Audio('/ses/kural/hayalet.mp3?v=1'); const q = _kural.play(); if (q && q.catch) q.catch(() => { }); } catch (e) { } } // v520 Gemini kural sesi
     }
     // Oda başında: hayaletler göz önünde koşup eşyaların arkasına saklanır (gerçek yerleri göstermez)
     function saklanma() {
@@ -451,11 +570,11 @@
 
     /* ---------- OLAYLAR (hepsi göz önünde) ---------- */
     function olayUygula(S, tip, gorsel) {
-        if (tip === 'isik') { S.isik = true; if (gorsel) { ses('uu'); band('💡 IŞIKLAR SÖNDÜ!', 'İlk ' + S.esik + ' ve üstü ok ışığı yakar', '#ffd34a', 2200); } return; }
+        if (tip === 'isik') { S.isik = true; if (gorsel) { ses('uu'); klip('isik', true); band('💡 IŞIKLAR SÖNDÜ!', 'İlk iyi ok ışığı yakar', '#ffd34a', 2200); } return; }
         const n = S.es.length, yer = S.es.map((e) => e.x), eski = {}; S.es.forEach((e) => { eski[e.n] = e.x; }); let perm; do { perm = karistir(S.es.map((_, i) => i)); } while (perm.every((q, i) => q === i));
         const yeni = {}; perm.forEach((q, i) => { yeni[q] = i; }); // eski sıra q → yeni sıra i
         S.es = perm.map((q, i) => Object.assign({}, S.es[q], { x: yer[i] })); S.bos = perm.map((q) => S.bos[q]); S.hy = S.hy.map((h) => h >= 0 ? yeni[h] : h); S.duy = (S.duy || []).map((k) => yeni[k]); if (S.secili != null) S.secili = yeni[S.secili];
-        if (gorsel) { ses('yakala'); _dans = { t: performance.now(), eski }; }
+        if (gorsel) { ses('yakala'); klip('dans', true); _dans = { t: performance.now(), eski }; }
     }
 
     /* ---------- SERİ ---------- */
@@ -464,15 +583,15 @@
         let st = durum();
         if (st.faz === 'temiz') yeniOda(st);
         if (st.faz === 'kapi') kapiSec(st, Math.floor(Math.random() * st.kapilar.length)); // ok rastgele bir kapı açar
-        if (st.faz === 'gece') { odaKur(st); }
+        if (st.faz === 'gece') { odaKur(st); st.rovans = true; }
         if (st.faz === 'final') { _st = bosDurum(st.zor); st = _st; if (st.faz === 'kapi') kapiSec(st, 0); }
         const S = durum(); S.faz = 'oyun'; _perdeFaz = null; perdeKapat();
         if (S.secili == null || S.bos[S.secili]) hedefSec(S);
         const key = s.g + '|' + s.ad, oklar = (kaydedilecek || []).map((k) => okDeger(k.puan));
         if (S.turAtan.indexOf(s.ad) === -1) S.turAtan.push(s.ad); if (S.hepAtan.indexOf(s.ad) === -1) S.hepAtan.push(s.ad); S.toplamOk += oklar.length;
-        const top = oklar.reduce((a, b) => a + b, 0); S.sonTop = S.sonTop || {};
+        const top = oklar.reduce((a, b) => a + b, 0), esik = esikFor(S, s); S.sonTop = S.sonTop || {};
         if (oklar.some((p) => p === 10)) rozetVer(S, s, 'altin');
-        if (oklar.length >= 3 && oklar.every((p) => p >= S.esik)) rozetVer(S, s, 'uclu');
+        if (oklar.length >= 3 && oklar.every((p) => p >= esik)) rozetVer(S, s, 'uclu');
         if (S.sonTop[key] != null && top >= S.sonTop[key] + 3) rozetVer(S, s, 'gelisen');
         S.sonTop[key] = top; kaydet(); kimCiz(true);
         const kim = K.ilkAd(s.ad).toLocaleUpperCase('tr-TR'), sure = oklar.length > 3 ? 620 : 1150; FX.band = null; _laf = null;
@@ -481,11 +600,11 @@
             for (const p of oklar) {
                 if (S.faz !== 'oyun') break;
                 if (S.secili == null || S.bos[S.secili]) hedefSec(S);
-                const i2 = S.secili, e = S.es[i2], E = ESYA[e.t], U = esUst(e), iyi = p >= S.esik, on = kim + ' ' + p;
+                const i2 = S.secili, e = S.es[i2], E = ESYA[e.t], U = esUst(e), iyi = p >= esik, on = kim + ' ' + p;
                 if (gorsel) { ses('fener'); FX.fener = { x: e.x, y: U + e.h / 2, u: 0, g: p === 0 ? .2 : .4 + Math.min(10, p) / 12 }; await bekle(420); }
                 if (S.isik) { // 💡 önce ışık
                     if (iyi) { S.isik = false; S.katki[key] = (S.katki[key] || 0) + 1; rozetVer(S, s, 'fener'); if (gorsel) { ses('temiz'); fxParca(890, 360, 50, ['#ffe27a', '#fff']); band(on + ' · IŞIK YANDI!', 'Ava devam', '#ffd34a', sure); } }
-                    else if (gorsel) { ses('bos'); band(on + (p === 0 ? ' · ISKA' : ' · ZAYIF OK'), 'Işık için ' + S.esik + ' ve üstü', '#e8d8c0', sure); }
+                    else if (gorsel) { ses('bos'); band(on + (p === 0 ? ' · ISKA' : ' · ZAYIF OK'), 'Işık için ' + esik + ' ve üstü', '#e8d8c0', sure); }
                     kaydet(); if (gorsel) await bekle(sure); continue;
                 }
                 let hj = S.hy.findIndex((h, k) => h === i2 && S.gor[k]); if (hj === -1) hj = S.hy.indexOf(i2);
@@ -493,9 +612,9 @@
                     fenerSay(s); rozetVer(S, s, 'fener'); S.katki[key] = (S.katki[key] || 0) + 1;
                     if (hj !== -1) { // YAKALANDI
                         const kralMi = bosMu(S), h = hbul(S, hj), HAD = h.ad.toLocaleUpperCase('tr-TR'); S.can[hj] -= p === 10 && Z.on === 'cift' ? 2 : 1;
-                        if (kralMi && S.can[hj] > 0) { // Patron vurulunca bütün eşyalar yeniden "?"
-                            const yeniYer = kacacakYer(S, i2); S.bos = S.es.map(() => null); tasi(S, hj, yeniYer, false); S.secili = i2; S.elle = false;
-                            if (gorsel) { ses('yakala'); FX.shake = 8; fxParca(e.x, U, 40, ['#c9a6ff', '#fff', '#ffd34a']); FX.gh.push({ x0: e.x, y0: U, x1: 935, y1: 250, s0: 1.3, s1: .3, u: 0, d: 800, yay: 60, a: true, h, korku: true }); band(on + ' · ' + HAD + ' VURULDU!', 'Yeniden saklandı · ' + S.can[hj] + ' kalp kaldı', '#ffd34a', sure + 500); }
+                        if (kralMi && S.can[hj] > 0) { // v520: patron vurulunca GÖZ ÖNÜNDE başka eşyaya kaçar (eskiden görünmeden saklanıyordu: Normal'de ancak %25 yeniliyordu)
+                            const yeniYer = kacacakYer(S, i2), y = S.es[yeniYer]; tasi(S, hj, yeniYer, true); if (!hayaletVar(S, i2)) S.bos[i2] = 'bos'; S.secili = yeniYer; S.elle = false;
+                            if (gorsel) { ses('yakala'); FX.shake = 8; fxParca(e.x, U, 40, ['#c9a6ff', '#fff', '#ffd34a']); FX.iz = { x0: e.x, y0: U, x1: y.x, y1: esUst(y), l: 2600 }; FX.gh.push({ x0: e.x, y0: U - 14, x1: y.x, y1: esUst(y) - 14, s0: 1.3, s1: 1.1, u: 0, d: 1000, yay: 150, hedef: yeniYer, h, korku: true }); band(on + ' · ' + HAD + ' VURULDU!', ESYA[y.t].e + ' kaçtı · ' + S.can[hj] + ' kalp kaldı', '#ffd34a', sure + 500); }
                             rozetVer(S, s, 'yakala');
                         } else if (S.can[hj] > 0) { // 🛡️ Zırhlı: kalp gider, kaçmaz, görünür kalır
                             S.gor[hj] = true; S.duy = S.duy.filter((k) => k !== i2); S.elle = false;
@@ -519,28 +638,34 @@
                     if (!hayaletVar(S, i2)) S.bos[i2] = 'bos';
                     S.secili = yeniYer; S.elle = false;
                     if (gorsel) { ses('kacti'); FX.iz = { x0: e.x, y0: U, x1: y.x, y1: esUst(y), l: 2600 }; FX.gh.push({ x0: e.x, y0: U - 14, x1: y.x, y1: esUst(y) - 14, s0: 1.1, s1: .95, u: 0, d: 1000, yay: 150, hedef: yeniYer, h: hk }); if (salinan >= 0) { const q = S.es[S.hy[salinan]]; FX.shake = 10; FX.gh.push({ x0: kavX(S, S.yakalanan), y0: 276, x1: q.x, y1: esUst(q) - 14, s0: .46, s1: .95, u: -.2, d: 1200, yay: 160, hedef: S.hy[salinan], h: hbul(S, salinan) }); band(on + ' · ' + hk.ad.toLocaleUpperCase('tr-TR') + ' KAVANOZ AÇTI!', hbul(S, salinan).ad + ' kaçtı: ' + ESYA[q.t].ad, '#ff8a7a', sure + 700); } else band(on + ' · ZAYIF OK, HAYALET KAÇTI!', ESYA[y.t].e + ' kaçtı, peşinden!', '#ff8a7a', sure + 400); }
-                } else if (gorsel) { ses('bos'); band(on + (p === 0 ? ' · ISKA' : ' · ZAYIF OK'), (gorunenVar(S, i2) ? 'Yakalamak' : E.i + ' açmak') + ' için ' + S.esik + ' ve üstü', '#e8d8c0', sure); }
+                } else if (gorsel) { ses('bos'); band(on + (p === 0 ? ' · ISKA' : ' · ZAYIF OK'), (gorunenVar(S, i2) ? 'Yakalamak' : E.i + ' açmak') + ' için ' + esik + ' ve üstü', '#e8d8c0', sure); }
                 kaydet(); if (gorsel) await bekle(sure);
                 if (kalan(S) === 0) break;
             }
             if (kalan(S) === 0 && S.faz === 'oyun') {
                 const Kl = kal(), kralMi = bosMu(S); Kl.ust = S.rovans ? 0 : (Kl.ust || 0) + 1;
-                if (gorsel) { ses('temiz'); await bekle(1400); }
                 if (kralMi) { Kl.oda = 0; Kl.gez = []; Kl.sezon = (Kl.sezon || 1) + 1; S.faz = 'final'; } else { Kl.oda = Kl.oda + 1; S.faz = 'temiz'; }
-                kalKaydet(); kaydet(); bitirD(); hylGuncelle(); return;
+                kalKaydet(); kaydet(); // v520: durum HEMEN; kutlama perdesi 1,4 sn sonra
+                if (gorsel) { ses('temiz'); klip(kralMi ? 'final' : 'temiz', true); _perdeBekle = performance.now() + 1400; sonra(() => { _perdeFaz = null; hylGuncelle(); }, 1450); }
+                bitirD(); hylGuncelle(); return;
             }
             S.saat++;
             { const ol = (S.olaylar || []).find((o) => o.s === S.saat && !o.oldu); if (ol && S.saat < S.maxSaat) { ol.oldu = true; olayUygula(S, ol.tip, gorsel); } }
+            if (S.saat >= S.maxSaat) { // v520: süre doldu → durum HEMEN 'gece'; kaçış animasyonu, perde 2,6 sn sonra
+                const kacan = S.hy.map((h, k) => h >= 0 ? { e: S.es[h], h: hbul(S, k), k } : null).filter(Boolean);
+                if (gorsel) _perdeBekle = performance.now() + 2600; // done() hylGuncelle'yi hemen çağırır: bekleme ondan ÖNCE kurulmalı
+                kal().ust = 0; kalKaydet(); S.isik = false; S.gor = S.gor.map(() => false); S.faz = 'gece'; kaydet(); bitirD();
+                if (gorsel) { ses('gece'); klip('gece', true); band('🕛 SÜRE DOLDU!', kacan.length + ' hayalet pencereden kaçıyor', '#ff8a7a', 2600); kacan.forEach((q) => FX.gh.push({ x0: q.e.x, y0: esUst(q.e), x1: 935, y1: 250, s0: 1.1, s1: .2, u: -q.k * .25, d: 1300, yay: 60, h: q.h })); sonra(() => { _perdeFaz = null; hylGuncelle(); }, 2650); }
+                else hylGuncelle();
+                return;
+            }
             kaydet(); bitirD();
-            if (S.saat >= S.maxSaat) {
-                if (gorsel) { ses('gece'); band('🕛 SÜRE DOLDU!', kalan(S) + ' hayalet pencereden kaçıyor', '#ff8a7a', 2600); S.hy.forEach((h, k) => { if (h >= 0) { const e = S.es[h]; FX.gh.push({ x0: e.x, y0: esUst(e), x1: 935, y1: 250, s0: 1.1, s1: .2, u: -k * .25, d: 1300, yay: 60, h: hbul(S, k) }); } }); S.isik = false; S.gor = S.gor.map(() => false); await bekle(2600); }
-                kal().ust = 0; kalKaydet(); S.isik = false; S.faz = 'gece'; kaydet(); hylGuncelle();
-            } else if (gorsel && S.maxSaat - S.saat <= 2) band('🕛 ' + (S.maxSaat - S.saat === 1 ? 'SON SERİ!' : 'SON 2 SERİ!'), 'Süre dolarsa kalanlar pencereden kaçar', '#ff8a7a', 1800);
+            if (gorsel && S.maxSaat - S.saat <= 2) band('🕛 ' + (S.maxSaat - S.saat === 1 ? 'SON SERİ!' : 'SON 2 SERİ!'), 'Süre dolarsa kalanlar pencereden kaçar', '#ff8a7a', 1800);
         })().catch(() => bitirD());
         setTimeout(bitirD, 8000);
     }
     function hylAnlik() { const a = JSON.parse(JSON.stringify(durum())); a._kal = JSON.parse(JSON.stringify(kal())); return a; }
-    function hylGeriYukle(k) { if (!k) return; _zaman.forEach(clearTimeout); _zaman = []; k = JSON.parse(JSON.stringify(k)); if (k._kal) { _kal = k._kal; _kalKonum = konum(); kalKaydet(); delete k._kal; } _st = k; _stKonum = konum(); kaydet(); _perdeFaz = null; FX.gh = []; FX.fener = null; FX.band = null; FX.iz = null; FX.yak = null; _dans = null; _laf = null; if (panel()) hylGuncelle(); }
+    function hylGeriYukle(k) { if (!k) return; _zaman.forEach(clearTimeout); _zaman = []; k = JSON.parse(JSON.stringify(k)); if (k._kal) { _kal = k._kal; _kalKonum = konum(); kalKaydet(); delete k._kal; } _st = k; _stKonum = konum(); kaydet(); _perdeFaz = null; FX.kapi = null; _perdeBekle = 0; FX.gh = []; FX.fener = null; FX.band = null; FX.iz = null; FX.yak = null; _dans = null; _laf = null; if (panel()) hylGuncelle(); }
     function hylSporcu(g, ad) { const st = durum(), n = st.katki[g + '|' + ad] || 0; return n ? '🔦' + n : '-'; }
 
     /* ---------- STİL ---------- */
@@ -558,34 +683,35 @@
 .hyl-simdi{position:absolute;left:8px;right:8px;z-index:3;background:rgba(14,10,26,.95);border:2px solid #ffd34a;border-radius:14px;padding:8px 12px;text-align:center;color:#fff;pointer-events:none}.hyl-simdi[hidden]{display:none}.hyl-simdi b{display:block;font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:17px;line-height:1.2}.hyl-simdi span{font-size:14px;font-weight:700;color:#d8d0f0}
 .hyl-perde{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:2%;background:rgba(5,4,14,.66);backdrop-filter:blur(2px)}
 .hyl-perde[hidden]{display:none}
-.hyl-kart{max-width:820px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(160deg,#ece4ff,#d6c8f4);color:#221a34;border:2px solid #8a6ad0;border-radius:20px;padding:clamp(12px,2.6vw,26px);display:flex;flex-direction:column;gap:clamp(6px,1.2vw,12px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.hyl-kart h2{margin:0;font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:clamp(26px,3.8vw,44px);line-height:1.1}
-.hyl-kart p{margin:0 auto;max-width:62ch;font-size:clamp(15px,1.9vw,21px);color:#2e2440;line-height:1.4}.hyl-kart .hyl-sol{text-align:left}
+.hyl-kart{max-width:820px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(160deg,#ece4ff,#d6c8f4);color:#221a34;border:2px solid #8a6ad0;border-radius:20px;padding:clamp(10px,min(2.4vw,3vh),24px);padding-bottom:0;display:flex;flex-direction:column;gap:clamp(5px,min(1.1vw,1.4vh),12px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.hyl-kart h2{margin:0;font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:clamp(22px,min(3.8vw,5.4vh),44px);line-height:1.1}
+.hyl-kart p{margin:0 auto;max-width:62ch;font-size:clamp(14px,min(1.9vw,2.6vh),21px);color:#2e2440;line-height:1.4}.hyl-kart .hyl-sol{text-align:left}
 .hyl-etiket{font-size:12px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:#6a4aa8}
-.hyl-buyuk{font-size:clamp(40px,7vw,72px);line-height:1}
-.hyl-not{font-size:13px!important;opacity:.7}
+.hyl-buyuk{font-size:clamp(30px,min(7vw,8vh),72px);line-height:1}
+.hyl-not{font-size:13px!important;opacity:.7}.hyl-kart .hyl-tur{font-size:clamp(12px,min(1.5vw,2vh),16px)}
 .hyl-adlar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.hyl-adlar span{background:#3a2a66;color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:clamp(13px,1.6vw,17px)}
 .hyl-konak{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.hyl-konak span{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:6px 8px;min-width:74px;font-size:clamp(20px,2.6vw,28px);border:2px solid transparent}
 .hyl-konak span b{font-size:11px;font-weight:900;color:#3a2a66}.hyl-konak span.temiz{background:#e2f8ec}.hyl-konak span.su{border-color:#8a6ad0;background:#f4eeff}
-.hyl-kural{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}.hyl-kural>div{border-radius:14px;padding:10px 14px;background:#fff;border-left:8px solid #2fae6b}.hyl-kural>.kotu{border-color:#d93a3a}.hyl-kural>.altin{border-color:#e0a000}
-.hyl-kural>div>b{display:block;font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:clamp(20px,2.4vw,28px);color:#221a34}.hyl-kural span{font-size:clamp(14px,1.5vw,17px);line-height:1.35;color:#2e2440}
-.hyl-butonlar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hyl-kural{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}.hyl-kural>div{border-radius:14px;padding:clamp(6px,1.2vh,10px) 14px;background:#fff;border-left:8px solid #2fae6b}.hyl-kural>.kotu{border-color:#d93a3a}.hyl-kural>.altin{border-color:#e0a000}
+.hyl-kural>div>b{display:block;font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:clamp(18px,min(2.4vw,3.2vh),28px);color:#221a34}.hyl-kural span{font-size:clamp(13px,min(1.5vw,2vh),17px);line-height:1.35;color:#2e2440}
+.hyl-butonlar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:sticky;bottom:0;z-index:2;padding:6px 0 clamp(8px,1.6vh,16px);background:#dcd0f6;border-radius:14px;box-shadow:0 -10px 14px -6px rgba(220,208,246,.95)}
 .hyl-b{border:0;cursor:pointer;font-family:"Lilita One","Baloo 2",sans-serif;font-size:clamp(17px,2.2vw,23px);padding:10px 22px;border-radius:14px;background:#ffc94a;color:#241800}
 .hyl-b.kirmizi{background:#d93a3a;color:#fff}.hyl-b.ikincil{background:#3a2a66;color:#fff}
 .hyl-kim{display:flex}.hyl-kim .kk-kutu{border-radius:99em;border-width:.2em}.hyl-kim .kk-ana{padding:.5em 1.4em .6em .7em;gap:0;display:grid;grid-template-columns:auto 1fr;align-items:center}.hyl-kim .kk-et{display:none}.hyl-kim .kk-sat{gap:.8em}.hyl-kim .kk-sat .kk-av{font-size:2em}.hyl-kim .kk-ad b{font-size:3em}.hyl-kim .kk-ad small{font-size:1.5em}.hyl-kim .kk-sonra{width:auto;flex-direction:row;align-items:center;gap:.5em;padding:.4em 1.1em .4em .9em}.hyl-kim .kk-sonra-k{padding:.15em;border:0}.hyl-kim .kk-sonra-k span:not(.kk-av){display:none}.hyl-kim .kk-sl{font-size:1.2em}
-.hyl-kapilar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hyl-kapilar button{cursor:pointer;border:4px solid #5a3a22;border-radius:26px 26px 10px 10px;background:linear-gradient(180deg,#8a5a34,#5f3c20);color:#fff;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:"Lilita One","Baloo 2",sans-serif}.hyl-kapilar button:hover{border-color:#ffc94a}.hyl-kapilar .k-ust{font-size:15px;color:#ffe2a0;letter-spacing:1px}.hyl-kapilar .k-ik{font-size:clamp(32px,4.4vw,50px);line-height:1.1}.hyl-kapilar b{font-weight:400;font-size:clamp(16px,2vw,23px)}.hyl-kapilar .k-kim{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;background:rgba(20,10,40,.55);border-radius:14px;padding:3px 5px}.hyl-kapilar .k-kim i{position:relative;display:block;font-style:normal}.hyl-kapilar .k-kim u{position:absolute;right:-2px;top:-4px;text-decoration:none;font-size:13px}.hyl-kapilar canvas{width:clamp(26px,2.75vw,37px);height:auto;display:block}
-.hyl-kadro{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.hyl-kadro span{background:#2a1c4a;border-radius:14px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;color:#fff}.hyl-kadro canvas{width:clamp(46px,5.6vw,70px);height:auto}.hyl-kadro b{font-size:13px;font-weight:900}
+.hyl-kadro{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.hyl-kadro span{background:#2a1c4a;border-radius:14px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;color:#fff}.hyl-kadro canvas{width:clamp(40px,min(5.6vw,7.5vh),70px);height:auto}.hyl-kadro b{font-size:13px;font-weight:900}
 .hyl-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:56vh;overflow:auto}.hyl-album span{background:#2a1c4a;border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;color:#fff}.hyl-album canvas{width:100%;max-width:78px;height:auto}.hyl-album b{font-size:13px}.hyl-album i{font-style:normal;font-size:12px;color:#ffd98a}.hyl-album .yok{opacity:.55}
 .hyl-zorsec{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .hyl-zorsec button{cursor:pointer;border-radius:16px;padding:10px;background:#fff;border:3px solid #c8b8f0;color:#221a34;display:flex;flex-direction:column;gap:3px;align-items:center}
 .hyl-zorsec button.on{border-color:#ff9a1a;box-shadow:0 0 0 3px rgba(255,154,26,.35)}
 .hyl-zorsec .n{font-family:"Lilita One","Baloo 2",sans-serif;font-size:clamp(15px,1.9vw,21px)}.hyl-zorsec .d{font-weight:800;font-size:12px;opacity:.8}
-.hyl-esik{display:flex;gap:8px;justify-content:center}.hyl-esik button{cursor:pointer;border-radius:12px;padding:8px 16px;font-weight:900;font-size:18px;background:#fff;border:2px solid #c8b8f0}.hyl-esik button.on{border-color:#ff9a1a;background:#ffe2a8}
-@media (max-width:600px){.hyl-kural{grid-template-columns:1fr;gap:6px}.hyl-kural>div{padding:7px 12px}.hyl-konak{display:none}.hyl-zorsec{grid-template-columns:repeat(2,1fr)}.hyl-zorsec .d{display:none}.hyl-kapilar{gap:6px}.hyl-kapilar button{border-width:3px}.hyl-kapilar canvas{width:24px}}`;
+.hyl-esik{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.hyl-esik button{cursor:pointer;border-radius:12px;padding:8px 16px;font-weight:900;font-size:18px;background:#fff;border:2px solid #c8b8f0}.hyl-esik button.on{border-color:#ff9a1a;background:#ffe2a8}
+@media (max-width:600px){.hyl-kural{grid-template-columns:1fr;gap:6px}.hyl-kural>div{padding:7px 12px}.hyl-konak{display:none}.hyl-zorsec{grid-template-columns:repeat(2,1fr)}.hyl-zorsec .d{display:none}}`;
         document.head.appendChild(st);
     }
 
     window.hylOdaTest = (z, kr, oid) => { const st = durum(), Kl = kal(); st.zor = z; Kl.zor = z; Kl.oda = kr ? TOPLAM_ODA : Math.min(Kl.oda, TOPLAM_ODA - 1); yeniOda(st); if (!kr) { if (oid) st.kapilar[0].id = oid; kapiSec(st, 0); } st.faz = 'oyun'; kalKaydet(); kaydet(); _perdeFaz = null; FX.gh = []; FX.band = null; _dans = null; if (panel()) hylGuncelle(); return st; }; window.hylOlayTest = (t) => { const st = durum(); olayUygula(st, t, true); kaydet(); }; // e2e
+    window.hylKapiNokta = (i) => { if (!_cv) return null; const r = _cv.getBoundingClientRect(); return { x: r.left + _ox + KAPI_X[i] * _olcek, y: r.top + _oy + (KT + 140) * _olcek }; }; // e2e
+    window._hylIc = { DZ, esikFor, esikOf }; // e2e / denge ölçümü
     window.hylSahneKur = hylSahneKur;
     window.hylGuncelle = hylGuncelle;
     window.hylSeri = hylSeri;

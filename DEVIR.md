@@ -6720,3 +6720,40 @@ canavarlar oyunundaki karakterleri geliştir/çeşitlendir, her oyunu açtığı
 - app.js: `KM_PX = ['motor']`, `kmOyun3BMi` artık KM_PX'i de kapsar (kendi HUD'lu kabuk: takım modu, yol ilerlemesi, takım şeridi
   yok); KM_OYUN_TEMALAR.motor, dok 'sag', panel, yükleyici `dagsk-km-motor.js?v=1`, Animate/Resync/SahneKur, geri al anlığı,
   `mt-yeni-btn`. Test 198 (yeni). Testte kural kartı yalnız `window.__mtTest` ile açılır (webdriver'da kapalı).
+
+## §210 v520 (2026-12-07) — 👻 Hayalet Avcıları: kapı kapı koridor + kendi seviyesi + denge + kart/telefon düzeltmeleri
+- Kullanıcı (gece, uyumadan önce): "şu kapı kapı gezilen bir oyun vardı, onu geliştir düzelt". Hayalet Avcıları olarak anlaşıldı
+  (konakta kapı seçip odadan odaya gezilen oyun). `dagsk-km-hayalet.js?v=4`, test 166 güncellendi.
+- ÖLÇÜM (asıl sorun): 20 kişilik karışık sınıf benzetiminde (çocuğun kendi ortalaması ± 2) eski Normal (herkese 7+, 7 eşya,
+  5 hayalet, 2 zırhlı + hırsız, 5 seri) odaların ancak %15'ini temizliyordu; animasyonlu 40 seride ilk oda HİÇ bitmedi, hep
+  "Süre doldu" + aynı oda. Patron her vuruşta görünmeden yeniden saklandığı için Normal'de %25.
+- KENDİ SEVİYESİ: iyi ok kulübün ortak kuralıyla (Zombi, Sınıf Yolculuğu): ortalama 7+ → 9, 5+ → 7, yeni → 5 (`esikOf`,
+  `esikFor(st, s)`); Kolay 1 puan kolaylaştırır. ŞİMDİ cümlesi, duvar levhası, telefon cümlesi atanın kendi eşiğini yazar.
+  ⚙️ "👤 Herkes kendi seviyesi" (varsayılan) ya da tek puan 5–9 (`esikEl`, herkes için).
+- DENGE (`DZ`; ölçüm `tests/e2e/_hyl-denge.mjs` benzeri, sahne gizli → animasyonsuz hylSeri): Kolay 5 eşya/4 hayalet/6 seri ~%100
+  (3 seri) · Normal 6/4/7, 1 zırhlı, hırsız yok ~%77 (5 seri), patron 6 kalp ~%60 · Zor 7/5/8 ~%57 · Kâbus 8/5/8 + 3 olay ~%43 ·
+  Efsane 8/6/8 + 2 hırsız ~%11. Patron vurulunca artık GÖZ ÖNÜNDE başka eşyaya kaçar (iz + "PERDEYE kaçtı"), fener peşinden.
+- 🚪 KORİDOR: `faz 'kapi'` perdesi kalktı; sahnede koridor (duvar kâğıdı, halı, şamdan) ve eşyaların alanında 3 büyük kapı:
+  levha (KAPI A + oda adı), oda simgesi, buzlu camda arkadaki hayaletler (✨ albümde yok), kapı altından ışık. Sol üstte
+  "HANGİ KAPI?" + ⚙️ seviye düğmesi (sol alt köşe skor panelinin altında kalır), kapıların altında konak yolu (✅ odalar, ŞİMDİ,
+  👑 PATRON). Dokununca (`kapiAc`) durum HEMEN 'basla', kapı gıcırdayarak açılır, ışık taşar, içeri yakınlaşılır (1,4 sn), sonra
+  oda kartı. Seri girilirse eskisi gibi rastgele kapı. Telefonda `#hyl-simdi` "Hangi kapıyı açalım? A · B · C".
+- DÜZELTMELER: süre dolunca `faz 'gece'` ve oda temizlenince `temiz/final` artık HEMEN yazılır (eskiden 2,6 / 1,4 sn bekleyip
+  sonra yazılıyordu; hızlı skor girişinde süre dolmuş odada ok atılabiliyordu); perde `_perdeBekle` ile animasyondan sonra açılır
+  (bekleme done()'dan ÖNCE kurulmalı — done() hylGuncelle'yi hemen çağırıyor). Kartlar 1366×768'e sığar (vh'ye göre yazı),
+  düğmeler yapışkan alt şeritte hep görünür (eskiden "Avı başlat" / "Sıradaki kapılar" ekran dışındaydı). Telefonda üst düğmeler
+  uygulamanın SIRADA etiketinin altına iner (çakışıyordu). Gece rövanşı seriyle başlarsa da rövanş sayılır.
+- SES: Gemini Fenrir `/ses/hayalet/{kapi,ac,temiz,gece,patron,final,isik,dans}.mp3` (`node scripts/kural-ses-gemini.mjs hayalet
+  Fenrir`), spiker konuşuyorsa bitmesini bekler; ❓ kural sesi `/ses/kural/hayalet.mp3`; seri spikerine oyunun kendi cümleleri
+  `AN_CUMLE.hayalet` (kota: 7/18 kayıt var — iyi 6, orta 1; eksikler "genel" havuzdan; yarın `node scripts/an-ses-gemini.mjs cumle
+  hayalet --model=gemini-3.1-flash-tts-preview`, sonra AN_SES_V +1). `dagsk-km-an.js?v=14`, AN_SES_V 5. Gıcırtı sentez sesi.
+- Gerilim katmanı (kalpler, "Hayaletler: N kötü seri sonra saldırı") olduğu gibi duruyor; oyunun kendi süresiyle iki ayrı tehdit
+  var — kullanıcıya sorulacak. Sınıfta DENENMEDİ.
+- 🔊 SES HATASI (canlıda, v474'ten beri): `scripts/kural-ses-gemini.mjs` düz talimatı 3.8 modelleri SESLİ OKUMUŞ — kural sesleri blok,
+  catikosu, ejderkule, kacis, topsavasi, filo (v518), motor ve v519 Motor'un 12 hareket sesi 17–28 sn idi: önce ~15 sn "Heyecanlı bir
+  Türk maç spikeri gibi oku…", sonra asıl cümle. Kırpıldı (talimat sonundaki uzun sessizlikten sonrası; kalan süreler metin
+  uzunluğuna uyuyor, ör. topsavasi 12,1 sn / beklenen 12,3). Orijinaller scratchpad'de yedek. KURAL_SES_V 4, motor sesleri ?v=2,
+  `dagsk-km-motor.js?v=2`. Betik artık "YÖNETMEN NOTU (bunu okuma) + #### METİN" yapısında ve `ustSure`dan uzun kaydı siler.
+  an / canavar / yarisma / ad klasörleri temiz (hepsi < 7 sn). Kırpılmış sesler kulakla dinlenmedi: kota açılınca yeniden üretmek
+  daha iyi (`node scripts/kural-ses-gemini.mjs motor Fenrir`, `hayalet Fenrir`, `hepsi Fenrir blok catikosu ejderkule kacis
+  topsavasi filo motor`).
