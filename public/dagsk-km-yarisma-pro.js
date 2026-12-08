@@ -336,6 +336,7 @@ function yzCiz() {
         else if (d.asama === 'eleme') ic.innerHTML = yzElemeHTML(o);
         else ic.innerHTML = yzTurHTML(o);
         let yk = ic.querySelector('.yz'); if (yk) yk.setAttribute('data-yzt', yzAnaTema());
+        if (yk && !ic.querySelector('#yz-gun')) { try { let gk = yzGunKartHTML(o); if (gk) { let bas = yk.querySelector('.yz-sayfa-bas'); if (bas) bas.insertAdjacentHTML('afterend', gk); else yk.insertAdjacentHTML('afterbegin', gk); } } catch (e) { console.error(e); } }
         yzUstBarEkle((d && d.asama && d.asama !== 'kurulum' ? d.ayar && d.ayar.dogrudan : _yz.kurulum && _yz.kurulum.tur === 'eleme') ? '⚔️ Doğrudan Eleme' : '🏹 Sıralama Turu');
     }
     if (_yz.tv) yzTvCiz(); // TV'den yapılan işlemler (skor, süre, sonraki seri) TV'yi de hemen yeniler
@@ -463,7 +464,7 @@ function yzDogrudanBaslat() {
     let id = 'yp' + Date.now().toString(36), e = t.eleme, sira = yzTohumSirasi(t, true), giren = e.boyut && e.boyut < sira.length ? sira.slice(0, e.boyut) : sira;
     yzGuncelle(function (o) {
         yzTurTemizle(o);
-        o.durum = { asama: 'eleme', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: 'tam', kayit: !!t.kayit, lig: false, hedefBasi: 1, sure: 120, setSure: e.setSure || 120, yuz: t.yuz || '6', dogrudan: true, eleme: { sistem: yzElemeSistem(e), bronz: e.bronz !== false, kura: e.kura, boyut: e.boyut || 0 } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, 1), seri: 0, basla: Date.now() };
+        o.durum = { asama: 'eleme', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: 'tam', kayit: !!t.kayit, lig: false, hedefBasi: 1, sure: 120, setSure: e.setSure || 120, yuz: t.yuz || '6', dogrudan: true, eleme: { sistem: yzElemeSistem(e), bronz: e.bronz !== false, kura: e.kura, boyut: e.boyut || 0 } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, 1), seri: 0, basla: Date.now(), programGrup: t.programGrup || null };
         o.eleme = { id: id, tohumlar: giren, bronz: e.bronz !== false && giren.length >= 4, sistem: yzElemeSistem(e), dogrudan: true, t: Date.now(), hedefler: Object.assign({}, e.hedefler || {}), turSor: !!e.turSor, soruldu: {} };
         let sl = e.yayAyri !== false ? yzYaySlotlar(giren) : null; if (sl) { o.eleme.slotlar = sl; o.eleme.bronz = false; o.eleme.genelFinal = !!e.genelFinal; }
         o.sayac = null;
@@ -542,7 +543,7 @@ function yzBaslat() {
     let id = 'yp' + Date.now().toString(36);
     yzGuncelle(function (o) {
         yzTurTemizle(o); // önceki turların skorları
-        o.durum = { asama: 'tur', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: t.format, kayit: !!t.kayit, lig: !!t.lig, hedefBasi: t.hedefBasi, sure: t.sure || yzVarsayilanSure(t.format), yuz: t.yuz || '6', siraModu: YZ_SIRA_MODLARI[t.siraModu] ? t.siraModu : 'normal', eglence: YZ_EGLENCE[t.eglence] ? t.eglence : 'biraz', minik: !!t.minik, eleme: { sistem: yzElemeSistem(t.eleme), bronz: !t.eleme || t.eleme.bronz !== false, hedefler: Object.assign({}, (t.eleme && t.eleme.hedefler) || {}), turSor: !!(t.eleme && t.eleme.turSor), boyut: (t.eleme && t.eleme.boyut) || 0 } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, t.hedefBasi), seri: 0, basla: Date.now() };
+        o.durum = { asama: 'tur', id: id, ayar: { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: t.format, kayit: !!t.kayit, lig: !!t.lig, hedefBasi: t.hedefBasi, sure: t.sure || yzVarsayilanSure(t.format), yuz: t.yuz || '6', siraModu: YZ_SIRA_MODLARI[t.siraModu] ? t.siraModu : 'normal', eglence: YZ_EGLENCE[t.eglence] ? t.eglence : 'biraz', minik: !!t.minik, eleme: { sistem: yzElemeSistem(t.eleme), bronz: !t.eleme || t.eleme.bronz !== false, hedefler: Object.assign({}, (t.eleme && t.eleme.hedefler) || {}), turSor: !!(t.eleme && t.eleme.turSor), boyut: (t.eleme && t.eleme.boyut) || 0 } }, katilimci: t.katilimci.slice(), hedefler: yzHedefAta(t.katilimci, t.hedefBasi), seri: 0, basla: Date.now(), programGrup: t.programGrup || null };
         o.sayac = null;
         o.sonAyar = { kategori: t.kategori || 'serbest', mesafe: t.mesafe, format: t.format, kayit: !!t.kayit, lig: !!t.lig, hedefBasi: t.hedefBasi, sure: t.sure || yzVarsayilanSure(t.format), yuz: t.yuz || '6', eleme: t.eleme ? JSON.parse(JSON.stringify(t.eleme)) : undefined };
     });
@@ -2039,7 +2040,7 @@ function yzArsivYaz(kayit) {
 function yzArsivKaydet(o) {
     let d = o && o.durum; if (!d) return;
     let sira = yzSiralama(o), el = o.eleme && o.eleme.id === d.id ? yzElemeHesapla(o) : null;
-    yzArsivYaz({ id: d.id, lig: !!d.ayar.lig, t: d.basla, g: Date.now(), tarih: bugunISO(new Date(d.basla)), mesafe: d.ayar.mesafe, format: d.ayar.format, yuz: d.ayar.yuz || '6',
+    yzArsivYaz({ id: d.id, pg: d.programGrup || undefined, lig: !!d.ayar.lig, t: d.basla, g: Date.now(), tarih: bugunISO(new Date(d.basla)), mesafe: d.ayar.mesafe, format: d.ayar.format, yuz: d.ayar.yuz || '6',
         sporcular: sira.map(function (r) { let kon = yzKonumlar(o, r.k).map(function (p) { return p.n ? [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100, p.n] : [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100]; }), okd = yzOkNoVeri(o, r.k).map(function (q) { return q.x == null ? [q.n, q.v, q.seri] : [q.n, q.v, q.seri, Math.round(q.x * 100) / 100, Math.round(q.y * 100) / 100]; }), tut = yzOlcumCiftleri(o, r.k); return Object.assign({ k: r.k, ad: r.ad, sira: r.sira, toplam: r.toplam, on: r.on, x: r.x, ok: r.ok, seriT: r.seriT, hp: r.hedefPuan, dag: yzDagilim(o, r.k), eleme: el ? yzElemeSonucu(el, r.k) : null }, kon.length ? { kon: kon } : {}, okd.length ? { okd: okd } : {}, tut.length ? { tut: tut } : {}); }) });
 }
 // Aynı format + mesafedeki önceki turlar (eskiden yeniye)
@@ -2048,6 +2049,104 @@ function yzOncekiler(k, format, mesafe, haricId) {
         let s = (r.sporcular || []).find(function (x) { return x.k === k; });
         return s ? { id: r.id, tarih: r.tarih, t: r.t, toplam: s.toplam, sira: s.sira, kisi: r.sporcular.length, ok: s.ok } : null;
     }).filter(Boolean).sort(function (a, b) { return a.t - b.t; });
+}
+// 🏁 YARIŞMA GÜNÜ (v532, 2026-12-09; kullanıcı: "hafta sonu yarışma için grupların yarışmalarını başlat gibi bir seçenek sunmanı istiyorum,
+// yarışma sekmesine aktarabilir"). Yarışma Programı (meta yarisma_programlari) bu sekmeye bağlanır: gruplar saat sırasıyla kart olarak
+// görünür — ✓ bitti (arşivde pg = program+grup) · ● sürüyor (durum.programGrup) · ▶ sıradaki. Tek dokunuşla grubun sporcuları, mesafe,
+// hedef yüzü, seri × ok, süre ve biçimi (g.bicim: sıralama / sıralama+eleme / doğrudan eleme) kurulur ve tur başlar; grup bitince sıradaki
+// grubun düğmesi öne çıkar. Bağlı program: dag_yz_gun (Program › 🏁 Yarışma gününü başlat) ya da tarihi bugün ±2/7 gün olan program.
+// Aynı anda tek tur sürer (gruplar farklı mesafe/hedef yüzü kullanıyor) — sürerken diğer gruplar bekler.
+function yzGunProgramlar() {
+    let o = {}; try { o = (typeof kyDepoOku === 'function' ? kyDepoOku('yarisma_programlari') : null) || {}; } catch (e) {}
+    return Object.keys(o).map(function (k) { return o[k]; }).filter(function (p) { return p && p.id && !p.sil && Array.isArray(p.gruplar) && p.gruplar.length; });
+}
+function yzGunSecim() { try { return JSON.parse(localStorage.getItem('dag_yz_gun') || 'null') || {}; } catch (e) { return {}; } }
+function yzGunProgram() {
+    let l = yzGunProgramlar(), sec = yzGunSecim(), d = yzOku().durum;
+    if (d && d.programGrup) { let p = l.find(function (x) { return x.id === d.programGrup.program; }); if (p) return p; }
+    if (sec.id) { let p = l.find(function (x) { return x.id === sec.id; }); if (p && !sec.gizli) return p; }
+    let bugun = new Date(bugunISO() + 'T12:00:00').getTime();
+    let aday = l.filter(function (p) { if (!p.tarih || p.id === sec.gizli) return false; let fark = Math.round((new Date(p.tarih + 'T12:00:00').getTime() - bugun) / 864e5); return fark >= -2 && fark <= 7; });
+    aday.sort(function (a, b) { return Math.abs(new Date(a.tarih).getTime() - bugun) - Math.abs(new Date(b.tarih).getTime() - bugun); });
+    return aday[0] || null;
+}
+function yzGunDakika(s) { let m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 9999; }
+function yzGunGruplar(p) { return p.gruplar.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) { return yzGunDakika(a.g.saat) - yzGunDakika(b.g.saat) || a.i - b.i; }).map(function (x) { return x.g; }); }
+function yzGunKayitli(g) { return (g.sporcular || []).filter(function (s) { return s.k && yzSporcuVar(s.k) && !(function () { let i = s.k.indexOf('|'), r = turnuvaDB[s.k.slice(0, i)]; r = r && r[s.k.slice(i + 1)]; return r && r.pasif; })(); }).map(function (s) { return s.k; }); }
+function yzGunDurum(p, g, o) {
+    let d = (o || yzOku()).durum, pg = d && d.programGrup;
+    if (pg && pg.program === p.id && pg.grup === g.id) return d.asama === 'bitti' ? 'bitti' : 'suruyor';
+    return yzArsivOku().some(function (r) { return r.pg && r.pg.program === p.id && r.pg.grup === g.id; }) ? 'bitti' : 'bekliyor';
+}
+const YZ_GUN_BICIM = { siralama: '🏹 Sıralama turu', siralama_eleme: '🏹 → ⚔️ Sıralama + eleme', eleme: '⚔️ Doğrudan eleme' };
+function yzGunKartHTML(o) {
+    let p = yzGunProgram(); if (!p) return ''; yzGunCss();
+    let d = o.durum, surer = !!(d && d.asama && d.asama !== 'kurulum' && d.asama !== 'bitti');
+    let gl = yzGunGruplar(p), dl = gl.map(function (g) { return yzGunDurum(p, g, o); }), biten = dl.filter(function (x) { return x === 'bitti'; }).length;
+    let siradaki = -1; gl.forEach(function (g, i) { if (siradaki === -1 && dl[i] === 'bekliyor' && yzGunKayitli(g).length) siradaki = i; });
+    let yuzAd = function (y) { return (YZ_YUZ[y] && YZ_YUZ[y].ad) || y || ''; };
+    let satir = gl.map(function (g, i) {
+        let n = yzGunKayitli(g).length, du = dl[i], bic = (g.bicim && g.bicim.tur) || 'siralama';
+        let ust = '<span class="yz-gun-saat">' + esc(g.saat || '') + '</span><b>' + esc(g.ad) + '</b><small>' + n + ' sporcu · ' + esc(g.mesafe || '') + ' · ' + esc(yuzAd(g.yuz)) + ' · ' + (g.seri || '?') + '×' + (g.ok || '?') + ' · ' + esc(YZ_GUN_BICIM[bic] || '') + '</small>';
+        let sag = du === 'bitti' ? '<span class="yz-gun-et bitti">✓ Bitti</span>' + (!surer && n ? '<button class="yz-btn" onclick="yzGunBaslat(\'' + yzEnc(p.id) + '\',\'' + yzEnc(g.id) + '\')" title="Bu grubu yeniden yarıştır">↻</button>' : '')
+            : du === 'suruyor' ? '<span class="yz-gun-et surer">● Sürüyor</span>'
+            : !n ? '<span class="yz-gun-et">kayıtlı sporcu yok</span>'
+            : surer ? '<span class="yz-gun-et">bekliyor</span>'
+            : '<button class="yz-btn' + (i === siradaki ? ' ana' : '') + '" data-yz-gun="' + esc(g.id) + '" onclick="yzGunBaslat(\'' + yzEnc(p.id) + '\',\'' + yzEnc(g.id) + '\')">▶ Başlat</button><button class="yz-btn" onclick="yzGunBaslat(\'' + yzEnc(p.id) + '\',\'' + yzEnc(g.id) + '\',1)" title="Önce kurulumda sporcuları ve ayarları göster">⚙</button>';
+        return '<div class="yz-gun-sat ' + du + (i === siradaki && !surer ? ' sira' : '') + '" style="--r:' + esc(g.renk || '#38bdf8') + '"><div class="yz-gun-ad">' + ust + '</div><div class="yz-gun-sag">' + sag + '</div></div>';
+    }).join('');
+    let sg = siradaki >= 0 ? gl[siradaki] : null;
+    let buyuk = surer ? '<div class="yz-alt">Bu tur bitince (⋯ › Bitir) sıradaki grup buradan başlar.</div>'
+        : sg ? '<button class="yz-btn ana buyuk yz-gun-sonraki" onclick="yzGunBaslat(\'' + yzEnc(p.id) + '\',\'' + yzEnc(sg.id) + '\')">▶ ' + (biten ? 'Sıradaki grubu başlat' : 'İlk grubu başlat') + ': ' + esc(sg.ad) + (sg.saat ? ' · ' + esc(sg.saat) : '') + '</button>'
+        : biten === gl.length ? '<div class="yz-gun-tamam">🎉 Bütün gruplar yarıştı!</div>' : '';
+    return '<div class="yz-kart yz-gun" id="yz-gun"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>🏁 Yarışma günü · ' + esc(p.ad || 'Program') + (p.tarih ? ' · ' + yzTarihTR(p.tarih) : '') + yeniRozetGuvenli() + '</span><span style="display:flex;gap:6px"><span class="yz-gun-say">' + biten + '/' + gl.length + ' grup</span><button class="yz-btn" onclick="yarismaProgramiAc(\'' + yzEnc(p.id) + '\')" title="Programı düzenle">📋</button><button class="yz-btn" onclick="yzGunGizle(\'' + yzEnc(p.id) + '\')" title="Bu kartı gizle">✕</button></span></div>'
+        + '<div class="yz-gun-liste">' + satir + '</div>' + buyuk + '</div>';
+}
+function yzGunGizle(idEnc) { try { localStorage.setItem('dag_yz_gun', JSON.stringify({ gizli: decodeURIComponent(idEnc), t: Date.now() })); } catch (e) {} yzCiz(); }
+function yzGunAc(pid) {
+    try { localStorage.setItem('dag_yz_gun', JSON.stringify({ id: pid, t: Date.now() })); } catch (e) {}
+    yzCiz(); let k = document.getElementById('yz-gun'); if (k) { try { k.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
+    showToast('🏁 Yarışma günü hazır — grupları sırayla başlat', 'success');
+}
+function yzGunBaslat(pidEnc, gidEnc, ayarla) {
+    let pid = decodeURIComponent(pidEnc), gid = decodeURIComponent(gidEnc), p = yzGunProgramlar().find(function (x) { return x.id === pid; }), g = p && p.gruplar.find(function (x) { return x.id === gid; });
+    if (!g) return showToast('Grup bulunamadı.', 'error');
+    let d = yzOku().durum; if (d && d.asama && d.asama !== 'kurulum' && d.asama !== 'bitti') return onayIste('Şu an devam eden bir tur var. Önce onu bitir (⋯ › Bitir), sonra "' + esc(g.ad) + '" grubunu başlat.', null);
+    let kayitli = yzGunKayitli(g); if (!kayitli.length) return showToast('Bu grupta kulüp kaydı olan sporcu yok.', 'error');
+    let b = Object.assign({ tur: 'siralama', boyut: 0, kura: 'ort', sistem: /makaral/i.test(g.ad || '') ? 'toplam' : 'set', hedefler: { erken: 4, ceyrek: 4, yari: 6, final: 6 }, turSor: false, bronz: true }, JSON.parse(JSON.stringify(g.bicim || {})));
+    if (b.tur === 'eleme' && kayitli.length < 2) b.tur = 'siralama';
+    let kur = function () {
+        let t = yzKurulumTaslak();
+        t.bilinen = t.bilinen || {}; yzRoster().forEach(function (r) { t.bilinen[r.g + '|' + r.ad] = 1; }); kayitli.forEach(function (k) { t.bilinen[k] = 1; });
+        t.katilimci = kayitli.slice(); t.mesafe = g.mesafe || t.mesafe; t.yuz = g.yuz || '6'; t.format = yzFormatAnahtar(g.seri || 10, g.ok || 3); t.sure = g.sure || 120; t.kategori = 'serbest';
+        t.tur = b.tur === 'eleme' ? 'eleme' : 'siralama';
+        t.eleme = Object.assign({}, t.eleme || {}, { sistem: b.sistem === 'toplam' ? 'toplam' : 'set', boyut: b.tur === 'siralama' ? 0 : (b.boyut || 0), kura: b.kura === 'kura' ? 'kura' : 'ort', bronz: b.bronz !== false, hedefler: Object.assign({}, b.hedefler || {}), turSor: !!b.turSor });
+        t.programGrup = { program: p.id, grup: g.id, ad: g.ad, bicim: b.tur };
+        return t;
+    };
+    try { localStorage.setItem('dag_yz_gun', JSON.stringify({ id: p.id, t: Date.now() })); } catch (e) {}
+    if (ayarla) { kur(); if (d && d.asama === 'bitti') yzGuncelle(function (x) { if (x.durum && x.durum.asama === 'bitti') x.durum = null; }); yzCiz(); try { document.getElementById('km-icerik').scrollIntoView({ block: 'start' }); } catch (e) {} return showToast('⚙ ' + g.ad + ' kuruldu — kontrol edip başlat', 'success'); }
+    let f = yzFormatBul(yzFormatAnahtar(g.seri || 10, g.ok || 3)), adlar = kayitli.map(function (k) { return esc(yzKisaAd(yzKAd(k))); });
+    let disari = (g.sporcular || []).length - kayitli.length;
+    onayIste('<div style="text-align:left"><b style="font-size:18px">▶ ' + esc(g.ad) + ' başlasın mı?</b><div class="yz-alt" style="margin:6px 0 8px">' + kayitli.length + ' sporcu · ' + esc(g.mesafe || '') + ' · ' + esc((YZ_YUZ[g.yuz] && YZ_YUZ[g.yuz].ad) || g.yuz || '') + ' · ' + esc(f.kisa || ((g.seri || '?') + ' seri × ' + (g.ok || '?') + ' ok')) + ' · ' + (g.sure || 120) + ' sn · ' + esc(YZ_GUN_BICIM[b.tur] || '') + '</div>'
+        + '<div style="font-size:13px;line-height:1.5;max-height:160px;overflow:auto">' + adlar.join(' · ') + '</div>'
+        + (disari > 0 ? '<div class="yz-alt" style="margin-top:6px">⚠ ' + disari + ' kişi kulüp kaydında olmadığı / pasif olduğu için alınmadı.</div>' : '')
+        + (d && d.asama === 'bitti' ? '<div class="yz-alt" style="margin-top:6px">Önceki turun sonucu Geçmiş turlar\'da kayıtlı.</div>' : '') + '</div>',
+        function () { kur(); if (b.tur === 'eleme') yzDogrudanBaslat(); else yzBaslat(); showToast('🏁 ' + g.ad + ' başladı', 'success'); }, '▶ Başlat');
+}
+function yzGunCss() {
+    if (document.getElementById('yz-gun-css')) return;
+    let st = document.createElement('style'); st.id = 'yz-gun-css';
+    st.textContent = '.yz-gun{border:2px solid #f97316}.yz-gun-liste{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}'
+        + '.yz-gun-sat{display:flex;align-items:center;gap:10px;border-left:5px solid var(--r);background:rgba(148,163,184,.08);border-radius:10px;padding:8px 10px}'
+        + '.yz-gun-sat.bitti{opacity:.62}.yz-gun-sat.suruyor{box-shadow:0 0 0 2px #22c55e inset}.yz-gun-sat.sira{box-shadow:0 0 0 2px #f97316 inset}'
+        + '.yz-gun-ad{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.yz-gun-ad b{font-size:16px}.yz-gun-ad small{flex-basis:100%;opacity:.75;font-size:12px}'
+        + '.yz-gun-saat{font-weight:900;font-variant-numeric:tabular-nums;color:#f97316}.yz-gun-sag{display:flex;gap:6px;align-items:center;flex:none}'
+        + '.yz-gun-et{font-size:12px;font-weight:800;opacity:.8;white-space:nowrap}.yz-gun-et.bitti{color:#22c55e;opacity:1}.yz-gun-et.surer{color:#22c55e;opacity:1}'
+        + '.yz-gun-say{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(249,115,22,.15);color:#f97316;align-self:center;white-space:nowrap}'
+        + '.yz-gun-sonraki{width:100%}.yz-gun-tamam{font-weight:900;font-size:18px;text-align:center;padding:8px}'
+        + '@media(max-width:520px){.yz-gun-sat{flex-wrap:wrap}.yz-gun-sag{width:100%;justify-content:flex-end}}';
+    document.head.appendChild(st);
 }
 function yzArsivKartHTML() {
     if (!_yz.arsivCekildi) { _yz.arsivCekildi = true; yzArsivCek(function () { let d = yzOku().durum; if (_yz.mod === 'siralama' && (!d || !d.asama || d.asama === 'kurulum')) yzCiz(); }); }
@@ -5792,7 +5891,7 @@ yzSecimCiz = function () {
     let o = yzOku(), d = o.durum, suren = d && d.asama && d.asama !== 'kurulum' && d.asama !== 'bitti';
     let serit = suren ? '<div class="yz-tk-serit"><span>🏹 <b>Sıralama turu sürüyor</b> · ' + (d.asama === 'eleme' ? 'eleme maçları' : 'seri ' + Math.min(d.seri + 1, yzFormat(d).seri) + '/' + yzFormat(d).seri) + ' · ' + d.katilimci.length + ' sporcu</span><button class="yz-btn ana" onclick="yzModAyarla(\'siralama\'); yzCiz()">Tura dön →</button></div>' : '';
     ic.innerHTML = '<div class="yz yzr">' + yzrAdimBar(0)
-        + '<div class="yzr-bas"><h2 class="yzr-soru">Ne oynuyoruz?</h2><p class="yzr-alt">Resme dokun. ' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</p></div>' + serit
+        + '<div class="yzr-bas"><h2 class="yzr-soru">Ne oynuyoruz?</h2><p class="yzr-alt">Resme dokun. ' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</p></div>' + serit + (function () { try { return yzGunKartHTML(o); } catch (e) { return ''; } })()
         + '<div class="yzr-izgara">'
         + (yzMinikCss(), yzrKart(YZR_RES.minik(), '🌟 Minikler & Küçükler Yarışması' + (typeof yeniRozet === 'function' ? yeniRozet() : ''), 'TEK DOKUNUŞ: minik ve küçük sporcular seçili, ilk 4 kürsüde, diğerleri karışık, TV Işıklı Kartlar, övgüler. Sen sadece gelmeyeni çıkar.', false, 'yzrMinikSec()', ' data-minik="1"').replace('class="yzr-k', 'class="yzr-k yzr-minik'))
         + yzrKart(YZR_RES.siralama(), 'Sıralama Turu' + (suren ? ' <span class="yzr-rozet">● sürüyor</span>' : ''), 'Herkes aynı serileri atar, puanla sıralanır. TV\'de canlı.', false, 'yzrSiralamaSec()')

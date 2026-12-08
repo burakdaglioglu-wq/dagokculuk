@@ -6857,3 +6857,11 @@ Kullanıcı: "her şey güzel fakat hepsi birbirini tekrarlıyor gibi; motorcu h
 - **Bekleyenler seçsin** (`ayar().oy`, varsayılan açık): iki engel seçeneği (en az biri 🦈 köpekbalığı havuzu / 🌋 mini yanardağ), seçilen ortadaki istasyon. Yeni arena **Köpekbalığı Koyu** (6.).
 - **🏁 GÜNÜN SON SERİSİ** → `st.final`; son çocuk da atınca `buyukAtlayis()` kendiliğinden (3-2-1, bütün motorlar otobüs dizisi [3 + günün taklası/2, ≤12] + ateş çemberleri üstünden, sonra havai fişeklerle her çocuğun adı). `finalCiz` ayrı çizim; finalde üst şerit + skor paneli gizli (`html.mt-final-oyn`). "🎆 Finali tekrar izle".
 - Animasyonda üst şerit sadeleşir (`kilitle()`). Geri al garajı da geri alır. motor ?v=5. Test `205-motor-final`.
+
+## §2xx v532 (2026-12-09) — 🏁 Yarışma günü: grupları sırayla başlat
+Kullanıcı: "hafta sonu yarışma için grupların yarışmalarını başlat gibi bir seçenek; yarışma sekmesine aktarabilir".
+- Program ekranında **🏁 Yarışma gününü başlat** (`ypGunBaslat`, dag_yz_gun) → Yarışma sekmesine geçer.
+- Yarışma sekmesinde (Ne oynuyoruz? + kurulum + sonuç ekranı) **Yarışma günü kartı** (`yzGunKartHTML`): gruplar saate göre; ✓ Bitti / ● Sürüyor / ▶ Başlat + ⚙ (önce kurulumda göster) + ↻ (yeniden). Büyük düğme "▶ Sıradaki grubu başlat: X · 10:00". Bağlı program yoksa tarihi bugün −2…+7 gün olan program kendiliğinden gelir; ✕ gizler.
+- ▶ = onay penceresi (sporcular, mesafe, yüz, seri × ok, süre, biçim; kayıtsız/pasif kişiler alınmaz) → `yzBaslat` / `yzDogrudanBaslat`. Biçim grubun `g.bicim`'i (yoksa sıralama turu).
+- Aynı anda tek tur (gruplar farklı mesafe/yüz). `durum.programGrup` + arşivde `pg` ile hangi grubun bittiği izlenir (tüm cihazlar).
+- program ?v=12. Test `206-yarisma-gunu` (sunucudaki test programını da siler). Bilinen eski: 21 (TV 👥 strict), 88 ("Gruplar ayrı" v527'de yeniden adlandırıldı).

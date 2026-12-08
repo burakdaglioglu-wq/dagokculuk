@@ -145,6 +145,7 @@
         const p = aktif(); if (!p) { kok.innerHTML = listeHTML(); return; }
         const cak = cakisma(p), top = p.gruplar.reduce((a, g) => a + g.sporcular.length, 0), sc = kok.scrollTop;
         kok.innerHTML = '<div class="yp-ust"><h2><small>DAĞ S.K. · YARIŞMA PROGRAMI</small>' + esc(p.ad) + '</h2>'
+            + '<button class="yp-b yesil yp-gun-b" onclick="ypGunBaslat()" title="Grupları saat sırasıyla Yarışma sekmesinde başlat">🏁<span class="yz"> Yarışma gününü başlat</span>' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-08') : '') + '</button>'
             + '<button class="yp-b" onclick="ypProgramlar()" title="Diğer programlar">📚<span class="yz"> Programlar</span></button>'
             + '<button class="yp-b ana" onclick="ypPdfMenu(null)" title="Yarışma listesi ve kişi skor kartları (PDF)">🖨<span class="yz"> PDF</span></button>'
             + '<button class="yp-b" onclick="ypTema()" title="Açık / koyu tema">' + (temaAcik() ? '🌙' : '☀️') + '</button>'
@@ -399,6 +400,21 @@
                 if (yzOku().durum) { alert('Şu an devam eden bir yarışma turu var. Önce onu bitir (⋯ › Bitir), sonra "' + g.ad + '" grubunu başlat.'); return; }
                 uygula();
             } else if (++n > 60) { clearInterval(bekle); alert('Yarışma ekranı açılamadı — Karışık Sınıf › Yarışma\'dan tekrar dene.'); }
+        }, 250);
+    }
+
+    // 🏁 v532 (2026-12-09, kullanıcı: "hafta sonu yarışma için grupların yarışmalarını başlat gibi bir seçenek; yarışma sekmesine aktarabilir"):
+    // program Yarışma sekmesine "yarışma günü" olarak bağlanır (dag_yz_gun) → orada gruplar saat sırasıyla: ✓ bitti · ● sürüyor · ▶ sıradaki.
+    // Başlatma, kart ve durum takibi dagsk-km-yarisma-pro.js (yzGun*) içinde.
+    function ypGunBaslat() {
+        const p = aktif(); if (!p) return;
+        if (!p.gruplar.some((g) => g.sporcular.some((s) => kayit(s)))) return alert('Bu programda kulüp kaydı olan sporcu yok.');
+        try { localStorage.setItem('dag_yz_gun', JSON.stringify({ id: p.id, t: Date.now() })); } catch (e) { }
+        if (typeof kmAracSec !== 'function') return alert('Yarışma, Karışık Sınıf içinden açılır. Önce Karışık Sınıf’a gir.');
+        ypKapat(); try { kmAracSec('yarisma'); } catch (e) { }
+        let n = 0; const bekle = setInterval(() => {
+            if (typeof yzGunAc === 'function' && typeof yzOku === 'function') { clearInterval(bekle); yzGunAc(p.id); }
+            else if (++n > 60) { clearInterval(bekle); alert('Yarışma ekranı açılamadı — Karışık Sınıf › Yarışma’dan tekrar dene.'); }
         }, 250);
     }
 
@@ -857,5 +873,5 @@
 
     Object.assign(window, { ypProgramGeriAl, ypVeli, ypVeliBicim, ypUcret, ypVeliKopya, ypVeliWp, ypVeliPdf, ypBasAyar, ypBasHazir, ypBasHedef, P_bas_sor, ypBasOnay, ypPdfMenu, ypPdfSira, ypPdfKapat, ypPdfListe, ypPdfKart, ypTema });
     Object.assign(window, { ypGorunum, ypPanoSec, ypFiltre, ypSira, ypIsaret, ypHepsiSec, ypIsaretTemizle, ypTopluTasi, ypTopluYeni, ypTopluSil, ypSurBasla, ypSurUst, ypSurCik, ypSurBirak, ypKontrolGoster, ypKontrolGit, ypKaydir, ypKtAc, ypYilSuz, ypYilTek, ypYilTemizle });
-    Object.assign(window, { ypAc, ypKapat, ypProgramCiz: ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupAdDegis, ypGrupSil,ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
+    Object.assign(window, { ypGunBaslat, ypAc, ypKapat, ypProgramCiz: ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupAdDegis, ypGrupSil,ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
 })();
