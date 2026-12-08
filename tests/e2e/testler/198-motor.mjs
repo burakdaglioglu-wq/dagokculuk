@@ -17,7 +17,7 @@ export default async function ({ log }) {
     const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.motor && KM_OYUN_TEMALAR.motor.ad, secici: kmOyunSeciciKartlari().includes('Motor Gösterisi'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_motor_'), kabuk: kmOyun3BMi('motor') }));
     esit(kur.ad, 'Motor Gösterisi', 'tema'); dogrula(kur.secici, 'seçicide kart'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.kabuk, 'kabuk oyunu (takım modu yok)');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=4'); const I = _mtIc, h = I.hareketAnahtar;
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=5'); const I = _mtIc, h = I.hareketAnahtar;
       return [h('X', 8, true), h('10', 3, true), h('9', 3, true), h('3', 8, true), h('3', 6, true), h('3', 4, true), h('7', 4, true), h('M', 3, true), h('3', 4, false), I.HAREKET[10].takla, I.HAREKET.x.takla, !!I.HAREKET[0].kaza].join(','); });
     esit(saf, 'x,10,9,3,4,5,8,0,3,1,2,true', 'puan → hareket (kolaylık yalnız zayıf oka, en çok 8)');
     // v528 çeşit: her puanın birden çok hareketi var, aynı hareket art arda gelmez; 7+ patlar
@@ -47,7 +47,7 @@ export default async function ({ log }) {
     // 1) X 10 M → iki takla + kaza; ortadan ekran görüntüsü
     const yarim = p.waitForTimeout(1500).then(() => p.screenshot({ path: O + '2-takla.png' })).then(() => p.waitForTimeout(700)).then(() => p.screenshot({ path: O + '2b-patlama.png' })).then(() => p.waitForTimeout(2600)).then(() => p.screenshot({ path: O + '2c-ikinci.png' })).then(() => p.waitForTimeout(2600)).then(() => p.screenshot({ path: O + '2d-kaza.png' }));
     const r1 = await seri(['X', '10', 'M'], idx[0]); await yarim;
-    esit(r1.sonra, r1.once + 1, 'seri kayda yazıldı'); esit(r1.gun.atan[r1.key], 1, 'atan sayıldı'); esit(r1.gun.takla[r1.key], 2, 'X ve 10 = 2 takla'); esit(r1.kal.cosku, 22, 'coşku = 12 + 10 + 0');
+    esit(r1.sonra, r1.once + 1, 'seri kayda yazıldı'); esit(r1.gun.atan[r1.key], 1, 'atan sayıldı'); esit(r1.gun.takla[r1.key], 3, 'X + 10 KOMBO = 1 + 2 takla (v531)'); esit(r1.kal.cosku, 22, 'coşku = 12 + 10 + 0');
     esit(await p.evaluate(() => _mtIc.durum().kilit), false, 'animasyon bitti, kilit açık');
     dogrula((await p.evaluate(() => _mtIc.durum().G.patlama)) >= 2, 'X ve 10 engelleri patlattı');
     // 2) geri al
