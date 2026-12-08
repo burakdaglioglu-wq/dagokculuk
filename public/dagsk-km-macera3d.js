@@ -763,7 +763,7 @@
             : s ? avatar(s, 52) + '<div class="m3-sira-yazi"><small>SIRADA · ' + st.tur + '. TUR</small><b>' + esc(ilkAd(s.ad)) + '</b><em>İyi ok: ' + esikYazi(esik) + ' · sarı = 2</em></div>' + hedefSvg
                 : '<div class="m3-sira-yazi"><small>' + st.tur + '. TUR</small><b>Sporcuya dokun</b></div>';
         $('m3-durum').innerHTML = durumHTML(tid, st);
-        $('m3-serit').innerHTML = l.map((k) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="m3-k' + (su ? ' su' : atti ? ' atti' : '') + '"' + (tid === 'bekcigozu' ? ' data-njk="' + esc(key) + '" role="button" tabindex="0"' : '') + ' style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + (tid === 'bekcigozu' ? ' · ninjasını seç' : '') + '">' + avatar(k, 34) + '</span>'; }).join('');
+        $('m3-serit').innerHTML = l.map((k) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="m3-k' + (su ? ' su' : atti ? ' atti' : '') + '"' + (tid === 'bekcigozu' ? ' data-njk="' + esc(key) + '" role="button" tabindex="0"' : ' data-km-sec="' + liste().indexOf(k) + '"') + ' style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + (tid === 'bekcigozu' ? ' · ninjasını seç' : '') + '">' + avatar(k, 34) + '</span>'; }).join('');
         $('m3-kural').textContent = OYUN[tid].kural; $('m3-kural').style.display = (st.tur === 1 && buTurAtan(st) < 3) ? '' : 'none';
         $('m3-kararlar').innerHTML = kararHTML(tid, st); if (tid === 'bekcigozu') simdiYaz();
         if (st.faz === 'son' && !$('m3-son')) sonKart(tid);
@@ -1021,7 +1021,7 @@
         TIDLER.forEach((t) => { const d = panel(t); if (d && t !== tid) { d.innerHTML = ''; d.onclick = null; } });
         const O = OYUN[tid];
         p.innerHTML = '<div class="m3-sahne" data-oyun="' + tid + '"><div class="m3-2b" id="m3-2b"></div><div class="m3-vin" id="m3-vin"></div>'
-            + '<div class="m3-hud" id="m3-hud"><div class="m3-ust"><div class="m3-kutu m3-sira" id="m3-sira"></div><div class="m3-kutu m3-durum" id="m3-durum"></div>' + (tid === 'bekcigozu' ? '<div class="m3-simdi" id="m3-simdi"><div id="m3-simdi-y"></div><div class="m3-uyku" id="m3-uyku" style="display:none"><span id="m3-uyku-y"></span><span class="bar"><i id="m3-uyku-i"></i></span></div></div>' : '') + '</div>'
+            + '<div class="m3-hud" id="m3-hud"><div class="m3-ust"><div class="m3-kutu m3-sira" id="m3-sira" data-km-secici title="Dokun: kim atacak?"></div><div class="m3-kutu m3-durum" id="m3-durum"></div>' + (tid === 'bekcigozu' ? '<div class="m3-simdi" id="m3-simdi"><div id="m3-simdi-y"></div><div class="m3-uyku" id="m3-uyku" style="display:none"><span id="m3-uyku-y"></span><span class="bar"><i id="m3-uyku-i"></i></span></div></div>' : '') + '</div>'
             + '<div class="m3-alt"><div id="m3-kararlar"></div><div class="m3-serit" id="m3-serit"></div><div class="m3-araclar"><span class="m3-baslik">' + O.ikon + ' ' + O.ad + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</span>' + (tid === 'bekcigozu' ? '<button type="button" id="m3-ninja">🎨 Ninjanı seç' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</button>' : '') + '<button type="button" id="m3-nasil">❓ Nasıl oynanır</button><button type="button" id="m3-yeni-btn">↺ Baştan</button></div><div class="m3-kural" id="m3-kural"></div></div></div>'
             + (tid === 'bekcigozu' ? BEKCI_HTML : '') + '<div class="m3-afis" id="m3-afis"></div></div>';
         p.onclick = (e) => {

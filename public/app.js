@@ -16237,6 +16237,23 @@
 .km-sk-izgara button{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; border-radius:10px; border:1.5px solid transparent; background:rgba(255,255,255,0.04); color:var(--ink-dim); font-weight:800; font-size:calc(10.5px * var(--rs)); cursor:pointer; min-width:0; }
 .km-sk-izgara button span:last-child{ max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .km-sk-izgara button.aktif{ border-color:var(--a1); color:var(--ink); }
+.km-ss{ position:fixed; inset:0; z-index:9000; background:rgba(4,6,14,.62); display:flex; align-items:center; justify-content:center; padding:16px; }
+.km-ss-kutu{ width:min(760px, 100%); max-height:min(86vh, 720px); overflow:auto; background:var(--panel, #151a2c); color:var(--ink, #fff); border:1px solid var(--line, #34405a); border-radius:18px; padding:16px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.km-ss-ust{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.km-ss-ust b{ display:block; font-size:22px; font-weight:900; } .km-ss-ust small{ display:block; font-size:13px; color:var(--ink-dim, #c4cbe4); font-weight:700; }
+.km-ss-ust button{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line, #34405a); background:transparent; color:inherit; font-size:18px; cursor:pointer; flex:none; }
+.km-ss-izgara{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; }
+.km-ss-izgara button{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px 8px; min-height:96px; border-radius:14px; border:2px solid transparent; background:rgba(255,255,255,.06); color:var(--ink, #fff); font-weight:900; font-size:15px; cursor:pointer; min-width:0; }
+.km-ss-izgara button:hover, .km-ss-izgara button:focus-visible{ border-color:var(--a1, #ffd23f); outline:none; }
+.km-ss-izgara button.aktif{ border-color:var(--a1, #ffd23f); background:rgba(255,255,255,.12); }
+.km-ss-izgara button.atti{ opacity:.5; }
+.km-ss-izgara button small{ font-size:11px; font-weight:800; color:var(--ink-dim, #c4cbe4); }
+.km-ss-izgara .km-ss-ad{ max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.km-ss-izgara .km-sk-mini-av{ width:46px; height:46px; font-size:15px; }
+[data-km-secici], [data-km-sec]{ cursor:pointer; pointer-events:auto; }
+[data-km-secici]::after{ content:'⇄'; flex:none; align-self:center; margin-left:4px; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.12); font-size:15px; font-weight:900; line-height:1.2; }
+.km-sec-yeni [data-km-secici]::after{ content:'⇄ Değiştir · YENİ'; background:#1f9d55; color:#fff; font-size:12px; }
+[data-km-secici]:hover{ filter:brightness(1.15); } [data-km-sec]:hover{ transform:scale(1.12); }
 .km-sk-izgara .km-sk-mini-av{ width:calc(34px * var(--rs)); height:calc(34px * var(--rs)); font-size:calc(12px * var(--rs)); }
 
 /* Sıralama bölümü: başlık + Puan/Adil/Yükselen/Lig sekmeleri (eski üç küçük ikon merceğinin yerine,
@@ -21020,11 +21037,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncBomba() { if(typeof bmGuncelle === 'function' && document.getElementById('bm-icerik')) bmGuncelle(); else kmOyunSahneKurBomba(); }
         function kmOyunAnimateBomba(s, i, kaydedilecek, done) { kmOyunBombaHazir().then(function() { bmSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🏝️ Hazine Adası 3B (v420) — üç tema tek dosyada (three.js r128 yerel /vendor, WebGL yoksa sade 2B).
-        function kmOyunH3Hazir() { return dagskEkYukle('dagsk-km-hazine3d.js?v=7'); }
+        function kmOyunH3Hazir() { return dagskEkYukle('dagsk-km-hazine3d.js?v=8'); }
         function kmOyunSahneKurH3(tid) { kmOyunH3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) h3SahneKur(tid); }).catch(function() { showToast('Hazine Adası 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncH3(tid) { if(typeof h3Guncelle === 'function' && document.getElementById('h3-hud')) h3Guncelle(tid); else kmOyunSahneKurH3(tid); }
         function kmOyunAnimateH3(tid, s, i, kaydedilecek, done) { kmOyunH3Hazir().then(function() { h3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunN3Hazir() { return dagskEkYukle('dagsk-km-ninja3d.js?v=5'); }
+        function kmOyunN3Hazir() { return dagskEkYukle('dagsk-km-ninja3d.js?v=6'); }
         function kmOyunSahneKurN3(tid) { kmOyunN3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) n3SahneKur(tid); }).catch(function() { showToast('Gölge Yolu 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncN3(tid) { if(typeof n3Guncelle === 'function' && document.getElementById('n3-hud')) n3Guncelle(tid); else kmOyunSahneKurN3(tid); }
         function kmOyunAnimateN3(tid, s, i, kaydedilecek, done) { kmOyunN3Hazir().then(function() { n3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -21034,14 +21051,14 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let t = typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : ''; if(t && typeof kmOyunTemaSec === 'function') kmOyunTemaSec(t);
         };
         try { localStorage.removeItem('dag_h3_2b'); } catch(e) {} // v517: eski KALICI bayrak artık okunmuyor; temizlensin
-        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=4'); }
+        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=5'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
-        function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=3'); }
+        function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=4'); }
         function kmOyunSahneKurMotor() { kmOyunMotorHazir().then(function() { if(_kmOyunAktifTema === 'motor' && document.getElementById('km-oyun-panel-motor')) mtSahneKur(); }).catch(function() { showToast('Motor Gösterisi yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncMotor() { if(typeof mtGuncelle === 'function' && document.querySelector('#km-oyun-panel-motor .mt-sahne')) mtGuncelle(); else kmOyunSahneKurMotor(); }
         function kmOyunAnimateMotor(s, i, kaydedilecek, done) { kmOyunMotorHazir().then(function() { mtSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=6'); }
+        function kmOyunM3Hazir() { return dagskEkYukle('dagsk-km-macera3d.js?v=7'); }
         function kmOyunSahneKurM3(tid) { kmOyunM3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) m3SahneKur(tid); }).catch(function() { showToast('Macera 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncM3(tid) { if(typeof m3Guncelle === 'function' && document.getElementById('m3-hud')) m3Guncelle(tid); else kmOyunSahneKurM3(tid); }
         function kmOyunAnimateM3(tid, s, i, kaydedilecek, done) { kmOyunM3Hazir().then(function() { m3Seri(tid, s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -21332,6 +21349,39 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // 🎲 düğmesi: sıradakini (bu turda atmamışlar arasından) yeniden çek
         function kmOyunRastgeleSec() { let r = kmOyunRastgeleAdaylar(_kmOyunAktifIndex); if(r.aday.length) kmOyunSporcuSec(r.aday[Math.floor(Math.random() * r.aday.length)]); }
         window.kmOyunRastgeleSec = kmOyunRastgeleSec;
+        // v530 (2026-12-08) — "Motosiklet ve diğer yeni oyunlar sporcuları seçemiyorum": kendi HUD'u olan oyunlarda (motor + 3B: Hazine,
+        // Gölge Yolu, Zombi 3B, Macera 3B) sağ panel gizli olduğu için "Değiştir"/ızgara yoktu, oyunların şeridi de tıklanmıyordu.
+        // Ortak seçici: SIRADA kutusu [data-km-secici] → "Kim atacak?" ızgarası (tam ekranda da çalışır, #km-oyun-wrap içine açılır);
+        // şeritteki çocuk [data-km-sec="i"] → doğrudan seçer. Bu turda atanlar şeritteki .atti ya da data-km-atti="i,j" ile işaretlenir.
+        function kmOyunSporcuSeciciAc(attiIdx) {
+            if(_kmOyunKilit) { try { showToast('Atış oynanıyor — bitince seç', 'info'); } catch(e) {} return; }
+            let eski = document.getElementById('km-ss'); if(eski) eski.remove();
+            let atti = {}; (attiIdx || []).forEach(function(j) { atti[j] = 1; });
+            document.querySelectorAll('[data-km-sec].atti').forEach(function(el) { atti[+el.getAttribute('data-km-sec')] = 1; });
+            let l = (_kmOyunRosterCache || []).map(function(o, j) { return { o: o, j: j }; }).filter(function(x) { return typeof turnuvaDB === 'undefined' || (turnuvaDB[x.o.g] && turnuvaDB[x.o.g][x.o.ad]); });
+            if(!l.length) { try { showToast('Listede sporcu yok — 👥 Kimler var\'dan ekle', 'info'); } catch(e) {} return; }
+            let bekleyen = l.filter(function(x) { return !atti[x.j]; }).length;
+            let d = document.createElement('div'); d.id = 'km-ss'; d.className = 'km-ss';
+            d.innerHTML = '<div class="km-ss-kutu" role="dialog" aria-label="Kim atacak?"><div class="km-ss-ust"><div><b>Kim atacak? ' + yeniRozet('2027-01-08') + '</b><small>' + (Object.keys(atti).length ? bekleyen + ' çocuk bu turda henüz atmadı' : 'Çocuğa dokun, sıra ona geçsin') + '</small></div><button type="button" data-ss="x" aria-label="Kapat">✕</button></div><div class="km-ss-izgara">'
+                + l.map(function(x) { let j = x.j, o = x.o; return '<button type="button" data-ss="' + j + '" class="' + (j === _kmOyunAktifIndex ? 'aktif' : '') + (atti[j] ? ' atti' : '') + '" title="' + esc(o.ad) + '"><span class="km-sk-mini-av" style="background:' + kmOyunRenk(_kmOyunAktifTema, j) + ';">' + kmOyunAvatarHTML(o) + '</span><span class="km-ss-ad">' + esc(kmOyunIlkAd(o.ad)) + '</span>' + (atti[j] ? '<small>✓ attı</small>' : j === _kmOyunAktifIndex ? '<small>sırada</small>' : '') + '</button>'; }).join('')
+                + '</div></div>';
+            d.addEventListener('click', function(e) {
+                let b = e.target.closest ? e.target.closest('[data-ss]') : null;
+                if(e.target === d || (b && b.getAttribute('data-ss') === 'x')) { d.remove(); return; }
+                if(b) { d.remove(); let j = +b.getAttribute('data-ss'); if(j !== _kmOyunAktifIndex) { kmOyunSporcuSec(j); try { showToast('🎯 ' + kmOyunIlkAd(_kmOyunRosterCache[j].ad) + ' seçildi', 'info'); } catch(e2) {} } }
+            });
+            (document.getElementById('km-oyun-wrap') || document.body).appendChild(d);
+            let ilk = d.querySelector('.km-ss-izgara button:not(.atti):not(.aktif)'); if(ilk) try { ilk.focus({ preventScroll: true }); } catch(e) {}
+        }
+        document.addEventListener('click', function(e) {
+            if(!e.target.closest) return;
+            let a = e.target.closest('[data-km-sec]');
+            if(a) { if(_kmOyunKilit) { try { showToast('Atış oynanıyor — bitince seç', 'info'); } catch(e2) {} return; } let j = +a.getAttribute('data-km-sec'); if(j >= 0 && j !== _kmOyunAktifIndex) { kmOyunSporcuSec(j); try { showToast('🎯 ' + kmOyunIlkAd(_kmOyunRosterCache[j].ad) + ' seçildi', 'info'); } catch(e2) {} } return; }
+            let s = e.target.closest('[data-km-secici]');
+            if(s) { let v = s.getAttribute('data-km-atti') || ''; kmOyunSporcuSeciciAc(v ? v.split(',').map(Number) : []); }
+        });
+        document.addEventListener('keydown', function(e) { if(e.key === 'Escape') { let d = document.getElementById('km-ss'); if(d) d.remove(); } });
+        try { if(yeniRozet('2027-01-08')) document.documentElement.classList.add('km-sec-yeni'); } catch(e) {}
         function kmOyunSporcuSec(i) {
             _kmOyunAktifIndex = i;
             // Koçun elle seçmesi de "sıra ona geldi" demek — koreografi anında yakınlaşsın (kilit

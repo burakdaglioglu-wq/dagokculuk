@@ -463,7 +463,7 @@
             '.mt-arena b{color:#f8d81c;white-space:nowrap}.mt-cos{flex:1 1 160px;min-width:120px}.mt-cos small{display:block;font-size:12px;color:#a9a4d8;font-weight:500}',
             '.mt-bar{height:9px;background:#2a2650;margin-top:3px}.mt-bar i{display:block;height:100%;background:linear-gradient(90deg,#f89a2a,#f8d81c);transition:width .5s}',
             '.mt-sira{gap:10px}.mt-sira .mt-kask{width:30px;height:30px;border:2px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3)}.mt-sira small{display:block;font-size:11px;color:#a9a4d8;font-weight:500}.mt-sira b{font-size:clamp(16px,2vw,24px);line-height:1}',
-            '.mt-sonra{font-size:12px;color:#a9a4d8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}',
+            '.mt-sonra{font-size:12px;color:#a9a4d8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.mt-sonra-k{color:#f4f1de;text-decoration:underline dotted;text-underline-offset:3px;padding:4px 2px}.mt-sonra-k:hover{color:#f8d81c}',
             '.mt-dug{display:flex;gap:6px;margin-left:auto;pointer-events:auto}.mt-dug button{font:700 14px "Pixelify Sans",monospace;min-height:40px;min-width:40px;padding:0 10px;border:2px solid #3b3577;background:rgba(10,8,22,.85);color:#f4f1de;cursor:pointer}',
             '.mt-dug button:focus-visible{outline:3px solid #7dd3fc}',
             '.mt-kart{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(6,4,16,.82);padding:12px}',
@@ -480,11 +480,12 @@
     function hud() {
         const p = panel(); if (!p || !$('mt-ust')) return;
         const K = kal(), st = gun(), A = ARENA[K.arena], n = Math.max(1, atabilenler().length), hed = coskuHedef(n), s = siradaki(), l = liste();
-        const sonraki = []; if (s) { const i0 = l.indexOf(s); for (let k = 1; k <= 3 && k < l.length; k++) sonraki.push(ilkAd(l[(i0 + k) % l.length].ad)); }
+        const sonraki = []; if (s) { const i0 = l.indexOf(s); for (let k = 1; k <= 3 && k < l.length; k++) { const j = (i0 + k) % l.length; sonraki.push('<span class="mt-sonra-k" data-km-sec="' + j + '" title="' + esc(l[j].ad) + ' — şimdi seç">' + esc(ilkAd(l[j].ad)) + '</span>'); } }
+        const attiIdx = l.map((x, j) => ((st.atan[kimlik(x)] || 0) >= st.tur ? j : -1)).filter((j) => j >= 0).join(',');
         const tamam = atabilenler().filter((x) => (st.atan[kimlik(x)] || 0) >= st.tur).length;
         $('mt-ust').innerHTML = '<div class="mt-kutu mt-arena"><b>' + A.ik + ' ' + esc(buyuk(A.ad)) + '</b></div>'
             + '<div class="mt-kutu mt-cos"><div style="flex:1"><small>TRİBÜN COŞKUSU → ' + (K.arena + 1 < ARENA.length ? 'yeni arena: ' + ARENA[K.arena + 1].ik + ' ' + esc(ARENA[K.arena + 1].ad) : 'büyük final arenası') + '</small><div class="mt-bar"><i style="width:' + Math.min(100, Math.round(K.cosku / hed * 100)) + '%"></i></div></div></div>'
-            + (s ? '<div class="mt-kutu mt-sira"><span class="mt-kask" style="background:' + renkOf(s) + '"></span><span><small>SIRADA · ' + st.tur + '. TUR · ' + tamam + '/' + n + '</small><b>' + esc(buyuk(ilkAd(s.ad))) + '</b></span>' + (sonraki.length ? '<span class="mt-sonra">sonra: ' + esc(sonraki.join(' · ')) + '</span>' : '') + '</div>' : '')
+            + (s ? '<div class="mt-kutu mt-sira" data-km-secici data-km-atti="' + attiIdx + '" title="Dokun: kim atacak?"><span class="mt-kask" style="background:' + renkOf(s) + '"></span><span><small>SIRADA · ' + st.tur + '. TUR · ' + tamam + '/' + n + '</small><b>' + esc(buyuk(ilkAd(s.ad))) + '</b></span>' + (sonraki.length ? '<span class="mt-sonra">sonra: ' + sonraki.join(' · ') + '</span>' : '') + '</div>' : '<div class="mt-kutu mt-sira" data-km-secici data-km-atti="' + attiIdx + '"><span><small>' + st.tur + '. TUR</small><b>SPORCU SEÇ</b></span></div>')
             + '<div class="mt-dug"><button type="button" data-mt="nasil" title="Hareketler">📜</button><button type="button" data-mt="ayar" title="Ayarlar">⚙️</button><button type="button" id="mt-yeni-btn" data-mt="yeni" title="Turu baştan başlat">↺</button></div>';
         if (G && !_kilit) { G.arena = K.arena; const r = s ? renkOf(s) : '#e84a3a'; G.renk = r; G.ad = s ? buyuk(ilkAd(s.ad)) : ''; }
     }

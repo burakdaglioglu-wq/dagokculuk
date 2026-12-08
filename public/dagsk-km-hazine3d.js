@@ -447,7 +447,7 @@
         }
         d += '<div class="h3-sat ince"><span>Bu tur atan</span><span>' + buTurAtan(st) + ' / ' + l.length + '</span></div>';
         $('h3-sira').innerHTML = sira; $('h3-durum').innerHTML = d;
-        $('h3-serit').innerHTML = l.map((k, i) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="h3-k' + (su ? ' su' : atti ? ' atti' : '') + '" style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + '">' + avatar(k, 34) + '</span>'; }).join('');
+        $('h3-serit').innerHTML = l.map((k, i) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="h3-k' + (su ? ' su' : atti ? ' atti' : '') + '" data-km-sec="' + liste().indexOf(k) + '" style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + '">' + avatar(k, 34) + '</span>'; }).join('');
         $('h3-kural').textContent = O.kural;
         const bb = $('h3-bastan-btn'); if (bb) bb.hidden = !(st.adim > 0 && st.faz === 'oyun');
         if (typeof anTazele === 'function' && aktifTema() === tid) { const imza = tid + st.adim + '|' + st.kalan + '|' + st.faz + '|' + st.kayip; if (hud._an !== imza) { hud._an = imza; try { anTazele(tid); } catch (e) { } } } // ŞİMDİ cümlesi gemi/ada değişince güncel
@@ -701,7 +701,7 @@
         TIDLER.forEach((t) => { const d = panel(t); if (d && t !== tid) { d.innerHTML = ''; d.onclick = null; } }); // üç panel sayfada birlikte durur: kimlikler çakışmasın
         const O = OYUN[tid];
         p.innerHTML = '<div class="h3-sahne" data-oyun="' + tid + '"><div class="h3-2b" id="h3-2b"></div>'
-            + '<div class="h3-hud" id="h3-hud"><div class="h3-ust"><div class="h3-kutu h3-sira" id="h3-sira"></div><div class="h3-kutu h3-durum" id="h3-durum"></div></div>'
+            + '<div class="h3-hud" id="h3-hud"><div class="h3-ust"><div class="h3-kutu h3-sira" id="h3-sira" data-km-secici title="Dokun: kim atacak?"></div><div class="h3-kutu h3-durum" id="h3-durum"></div></div>'
             + '<div class="h3-alt"><div class="h3-serit" id="h3-serit"></div><div class="h3-araclar"><span class="h3-baslik">' + O.ikon + ' ' + O.ad + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</span><button type="button" id="h3-nasil">❓ Nasıl oynanır</button><button type="button" id="h3-yeni-btn">↺ Yeni oyun</button><button type="button" id="h3-bastan-btn" hidden>⚓ Sefer baştan</button></div><div class="h3-kural" id="h3-kural"></div></div></div>'
             + '<div class="h3-afis" id="h3-afis"></div></div>';
         p.onclick = (e) => {

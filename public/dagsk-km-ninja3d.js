@@ -420,7 +420,7 @@
         else { const hp = st.hpMax ? st.hp : 0, mx = st.hpMax || 1; d += '<div class="n3-sat"><span>' + esc(b.muh) + '</span><span>' + (st.hpMax ? Math.max(0, hp) + ' / ' + mx : 'bekliyor') + '</span></div><div class="n3-cub"><i style="width:' + (st.hpMax ? Math.max(0, hp) / mx * 100 : 100).toFixed(1) + '%"></i></div>'; }
         d += '<div class="n3-sat ince"><span>Bu tur atan</span><span>' + buTurAtan(st) + ' / ' + l.length + '</span></div>';
         $('n3-sira').innerHTML = sira; $('n3-durum').innerHTML = d;
-        $('n3-serit').innerHTML = l.map((k) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="n3-k' + (su ? ' su' : atti ? ' atti' : '') + '" style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + '">' + avatar(k, 34) + '</span>'; }).join('');
+        $('n3-serit').innerHTML = l.map((k) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="n3-k' + (su ? ' su' : atti ? ' atti' : '') + '" data-km-sec="' + liste().indexOf(k) + '" style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + '">' + avatar(k, 34) + '</span>'; }).join('');
         $('n3-kural').textContent = OYUN[tid].kural;
         if (st.faz === 'son' && !$('n3-son')) sonKart(tid);
         if (st.faz !== 'son') { const sk = $('n3-son'); if (sk) sk.remove(); }
@@ -591,7 +591,7 @@
         TIDLER.forEach((t) => { const d = panel(t); if (d && t !== tid) { d.innerHTML = ''; d.onclick = null; } });
         const O = OYUN[tid];
         p.innerHTML = '<div class="n3-sahne" data-oyun="' + tid + '"><div class="n3-2b" id="n3-2b"></div>'
-            + '<div class="n3-hud" id="n3-hud"><div class="n3-ust"><div class="n3-kutu n3-sira" id="n3-sira"></div><div class="n3-kutu n3-durum" id="n3-durum"></div></div>'
+            + '<div class="n3-hud" id="n3-hud"><div class="n3-ust"><div class="n3-kutu n3-sira" id="n3-sira" data-km-secici title="Dokun: kim atacak?"></div><div class="n3-kutu n3-durum" id="n3-durum"></div></div>'
             + '<div class="n3-alt"><div class="n3-serit" id="n3-serit"></div><div class="n3-araclar"><span class="n3-baslik">' + O.ikon + ' ' + O.ad + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</span><button type="button" id="n3-nasil">❓ Nasıl oynanır</button><button type="button" id="n3-harita-btn">🗺️ Bölümler</button><button type="button" id="n3-yeni-btn">↺ Bölümü baştan</button></div><div class="n3-kural" id="n3-kural"></div></div></div>'
             + '<div class="n3-afis" id="n3-afis"></div></div>';
         p.onclick = (e) => {

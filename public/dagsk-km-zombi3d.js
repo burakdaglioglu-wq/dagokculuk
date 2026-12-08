@@ -799,7 +799,7 @@
             : s ? avatar(s, 52) + '<div class="z3-sira-yazi"><small>SIRADA · ' + st.tur + '. TUR</small><b>' + esc(ilkAd(s.ad)) + '</b><em>İyi ok: ' + esikYazi(esik) + (tid === 'siginak' && st.kova ? ' → 🧟 devirir' : '') + '</em>' + (tid === 'siginak' && !st.kova && !st.kacti && st.evler && st.evler[st.i] && st.evler[st.i].sandik ? '<em class="z3-sandik-yazi">💎 Sandık: ' + ustYazi(ustEsik(esik)) + '</em>' : '') + '</div>' + hedefSvg
                 : '<div class="z3-sira-yazi"><small>' + st.tur + '. TUR</small><b>Sporcuya dokun</b></div>';
         $('z3-durum').innerHTML = durumHTML(tid, st);
-        $('z3-serit').innerHTML = l.map((k) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="z3-k' + (su ? ' su' : atti ? ' atti' : '') + '" style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + '">' + avatar(k, 34) + '</span>'; }).join('');
+        $('z3-serit').innerHTML = l.map((k) => { const key = kimlik(k), atti = (st.atan[key] || 0) >= st.tur, su = s === k && st.faz !== 'son'; return '<span class="z3-k' + (su ? ' su' : atti ? ' atti' : '') + '" data-km-sec="' + liste().indexOf(k) + '" style="--r:' + renk(tid, liste().indexOf(k)) + '" title="' + esc(k.ad) + '">' + avatar(k, 34) + '</span>'; }).join('');
         $('z3-kural').textContent = OYUN[tid].kural;
         $('z3-kararlar').innerHTML = kararHTML(tid, st);
         if (tid === 'siginak') { const sh = p.querySelector('.z3-sahne'), ger = st.faz !== 'oyun' ? 0 : st.kova ? 3 : st.gurultu >= 4 ? 2 : st.gurultu >= 3 ? 1 : 0; if (sh) { sh.classList.toggle('ger1', ger === 1); sh.classList.toggle('ger2', ger === 2); sh.classList.toggle('kova', ger === 3); } }
@@ -1055,7 +1055,7 @@
         TIDLER.forEach((t) => { const d = panel(t); if (d && t !== tid) { d.innerHTML = ''; d.onclick = null; } });
         const O = OYUN[tid];
         p.innerHTML = '<div class="z3-sahne" data-oyun="' + tid + '"><div class="z3-2b" id="z3-2b"></div>'
-            + '<div class="z3-hud" id="z3-hud"><div class="z3-ust"><div class="z3-kutu z3-sira" id="z3-sira"></div><div class="z3-kutu z3-durum" id="z3-durum"></div></div>'
+            + '<div class="z3-hud" id="z3-hud"><div class="z3-ust"><div class="z3-kutu z3-sira" id="z3-sira" data-km-secici title="Dokun: kim atacak?"></div><div class="z3-kutu z3-durum" id="z3-durum"></div></div>'
             + '<div class="z3-alt"><div id="z3-kararlar"></div><button type="button" class="z3-sessiz" id="z3-sessiz" data-z3="sessiz" hidden>🤫 Bekleyenler heykel oldu (−1 gürültü)</button><div class="z3-serit" id="z3-serit"></div><div class="z3-araclar"><span class="z3-baslik">' + O.ikon + ' ' + O.ad + (typeof yeniRozet === 'function' ? ' ' + yeniRozet() : '') + '</span><button type="button" id="z3-nasil">❓ Nasıl oynanır</button><button type="button" id="z3-yeni-btn">↺ Baştan</button></div><div class="z3-kural" id="z3-kural"></div></div></div>'
             + '<div class="z3-afis" id="z3-afis"></div></div>';
         p.onclick = (e) => {
