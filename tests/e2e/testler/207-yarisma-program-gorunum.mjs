@@ -42,6 +42,16 @@ export default async function ({ log }) {
     await p.evaluate(() => ypTema());
     // grup adı hâlâ düzenlenir, düğmeler yerinde
     dogrula(await p.$('#yp-kok .yp-pg-bas input.ad') && await p.locator('#yp-kok .yp-pg-dug button', { hasText: 'Yarışmayı başlat' }).count(), 'grup başlığı + Yarışmayı başlat');
+    // v534 grup sırası: ↑↓ okları, sürükle-bırak, Saate göre diz
+    const sira = () => p.$$eval('#yp-kok .yp-gl[data-g] b', (l) => l.map((b) => b.textContent));
+    const ilk = await sira();
+    await p.locator('#yp-kok .yp-gl[data-g]').nth(0).locator('.yp-gl-ok i[title="Aşağı al"]').click(); await p.waitForTimeout(300);
+    const s1 = await sira(); esit(s1.slice(0, 2).join(','), [ilk[1], ilk[0]].join(','), '↓ ile ilk grup ikinci sıraya');
+    await p.locator('#yp-kok .yp-gl[data-g]').nth(3).dragTo(p.locator('#yp-kok .yp-gl[data-g]').nth(0)); await p.waitForTimeout(300);
+    await p.screenshot({ path: 'tests/e2e/_cikti/207-surukle.png' });
+    const s2 = await sira(); esit(s2[0], s1[3], 'sürükle-bırak: 4. grup en üste');
+    await p.click('#yp-kok .yp-saat-diz'); await p.waitForTimeout(300);
+    esit((await sira()).join(','), ilk.join(','), 'Saate göre diz: saat sırasına döner');
     await p.evaluate(() => ypKapat()); await p.waitForTimeout(800);
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     log('🎨 Yarışma Programı yeni görünüm: kesilen yazı yok, saat sığar, 3 iş + ⋯ menü, kulüp rengi, 1280/820/390 taşma yok ✓');

@@ -220,7 +220,7 @@
         liste: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/>', izgara: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
         gunes: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
         ay: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', klasor: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-        tasi: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', kalem: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'
+        tasi: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', madalya: '<path d="M8 3l2.5 6M16 3l-2.5 6"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.3l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.4l2-.3z"/>', kalem: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'
     };
     const ik = (ad, b) => '<svg class="yp-ik" viewBox="0 0 24 24" width="' + (b || 18) + '" height="' + (b || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IK[ad] || '') + '</svg>';
     function adGoster(ad) { return String(ad || '').replace(/\s+/g, ' ').trim(); } // kayıttaki gibi (büyük harf; "ALI" küçültülünce "Alı" oluyordu)
@@ -256,6 +256,20 @@
     function ypGrupAdDegis(gid) { const p = aktif(), g = p && grupBul(p, gid); if (!g) return; const ad = prompt('Grubun yeni adı:', g.ad); if (ad == null || !ad.trim()) return; ypG(gid, 'ad', ad.trim()); showToastGuvenli('Grup adı: ' + ad.trim()); }
     function ypGrupSil(gid) { const p = aktif(), g = p && grupBul(p, gid); if (!g) return; if (!confirm('"' + g.ad + '" grubu silinsin mi?' + (g.sporcular.length ? '\n' + g.sporcular.length + ' sporcu da listeden çıkar.' : ''))) return; degistir((p) => { p.gruplar = p.gruplar.filter((x) => x.id !== gid); }); }
     function ypGrupTasi(gid, yon) { degistir((p) => { const i = p.gruplar.findIndex((x) => x.id === gid), j = i + yon; if (i < 0 || j < 0 || j >= p.gruplar.length) return; const z = p.gruplar[i]; p.gruplar[i] = p.gruplar[j]; p.gruplar[j] = z; }); }
+    // v534 (kullanıcı: "buradaki sırayı da düzeltmek istiyorum, istediğim gibi sıraya almak; hızlı"): sol listede grup sürükle-bırak,
+    // ↑↓ okları, "Saate göre diz". Sıra programın sırasıdır (PDF, metin, Velilere, kart görünümü bu sırayı kullanır).
+    let _gsur = null;
+    function ypGlBasla(e, gid) { _gsur = gid; try { e.dataTransfer.setData('text/plain', 'grup|' + gid); e.dataTransfer.effectAllowed = 'move'; } catch (x) { } }
+    function ypGlUst(e) { if (!_gsur && !_spSurVar()) return; e.preventDefault(); e.currentTarget.classList.add('ust'); }
+    function ypGlBirak(e, gid) {
+        if (!_gsur) return ypSurBirak(e, gid, null);
+        e.preventDefault(); e.currentTarget.classList.remove('ust'); const kim = _gsur; _gsur = null; if (kim === gid) return;
+        degistir((p) => { const i = p.gruplar.findIndex((x) => x.id === kim), j = p.gruplar.findIndex((x) => x.id === gid); if (i < 0 || j < 0) return; const g = p.gruplar.splice(i, 1)[0]; p.gruplar.splice(j, 0, g); });
+    }
+    function ypSaateGore() {
+        degistir((p) => { const l = p.gruplar.map((g, i) => ({ g, i })); l.sort((a, b) => (dakika(a.g.saat) == null ? 9999 : dakika(a.g.saat)) - (dakika(b.g.saat) == null ? 9999 : dakika(b.g.saat)) || a.i - b.i); p.gruplar = l.map((x) => x.g); });
+        showToastGuvenli('Gruplar saate göre dizildi');
+    }
     function ypYasaGore(gid) { degistir((p) => { grupBul(p, gid).sporcular.sort((a, b) => (b.yil || 0) - (a.yil || 0) || a.ad.localeCompare(b.ad, 'tr')); }); }
     function ypEkleAc(gid) { P.ekle = gid; P.ara = ''; ypCiz(); if (gid) setTimeout(() => { const i = document.getElementById('yp-ara'); if (i) i.focus(); }, 30); }
     function ypAra(v) { P.ara = v; const p = aktif(), g = p && grupBul(p, P.ekle); if (!g) return; const el = document.querySelector('#yp-g-' + g.id + ' .yp-ekle'); if (!el) return; const tmp = document.createElement('div'); tmp.innerHTML = ekleHTML(p, g); el.querySelector('.sonuc').replaceWith(tmp.querySelector('.sonuc')); }
@@ -299,12 +313,22 @@
     }
     function veliBicim() { try { return localStorage.getItem('dag_yp_veli_ad') === 'yildiz' ? 'yildiz' : 'nokta'; } catch (e) { return 'nokta'; } }
     function ucretYazi(p) { const u = String(p.ucret == null ? '50' : p.ucret).trim(); return u ? (/^\d+([.,]\d+)?$/.test(u) ? u + ' TL' : u) : ''; }
+    // v534 (kullanıcı: "velilere katılım sağlayan herkese madalya verilecektir ibaresini de yaz, ikon koy, kalın punto olsun")
+    const MADALYA = 'Katılım sağlayan herkese madalya verilecektir!';
+    function madalyaCiz(pdf, x, y, r) { // PDF'te emoji yok → çizilmiş madalya: kurdele + altın daire + yıldız
+        pdf.setFillColor(215, 50, 4); pdf.triangle(x - r * .9, y - r * 2.2, x - r * .1, y - r * 2.2, x - r * .25, y - r * .5, 'F');
+        pdf.setFillColor(252, 91, 1); pdf.triangle(x + r * .1, y - r * 2.2, x + r * .9, y - r * 2.2, x + r * .25, y - r * .5, 'F');
+        pdf.setFillColor(253, 186, 30); pdf.circle(x, y, r, 'F'); pdf.setDrawColor(180, 110, 0); pdf.setLineWidth(0.4); pdf.circle(x, y, r * .72, 'S');
+        const n = 5, d = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r * .25 : r * .55; d.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+        pdf.setFillColor(180, 110, 0); for (let i = 1; i < d.length - 1; i++) pdf.triangle(d[0][0], d[0][1], d[i][0], d[i][1], d[i + 1][0], d[i + 1][1], 'F');
+    }
     function veliMetin(p, g) {
         const b = veliBicim(), u = ucretYazi(p);
         return 'Merhaba değerli velilerimiz 🏹\n\n' + 'DAĞ S.K. ' + p.ad + '\n📅 ' + tarihYazi(p.tarih) + (p.yer ? '\n📍 ' + p.yer : '') + '\n\n'
             + '▪️ ' + g.ad.toLocaleUpperCase('tr-TR') + (g.saat ? '\n⏰ ' + g.saat + (g.bitis ? '–' + g.bitis : '') : '') + '\n🎯 ' + g.mesafe + ' · ' + g.seri + ' seri × ' + g.ok + ' ok\n\n'
             + 'Yarışan sporcularımız:\n' + g.sporcular.map((s, i) => (i + 1) + ') ' + gizliAd(s.ad, b)).join('\n')
-            + (u ? '\n\n💳 Katılım ücreti: ' + u : '') + '\n\nYarışma listesi PDF olarak ektedir. Sporcularımıza başarılar! 🎯';
+            + (u ? '\n\n💳 Katılım ücreti: ' + u : '') + '\n\n🏅 *' + MADALYA + '* 🏅'
+            + '\n\nYarışma listesi PDF olarak ektedir. Sporcularımıza başarılar! 🎯';
     }
     function ypVeli() {
         const p = aktif(); if (!p) return; const b = veliBicim();
@@ -313,6 +337,7 @@
         m.innerHTML = '<div class="yp-pdf-ic yp-bas"><h3>📨 Velilere liste</h3><small>Soyadı gizli PDF + WhatsApp mesajı · her grup ayrı</small>'
             + '<div class="yp-pdf-et">SOYADI NASIL GÖRÜNSÜN?</div><div class="yp-cip"><button class="' + (b === 'nokta' ? 'on' : '') + '" onclick="ypVeliBicim(\'nokta\')">' + esc(gizliAd(ornek, 'nokta')) + '</button><button class="' + (b === 'yildiz' ? 'on' : '') + '" onclick="ypVeliBicim(\'yildiz\')">' + esc(gizliAd(ornek, 'yildiz')) + '</button></div>'
             + '<div class="yp-pdf-et">KATILIM ÜCRETİ</div><div style="display:flex;gap:8px;align-items:center"><input id="yp-ucret" value="' + esc(p.ucret == null ? '50' : p.ucret) + '" style="width:120px" onchange="ypUcret(this.value)" placeholder="ör. 50"><small class="yp-bas-not">TL · boş bırakırsan mesajda yazmaz</small></div>'
+            + '<div class="yp-madalya">' + ik('madalya', 22) + '<b>' + MADALYA + '</b><small>mesajda ve PDF’te kalın yazılır</small></div>'
             + '<div class="yp-veli-l">' + p.gruplar.map((g) => '<div class="yp-veli-g" style="--r:' + g.renk + '"><span><b>' + esc(g.ad) + '</b><small>' + esc((g.saat || '') + (g.bitis ? '–' + g.bitis : '')) + ' · ' + g.sporcular.length + ' sporcu</small></span>'
                 + '<button class="yp-b kucuk ana" onclick="ypVeliPdf(\'' + g.id + '\')">📄 PDF</button><button class="yp-b kucuk" onclick="ypVeliKopya(\'' + g.id + '\')">📋 Mesaj</button><button class="yp-b kucuk yesil" onclick="ypVeliWp(\'' + g.id + '\')">💬 WhatsApp</button></div>').join('') + '</div>'
             + '<button class="yp-b" onclick="ypVeliPdf(null)">📄 Bütün gruplar tek PDF</button><button class="yp-b" onclick="ypPdfKapat()">Kapat</button></div>';
@@ -341,6 +366,10 @@
                 const kh = 6 + satir.length * 6; if (y + kh > H - 18) { pdf.addPage(); y = 14; }
                 pdf.setFillColor(241, 245, 249); pdf.roundedRect(mx, y, uw, kh, 2, 2, 'F');
                 satir.forEach((r, i) => { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(71, 85, 105); pdf.text(T(r[0]), mx + 5, y + 7 + i * 6); pdf.setFont('helvetica', 'bold'); pdf.setTextColor(15, 23, 42); pdf.text(T(r[1]), mx + 40, y + 7 + i * 6); });
+                y += kh + 5; if (y + 18 > H - 18) { pdf.addPage(); y = 14; }
+                pdf.setFillColor(255, 243, 224); pdf.setDrawColor(252, 91, 1); pdf.setLineWidth(0.6); pdf.roundedRect(mx, y, uw, 16, 3, 3, 'FD');
+                madalyaCiz(pdf, mx + 11, y + 10, 3.6); madalyaCiz(pdf, mx + uw - 11, y + 10, 3.6);
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13); pdf.setTextColor(134, 28, 2); pdf.text(T(MADALYA.toLocaleUpperCase('tr-TR')), mx + uw / 2, y + 10, { align: 'center' });
             });
             _kurumsalAltBilgiCiz(pdf, W, H);
             pdf.save(dosyaAdi(p, 'veli_listesi', gid ? gl[0] : null));
@@ -696,9 +725,11 @@
         const sayac = {}; kl.forEach((x) => { if (x.tip !== 'bilgi' && x.gid) { const s = sayac[x.gid] = sayac[x.gid] || { h: 0, u: 0 }; s[x.tip === 'hata' ? 'h' : 'u']++; } });
         const sec = secGrup(p), top = p.gruplar.reduce((a, g) => a + g.sporcular.length, 0);
         return '<nav class="yp-yan"><button class="yp-gl hepsi' + (P.sec === '*' ? ' sec' : '') + '" style="--r:#64748b" onclick="ypPanoSec(\'*\')"><span><b>Tüm sporcular</b><small>bütün gruplar tek listede</small></span><em>' + top + '</em></button>'
-            + p.gruplar.map((g) => { const s = sayac[g.id]; return '<button class="yp-gl' + (P.sec !== '*' && sec && sec.id === g.id ? ' sec' : '') + '" data-g="' + g.id + '" style="--r:' + g.renk + '" onclick="ypPanoSec(\'' + g.id + '\')" ondragover="ypSurUst(event)" ondragleave="ypSurCik(event)" ondrop="ypSurBirak(event,\'' + g.id + '\',null)" title="Sporcuyu buraya sürükleyip bırak = bu gruba taşı">'
-                + '<span><b>' + esc(g.ad) + '</b><small>' + esc((g.saat || '--:--') + (g.bitis ? '–' + g.bitis : '')) + '</small><small>' + esc(g.mesafe) + ' · ' + (g.seri || 0) + ' seri × ' + (g.ok || 0) + '</small></span>' + (s ? '<i class="nokta' + (s.h ? ' h' : '') + '" title="' + (s.h + s.u) + ' sorun"></i>' : '') + '<i class="kalem" role="button" tabindex="0" title="Grubun adını değiştir" onclick="event.stopPropagation();ypGrupAdDegis(\'' + g.id + '\')">' + ik('kalem', 15) + '</i><em>' + g.sporcular.length + '</em></button>'; }).join('')
-            + '<button class="yp-gl yeni" onclick="ypYeniGrup()">' + ik('arti') + '<span><b>Yeni grup</b></span></button></nav>';
+            + p.gruplar.map((g, gi) => { const s = sayac[g.id]; return '<button class="yp-gl' + (P.sec !== '*' && sec && sec.id === g.id ? ' sec' : '') + '" data-g="' + g.id + '" style="--r:' + g.renk + '" onclick="ypPanoSec(\'' + g.id + '\')" draggable="true" ondragstart="ypGlBasla(event,\'' + g.id + '\')" ondragover="ypGlUst(event)" ondragleave="ypSurCik(event)" ondrop="ypGlBirak(event,\'' + g.id + '\')" title="Grubu sürükle = sırasını değiştir · sporcuyu buraya bırak = bu gruba taşı">'
+                + '<span><b>' + esc(g.ad) + '</b><small>' + esc((g.saat || '--:--') + (g.bitis ? '–' + g.bitis : '')) + '</small><small>' + esc(g.mesafe) + ' · ' + (g.seri || 0) + ' seri × ' + (g.ok || 0) + '</small></span>' + (s ? '<i class="nokta' + (s.h ? ' h' : '') + '" title="' + (s.h + s.u) + ' sorun"></i>' : '') + '<span class="yp-gl-ok"><i role="button" tabindex="0" title="Yukarı al" aria-label="Yukarı al"' + (gi ? '' : ' class="kapali"') + ' onclick="event.stopPropagation();ypGrupTasi(\'' + g.id + '\',-1)">' + ik('yukari', 15) + '</i><i role="button" tabindex="0" title="Aşağı al" aria-label="Aşağı al"' + (gi < p.gruplar.length - 1 ? '' : ' class="kapali"') + ' onclick="event.stopPropagation();ypGrupTasi(\'' + g.id + '\',1)">' + ik('asagi', 15) + '</i></span>'
+                + '<i class="kalem" role="button" tabindex="0" title="Grubun adını değiştir" onclick="event.stopPropagation();ypGrupAdDegis(\'' + g.id + '\')">' + ik('kalem', 15) + '</i><em>' + g.sporcular.length + '</em></button>'; }).join('')
+            + '<button class="yp-gl yeni" onclick="ypYeniGrup()">' + ik('arti') + '<span><b>Yeni grup</b></span></button>'
+            + (p.gruplar.length > 1 ? '<button class="yp-gl yeni yp-saat-diz" onclick="ypSaateGore()" title="Grupları başlama saatine göre sırala">' + ik('saat') + '<span><b>Saate göre diz</b></span></button>' : '') + '</nav>';
     }
     function satirlar(p) {
         const g = secGrup(p), l = [];
@@ -836,7 +867,8 @@
     }
     // 🖐 sürükle-bırak (bilgisayarda): satırı soldaki gruba bırak = taşı; başka satırın üstüne bırak = oraya yerleştir
     let _sur = null;
-    function ypSurBasla(e, gid, i) { _sur = { g: gid, i }; try { e.dataTransfer.setData('text/plain', gid + '|' + i); e.dataTransfer.effectAllowed = 'move'; } catch (x) { } }
+    function _spSurVar() { return !!_sur; }
+    function ypSurBasla(e, gid, i) { _gsur = null; _sur = { g: gid, i }; try { e.dataTransfer.setData('text/plain', gid + '|' + i); e.dataTransfer.effectAllowed = 'move'; } catch (x) { } }
     function ypSurUst(e) { if (!_sur) return; e.preventDefault(); e.currentTarget.classList.add('ust'); }
     function ypSurCik(e) { e.currentTarget.classList.remove('ust'); }
     function ypSurBirak(e, gid, i) {
@@ -928,12 +960,16 @@
             '#yp-kok .yp-grup,#yp-kok .yp-akis button{background:var(--k);border-color:var(--ke);color:var(--y)}#yp-kok .yp-grup{border-top-color:var(--r)}#yp-kok .yp-akis button{border-left-color:var(--r)}#yp-kok .yp-sp{border-color:var(--ke)}#yp-kok .yp-sp .ad small,#yp-kok .yp-ozet{color:var(--s)}#yp-kok .yp-sp .ik button{background:var(--k3);border-color:var(--ke2);color:var(--y)}#yp-kok .yp-liste,#yp-kok .yp-galt{border-color:var(--ke)}#yp-kok .yp-yeni{border-color:var(--ke2);color:var(--s)}#yp-kok .yp-sp .ad b{white-space:normal}',
             '#yp-kok .yp-liste-sec .yp-b{display:block;white-space:normal}',
             // dar ekranlar
-            '@media (max-width:1440px){#yp-kok .yp-ana{grid-template-columns:220px minmax(0,1fr)}#yp-kok .yp-kt{grid-column:1/-1;position:static;max-height:none}#yp-kok .yp-pg-ayar{grid-template-columns:minmax(230px,1.5fr) 1fr 1.3fr}#yp-kok .yp-pg-ayar .genis{grid-column:span 2}#yp-kok .yp-pg-ayar .renk{grid-column:1/-1}}',
+            '@media (max-width:1440px){#yp-kok .yp-ana{grid-template-columns:250px minmax(0,1fr)}#yp-kok .yp-kt{grid-column:1/-1;position:static;max-height:none}#yp-kok .yp-pg-ayar{grid-template-columns:minmax(230px,1.5fr) 1fr 1.3fr}#yp-kok .yp-pg-ayar .genis{grid-column:span 2}#yp-kok .yp-pg-ayar .renk{grid-column:1/-1}}',
             '@media (max-width:1180px){#yp-kok .yp-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}#yp-kok .yp-tr{grid-template-columns:24px 26px minmax(170px,1.6fr) 84px minmax(110px,1fr) auto}#yp-kok .yp-tr .alan .not,#yp-kok .yp-tr.bas .alan span:last-child{display:none}}',
             '#yp-kok.acik{background:var(--bg);color:var(--y)}#yp-kok.acik .yp-ust{background:rgba(251,242,234,.94);border-color:var(--ke)}#yp-kok.acik input,#yp-kok.acik select{background:#fff;color:var(--y);border-color:var(--ke2)}#yp-kok.acik .yp-b{background:var(--k3);border-color:var(--ke2);color:var(--y)}#yp-kok.acik .yp-b.ana{background:var(--vurgu);border-color:var(--vurgu);color:#fff}#yp-kok.acik .yp-b.yesil{background:var(--yesil-k);border-color:var(--yesil-k);color:#fff}#yp-kok.acik .yp-b.tehlike{background:#fff;color:#b91c1c;border-color:#fecaca}#yp-kok.acik .yp-uy{background:#FCE7D6;color:#A3330A}#yp-kok.acik .yp-tr .ad .ders{color:#A3330A}',
-            '@media (max-width:1024px){#yp-kok .yp-ana{grid-template-columns:minmax(0,1fr)}#yp-kok .yp-yan{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}#yp-kok .yp-gl{flex:none;width:auto;min-width:160px;max-width:230px}}',
+            '@media (min-width:1441px){#yp-kok .yp-ana{grid-template-columns:262px minmax(0,1fr) 290px}}.yp-madalya{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(253,142,1,.14);border:1.5px solid var(--vurgu2,#FD8E01);border-radius:12px;padding:10px 12px;color:var(--vurgu2,#FD8E01)}.yp-madalya b{font-size:16px;font-weight:900;color:var(--y)}.yp-madalya small{flex-basis:100%;color:var(--s);font-size:12px;margin-left:32px}',
+            '#yp-kok .yp-gl .yp-gl-ok{flex:none;min-width:0}#yp-kok .yp-gl>span:first-child{flex:1;min-width:0}#yp-kok .yp-gl b{overflow-wrap:break-word}@media (min-width:1025px){#yp-kok .yp-yan{max-height:calc(100vh - 84px);overflow-y:auto;padding:2px 4px 2px 2px}}',
+            '.yp-gl-ok{display:flex;flex-direction:column;gap:2px;flex:none}.yp-gl-ok i{display:grid;place-items:center;width:26px;height:20px;border-radius:6px;color:var(--s);font-style:normal}.yp-gl-ok i:hover{background:var(--k2);color:var(--y)}.yp-gl-ok i.kapali{opacity:.25;pointer-events:none}#yp-kok .yp-gl[draggable=true]{cursor:grab}#yp-kok .yp-gl.ust{outline:2px dashed var(--vurgu2);outline-offset:2px}',
+            '@media (max-width:1024px){.yp-gl-ok{flex-direction:row}.yp-gl-ok i{width:30px;height:30px}}',
+            '@media (max-width:1024px){#yp-kok .yp-ana{grid-template-columns:minmax(0,1fr)}#yp-kok .yp-yan{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}#yp-kok .yp-gl{flex:none;width:auto;min-width:220px;max-width:270px}}',
             '.yp-ust .kisa{display:none}@media (max-width:760px){#yp-kok .yp-ust{flex-wrap:wrap;padding:8px 12px;gap:8px}#yp-kok .yp-ust h2{flex:1 1 calc(100% - 60px);font-size:18px;order:0}.yp-ust-dug{display:contents}#yp-kok .yp-ust .yp-kapat{order:1;width:42px;padding:0}#yp-kok .yp-ust .yp-gun-b{order:2;flex:1;min-width:0}#yp-kok .yp-ust-dug>.yp-b:not(.yp-gun-b):not(.yp-kapat),#yp-kok .yp-ust-dug>.yp-menu-k{order:3}#yp-kok .yp-ust-dug>.yp-b:not(.yp-gun-b):not(.yp-kapat),#yp-kok .yp-menu-k>.yp-b{width:42px;padding:0}#yp-kok .yp-ust .yz{display:none}#yp-kok .yp-ust .kisa{display:inline}#yp-kok .yp-ust .dag-yeni,#yp-kok .yp-ust .yp-yeni-r{display:none}',
-            '#yp-kok .yp-govde{padding:12px 12px 90px}#yp-kok .yp-ana{grid-template-columns:minmax(0,1fr)}#yp-kok .yp-gl{min-width:150px;max-width:220px}#yp-kok .yp-kpi b{font-size:23px}',
+            '#yp-kok .yp-govde{padding:12px 12px 90px}#yp-kok .yp-ana{grid-template-columns:minmax(0,1fr)}#yp-kok .yp-gl{min-width:220px;max-width:270px}#yp-kok .yp-kpi b{font-size:23px}',
             '#yp-kok .yp-pg-bas{padding:12px 12px 4px}#yp-kok .yp-pg-bas input.ad{font-size:19px!important;min-width:0}.yp-pg-dug{padding:6px 12px 10px}.yp-pg-dug .bosluk{display:none}#yp-kok .yp-pg-ayar{grid-template-columns:1fr 1fr;padding:12px}#yp-kok .yp-pg-ayar label:first-child,#yp-kok .yp-pg-ayar .genis,#yp-kok .yp-pg-ayar .renk{grid-column:1/-1}',
             '#yp-kok .yp-ozet{margin:0 12px 12px}#yp-kok .yp-arac{padding:10px 12px}#yp-kok .yp-cz-s{grid-template-columns:96px 1fr}#yp-kok .yp-cz-olcek{margin-left:102px}#yp-kok .yp-cz-s .et{font-size:13px}#yp-kok .yp-cz-ray .bar{font-size:11px;padding:0 5px}',
             '#yp-kok .yp-tr{grid-template-columns:22px 22px minmax(0,1fr) auto;grid-template-areas:"c no ad ik" ". . alt alt";padding:10px 12px;row-gap:8px}#yp-kok .yp-tr .alan{display:grid;grid-template-columns:84px minmax(0,1fr)}#yp-kok .yp-tr .alan .not{display:block;grid-column:1/-1}#yp-kok .yp-tr .ik button{width:36px;height:36px}.yp-menu{width:min(290px,calc(100vw - 24px))}}',
@@ -983,5 +1019,5 @@
 
     Object.assign(window, { ypProgramGeriAl, ypVeli, ypVeliBicim, ypUcret, ypVeliKopya, ypVeliWp, ypVeliPdf, ypBasAyar, ypBasHazir, ypBasHedef, P_bas_sor, ypBasOnay, ypPdfMenu, ypPdfSira, ypPdfKapat, ypPdfListe, ypPdfKart, ypTema });
     Object.assign(window, { ypGorunum, ypPanoSec, ypFiltre, ypSira, ypIsaret, ypHepsiSec, ypIsaretTemizle, ypTopluTasi, ypTopluYeni, ypTopluSil, ypSurBasla, ypSurUst, ypSurCik, ypSurBirak, ypKontrolGoster, ypKontrolGit, ypKaydir, ypKtAc, ypYilSuz, ypYilTek, ypYilTemizle });
-    Object.assign(window, { ypMenu, ypGunBaslat, ypAc, ypKapat, ypProgramCiz: ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupAdDegis, ypGrupSil,ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
+    Object.assign(window, { ypGlBasla, ypGlUst, ypGlBirak, ypSaateGore, ypMenu, ypGunBaslat, ypAc, ypKapat, ypProgramCiz: ypCiz, ypAlan, ypG, ypSp, ypSpYukari, ypSpAsagi, ypDuzAc, ypSpSil, ypSpNot, ypTasiAc, ypTasi, ypTasiYeni, ypYeniGrup, ypGrupAdDegis, ypGrupSil,ypGrupTasi, ypYasaGore, ypEkleAc, ypAra, ypEkle, ypEkleSerbest, ypGit, ypProgramlar, ypYeniProgram, ypKopya, ypProgramSil, ypMetin, ypYazdir, ypBaslat });
 })();

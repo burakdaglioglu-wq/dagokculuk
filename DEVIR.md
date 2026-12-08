@@ -6873,3 +6873,8 @@ Kullanıcı: "yarışmayı düzenlediğim alanı çok daha iyi yap, hâlâ çok 
 - Üst çubuk: 🏁 Yarışma gününü başlat · PDF · Velilere · ⋯ (`ypMenu`: Programlar, Metni kopyala, Programı kopyala, görünüm, tema, sil) · ✕. Telefonda başlık + ✕, altında "Yarışma günü" + ikonlar.
 - Emoji yerine çizgi ikonlar (`IK`/`ik()`). Bağlı sporcunun adı kayıttaki gibi (`spAd`). Grup başlığında düğmeler ayrı satır. ≤1440 Kontrol listesi alta, ≤1024 grup listesi üstte yatay şerit.
 - program ?v=13. Test `207-yarisma-program-gorunum` (1280/820/390: kesilen yazı yok, taşma yok, menü, tema).
+
+## §2xx v534 (2026-12-09) — 📋 Grup sırası + 🏅 veli mesajında madalya
+- Kullanıcı: "buradaki sırayı da düzeltmek istiyorum, istediğim gibi sıraya almak; hızlı". Program sol listesinde grup sürükle-bırak (`ypGlBasla/ypGlUst/ypGlBirak`; sporcu bırakma aynen çalışır), her grupta ↑↓ (`ypGrupTasi`), altta "Saate göre diz" (`ypSaateGore`). Sıra = programın sırası (PDF, metin, Velilere, kartlar).
+- Kullanıcı: "velilere katılım sağlayan herkese madalya verilecektir ibaresini de yaz, ikon koy, kalın punto". WhatsApp mesajında `🏅 *Katılım sağlayan herkese madalya verilecektir!* 🏅` (kalın), veli PDF'inde turuncu çerçeveli kutu + iki çizilmiş madalya (`madalyaCiz`, PDF'te emoji yok) + kalın büyük harf; Velilere penceresinde önizleme.
+- Düzeltme: sol listedeki ok kutusu `.yp-gl span{flex:1}` yüzünden adı sıkıştırıyordu; uzun listede sol sütun kaydırılır. program ?v=14. Test 207 genişletildi.
