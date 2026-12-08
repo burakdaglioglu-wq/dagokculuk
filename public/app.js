@@ -13175,7 +13175,7 @@
         function hareketAc(ops) { dagskEkYukle('dagsk-hareket.js').then(function() { window.hkAc(ops); }).catch(function() { showToast('Atış Ölçer yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🎓 Analizli Video Ders (v482, dagsk-video-ders.js): havuz bu cihazda (IndexedDB) — siteye video yüklenmez
         // 📋 Yarışma Programı (v492, dagsk-yarisma-program.js): gruplar, saatler, mesafe, hedef yüzü, seri × ok; grubu Yarışma kurulumuna aktarır
-        function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=12').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=13').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=9').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }

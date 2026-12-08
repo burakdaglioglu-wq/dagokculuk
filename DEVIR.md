@@ -6865,3 +6865,11 @@ Kullanıcı: "hafta sonu yarışma için grupların yarışmalarını başlat gi
 - ▶ = onay penceresi (sporcular, mesafe, yüz, seri × ok, süre, biçim; kayıtsız/pasif kişiler alınmaz) → `yzBaslat` / `yzDogrudanBaslat`. Biçim grubun `g.bicim`'i (yoksa sıralama turu).
 - Aynı anda tek tur (gruplar farklı mesafe/yüz). `durum.programGrup` + arşivde `pg` ile hangi grubun bittiği izlenir (tüm cihazlar).
 - program ?v=12. Test `206-yarisma-gunu` (sunucudaki test programını da siler). Bilinen eski: 21 (TV 👥 strict), 88 ("Gruplar ayrı" v527'de yeniden adlandırıldı).
+
+## §2xx v533 (2026-12-09) — 📋 Yarışma Programı yeni görünüm
+Kullanıcı: "yarışmayı düzenlediğim alanı çok daha iyi yap, hâlâ çok kötü, yazılar falan".
+- Sorunlar: adlar tabloda kesiliyordu ("ARA…"), saat kutusu "10:0", sol listede grup bilgisi kesik, üstte 9 emoji düğme (telefonda taşıyordu), lacivert renkler (kulüp paleti değil), her yerde YENİ rozeti.
+- `yeniCss()` (panoCss'ten sonra, eskisini ezer): kulüp paleti koyu (#160804) + açık (#FBF2EA), uygulamanın yazı tipi, 15 px okunur yazılar; adlar tam (iki satıra iner), uyarı etiketi adın altında; saat kutusu ≥104 px; seçim kutusu 20 px.
+- Üst çubuk: 🏁 Yarışma gününü başlat · PDF · Velilere · ⋯ (`ypMenu`: Programlar, Metni kopyala, Programı kopyala, görünüm, tema, sil) · ✕. Telefonda başlık + ✕, altında "Yarışma günü" + ikonlar.
+- Emoji yerine çizgi ikonlar (`IK`/`ik()`). Bağlı sporcunun adı kayıttaki gibi (`spAd`). Grup başlığında düğmeler ayrı satır. ≤1440 Kontrol listesi alta, ≤1024 grup listesi üstte yatay şerit.
+- program ?v=13. Test `207-yarisma-program-gorunum` (1280/820/390: kesilen yazı yok, taşma yok, menü, tema).
