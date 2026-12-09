@@ -21051,7 +21051,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let t = typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : ''; if(t && typeof kmOyunTemaSec === 'function') kmOyunTemaSec(t);
         };
         try { localStorage.removeItem('dag_h3_2b'); } catch(e) {} // v517: eski KALICI bayrak artık okunmuyor; temizlensin
-        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=5'); }
+        function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=6'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
         function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=5'); }

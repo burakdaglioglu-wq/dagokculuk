@@ -6878,3 +6878,11 @@ Kullanıcı: "yarışmayı düzenlediğim alanı çok daha iyi yap, hâlâ çok 
 - Kullanıcı: "buradaki sırayı da düzeltmek istiyorum, istediğim gibi sıraya almak; hızlı". Program sol listesinde grup sürükle-bırak (`ypGlBasla/ypGlUst/ypGlBirak`; sporcu bırakma aynen çalışır), her grupta ↑↓ (`ypGrupTasi`), altta "Saate göre diz" (`ypSaateGore`). Sıra = programın sırası (PDF, metin, Velilere, kartlar).
 - Kullanıcı: "velilere katılım sağlayan herkese madalya verilecektir ibaresini de yaz, ikon koy, kalın punto". WhatsApp mesajında `🏅 *Katılım sağlayan herkese madalya verilecektir!* 🏅` (kalın), veli PDF'inde turuncu çerçeveli kutu + iki çizilmiş madalya (`madalyaCiz`, PDF'te emoji yok) + kalın büyük harf; Velilere penceresinde önizleme.
 - Düzeltme: sol listedeki ok kutusu `.yp-gl span{flex:1}` yüzünden adı sıkıştırıyordu; uzun listede sol sütun kaydırılır. program ?v=14. Test 207 genişletildi.
+
+## §2xx v535 (2026-12-09) — 🧟 Sığınak Baskını 2.0: 4 harita + korku katmanı + görseller
+Kullanıcı: "Sığınak Baskını'nı geliştir, alternatif şeyler koy, işin içine korku da koy, görselleri geliştir; sormadan yap ve yayınla".
+- **Haritalar** (`HARITA`, `st.harita`): oyun başında (kimse atmadan, kovalamaca/karar yokken) sınıf seçer: 🏘️ Karanlık Mahalle · 🏥 Terk Edilmiş Hastane · 🌲 Sisli Orman · 🎡 Gece Panayırı. Kurallar aynı; malzemeler, binalar (`evYapAlt`: koğuş/kulübe/çadır), gök/sis/zemin haritaya göre. İlk ok haritayı kilitler.
+- **⚡ Elektrik kesildi** (`KARANLIK_SANS` 0.14, `st.karanlik`): bazı serilerde ışıklar söner; karanlıkta iyi ok evden 2 malzeme alır.
+- **Korku** (`korkuKur`/`korkuDongu`): yağmur, şimşek + gök gürültüsü, pencerelerde/ağaçlarda yanıp sönen gözler (gürültüden sonra sıklaşır), titreyen sokak lambası, uzaktan geçen siluet zombi, fener huzmesi titremesi, uğultu/fısıltı/gıcırtı/müzik kutusu, zombiler uyanınca kısa kırmızı kenar + kamera sarsıntısı + çığlık sesi. Kan yok.
+- Görseller: daha karanlık ışık, vinyet, terk edilmiş araba, hastanede ambulans sireni + floresan pencereler, ormanda çamlar + ateş böcekleri, panayırda dönme dolap + ip ampuller, evlerde tahtalı pencere.
+- zombi3d ?v=6. Test 186 (harita seçimi kovalamacanın önüne geçmesin diye yalnız sakin başlangıçta).
