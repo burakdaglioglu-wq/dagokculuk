@@ -6909,3 +6909,12 @@ Kullanıcı: "motorsiklet oyununu geliştir" → 4 fikirden seçtikleri (yeni ar
 - **Hava** (`havaArka` sahne ile sürücü arası, `havaOn` önde): gece (karartma + projektörler + far), yağmur (çizgiler, şimşek + gök gürültüsü, inişte su sıçrar), kar (taneler, beyaz zemin, inişte kayar), rüzgâr (çizgiler + yapraklar, havada sallanır).
 - Tekrar ve mega uçuşta HUD + skor paneli gizli (`finalSinif(true)`). Görev kutusu `.mt-gorev`, mega çubuğu `.mt-bar.mega`. YENİ rozeti 2027-01-09'a kadar.
 - motor `?v=6` (app.js, sw.js — sw'de v=3 kalmıştı), test 198/205 v=6. Yeni test `209-motor-3` (görev → yağmur, TEKRAR, kare, mega uçuş, kolaj, ayarlar, 390 px). `_mtIc.gorevZorla/havaZorla/v538`.
+
+## §v539 (2026-12-09) — 🏆 Yarışma sekmesi tek pano (açılış sorusu kalktı)
+Kullanıcı: "Yarışma sekmesini ayarlayalım" → seçtikleri: **açılış sorusu kalksın** + **her şey tek yerde** (sporcu görünümü / telefon düzeni seçilmedi).
+- `dagsk-yarismalar.js`: eğitmenin varsayılan görünümü `_yrs.gorunum = 'pano'` → `yrsPanoHTML()` (`#yrs-yonet.yrs-sekme-yonet` içinde, `yrsYonetCiz` dalı). "Hangi skorlara bakalım?" (`yrsAcilisHTML`) artık yalnız sporcu kimliği olmayan yedek yolda.
+- Pano: başlık + ⟳ + ＋ Yeni yarışma · tur sürüyorsa yeşil **canlı şerit** (`yrsKmTur()` = `dag_km_yarismatur_<konum>`.durum) · **🏁 kulüp içi program kartı** (`yrsPanoProgram`: sürmekte olan tur → `dag_yz_gun` → tarihi −2…+30 gün en yakın → en son değişen; gruplar saat sırasıyla, ✓ Bitti (arşiv `pg`) / ● Sürüyor / Bekliyor, n/N; ▶ Yarışma gününü başlat / devam et → `yrsKmGit(pid)`; 📋 Programı düzenle; Diğer programlar; tarihi geçmişse ⚠ kopyala notu) · bugünkü yarışmaların canlı ısı haritası (15 sn tazelenir) · Yaklaşan (5) · Geçmiş sonuçlar (4) + çipler Dün / Bu hafta / Tüm skorlar / Tüm yarışmalar. "← Yarışma" panoya döner.
+- `yrsKmGit(pid)`: `dag_yz_gun` yazar, `kmAc()`; ders açık değilse ders seçimi gelir, platform hazır olunca (3 dk'ya kadar bekler) `kmAracSec('yarisma')` + `yzGunAc(pid)`.
+- Program verisi: `yrsSenkron` eğitmende `yarisma_programlari`'nı da çeker, sonucu `_yrs.prog` (localStorage doluysa bile bellekte) → `yrsProgramlar()`.
+- Sporcu: soru yok → yaklaşan yarışması varsa `benim`, yoksa skorlar (bugün yarışma varsa Bugün, yoksa Tümü); geri düğmesi "🎯 Benim yarışmam" / "📊 Herkesin skorları ›".
+- Test 42/54 yeni davranışa göre güncellendi; yeni test `210-yarisma-pano` (test programı yalnız bellekte — sunucuya yazmaz; ilk senkronu 3 sn bekler yoksa `_yrs.prog` ezilir).

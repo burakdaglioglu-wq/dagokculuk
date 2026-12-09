@@ -13,9 +13,9 @@ export default async function ({ log }) {
     await p.evaluate(() => { loggedInSporcu = null; aktifPlatform = 'egitmen'; tablariPlatformaGoreAyarla(); });
     esit(await p.evaluate(() => document.getElementById('tab-yarisma').style.display), '', 'eğitmende Yarışma sekmesi görünmeli');
     await p.evaluate(() => sekmeAc('yarisma'));
-    // v312: önce soru ekranı; eğitmende Benim skorum yok, Tüm yarışmalar → yönetim listesi
-    await p.waitForSelector('#icerik-yarisma .yrs-acilis .yrs-sec-kart', { timeout: 15000, state: 'attached' });
-    dogrula(!/Benim skorum/.test(await p.locator('#icerik-yarisma').textContent()), 'eğitmende Benim skorum olmamalı');
+    // v539: soru ekranı yok → doğrudan pano; eğitmende Benim skorum yok, Tüm yarışmalar → yönetim listesi
+    await p.waitForSelector('#icerik-yarisma .yrs-pano', { timeout: 15000, state: 'attached' });
+    dogrula(!/Benim skorum|Hangi skorlara/.test(await p.locator('#icerik-yarisma').textContent()), 'eğitmende soru ekranı / Benim skorum olmamalı');
     await p.evaluate(() => yrsAcilisSec('liste'));
     await p.waitForSelector('#icerik-yarisma .yrs-sekme-yonet .yrs-ana-btn', { timeout: 15000, state: 'attached' });
     await p.evaluate(() => { let o = {}; yrsListe().filter((y) => /^TEST/.test(y.ad)).forEach((y) => { o[y.id] = Object.assign({}, y, { sil: true }); }); if (Object.keys(o).length) yrsYaz('yarismalar', o); });
@@ -95,11 +95,11 @@ export default async function ({ log }) {
     // ← Yarışmalar → liste; ✏️ düzenle açılır
     await p.evaluate(() => [...document.querySelectorAll('#icerik-yarisma .yz-btn')].find((b) => /Yarışmalar/.test(b.textContent)).click());
     await p.waitForSelector('#icerik-yarisma .yrs-yar-duz', { state: 'attached' });
-    // 🔴 açılış → Bugün atılanlar: bugünkü yarışmanın ısı haritası gömülü (geri düğmesi yok, Düzenle var); Dün çipi boş
+    // v539 pano: bugünkü yarışmanın ısı haritası panoda gömülü; Bugün görünümü de açılır (geri = ← Yarışma, Düzenle var)
     await p.evaluate(() => yrsAcilisSec(null));
-    await p.waitForSelector('#icerik-yarisma .yrs-sec-kart.ana', { state: 'attached' });
-    dogrula(/TEST Canlı Kupa/.test(await p.locator('#icerik-yarisma .yrs-sec-kart.ana').textContent()), 'Bugün atılanlar kartında yarışma yok');
-    await p.evaluate(() => document.querySelector('#icerik-yarisma .yrs-sec-kart.ana').click());
+    await p.waitForSelector('#icerik-yarisma .yrs-pano .yrs-gun-blok .yrs-isi', { state: 'attached' });
+    dogrula(/TEST Canlı Kupa/.test(await p.locator('#icerik-yarisma .yrs-pano .yrs-gun-blok').first().textContent()), 'panoda bugünkü yarışma yok');
+    await p.evaluate(() => yrsAcilisSec('bugun'));
     await p.waitForSelector('#icerik-yarisma .yrs-gun-blok .yrs-isi', { state: 'attached' });
     const gv = await p.evaluate(() => { let e = document.getElementById('icerik-yarisma'); return { geri: /← Yarışmalar/.test(e.textContent), duz: /Düzenle/.test(e.textContent), cip: e.querySelectorAll('.yrs-gun-cip button').length }; });
     esit([gv.geri, gv.duz, gv.cip].join(','), 'false,true,4', 'gün görünümü');
