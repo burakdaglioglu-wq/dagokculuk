@@ -11,7 +11,7 @@ export default async function ({ log }) {
   try {
     await uygulamaAc(p); await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
-    esit(await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=6'); const k = _mtIc.komboSeviye; return [k(['X', '10', 'X']), k(['9', '8', '10']), k(['10', '9', '7']), k(['M', 'X', 'X'])].map((a) => a.join('')).join(' '); }), '012 000 010 001', 'kombo seviyeleri');
+    esit(await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=7'); const k = _mtIc.komboSeviye; return [k(['X', '10', 'X']), k(['9', '8', '10']), k(['10', '9', '7']), k(['M', 'X', 'X'])].map((a) => a.join('')).join(' '); }), '012 000 010 001', 'kombo seviyeleri');
     await p.evaluate(() => {
       const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); }));
       const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_motor_' + kn, 'dag_km_mtk_' + kn, 'dag_km_mtg'].forEach((a) => localStorage.removeItem(a)); localStorage.setItem('dag_km_kural_motor', bugunISO());

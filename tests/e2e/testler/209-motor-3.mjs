@@ -12,7 +12,7 @@ export default async function ({ log }) {
     await uygulamaAc(p); await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-motor.js?v=6');
+      await dagskEkYukle('dagsk-km-motor.js?v=7');
       const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); }));
       const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_motor_' + kn, 'dag_km_mtk_' + kn, 'dag_km_mtg', 'dag_km_mt_ayar'].forEach((a) => localStorage.removeItem(a)); sessionStorage.removeItem('dag_km_mt_kare'); localStorage.setItem('dag_km_kural_motor', bugunISO());
       _mtIc.gorevZorla('takla'); _mtIc.havaZorla('yagmur');

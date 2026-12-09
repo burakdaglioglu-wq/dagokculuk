@@ -17,7 +17,7 @@ export default async function ({ log }) {
     const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.motor && KM_OYUN_TEMALAR.motor.ad, secici: kmOyunSeciciKartlari().includes('Motor Gösterisi'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_motor_'), kabuk: kmOyun3BMi('motor') }));
     esit(kur.ad, 'Motor Gösterisi', 'tema'); dogrula(kur.secici, 'seçicide kart'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.kabuk, 'kabuk oyunu (takım modu yok)');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=6'); const I = _mtIc, h = I.hareketAnahtar;
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=7'); const I = _mtIc, h = I.hareketAnahtar;
       return [h('X', 8, true), h('10', 3, true), h('9', 3, true), h('3', 8, true), h('3', 6, true), h('3', 4, true), h('7', 4, true), h('M', 3, true), h('3', 4, false), I.HAREKET[10].takla, I.HAREKET.x.takla, !!I.HAREKET[0].kaza].join(','); });
     esit(saf, 'x,10,9,3,4,5,8,0,3,1,2,true', 'puan → hareket (kolaylık yalnız zayıf oka, en çok 8)');
     // v528 çeşit: her puanın birden çok hareketi var, aynı hareket art arda gelmez; 7+ patlar

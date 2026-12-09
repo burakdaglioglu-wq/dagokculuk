@@ -6918,3 +6918,12 @@ Kullanıcı: "Yarışma sekmesini ayarlayalım" → seçtikleri: **açılış so
 - Program verisi: `yrsSenkron` eğitmende `yarisma_programlari`'nı da çeker, sonucu `_yrs.prog` (localStorage doluysa bile bellekte) → `yrsProgramlar()`.
 - Sporcu: soru yok → yaklaşan yarışması varsa `benim`, yoksa skorlar (bugün yarışma varsa Bugün, yoksa Tümü); geri düğmesi "🎯 Benim yarışmam" / "📊 Herkesin skorları ›".
 - Test 42/54 yeni davranışa göre güncellendi; yeni test `210-yarisma-pano` (test programı yalnız bellekte — sunucuya yazmaz; ilk senkronu 3 sn bekler yoksa `_yrs.prog` ezilir).
+
+## §v540 (2026-12-09) — 🏍️ Motor Gösterisi 4.0: yeni araçlar · yeni mekânlar · dublör kariyeri
+Kullanıcı: "motor oyunu çok güzel onu geliştir" → seçtikleri: **yeni araçlar (garaj)**, **yeni mekânlar**, **dublör kariyeri** (sınıf ortak dev gösteri seçilmedi). Motor `?v=7`.
+- 🚲 **Araçlar** (`ARAC`, garajın 🔧 puanıyla: BMX 3 · ATV 7 · jet-ski 12 · uzay motoru 18; seçim `gk.arac`, `susOf().arac`). `aracResmi()` aynı 24×30 kalıpta çizer (sürücü pozları oturur), `TEKER` jant merkezleri. BMX: egzoz yok, zil. ATV: inişte fazla toz. Jet-ski: pist su kanalı (`arka()` sonu), su sıçratır. Uzay: alt itici ışığı, alçak yer çekimi (ay gibi ×1.35 süre, ×1.25 yükseklik). Finalde / megada da herkesin kendi aracı.
+- 🏙️🌲🦖🎡 **4 yeni mekân** ARENA sonuna: Gökdelen Çatıları (`cati`), Orman Pisti (`orman`), Dinozor Vadisi (`dino`), Lunapark (`luna`) — `mekanArka()` arka planları. Yeni engeller `YENI_ENGEL` (heli, vinc, kutuk, ayi, nehir, dinozor, yumurta, balon, palyaco) + `engelTepki` dalları. Bekleyenler seçsin (`oyYeni`) artık yeni engellerden birini getirir. Ayarlar'da yeni mekânlar kilitsiz (✨).
+- 🎓 **Dublör kariyeri** (`IMZA` 9 hareket, `gk.kar = {n, gun, gs, i}`): her yeni günün ilk serisinde bir hareket öğrenir (bant "🎓 YENİ HAREKET"), imza her seri sırayla değişir ve serinin en iyi okunda (anahtar ≥4; öğrendiği gün ≥3) oynar — `imzaUygula` yalnız poz/burgu/iz verir, yükseklik-takla puandan. İzler: kalp (`tip:'kalp'` parçacık), şimşek, gökkuşağı; kanguru (`zipla`) iki sekme; okçu pozu (`POZ.okcu` + yay çizimi). Unvan `UNVAN(n)`; kask çıkartmaları (şerit/şimşek/dama/gökkuşağı). Garajda kariyer listesi (sonraki "sonraki derste", gerisi ???). Sıralama yok.
+- Garaj kartı uzadı: açıkken skor paneli gizli (`finalSinif(true)`), kart kayar. Canvas metninde "İMZA" piksel fontta "İMBA" okunuyordu → sahnede "ÖZEL HAREKET".
+- Kariyer `dag_km_mtg`'de (cihaz yerel, sunucuya gitmez) — tablet değişirse sıfırdan başlar.
+- Yeni test `211-motor-4`; 198/205/209 `?v=7`.
