@@ -1,708 +1,834 @@
 {
- "aciklama": "DAĞ S.K. Video Ders havuzu — sunucuda, yalnız antrenör oturumuyla açılır (src/index.ts /ders-havuzu/). Yeni video: dosyayı buraya koy, aşağıya ekle, surum artır (cihazlar yeniden indirir).",
- "videolar": [
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d03-oku-takma.mp4",
-   "ad": "Oku yaya takma",
-   "tur": "izle",
-   "faz": "tutus",
-   "baslik": "OKU YAYA TAKMA",
-   "maddeler": [
-    "OK UCU YERE BAKSIN",
-    "RENKLİ TÜY DIŞARIDA",
-    "ÇENTİK İPE TIK DİYE OTURSUN"
-   ],
-   "ses": true,
-   "yavas": [
-    0,
-    3,
-    0.5
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d02-yay-eli-yakin.mp4",
-   "ad": "Yay eli yakından",
-   "tur": "izle",
-   "faz": "tutus",
-   "baslik": "YAY ELİ GEVŞEK",
-   "maddeler": [
-    "YAYI AVUÇLA SIKMA",
-    "PARMAKLAR SERBEST",
-    "BİLEK DÜZ, KOL KORUYUCU TAKILI"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d04-cekis-yakin.mp4",
-   "ad": "Çekiş yakından",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "ÇEK, ÇENEYE GETİR",
-   "maddeler": [
-    "DİRSEK OMUZ HİZASINDA",
-    "İP YÜZE DEĞSİN",
-    "GÖZLER HEDEFTE"
-   ],
-   "ses": false,
-   "yavas": [
-    0,
-    4,
-    0.5
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d06-arkadan-cekis.mp4",
-   "ad": "Arkadan çekiş",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "SIRTLA ÇEK",
-   "maddeler": [
-    "KÜREK KEMİKLERİ YAKLAŞSIN",
-    "OMUZ KULAĞA KALKMASIN",
-    "GÖVDE DİK KALSIN"
-   ],
-   "ses": false,
-   "yavas": [
-    1,
-    5,
-    0.5
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d05-hep-birlikte-cekis.mp4",
-   "ad": "Hep birlikte çekiş",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "HEP BİRLİKTE ÇEKİYORUZ",
-   "maddeler": [
-    "AYNI ANDA KALDIR",
-    "AYNI ANDA ÇEK",
-    "HERKES KENDİ HEDEFİNE"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d01-arkadan-cekis-birakis.mp4",
-   "ad": "Çekiş ve bırakış",
-   "tur": "izle",
-   "faz": "birakis",
-   "baslik": "ÇEK · NİŞAN AL · BIRAK",
-   "maddeler": [
-    "ÇAPADA BİR NEFES BEKLE",
-    "PARMAKLAR GEVŞER",
-    "YAY KOLU HEDEFTE"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d07-birakis-onden.mp4",
-   "ad": "Bırakış önden",
-   "tur": "izle",
-   "faz": "birakis",
-   "baslik": "BIRAKIŞ ANI",
-   "maddeler": [
-    "PARMAKLARI AÇ, ÇEKME",
-    "EL GERİYE KAYSIN",
-    "KAFA SABİT"
-   ],
-   "ses": true,
-   "yavas": [
-    0,
-    2,
-    0.3
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d11-birakis-arkadan.mp4",
-   "ad": "Bırakış yavaş çekim",
-   "tur": "izle",
-   "faz": "birakis",
-   "baslik": "BIRAKIŞ · YAVAŞ ÇEKİM",
-   "maddeler": [
-    "ÇAPADA SABİT",
-    "İP KAÇAR, EL GERİ",
-    "TAKİPTE KAL"
-   ],
-   "ses": true,
-   "yavas": [
-    1.6,
-    3.2,
-    0.3
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d13-analiz-yandan-atis.mp4",
-   "ad": "Yandan tam atış (analiz)",
-   "tur": "analiz"
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d12-analiz-yandan-atis-2.mp4",
-   "ad": "Yandan tam atış 2 (analiz)",
-   "tur": "analiz"
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d08-sira-halinde-atis.mp4",
-   "ad": "Sıra halinde atış",
-   "tur": "izle",
-   "faz": "durus",
-   "baslik": "ATIŞ ÇİZGİSİNDE SIRA",
-   "maddeler": [
-    "HERKES ÇİZGİNİN ÜSTÜNDE",
-    "YAN YANA, ARADA BOŞLUK",
-    "DÜDÜK GELİNCE BAŞLA"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d09-antrenor-duzeltiyor.mp4",
-   "ad": "Antrenör düzeltiyor",
-   "tur": "izle",
-   "faz": "tutus",
-   "baslik": "HOCAMIZ DÜZELTİYOR",
-   "maddeler": [
-    "DİNLE, DENE",
-    "KÜÇÜK DÜZELTME, BÜYÜK FARK",
-    "SORMAKTAN ÇEKİNME"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d10-ilk-yayim.mp4",
-   "ad": "İlk yayım",
-   "tur": "izle",
-   "faz": "moti",
-   "baslik": "İLK YAYIM!",
-   "maddeler": [
-    "HERKES BURADAN BAŞLADI",
-    "HER GÜN BİRAZ DAHA",
-    "BİR GÜN SEN DE ŞAMPİYON"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d14-kaldir-cek.mp4",
-   "ad": "Kaldır ve çek",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "YAYI KALDIR, ÇEK",
-   "maddeler": [
-    "YAY KOLU HEDEFE UZANSIN",
-    "OMUZLAR AŞAĞIDA KALSIN",
-    "İPİ YÜZE KADAR GETİR"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d15-capa-yandan-yakin.mp4",
-   "ad": "Çapa yandan yakın",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "İP BURNA, EL ÇENEYE",
-   "maddeler": [
-    "ÇEKEN EL ÇENENİN ALTINDA",
-    "İP BURNA VE ÇENEYE DEĞER",
-    "GÖZLER HEDEFTE"
-   ],
-   "ses": false,
-   "yavas": [
-    0,
-    4.2,
-    0.5
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d16-capa-kiz-yandan.mp4",
-   "ad": "Çapada bekle",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "ÇAPADA SAKİN BEKLE",
-   "maddeler": [
-    "KAFA DİK, HEDEFE DÖNÜK",
-    "İP YÜZDE SABİT",
-    "NEFESİ TUT, NİŞAN AL"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d17-yandan-birakis.mp4",
-   "ad": "Yandan bırakış",
-   "tur": "izle",
-   "faz": "birakis",
-   "baslik": "BIRAKIŞ YANDAN",
-   "maddeler": [
-    "ÇAPADA BEKLE",
-    "PARMAKLAR GEVŞER",
-    "YAY KOLU HEDEFTE KALIR"
-   ],
-   "ses": true,
-   "yavas": [
-    2.2,
-    4.3,
-    0.35
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d18-arkadan-cekis-2.mp4",
-   "ad": "Arkadan çekiş 2",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "SIRTLA ÇEK",
-   "maddeler": [
-    "DİRSEK GERİYE GİTSİN",
-    "OMUZ KULAĞA KALKMASIN",
-    "EL YÜZE KADAR GELSİN"
-   ],
-   "ses": false,
-   "yavas": [
-    0,
-    4.2,
-    0.5
-   ]
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d19-ok-al-tak.mp4",
-   "ad": "Oku al, tak",
-   "tur": "izle",
-   "faz": "tutus",
-   "baslik": "OKU AL, YAYA TAK",
-   "maddeler": [
-    "OKU SADAKTAN TÜYÜNDEN TUT",
-    "OK UCU HEP YERE BAKSIN",
-    "ÇENTİĞİ İPE OTURT"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d20-hazirlik.mp4",
-   "ad": "Atışa hazırlık",
-   "tur": "izle",
-   "faz": "tutus",
-   "baslik": "ATIŞA HAZIRLAN",
-   "maddeler": [
-    "ÇİZGİYE YAN DUR",
-    "OKU TAK, PARMAKLARI İPE KOY",
-    "YAY ELİNİ GEVŞEK YERLEŞTİR"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "DAĞ Sporcuları",
-   "dosya": "d21-arkadan-nisan.mp4",
-   "ad": "Arkadan nişan",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "HEDEFE KİLİTLEN",
-   "maddeler": [
-    "YAY KOLU HEDEFE DOĞRU",
-    "OMUZLAR TEK ÇİZGİDE",
-    "BIRAKANA KADAR KIPIRDAMA"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "01-durus-ayaklar.mp4",
-   "ad": "Duruş · ayakların yeri",
-   "tur": "izle",
-   "faz": "durus",
-   "baslik": "AYAKLAR OMUZ GENİŞLİĞİNDE",
-   "maddeler": [
-    "AYAK UÇLARI ÇİZGİYE PARALEL",
-    "AĞIRLIK İKİ AYAĞA EŞİT",
-    "DİZLER KİLİTLİ DEĞİL, RAHAT"
-   ],
-   "ses": false,
-   "yavas": [
-    2,
-    8,
-    0.5
-   ]
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "02-durus-denge.mp4",
-   "ad": "Duruş · ağırlık dengesi 50/50",
-   "tur": "izle",
-   "faz": "durus",
-   "baslik": "AĞIRLIK İKİ AYAKTA EŞİT",
-   "maddeler": [
-    "50 / 50 DENGE",
-    "ÇEKERKEN DE KAYMASIN",
-    "GÖVDE DİK, ORTADA"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "03-cekis-onden.mp4",
-   "ad": "Çekiş · önden tam çekiş",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "KALDIR · ÇEK · TAM ÇEKİŞTE KAL",
-   "maddeler": [
-    "YAYI GÖZ HİZASINA KALDIR",
-    "OMUZLAR AŞAĞIDA ÇEK",
-    "GÖVDE ÇİZGİSİ BOZULMASIN"
-   ],
-   "ses": false,
-   "yavas": [
-    5,
-    11,
-    0.4
-   ]
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "04-cekis-omuz.mp4",
-   "ad": "Çekiş · omuz ve kol dengesi",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "OMUZLAR AŞAĞIDA, KOLLAR DENGEDE",
-   "maddeler": [
-    "İTEN KOL VE ÇEKEN KOL EŞİT GÜÇ",
-    "OMZU KULAĞA KALDIRMA",
-    "SIRT KASLARIYLA ÇEK"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "05-capa-yakin-1.mp4",
-   "ad": "Çapa · yakın plan 1",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "ÇAPA: EL ÇENENİN ALTINDA",
-   "maddeler": [
-    "İP ÇENEYE VE BURNA DEĞSİN",
-    "HER ATIŞTA AYNI YER",
-    "İKİ YÖNE EŞİT GERGİNLİK"
-   ],
-   "ses": false,
-   "yavas": [
-    0,
-    4,
-    0.5
-   ]
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "06-capa-yakin-2.mp4",
-   "ad": "Çapa · yakın plan 2",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "ÇAPAYA SABİT GEL",
-   "maddeler": [
-    "PARMAKLAR KANCA GİBİ KALSIN",
-    "EL ÇENEYE YASLANSIN",
-    "KAFA HEDEFE DÖNÜK, SABİT"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "07-birakis-kim-woojin.mp4",
-   "ad": "Bırakış · Kim Woojin (Kore)",
-   "tur": "izle",
-   "faz": "birakis",
-   "baslik": "DÜNYA ŞAMPİYONU BIRAKIŞI",
-   "maddeler": [
-    "NİŞANDA SAKİN BEKLE",
-    "PARMAKLAR GEVŞER, İP KAÇAR",
-    "YAY KOLU HEDEFTE KALIR"
-   ],
-   "ses": true,
-   "yavas": [
-    6,
-    11,
-    0.35
-   ]
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "08-mete-tokyo-final.mp4",
-   "ad": "Mete Gazoz · Tokyo 2020 final",
-   "tur": "izle",
-   "faz": "moti",
-   "baslik": "METE GAZOZ · OLİMPİYAT ŞAMPİYONU",
-   "maddeler": [
-    "TOKYO 2020 FİNAL OKU",
-    "BASKI ALTINDA AYNI TEKNİK",
-    "BİZ DE ÇALIŞIRSAK OLUR!"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "09-mete-bayrak.mp4",
-   "ad": "Mete Gazoz · bayrak töreni",
-   "tur": "izle",
-   "faz": "moti",
-   "baslik": "🇹🇷 BAYRAĞIMIZ EN TEPEDE",
-   "maddeler": [
-    "OLİMPİYAT ALTIN MADALYASI",
-    "TÜRK OKÇULUĞUNUN İLKİ",
-    "SIRA SENDE!"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "10-isinma.mp4",
-   "ad": "Isınma · World Archery",
-   "tur": "izle",
-   "faz": "isinma",
-   "baslik": "BİRLİKTE ISINALIM",
-   "maddeler": [
-    "VİDEODAKİ GİBİ HAREKET ET",
-    "YAVAŞ VE NEFESLİ",
-    "OMUZLAR, KOLLAR, SIRT"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "11-iki-kol-denge.mp4",
-   "ad": "Kurulum · iki kol 50/50",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "İKİ KOL EŞİT GÜÇ",
-   "maddeler": [
-    "İTEN KOL VE ÇEKEN KOL 50 / 50",
-    "GÖVDE ORTADA KALSIN",
-    "OMUZLAR AŞAĞIDA"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "12-kol-dengesi-yanlis.mp4",
-   "ad": "Kurulum · yanlış denge",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "DENGE BOZULURSA NE OLUR?",
-   "maddeler": [
-    "ÇOK İTERSEN GÖVDE HEDEFE YATAR",
-    "ÇOK ÇEKERSEN GÖVDE GERİ KAÇAR",
-    "İKİSİ EŞİT OLSUN"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "13-kurulum-yuksekligi.mp4",
-   "ad": "Kurulum · yükseklik",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "YAYI ÇOK YÜKSEĞE KALDIRMA",
-   "maddeler": [
-    "YAY GÖZ HİZASINA KALKSIN",
-    "ÇOK YÜKSEK = OMUZ KALKAR",
-    "OK, EL VE DİRSEK TEK ÇİZGİDE"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "14-nisana-yukaridan.mp4",
-   "ad": "Nişana yukarıdan gel",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "NİŞANA YUKARIDAN İN",
-   "maddeler": [
-    "SAAT 12 YÖNÜNDEN GEL",
-    "YANDAN GELME",
-    "GÖZÜN HEP HEDEFTE"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "15-ceken-dirsek-yonu.mp4",
-   "ad": "Çeken dirsek yönü (yukarıdan)",
-   "tur": "izle",
-   "faz": "cekis",
-   "baslik": "ÇEKEN DİRSEK GERİYE",
-   "maddeler": [
-    "EL BOYNA DOĞRU GELSİN",
-    "DİRSEK VÜCUDUN ARKASINA",
-    "OK ÇİZGİSİNİN DEVAMINDA"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "16-bilek-duz.mp4",
-   "ad": "Çeken el bileği",
-   "tur": "izle",
-   "faz": "tutus",
-   "baslik": "BİLEĞİ BÜKME",
-   "maddeler": [
-    "BİLEK DÜZ, PARMAKLAR KANCA",
-    "İÇE BÜKERSEN DİRSEK KAÇAR",
-    "DIŞA BÜKERSEN DE KAÇAR"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "17-capa-hep-ayni.mp4",
-   "ad": "Çapa · hep aynı yer",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "ÇAPA HER ATIŞTA AYNI",
-   "maddeler": [
-    "ÇENE HATTININ ALTINA GEL",
-    "AZ ÇEKME, FAZLA ÇEKME",
-    "AYNI YER = AYNI ATIŞ"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "18-capa-ok-yonu.mp4",
-   "ad": "Çapa yüksekliği okun yönü",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "ÇAPA ALÇAKSA OK YUKARI GİDER",
-   "maddeler": [
-    "EL ÇENENİN ALTINDA SABİT",
-    "ÇOK YUKARI = OK AŞAĞI",
-    "ÇOK AŞAĞI = OK YUKARI"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "19-aynada-capa.mp4",
-   "ad": "Aynada çapa çalış",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "AYNA KARŞISINDA ÇAPA ÇALIŞ",
-   "maddeler": [
-    "YAYSIZ, ELLERLE DENE",
-    "EN RAHAT YERİ BUL",
-    "HER GÜN AYNI YERE GETİR"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "20-iki-taraf-esit.mp4",
-   "ad": "Çapada iki taraf eşit",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "ÇAPADA DA 50 / 50",
-   "maddeler": [
-    "ÖN OMUZ GEVŞEMESİN",
-    "60 / 40 OLURSA DENGE KAÇAR",
-    "İKİ TARAF EŞİT GERGİN"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "21-ok-havada-egri.mp4",
-   "ad": "Ok havada nasıl gider?",
-   "tur": "izle",
-   "faz": "bilgi",
-   "baslik": "OK HAVADA EĞRİ ÇİZER",
-   "maddeler": [
-    "OLİMPİYAT MESAFESİ 70 METRE",
-    "OK ÖNCE YÜKSELİR, SONRA İNER",
-    "BU YÜZDEN NİŞAN HEP AYNI"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "22-capa-klikir.mp4",
-   "ad": "Çapa noktası ve klikır",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "YÜZDE SABİT NOKTALAR",
-   "maddeler": [
-    "İP BURNA, EL ÇENEYE",
-    "HER ATIŞ AYNI UZUNLUKTA",
-    "KLİKIR \"TIK\" DER, BIRAK"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "23-nisan-iki-goz.mp4",
-   "ad": "Nişan ve gez",
-   "tur": "izle",
-   "faz": "capa",
-   "baslik": "NİŞAN: GEZ HEDEFİN ÜSTÜNDE",
-   "maddeler": [
-    "GEZ HALKASI SARININ ÜSTÜNDE",
-    "KAFA SABİT, GÖZ SAKİN",
-    "İPİ VE GEZİ HİZALA"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "24-ruzgar.mp4",
-   "ad": "Rüzgârda atış",
-   "tur": "izle",
-   "faz": "bilgi",
-   "baslik": "RÜZGÂR OKU İTER",
-   "maddeler": [
-    "RÜZGÂR DİNİNCE AT",
-    "GEREKİRSE NİŞANI KAYDIR",
-    "TEKNİK HİÇ DEĞİŞMEZ"
-   ],
-   "ses": false
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "25-okculuk-nedir.mp4",
-   "ad": "Okçuluk nedir, nasıl oynanır?",
-   "tur": "izle",
-   "faz": "bilgi",
-   "baslik": "OKÇULUK NASIL OYNANIR?",
-   "maddeler": [
-    "ORTA SARI 10 PUAN",
-    "SETLERİ KAZANAN İLERLER",
-    "HERKES SIRAYLA ATAR"
-   ],
-   "ses": true
-  },
-  {
-   "grup": "Profesyoneller",
-   "dosya": "26-emircan-haney.mp4",
-   "ad": "Emircan Haney · Dünya Kupası",
-   "tur": "izle",
-   "faz": "moti",
-   "baslik": "EMİRCAN HANEY · TÜRKİYE",
-   "maddeler": [
-    "DÜNYA KUPASI FİNALİ",
-    "MAKARALI YAYDA ŞAMPİYON",
-    "SAKİN NİŞAN, TEMİZ BIRAKIŞ"
-   ],
-   "ses": true
-  }
- ],
- "surum": 3
+  "aciklama": "DAĞ S.K. Video Ders havuzu — sunucuda, yalnız antrenör oturumuyla açılır (src/index.ts /ders-havuzu/). Yeni video: dosyayı buraya koy, aşağıya ekle, surum artır (cihazlar yeniden indirir).",
+  "videolar": [
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d03-oku-takma.mp4",
+      "ad": "Oku yaya takma",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "OKU YAYA TAKMA",
+      "maddeler": [
+        "OK UCU YERE BAKSIN",
+        "RENKLİ TÜY DIŞARIDA",
+        "ÇENTİK İPE TIK DİYE OTURSUN"
+      ],
+      "ses": true,
+      "yavas": [
+        0,
+        3,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d02-yay-eli-yakin.mp4",
+      "ad": "Yay eli yakından",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "YAY ELİ GEVŞEK",
+      "maddeler": [
+        "YAYI AVUÇLA SIKMA",
+        "PARMAKLAR SERBEST",
+        "BİLEK DÜZ, KOL KORUYUCU TAKILI"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d04-cekis-yakin.mp4",
+      "ad": "Çekiş yakından",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEK, ÇENEYE GETİR",
+      "maddeler": [
+        "DİRSEK OMUZ HİZASINDA",
+        "İP YÜZE DEĞSİN",
+        "GÖZLER HEDEFTE"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d06-arkadan-cekis.mp4",
+      "ad": "Arkadan çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "SIRTLA ÇEK",
+      "maddeler": [
+        "KÜREK KEMİKLERİ YAKLAŞSIN",
+        "OMUZ KULAĞA KALKMASIN",
+        "GÖVDE DİK KALSIN"
+      ],
+      "ses": false,
+      "yavas": [
+        1,
+        5,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d05-hep-birlikte-cekis.mp4",
+      "ad": "Hep birlikte çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "HEP BİRLİKTE ÇEKİYORUZ",
+      "maddeler": [
+        "AYNI ANDA KALDIR",
+        "AYNI ANDA ÇEK",
+        "HERKES KENDİ HEDEFİNE"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d01-arkadan-cekis-birakis.mp4",
+      "ad": "Çekiş ve bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "ÇEK · NİŞAN AL · BIRAK",
+      "maddeler": [
+        "ÇAPADA BİR NEFES BEKLE",
+        "PARMAKLAR GEVŞER",
+        "YAY KOLU HEDEFTE"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d07-birakis-onden.mp4",
+      "ad": "Bırakış önden",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ ANI",
+      "maddeler": [
+        "PARMAKLARI AÇ, ÇEKME",
+        "EL GERİYE KAYSIN",
+        "KAFA SABİT"
+      ],
+      "ses": true,
+      "yavas": [
+        0,
+        2,
+        0.3
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d11-birakis-arkadan.mp4",
+      "ad": "Bırakış yavaş çekim",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ · YAVAŞ ÇEKİM",
+      "maddeler": [
+        "ÇAPADA SABİT",
+        "İP KAÇAR, EL GERİ",
+        "TAKİPTE KAL"
+      ],
+      "ses": true,
+      "yavas": [
+        1.6,
+        3.2,
+        0.3
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d13-analiz-yandan-atis.mp4",
+      "ad": "Yandan tam atış (analiz)",
+      "tur": "analiz"
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d12-analiz-yandan-atis-2.mp4",
+      "ad": "Yandan tam atış 2 (analiz)",
+      "tur": "analiz"
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d08-sira-halinde-atis.mp4",
+      "ad": "Sıra halinde atış",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "ATIŞ ÇİZGİSİNDE SIRA",
+      "maddeler": [
+        "HERKES ÇİZGİNİN ÜSTÜNDE",
+        "YAN YANA, ARADA BOŞLUK",
+        "DÜDÜK GELİNCE BAŞLA"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d09-antrenor-duzeltiyor.mp4",
+      "ad": "Antrenör düzeltiyor",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "HOCAMIZ DÜZELTİYOR",
+      "maddeler": [
+        "DİNLE, DENE",
+        "KÜÇÜK DÜZELTME, BÜYÜK FARK",
+        "SORMAKTAN ÇEKİNME"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d10-ilk-yayim.mp4",
+      "ad": "İlk yayım",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "İLK YAYIM!",
+      "maddeler": [
+        "HERKES BURADAN BAŞLADI",
+        "HER GÜN BİRAZ DAHA",
+        "BİR GÜN SEN DE ŞAMPİYON"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d14-kaldir-cek.mp4",
+      "ad": "Kaldır ve çek",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "YAYI KALDIR, ÇEK",
+      "maddeler": [
+        "YAY KOLU HEDEFE UZANSIN",
+        "OMUZLAR AŞAĞIDA KALSIN",
+        "İPİ YÜZE KADAR GETİR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d15-capa-yandan-yakin.mp4",
+      "ad": "Çapa yandan yakın",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "İP BURNA, EL ÇENEYE",
+      "maddeler": [
+        "ÇEKEN EL ÇENENİN ALTINDA",
+        "İP BURNA VE ÇENEYE DEĞER",
+        "GÖZLER HEDEFTE"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4.2,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d16-capa-kiz-yandan.mp4",
+      "ad": "Çapada bekle",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPADA SAKİN BEKLE",
+      "maddeler": [
+        "KAFA DİK, HEDEFE DÖNÜK",
+        "İP YÜZDE SABİT",
+        "NEFESİ TUT, NİŞAN AL"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d17-yandan-birakis.mp4",
+      "ad": "Yandan bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ YANDAN",
+      "maddeler": [
+        "ÇAPADA BEKLE",
+        "PARMAKLAR GEVŞER",
+        "YAY KOLU HEDEFTE KALIR"
+      ],
+      "ses": true,
+      "yavas": [
+        2.2,
+        4.3,
+        0.35
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d18-arkadan-cekis-2.mp4",
+      "ad": "Arkadan çekiş 2",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "SIRTLA ÇEK",
+      "maddeler": [
+        "DİRSEK GERİYE GİTSİN",
+        "OMUZ KULAĞA KALKMASIN",
+        "EL YÜZE KADAR GELSİN"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4.2,
+        0.5
+      ]
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d19-ok-al-tak.mp4",
+      "ad": "Oku al, tak",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "OKU AL, YAYA TAK",
+      "maddeler": [
+        "OKU SADAKTAN TÜYÜNDEN TUT",
+        "OK UCU HEP YERE BAKSIN",
+        "ÇENTİĞİ İPE OTURT"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d20-hazirlik.mp4",
+      "ad": "Atışa hazırlık",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "ATIŞA HAZIRLAN",
+      "maddeler": [
+        "ÇİZGİYE YAN DUR",
+        "OKU TAK, PARMAKLARI İPE KOY",
+        "YAY ELİNİ GEVŞEK YERLEŞTİR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d21-arkadan-nisan.mp4",
+      "ad": "Arkadan nişan",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "HEDEFE KİLİTLEN",
+      "maddeler": [
+        "YAY KOLU HEDEFE DOĞRU",
+        "OMUZLAR TEK ÇİZGİDE",
+        "BIRAKANA KADAR KIPIRDAMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a01-rod-neden-var.mp4",
+      "ad": "Rod neden var? (stabilizatör)",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "ROD YAYI SAKİN TUTAR",
+      "maddeler": [
+        "DÖNMEYİ (TORK) AZALTIR",
+        "AĞIRLIĞI ÖNE ALIR",
+        "TİTREŞİMİ SÖNDÜRÜR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a02-yay-secimi.mp4",
+      "ad": "Doğru yayı seçmek",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "YAY SANA UYMALI",
+      "maddeler": [
+        "ÇEKİŞ UZUNLUĞUNU ÖLÇ",
+        "HAFİF LİBREYLE BAŞLA",
+        "BASKIN GÖZE GÖRE EL"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a03-ok-yay-eslesmesi.mp4",
+      "ad": "Ok ve yay eşleşmesi (sertlik)",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OK YAYA GÖRE SEÇİLİR",
+      "maddeler": [
+        "LİBRE + OK BOYU = SERTLİK",
+        "SERT OK SAĞA, YUMUŞAK SOLA",
+        "AĞIR UÇ OKU YUMUŞATIR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a04-birakis.mp4",
+      "ad": "Bırakış hareketi",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ: GEVŞE, GERİ KAY",
+      "maddeler": [
+        "PARMAKLAR GEVŞER",
+        "EL BOYUN BOYUNCA GERİ",
+        "YAY KOLU HEDEFTE KALIR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a05-nisangah-ayari.mp4",
+      "ad": "Nişangâh ayarı: oku takip et",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "NİŞANGÂHI OKA DOĞRU OYNAT",
+      "maddeler": [
+        "OKLAR YUKARIDA → NİŞANGÂH YUKARI",
+        "OKLAR SOLDA → NİŞANGÂH SOLA",
+        "EN AZ 3 OKLUK GRUBA BAK"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a06-bakis-ip-hizasi.mp4",
+      "ad": "Bakış ve ip hizası",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "GÖZ, İP VE NİŞANGÂH HİZADA",
+      "maddeler": [
+        "BAŞ HER SEFER AYNI YERDE",
+        "İP HEP AYNI KENARDA",
+        "GÖZ HEDEFTE, NİŞANGÂH ÜSTÜNDE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a07-makarali-yay-parcalari.mp4",
+      "ad": "Makaralı yay: parçalar ve \"duvar\"",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "MAKARALI YAYI TANI",
+      "maddeler": [
+        "KAM, PEEP, D-LOOP, RELEASE",
+        "DUVARA KADAR ÇEK",
+        "ASLA BOŞ ATMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a08-makarali-atis-sirasi.mp4",
+      "ad": "Makaralı yayda atış sırası",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "MAKARALI: 6 ADIM",
+      "maddeler": [
+        "RELEASE TAK, KABZA GEVŞEK",
+        "DUVARA ÇEK, İKİ NOKTA ÇAPA",
+        "SIRTLA ÇEK, ATIŞ SÜRPRİZ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Eğitim Animasyonları",
+      "dosya": "a09-video-analiz-kamera-acisi.mp4",
+      "ad": "Video analiz: kamerayı nereye koymalı?",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "DOĞRU AÇI, DOĞRU ANALİZ",
+      "maddeler": [
+        "YANDAN: ÇAPA VE BIRAKIŞ",
+        "ARKADAN: HİZA",
+        "SABİT KAMERA, TAM BOY"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "01-durus-ayaklar.mp4",
+      "ad": "Duruş · ayakların yeri",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "AYAKLAR OMUZ GENİŞLİĞİNDE",
+      "maddeler": [
+        "AYAK UÇLARI ÇİZGİYE PARALEL",
+        "AĞIRLIK İKİ AYAĞA EŞİT",
+        "DİZLER KİLİTLİ DEĞİL, RAHAT"
+      ],
+      "ses": false,
+      "yavas": [
+        2,
+        8,
+        0.5
+      ]
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "02-durus-denge.mp4",
+      "ad": "Duruş · ağırlık dengesi 50/50",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "AĞIRLIK İKİ AYAKTA EŞİT",
+      "maddeler": [
+        "50 / 50 DENGE",
+        "ÇEKERKEN DE KAYMASIN",
+        "GÖVDE DİK, ORTADA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "03-cekis-onden.mp4",
+      "ad": "Çekiş · önden tam çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "KALDIR · ÇEK · TAM ÇEKİŞTE KAL",
+      "maddeler": [
+        "YAYI GÖZ HİZASINA KALDIR",
+        "OMUZLAR AŞAĞIDA ÇEK",
+        "GÖVDE ÇİZGİSİ BOZULMASIN"
+      ],
+      "ses": false,
+      "yavas": [
+        5,
+        11,
+        0.4
+      ]
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "04-cekis-omuz.mp4",
+      "ad": "Çekiş · omuz ve kol dengesi",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "OMUZLAR AŞAĞIDA, KOLLAR DENGEDE",
+      "maddeler": [
+        "İTEN KOL VE ÇEKEN KOL EŞİT GÜÇ",
+        "OMZU KULAĞA KALDIRMA",
+        "SIRT KASLARIYLA ÇEK"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "05-capa-yakin-1.mp4",
+      "ad": "Çapa · yakın plan 1",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPA: EL ÇENENİN ALTINDA",
+      "maddeler": [
+        "İP ÇENEYE VE BURNA DEĞSİN",
+        "HER ATIŞTA AYNI YER",
+        "İKİ YÖNE EŞİT GERGİNLİK"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4,
+        0.5
+      ]
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "06-capa-yakin-2.mp4",
+      "ad": "Çapa · yakın plan 2",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPAYA SABİT GEL",
+      "maddeler": [
+        "PARMAKLAR KANCA GİBİ KALSIN",
+        "EL ÇENEYE YASLANSIN",
+        "KAFA HEDEFE DÖNÜK, SABİT"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "07-birakis-kim-woojin.mp4",
+      "ad": "Bırakış · Kim Woojin (Kore)",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "DÜNYA ŞAMPİYONU BIRAKIŞI",
+      "maddeler": [
+        "NİŞANDA SAKİN BEKLE",
+        "PARMAKLAR GEVŞER, İP KAÇAR",
+        "YAY KOLU HEDEFTE KALIR"
+      ],
+      "ses": true,
+      "yavas": [
+        6,
+        11,
+        0.35
+      ]
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "08-mete-tokyo-final.mp4",
+      "ad": "Mete Gazoz · Tokyo 2020 final",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "METE GAZOZ · OLİMPİYAT ŞAMPİYONU",
+      "maddeler": [
+        "TOKYO 2020 FİNAL OKU",
+        "BASKI ALTINDA AYNI TEKNİK",
+        "BİZ DE ÇALIŞIRSAK OLUR!"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "09-mete-bayrak.mp4",
+      "ad": "Mete Gazoz · bayrak töreni",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "🇹🇷 BAYRAĞIMIZ EN TEPEDE",
+      "maddeler": [
+        "OLİMPİYAT ALTIN MADALYASI",
+        "TÜRK OKÇULUĞUNUN İLKİ",
+        "SIRA SENDE!"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "10-isinma.mp4",
+      "ad": "Isınma · World Archery",
+      "tur": "izle",
+      "faz": "isinma",
+      "baslik": "BİRLİKTE ISINALIM",
+      "maddeler": [
+        "VİDEODAKİ GİBİ HAREKET ET",
+        "YAVAŞ VE NEFESLİ",
+        "OMUZLAR, KOLLAR, SIRT"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "11-iki-kol-denge.mp4",
+      "ad": "Kurulum · iki kol 50/50",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "İKİ KOL EŞİT GÜÇ",
+      "maddeler": [
+        "İTEN KOL VE ÇEKEN KOL 50 / 50",
+        "GÖVDE ORTADA KALSIN",
+        "OMUZLAR AŞAĞIDA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "12-kol-dengesi-yanlis.mp4",
+      "ad": "Kurulum · yanlış denge",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "DENGE BOZULURSA NE OLUR?",
+      "maddeler": [
+        "ÇOK İTERSEN GÖVDE HEDEFE YATAR",
+        "ÇOK ÇEKERSEN GÖVDE GERİ KAÇAR",
+        "İKİSİ EŞİT OLSUN"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "13-kurulum-yuksekligi.mp4",
+      "ad": "Kurulum · yükseklik",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "YAYI ÇOK YÜKSEĞE KALDIRMA",
+      "maddeler": [
+        "YAY GÖZ HİZASINA KALKSIN",
+        "ÇOK YÜKSEK = OMUZ KALKAR",
+        "OK, EL VE DİRSEK TEK ÇİZGİDE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "14-nisana-yukaridan.mp4",
+      "ad": "Nişana yukarıdan gel",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NİŞANA YUKARIDAN İN",
+      "maddeler": [
+        "SAAT 12 YÖNÜNDEN GEL",
+        "YANDAN GELME",
+        "GÖZÜN HEP HEDEFTE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "15-ceken-dirsek-yonu.mp4",
+      "ad": "Çeken dirsek yönü (yukarıdan)",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKEN DİRSEK GERİYE",
+      "maddeler": [
+        "EL BOYNA DOĞRU GELSİN",
+        "DİRSEK VÜCUDUN ARKASINA",
+        "OK ÇİZGİSİNİN DEVAMINDA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "16-bilek-duz.mp4",
+      "ad": "Çeken el bileği",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "BİLEĞİ BÜKME",
+      "maddeler": [
+        "BİLEK DÜZ, PARMAKLAR KANCA",
+        "İÇE BÜKERSEN DİRSEK KAÇAR",
+        "DIŞA BÜKERSEN DE KAÇAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "17-capa-hep-ayni.mp4",
+      "ad": "Çapa · hep aynı yer",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPA HER ATIŞTA AYNI",
+      "maddeler": [
+        "ÇENE HATTININ ALTINA GEL",
+        "AZ ÇEKME, FAZLA ÇEKME",
+        "AYNI YER = AYNI ATIŞ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "18-capa-ok-yonu.mp4",
+      "ad": "Çapa yüksekliği okun yönü",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPA ALÇAKSA OK YUKARI GİDER",
+      "maddeler": [
+        "EL ÇENENİN ALTINDA SABİT",
+        "ÇOK YUKARI = OK AŞAĞI",
+        "ÇOK AŞAĞI = OK YUKARI"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "19-aynada-capa.mp4",
+      "ad": "Aynada çapa çalış",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "AYNA KARŞISINDA ÇAPA ÇALIŞ",
+      "maddeler": [
+        "YAYSIZ, ELLERLE DENE",
+        "EN RAHAT YERİ BUL",
+        "HER GÜN AYNI YERE GETİR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "20-iki-taraf-esit.mp4",
+      "ad": "Çapada iki taraf eşit",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPADA DA 50 / 50",
+      "maddeler": [
+        "ÖN OMUZ GEVŞEMESİN",
+        "60 / 40 OLURSA DENGE KAÇAR",
+        "İKİ TARAF EŞİT GERGİN"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "21-ok-havada-egri.mp4",
+      "ad": "Ok havada nasıl gider?",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OK HAVADA EĞRİ ÇİZER",
+      "maddeler": [
+        "OLİMPİYAT MESAFESİ 70 METRE",
+        "OK ÖNCE YÜKSELİR, SONRA İNER",
+        "BU YÜZDEN NİŞAN HEP AYNI"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "22-capa-klikir.mp4",
+      "ad": "Çapa noktası ve klikır",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "YÜZDE SABİT NOKTALAR",
+      "maddeler": [
+        "İP BURNA, EL ÇENEYE",
+        "HER ATIŞ AYNI UZUNLUKTA",
+        "KLİKIR \"TIK\" DER, BIRAK"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "23-nisan-iki-goz.mp4",
+      "ad": "Nişan ve gez",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NİŞAN: GEZ HEDEFİN ÜSTÜNDE",
+      "maddeler": [
+        "GEZ HALKASI SARININ ÜSTÜNDE",
+        "KAFA SABİT, GÖZ SAKİN",
+        "İPİ VE GEZİ HİZALA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "24-ruzgar.mp4",
+      "ad": "Rüzgârda atış",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "RÜZGÂR OKU İTER",
+      "maddeler": [
+        "RÜZGÂR DİNİNCE AT",
+        "GEREKİRSE NİŞANI KAYDIR",
+        "TEKNİK HİÇ DEĞİŞMEZ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "25-okculuk-nedir.mp4",
+      "ad": "Okçuluk nedir, nasıl oynanır?",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKÇULUK NASIL OYNANIR?",
+      "maddeler": [
+        "ORTA SARI 10 PUAN",
+        "SETLERİ KAZANAN İLERLER",
+        "HERKES SIRAYLA ATAR"
+      ],
+      "ses": true
+    },
+    {
+      "grup": "Profesyoneller",
+      "dosya": "26-emircan-haney.mp4",
+      "ad": "Emircan Haney · Dünya Kupası",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "EMİRCAN HANEY · TÜRKİYE",
+      "maddeler": [
+        "DÜNYA KUPASI FİNALİ",
+        "MAKARALI YAYDA ŞAMPİYON",
+        "SAKİN NİŞAN, TEMİZ BIRAKIŞ"
+      ],
+      "ses": true
+    }
+  ],
+  "surum": 4
 }

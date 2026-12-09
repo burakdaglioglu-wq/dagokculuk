@@ -6886,3 +6886,9 @@ Kullanıcı: "Sığınak Baskını'nı geliştir, alternatif şeyler koy, işin 
 - **Korku** (`korkuKur`/`korkuDongu`): yağmur, şimşek + gök gürültüsü, pencerelerde/ağaçlarda yanıp sönen gözler (gürültüden sonra sıklaşır), titreyen sokak lambası, uzaktan geçen siluet zombi, fener huzmesi titremesi, uğultu/fısıltı/gıcırtı/müzik kutusu, zombiler uyanınca kısa kırmızı kenar + kamera sarsıntısı + çığlık sesi. Kan yok.
 - Görseller: daha karanlık ışık, vinyet, terk edilmiş araba, hastanede ambulans sireni + floresan pencereler, ormanda çamlar + ateş böcekleri, panayırda dönme dolap + ip ampuller, evlerde tahtalı pencere.
 - zombi3d ?v=6. Test 186 (harita seçimi kovalamacanın önüne geçmesin diye yalnız sakin başlangıçta).
+
+## §2xx v536 (2026-12-09) — 🎓 Video Ders havuzuna 9 animasyonlu ders ("Eğitim Animasyonları")
+Kullanıcı: "video analizlerde rod'un önemi, seçimin önemi, ok-yay karşılıkları, bırakış, nişangâh, bakışlar; makaralı yaylar için eğitim — fotoğraf ya da senin animasyonların; hangi açıdan yaparsak daha iyi, araştır; söylemeden yayınla".
+- İnternet videoları telifli → kendi animasyonlarımız (SVG + CSS, kare kare, sessiz, 1280x720, ~30–40 sn, ~0,9 MB): a01 Rod, a02 Yay seçimi, a03 Ok–yay eşleşmesi (sertlik), a04 Bırakış, a05 Nişangâh ("oku takip et"), a06 Bakış + ip hizası, a07 Makaralı parçalar + let-off/duvar + güvenlik, a08 Makaralı 6 adım + takip, a09 Video analiz kamera açısı (yan ~1,5–3 m tripod, arka, üst; kamera hedef tarafında değil).
+- Üretici `_reklam/video-ders/anim/uret.mjs` + `dersler.mjs` (git'e girmez); çıktı `public/ders-havuzu/a0*.mp4` (oturumla verilir, git'e girmez), `havuz.json` sürüm 4, grup "Eğitim Animasyonları" (DAĞ Sporcuları'ndan sonra; `havuza-ekle.mjs`). 56 video. Test 177.
+- Bilgiler genel antrenörlük bilgisi; sayılar "başlangıç" diye yazıldı (kulaç ÷ 2,5, rod boyu ≈ çekiş). Sert ok sağa / yumuşak sola = sağ elle atan için.
