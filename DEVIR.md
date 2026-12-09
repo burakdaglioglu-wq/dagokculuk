@@ -6892,3 +6892,10 @@ Kullanıcı: "video analizlerde rod'un önemi, seçimin önemi, ok-yay karşıl�
 - İnternet videoları telifli → kendi animasyonlarımız (SVG + CSS, kare kare, sessiz, 1280x720, ~30–40 sn, ~0,9 MB): a01 Rod, a02 Yay seçimi, a03 Ok–yay eşleşmesi (sertlik), a04 Bırakış, a05 Nişangâh ("oku takip et"), a06 Bakış + ip hizası, a07 Makaralı parçalar + let-off/duvar + güvenlik, a08 Makaralı 6 adım + takip, a09 Video analiz kamera açısı (yan ~1,5–3 m tripod, arka, üst; kamera hedef tarafında değil).
 - Üretici `_reklam/video-ders/anim/uret.mjs` + `dersler.mjs` (git'e girmez); çıktı `public/ders-havuzu/a0*.mp4` (oturumla verilir, git'e girmez), `havuz.json` sürüm 4, grup "Eğitim Animasyonları" (DAĞ Sporcuları'ndan sonra; `havuza-ekle.mjs`). 56 video. Test 177.
 - Bilgiler genel antrenörlük bilgisi; sayılar "başlangıç" diye yazıldı (kulaç ÷ 2,5, rod boyu ≈ çekiş). Sert ok sağa / yumuşak sola = sağ elle atan için.
+
+## §2xx v537 (2026-12-09) — ✏️ Video Ders: sade sahne + anlatım araçları
+Kullanıcı: "çocuklara izletiyorum; durdur/devam işareti çok büyük, durdurup bir şey göstermek istediğimde orada kalıyor; ekran büyük ve kalabalık, sadeleştir, önemli yerleri daha net gösterebilelim — yeni tema mı özellik mi sana bırakıyorum".
+- Durunca ortadaki 120 px daire + karartma kalktı: köşede küçük "DURDU · dokun: devam" (tam ekranda üst ortada), durdur/devam anında ortada 0,6 sn'lik işaret (`.vd-flas-ik`).
+- **Anlatım** (`anlatimKur/aracSec/anlatimCiz`): durunca sahnenin altında araç çubuğu — ✏️ Çiz, 🔦 Spot (dokunulan yer aydınlık, gerisi karanlık; sürükle = büyüt), 🔍 Büyüt (2×), 🧽 Temizle, ▶ Devam. Kısayol C / S / B / Delete. Devam edince ve video değişince silinir.
+- Sade düzen: üstte Havuz · Tam ekran · ⋯ (Kesintisiz, Molada döndür, Çek + analiz, Video yükle, Klasör ekle) · ✕; altta ortada yuvarlak ⟲ ⏮ ▶ ⏭, kenarlarda küçük İskelet / Bırakış burada; video sütunu büyüdü (yan %30); YENİ rozetleri kalktı; YAVAŞ ÇEKİM etiketi sakin; durunca tam ekran alt yazı + etiket gizlenir, kontrol şeridi 3,5 sn sonra gizlenir.
+- video-ders ?v=10. Test 208 (yeni), 177 (molada döndür menüde).

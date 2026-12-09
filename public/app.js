@@ -13176,7 +13176,7 @@
         // 🎓 Analizli Video Ders (v482, dagsk-video-ders.js): havuz bu cihazda (IndexedDB) — siteye video yüklenmez
         // 📋 Yarışma Programı (v492, dagsk-yarisma-program.js): gruplar, saatler, mesafe, hedef yüzü, seri × ok; grubu Yarışma kurulumuna aktarır
         function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=14').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
-        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=9').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=10').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }
         function kmEkCalistir(dosya, fnAd) {

@@ -81,7 +81,7 @@ export default async function ({ log }) {
     await p.waitForSelector('#vd-kok .vd-kart', { timeout: 15000 }); // son kartı
     dogrula(/Sıradaki video/.test(await p.locator('#vd-kok .vd-kart').textContent()), 'son kartında sıradaki düğmesi');
     // C) molada döndür: sıradakine kendiliğinden geçer
-    await p.click('#vd-dongu-btn'); await p.evaluate(() => vdIc.bastan(0));
+    await p.evaluate(() => document.getElementById('vd-dongu-btn').click()); await p.evaluate(() => vdIc.bastan(0)); // v537: ⋯ menüsünde
     // (kesintisiz kapalı olmalı — üstte açıp kapattık)
     esit(await p.evaluate(() => localStorage.getItem('dag_vd_kesintisiz')), '0', 'kesintisiz kapatıldı');
     await p.waitForFunction(() => document.getElementById('vd-baslik').textContent === 'Deneme çapa', null, { timeout: 30000 });
