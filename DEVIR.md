@@ -6927,3 +6927,7 @@ Kullanıcı: "motor oyunu çok güzel onu geliştir" → seçtikleri: **yeni ara
 - Garaj kartı uzadı: açıkken skor paneli gizli (`finalSinif(true)`), kart kayar. Canvas metninde "İMZA" piksel fontta "İMBA" okunuyordu → sahnede "ÖZEL HAREKET".
 - Kariyer `dag_km_mtg`'de (cihaz yerel, sunucuya gitmez) — tablet değişirse sıfırdan başlar.
 - Yeni test `211-motor-4`; 198/205/209 `?v=7`.
+
+## §v541 (2026-12-10) — 🎯 Tanıtım sitesine animasyon katmanı
+Kullanıcı: site "yapay zekâ yapmış gibi görünmesin" → iki taslak (Kulüp panosu, Ok uçuşu; claude.ai/artifact/7wRBijpXrkmRSNTDnLTKFL) beğenilmedi → "var olanı geliştirelim, daha güzel animasyonlar ekle". Yapı/metin dokunulmadı.
+- Yeni `public/site-hareket.js` (index.html sonunda `?v=1`, kendi CSS'i): üstte ince atış hattında kaydırma oku (sayfa sonunda küçük hedefe saplanır), `.s2-h2`/`.cta-baslik` kelime kelime maskeli açılış, fotoğraflarda perde açılışı (bitince sınıf kalkar, foto-vizor hover'ı bozulmaz), ders saati çiplerinde sıralı "saplanma", branş kartı eğimi + mıknatıs ana düğme (yalnız fare), CTA arka planında paralaks. `prefers-reduced-motion` → hiçbiri.
