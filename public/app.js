@@ -21054,7 +21054,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunZ3Hazir() { return dagskEkYukle('dagsk-km-zombi3d.js?v=6'); }
         function kmOyunSahneKurZ3(tid) { kmOyunZ3Hazir().then(function() { if(_kmOyunAktifTema === tid && document.getElementById('km-oyun-panel-' + tid)) z3SahneKur(tid); }).catch(function() { showToast('Zombi 3B yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZ3(tid) { if(typeof z3Guncelle === 'function' && document.getElementById('z3-hud')) z3Guncelle(tid); else kmOyunSahneKurZ3(tid); }
-        function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=5'); }
+        function kmOyunMotorHazir() { return dagskEkYukle('dagsk-km-motor.js?v=6'); }
         function kmOyunSahneKurMotor() { kmOyunMotorHazir().then(function() { if(_kmOyunAktifTema === 'motor' && document.getElementById('km-oyun-panel-motor')) mtSahneKur(); }).catch(function() { showToast('Motor Gösterisi yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncMotor() { if(typeof mtGuncelle === 'function' && document.querySelector('#km-oyun-panel-motor .mt-sahne')) mtGuncelle(); else kmOyunSahneKurMotor(); }
         function kmOyunAnimateMotor(s, i, kaydedilecek, done) { kmOyunMotorHazir().then(function() { mtSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
