@@ -15,11 +15,11 @@
 const MVP_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const MVP_GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 const MVP_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const MVP_DURUM = { g: ['✓', 'Geldi'], t: ['🔁', 'Telafi dersi'], m: ['📞', 'Haber verdi'], h: ['🤒', 'Hasta'], y: ['✕', 'Gelmedi'], k: ['↪', 'Başka gün geldi'] };
+const MVP_DURUM = { g: ['✓', 'Geldi'], t: ['🔁', 'Telafi dersi'], m: ['📞', 'Haber verdi'], h: ['🤒', 'Hasta'], y: ['✕', 'Gelmedi'], k: ['↪', 'Başka gün geldi'], o: ['✓', 'Önceki ders'] }; // o: paket sayacı öncesi (tarihsiz)
 
 function mvpIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function mvpTarih(iso) { let d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + MVP_AY[d.getMonth()]; }
-function mvpKisa(iso) { let d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + MVP_AY[d.getMonth()].slice(0, 3); }
+function mvpTarih(iso) { if (!iso) return 'Önceki ders'; let d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + MVP_AY[d.getMonth()]; }
+function mvpKisa(iso) { if (!iso) return ''; let d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + MVP_AY[d.getMonth()].slice(0, 3); }
 function mvpGunFark(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
 function mvpKalanYazi(n) { return n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n + ' gün sonra'; }
 // Gireceği dersler: bugünden 90 gün ileriye, iptal edilmemiş, henüz kaydı olmayan dersler (bugünse bitmemiş olmalı)
@@ -218,7 +218,7 @@ function miloSporcuProfilCiz(s) {
         let yol = '';
         for (let i = 0; i < 8; i++) {
             if (i) yol += '<span class="mvp-cz' + (i < n ? ' d' : '') + '"></span>';
-            if (i < n) { let d = p.dersler[i], t = MVP_DURUM[d] || ['•', '']; yol += '<span class="mvp-nk ' + d + '" title="' + miloEsc(mvpTarih(p.tarihler[i]) + ' · ' + t[1]) + '">' + (d === 'g' || d === 't' ? '✓' : d === 'y' ? '✕' : t[0]) + '</span>'; }
+            if (i < n) { let d = p.dersler[i], t = MVP_DURUM[d] || ['•', '']; yol += '<span class="mvp-nk ' + d + '" title="' + miloEsc(mvpTarih(p.tarihler[i]) + ' · ' + t[1]) + '">' + (d === 'g' || d === 't' || d === 'o' ? '✓' : d === 'y' ? '✕' : t[0]) + '</span>'; }
             else { let g = paketDersleri[i - n]; yol += '<span class="mvp-nk s" title="' + (g ? miloEsc(mvpTarih(g.iso)) : '') + '"></span>'; }
         }
         let sonG = kalan ? paketDersleri[kalan - 1] : null, sonIso = kalan ? (sonG ? sonG.iso : null) : p.tarihler[7];

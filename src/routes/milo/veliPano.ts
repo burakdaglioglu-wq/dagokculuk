@@ -6,8 +6,9 @@ import { miloBugun } from "./antrenmanProgrami";
 // 🤒 hasta / 📞 haber verdi → 30 gün geçerli hak; habersiz gelmedi → hak yok (eski kayıtlar dahil); yönetici
 // yoklama_durum kaydında hak:'ver'|'yok' ve bitis ile değiştirir; telafi dersi o gün geçerli en eski açık hakkı kapatır.
 
-type Durum = "g" | "y" | "m" | "h" | "t" | "k";
+type Durum = "g" | "y" | "m" | "h" | "t" | "k" | "o"; // o: paket sayacı öncesi ders (tarihsiz yer tutucu, 2026-12-10)
 interface Kayit { iso: string; s: Durum }
+interface Baslangic { bas: string; sira: number; no?: number; sil?: boolean }
 interface Paket { no: number; dersler: Kayit[]; telafiler: Kayit[] }
 interface Hak { iso: string; s: Durum; paket: number; bitis: string; kullanim: string | null; durum?: string }
 const TELAFI_GUN = 30;
@@ -30,19 +31,30 @@ function yasBul(ad: string): string | null {
   return null;
 }
 
-function hesap(kayitlar: Kayit[], ayar: (iso: string) => Record<string, any>, bugun: string) {
+// 📦 Paket sayacı başlangıcı (meta 'paket_baslangic', milo-defter.js mdHesap ile aynı): bas günündeki ders paket "no"nun "sira". dersi.
+function hesap(kayitlar: Kayit[], ayar: (iso: string) => Record<string, any>, bugun: string, an: Baslangic | null = null) {
   const pk: Paket[] = [], haklar: Hak[] = [];
-  const yeni = (): Paket => { const p: Paket = { no: pk.length + 1, dersler: [], telafiler: [] }; pk.push(p); return p; };
+  const yeni = (): Paket => {
+    const ilk = !pk.length, p: Paket = { no: ilk ? (an && an.no) || 1 : pk[pk.length - 1].no + 1, dersler: [], telafiler: [] };
+    if (ilk && an && an.sira > 1) for (let i = 0; i < Math.min(7, an.sira - 1); i++) p.dersler.push({ iso: "", s: "o" });
+    pk.push(p); return p;
+  };
+  const pkBul = (no: number) => pk.find((p) => p.no === no) || pk[pk.length - 1];
   const hakVar = (r: Kayit) => {
     if (r.s !== "y" && r.s !== "h" && r.s !== "m") return false;
     const e = ayar(r.iso); if (e.hak === "ver") return true; if (e.hak === "yok") return false;
     return r.s === "h" || r.s === "m";
   };
   for (const r of kayitlar) {
+    if (an && r.iso < an.bas) {
+      if (r.s !== "t" && r.s !== "k" && hakVar(r)) haklar.push({ iso: r.iso, s: r.s, paket: an.no || 1, bitis: ayar(r.iso).bitis || gunEkle(r.iso, TELAFI_GUN), kullanim: null });
+      continue;
+    }
     const cur = pk[pk.length - 1];
     if (r.s === "t") {
       const h = haklar.find((x) => !x.kullanim && x.iso <= r.iso && r.iso <= x.bitis);
-      if (h) { h.kullanim = r.iso; pk[h.paket - 1].telafiler.push(r); } else (cur || yeni()).telafiler.push(r);
+      const c = cur || yeni();
+      if (h) { h.kullanim = r.iso; pkBul(h.paket).telafiler.push(r); } else c.telafiler.push(r);
       continue;
     }
     if (r.s === "k") continue;
@@ -50,17 +62,19 @@ function hesap(kayitlar: Kayit[], ayar: (iso: string) => Record<string, any>, bu
     p.dersler.push(r);
     if (hakVar(r)) haklar.push({ iso: r.iso, s: r.s, paket: p.no, bitis: ayar(r.iso).bitis || gunEkle(r.iso, TELAFI_GUN), kullanim: null });
   }
+  if (an && !pk.length) yeni();
   for (const h of haklar) h.durum = h.kullanim ? "kullanildi" : h.bitis < bugun ? "dustu" : "acik";
   return { pk, haklar };
 }
 
 export async function veliPanoVerisi(db: D1Database, uye: { grup: string; ad: string }) {
-  const [attRes, ayniAd, yoklamaDurum, paketOdeme, gunluk] = await Promise.all([
+  const [attRes, ayniAd, yoklamaDurum, paketOdeme, gunluk, paketBas] = await Promise.all([
     db.prepare("SELECT tarih, grup, geldi FROM attendance_auto WHERE ad = ? ORDER BY tarih").bind(uye.ad).all<{ tarih: string; grup: string | null; geldi: number }>(),
     db.prepare("SELECT grup FROM members WHERE ad = ?").bind(uye.ad).all<{ grup: string }>(),
     metaOku(db, "yoklama_durum"),
     metaOku(db, "paket_odeme"),
     metaOku(db, "ders_gunlugu"),
+    metaOku(db, "paket_baslangic"),
   ]);
 
   // ---- paket
@@ -74,7 +88,8 @@ export async function veliPanoVerisi(db: D1Database, uye: { grup: string; ad: st
   }
   const bugun = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); // Türkiye saati
   const ayar = (iso: string) => { const e = yoklamaDurum[iso + "|" + uye.ad]; return e && !e.sil ? e : {}; };
-  const { pk, haklar } = hesap(kayitlar, ayar, bugun);
+  const anH = paketBas[uye.grup + "|" + uye.ad] as Baslangic | undefined;
+  const { pk, haklar } = hesap(kayitlar, ayar, bugun, anH && !anH.sil && anH.bas ? anH : null);
   const son = pk[pk.length - 1] || null;
   const telafiHakki = haklar.filter((h) => h.durum === "acik").length;
   const odeme = son ? paketOdeme[uye.grup + "|" + uye.ad + "|" + son.no] : null;
@@ -82,7 +97,7 @@ export async function veliPanoVerisi(db: D1Database, uye: { grup: string; ad: st
   const paket = son ? {
     no: son.no,
     dersler: son.dersler.map((r) => r.s),
-    tarihler: son.dersler.map((r) => r.iso),
+    tarihler: son.dersler.map((r) => r.iso || null),
     telafi: son.telafiler.length,
     odendi: !!(odeme && odeme.odendi),
     odemeTarihi: odeme && odeme.odendi ? odeme.odemeTarihi || null : null,
@@ -98,7 +113,7 @@ export async function veliPanoVerisi(db: D1Database, uye: { grup: string; ad: st
   const sonKayitlar = kayitlar.map((r) => ({ iso: r.iso, s: r.s, hak: hakVarMi(r), pk: paketNo[r.iso] || null }));
   // ödeme tablosu (2026-10-27, kullanıcı: "ödeme tablosu da olsun, 1. paketi 20.10'da ödemiş görebilsin") — tutar YOK
   const odemeler = pk.map((p) => {
-    const o = paketOdeme[uye.grup + "|" + uye.ad + "|" + p.no], tum = p.dersler.concat(p.telafiler).map((r) => r.iso).sort();
+    const o = paketOdeme[uye.grup + "|" + uye.ad + "|" + p.no], tum = p.dersler.concat(p.telafiler).map((r) => r.iso).filter(Boolean).sort();
     return { no: p.no, bas: tum[0] || null, bit: tum[tum.length - 1] || null, ders: p.dersler.length, odendi: !!(o && o.odendi), odemeTarihi: o && o.odendi ? o.odemeTarihi || null : null };
   });
   function hakVarMi(r: Kayit) { return haklar.some((h) => h.iso === r.iso); }

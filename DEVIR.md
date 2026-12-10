@@ -6932,6 +6932,21 @@ Kullanıcı: "motor oyunu çok güzel onu geliştir" → seçtikleri: **yeni ara
 Kullanıcı: site "yapay zekâ yapmış gibi görünmesin" → iki taslak (Kulüp panosu, Ok uçuşu; claude.ai/artifact/7wRBijpXrkmRSNTDnLTKFL) beğenilmedi → "var olanı geliştirelim, daha güzel animasyonlar ekle". Yapı/metin dokunulmadı.
 - Yeni `public/site-hareket.js` (index.html sonunda `?v=1`, kendi CSS'i): üstte ince atış hattında kaydırma oku (sayfa sonunda küçük hedefe saplanır), `.s2-h2`/`.cta-baslik` kelime kelime maskeli açılış, fotoğraflarda perde açılışı (bitince sınıf kalkar, foto-vizor hover'ı bozulmaz), ders saati çiplerinde sıralı "saplanma", branş kartı eğimi + mıknatıs ana düğme (yalnız fare), CTA arka planında paralaks. `prefers-reduced-motion` → hiçbiri.
 
+## §v544 (2026-12-10) — 📦 Milo paket takibi (sayaç başlangıcı, yoklamada 3/8, 8. derste "bitti, yenilendi")
+- Kullanıcı: "her 8 derste yeni paket ödemesi; hangisi 1. hangisi 8. ders bilmiyorum; 8. ders tamamlanınca veliye 'Ders paketiniz bitmiştir, bugün itibarıyla yenilenmiştir'".
+- Paket hesabı mdHesap (milo-defter.js) + aynısı src/routes/milo/veliPano.ts: meta `paket_baslangic` { 'grup|ad': { bas, sira, no, t } } — bas günündeki (ya da sonraki ilk) sayılan ders paket "no"nun "sira". dersi; öncesi pakete sayılmaz (hasta/haber hakları ilk pakete doğar). sira>1 → paketin önceki dersleri `{iso:null, s:'o'}` yer tutucu (p.dersler.length her yerde doğru; MD_DURUM.o, veli panosu 'o' = ✓ "Önceki ders").
+- Yeni public/milo/milo-paket.js (mpk*): miloApi sarmalanır → her /attendance/auto POST'unda (hangi ekran olursa) 1,4 sn sonra kontrol; 8. ders bugün/son 3 gün ise "🎉 Paket tamamlandı" penceresi (8 nokta, düzenlenebilir veli mesajı: bitmiştir + X itibarıyla yenilenmiştir + biten paketin ders tarihleri + katıldığı ders + açık telafi + yeni paket ücreti; WhatsApp; "💳 Yeni paket ödendi" → paket_odeme no+1). Gönderildi: paket_hatirlatma 'grup|ad|no|bitti' (7. ders hatırlatması 'grup|ad|no' ayrı). 7. derste toast.
+- Yoklama (Analiz › Dersler) maKisiHTML sarmalanır: "📦 3/8", 7 sarı, 8 pembe "paket bitti", 1 "yeni paket", işaretsizse bugün "sıradaki n/8".
+- 📦 Paket sayaçları (Defter listesi + Analiz araç çubuğu, YENİ 2027-01-10'a kadar): herkes tek listede − / + (son dersin sırası), 💳 son ödeme günü = yeni paketin 1. dersi önerisi, ⋯ öğrenci penceresi (1–8 seç, paket no, "sıradaki ders yeni paketin 1.", sayacı kaldır). Defter öğrenci sayfasında 📍 Sayaç satırı.
+- Rakipler (Exercise.com "X ziyaret kaldı" otomasyonu, paket sayısını elle düzeltme; iClassPro otomatik mesajlar): biz ek olarak yoklama anında sayaç, ödemeden başlangıç önerisi, mesajda ders tarihleri.
+- Test 214; 24/30/32/63/65/181 geçti.
+
+## §v543 (2026-12-10) — 📺 TV eleme ekranında oynanabilir her maç
+- Kullanıcı (TV fotoğrafı): "eşleşme sonrası bazılarının isim/puanını görüyoruz, bazılarına giremiyoruz; Erdem ve Nihal ilk başta çıkmamıştı".
+- Sebep: `yzTvElemeHTML` yalnız SÜREN maçları (+ boşsa yay başına bir oynanabilir) kart yapıyordu; ikinci yarı final ancak başka ekrandan skor girilince çıkıyordu. TV tablosu (`yzBracketHTML` sec.tv) dokunulmazdı. Kart sütunu overflow:hidden → 3. kart kesiliyordu.
+- Şimdi: oynanabilir her maç kart (süren önce, en çok 6, ayrı yayda her yaydan en az biri, klasik üstte; elenenler tablosunun oynanabilirleri de); 3+ kartta `.sik` küçük görünüm, sütun kayar. TV tablosunda oynanabilir maça dokun → `yzTvMacOdak(id)` (`_yz.tvOdak`) kart en üste gelir. Başlamamış maç kartında YENİ (2027-01-10'a kadar).
+- Test 213 (eski kodda kalır, yeni kodda geçer); 136/137/147 geçti.
+
 ## §v542 (2026-12-10) — 🥋 Kırma Ustası (yeni 8-bit KM oyunu)
 Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.ai/artifact/RLU6EkMhkEMY9zTKS7T7Pi: Gol Şov / Kırma Ustası / Roket Fırlatma) → "kırma ustasını yaparız, alternatif başka sun" → yeni alternatif taslak "Piksel oyunlar 3" (claude.ai/artifact/Xmwjs8rKycRr6vazi2c5LZ: Sihirbaz Okulu / Atlama Kulesi / Smaç Şov), seçim bekliyor.
 - Yeni `public/dagsk-km-kirma.js` (kr*, `?v=1`), tema `kirma`, Motor ile aynı kabuk (`KM_PX = ['motor','kirma']`): kendi HUD'u, sağ panel gizli, Skor Gir dok'u sağda (sahne bu yüzden sola yaslı, `SX = 0.4·W`), Kaydet'ten SONRA üç vuruş sırayla, geri al (`krAnlik`/`krGeriYukle`), seçici `data-km-secici`/`data-km-sec`.

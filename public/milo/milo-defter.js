@@ -15,7 +15,7 @@
    pakete yazılır (8 ders + telafi = 9). Paket 8'i doldurduysa ve hak kullanılmadıysa uyarı.
    ================================================================================================ */
 const MD = { yuklendi: false, uyeler: [], att: {}, durum: {}, odeme: {}, slotlar: [], dues: [], secili: null, ay: null, ara: '', ekran: 'liste', secim: null, aktarim: null };
-const MD_DURUM = { g: { ad: 'Geldi', ikon: '✓', cls: 'g' }, y: { ad: 'Gelmedi', ikon: '✕', cls: 'y' }, m: { ad: 'Haber verdi', ikon: '📞', cls: 'm' }, h: { ad: 'Hasta', ikon: '🤒', cls: 'h' }, t: { ad: 'Telafi', ikon: '🔁', cls: 't' }, k: { ad: 'Başka gün geldi', ikon: '↪', cls: 'k' } };
+const MD_DURUM = { g: { ad: 'Geldi', ikon: '✓', cls: 'g' }, y: { ad: 'Gelmedi', ikon: '✕', cls: 'y' }, m: { ad: 'Haber verdi', ikon: '📞', cls: 'm' }, h: { ad: 'Hasta', ikon: '🤒', cls: 'h' }, t: { ad: 'Telafi', ikon: '🔁', cls: 't' }, k: { ad: 'Başka gün geldi', ikon: '↪', cls: 'k' }, o: { ad: 'Sayaç öncesi ders', ikon: '✓', cls: 'o' } }; // o: v (2026-12-10) paket sayacı ayarından gelen, tarihi bilinmeyen önceki ders
 const MD_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function mdIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function mdTR(iso) { let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
@@ -30,10 +30,10 @@ async function mdMetaYaz(k, yerel) {
     return m;
 }
 async function mdYukle() {
-    let r = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), mdMeta('yoklama_durum'), mdMeta('paket_odeme'), miloApi('/antrenman-programi'), miloApi('/dues').catch(function () { return { dues: [] }; }), mdMeta('kagit_aktarim'), mdMeta('paket_hatirlatma'), typeof mdnYukle === 'function' ? mdnYukle(true) : null]);
+    let r = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), mdMeta('yoklama_durum'), mdMeta('paket_odeme'), miloApi('/antrenman-programi'), miloApi('/dues').catch(function () { return { dues: [] }; }), mdMeta('kagit_aktarim'), mdMeta('paket_hatirlatma'), typeof mdnYukle === 'function' ? mdnYukle(true) : null, mdMeta('paket_baslangic')]);
     MD.uyeler = r[0].members || []; MD.att = {};
     (r[1].attendance || []).forEach(function (a) { (MD.att[a.tarih] = MD.att[a.tarih] || {})[a.ad] = { geldi: a.geldi !== 0 && a.geldi !== false, grup: a.grup, saat: a.saat }; });
-    MD.durum = r[2] || {}; MD.odeme = r[3] || {}; MD.slotlar = (r[4] && r[4].slots) || []; MD.dues = (r[5] && r[5].dues) || []; MD.kagitBitti = !!(r[6] && r[6].bitti); MD.hatirlatma = r[7] || {};
+    MD.durum = r[2] || {}; MD.odeme = r[3] || {}; MD.slotlar = (r[4] && r[4].slots) || []; MD.dues = (r[5] && r[5].dues) || []; MD.kagitBitti = !!(r[6] && r[6].bitti); MD.hatirlatma = r[7] || {}; MD.baslangic = r[9] || {};
     try { miloUyeler = MD.uyeler; } catch (e) {}
     MD.yuklendi = true;
 }
@@ -71,13 +71,30 @@ function mdHakVarMi(u, r) {
 }
 function mdHakBitis(u, iso) { let e = mdHakAyar(u, iso); return e.bitis || mdGunEkle(iso, MD_TELAFI_GUN); }
 function mdPaketler(u) { return mdHesap(u).paketler; }
-function mdHesap(u) {
-    let pk = [], haklar = [], fazla = [], bugun = mdIso(new Date()), cur = null, yeni = function () { cur = { no: pk.length + 1, dersler: [], telafiler: [], hak: 0 }; pk.push(cur); };
+// 📦 PAKET SAYACI BAŞLANGICI (2026-12-10, kullanıcı: "her 8 derste bir yeni paket ama hangisi birinci ders hangisi sekizinci
+// bilmiyorum"): meta 'paket_baslangic' { 'grup|ad': { bas: 'YYYY-MM-DD', sira: 1..8, no: paketNo, t } } — bas günündeki (ya da
+// sonraki ilk) ders paket "no"nun "sira". dersidir; öncesindeki kayıtlar pakete sayılmaz (takvimde durur). sira>1 ise paketin
+// önceki dersleri 'o' (tarihsiz) yer tutucu olur → p.dersler.length her yerde doğru sayı. src/routes/milo/veliPano.ts aynısı.
+function mdBaslangic(u) { let b = (MD.baslangic || {})[mdKey(u)]; return b && !b.sil && b.bas ? b : null; }
+function mdHesap(u, anYok) {
+    let an = anYok ? null : mdBaslangic(u), pk = [], haklar = [], fazla = [], once = [], bugun = mdIso(new Date()), cur = null;
+    let yeni = function () {
+        let ilk = !pk.length; cur = { no: ilk ? (an && an.no) || 1 : pk[pk.length - 1].no + 1, dersler: [], telafiler: [], hak: 0, onceki: 0 };
+        if (ilk && an && an.sira > 1) { cur.onceki = Math.min(7, an.sira - 1); for (let i = 0; i < cur.onceki; i++) cur.dersler.push({ iso: null, s: 'o' }); }
+        pk.push(cur);
+    };
+    let pkBul = function (no) { return pk.find(function (p) { return p.no === no; }) || cur; };
     mdKayitlar(u).forEach(function (r) {
+        if (an && r.iso < an.bas) { // sayaç öncesi: pakete yazılmaz; hasta/haber verdi hakkı ilk pakete doğar (30 gün kuralı sürer)
+            once.push(r);
+            if (r.s !== 't' && r.s !== 'k' && mdHakVarMi(u, r)) haklar.push({ iso: r.iso, s: r.s, paket: an.no || 1, bitis: mdHakBitis(u, r.iso), kullanim: null, elle: mdHakAyar(u, r.iso).hak || null });
+            return;
+        }
         if (r.s === 't') {
             let h = haklar.find(function (x) { return !x.kullanim && x.iso <= r.iso && r.iso <= x.bitis; });
-            if (h) { h.kullanim = r.iso; pk[h.paket - 1].telafiler.push(r); }
-            else { if (!cur) yeni(); cur.telafiler.push(r); fazla.push(r); }
+            if (!cur) yeni();
+            if (h) { h.kullanim = r.iso; pkBul(h.paket).telafiler.push(r); }
+            else { cur.telafiler.push(r); fazla.push(r); }
             return;
         }
         if (r.s === 'k') return; // ↪ başka güne kaydı: paketten ders yemez, hak doğurmaz (geldiği gün ders sayılır)
@@ -85,14 +102,16 @@ function mdHesap(u) {
         cur.dersler.push(r);
         if (mdHakVarMi(u, r)) { cur.hak++; haklar.push({ iso: r.iso, s: r.s, paket: cur.no, bitis: mdHakBitis(u, r.iso), kullanim: null, elle: mdHakAyar(u, r.iso).hak || null }); }
     });
+    if (an && !pk.length) yeni(); // sayaç ayarlı ama ondan sonra kayıt yok: "3/8" yine görünsün
     haklar.forEach(function (h) { h.durum = h.kullanim ? 'kullanildi' : h.bitis < bugun ? 'dustu' : 'acik'; });
     pk.forEach(function (p) {
-        p.bas = p.dersler.length ? p.dersler[0].iso : (p.telafiler[0] || {}).iso; let son = p.dersler.concat(p.telafiler).map(function (r) { return r.iso; }).sort(); p.bit = son[son.length - 1];
-        p.geldi = p.dersler.filter(function (r) { return r.s === 'g'; }).length + p.telafiler.length;
+        let tum = p.dersler.concat(p.telafiler).map(function (r) { return r.iso; }).filter(Boolean).sort();
+        p.bas = tum[0] || null; p.bit = tum[tum.length - 1] || null;
+        p.geldi = p.dersler.filter(function (r) { return r.s === 'g' || r.s === 'o'; }).length + p.telafiler.length;
         p.dolu = p.dersler.length >= 8; p.kalanHak = haklar.filter(function (h) { return h.paket === p.no && h.durum === 'acik'; }).length;
         p.odeme = MD.odeme[mdKey(u) + '|' + p.no] || null;
     });
-    return { paketler: pk, haklar: haklar, fazla: fazla };
+    return { paketler: pk, haklar: haklar, fazla: fazla, once: once, an: an };
 }
 function mdOzet(u) {
     let k = mdKayitlar(u), say = { g: 0, y: 0, m: 0, h: 0, t: 0, k: 0 }; k.forEach(function (r) { say[r.s]++; });
@@ -221,10 +240,10 @@ function mdDetayHTML(u) {
         + (typeof mdnUyariHTML === 'function' ? mdnUyariHTML(u) : '')
         + '<div class="md-bolum"><div class="md-bolum-bas">🗓 Yoklama takvimi <small>güne dokun → durum seç · halkalı günler programdaki ders günleri</small></div>'
         + '<div class="md-aylar">' + aylar.map(function (a) { let say = o.kayit.filter(function (r) { return r.iso.slice(0, 7) === a; }).length; return '<button class="' + (a === MD.ay ? 'aktif' : '') + '" onclick="MD.ay=\'' + a + '\'; MD.secim=null; mdDetayYenile()">' + MD_AY[+a.slice(5) - 1] + (a.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + a.slice(0, 4) : '') + (say ? ' <i>' + say + '</i>' : '') + '</button>'; }).join('') + '</div>'
-        + mdTakvimHTML(u) + '<div class="md-lejant">' + Object.keys(MD_DURUM).map(function (k) { return '<span class="' + MD_DURUM[k].cls + '"><i>' + MD_DURUM[k].ikon + '</i>' + MD_DURUM[k].ad + '</span>'; }).join('') + '</div></div>'
+        + mdTakvimHTML(u) + '<div class="md-lejant">' + Object.keys(MD_DURUM).filter(function (k) { return k !== 'o'; }).map(function (k) { return '<span class="' + MD_DURUM[k].cls + '"><i>' + MD_DURUM[k].ikon + '</i>' + MD_DURUM[k].ad + '</span>'; }).join('') + '</div></div>'
         + (typeof mdnUyeHTML === 'function' ? mdnUyeHTML(u) : '')
         + mdHakHTML(u, o)
-        + '<div class="md-bolum"><div class="md-bolum-bas">📦 Paketler (8 ders) <small>telafi dersleri pakete sayılmaz</small></div>' + (o.paketler.length ? o.paketler.slice().reverse().map(function (pk) { return mdPaketHTML(u, pk); }).join('') : '<div class="md-bos">Henüz yoklama yok — takvimden gün işaretle.</div>') + '</div>'
+        + '<div class="md-bolum"><div class="md-bolum-bas">📦 Paketler (8 ders) <small>telafi dersleri pakete sayılmaz</small></div>' + (typeof mpkDefterHTML === 'function' ? mpkDefterHTML(u) : '') + (o.paketler.length ? o.paketler.slice().reverse().map(function (pk) { return mdPaketHTML(u, pk); }).join('') : '<div class="md-bos">Henüz yoklama yok — takvimden gün işaretle.</div>') + '</div>'
         + '<div class="md-bolum"><div class="md-bolum-bas">💰 Ödemeler</div>' + (o.odemeler.length ? '<div class="md-odemeler">' + o.odemeler.map(function (x) { return '<div><b>Paket ' + x.no + '</b><span>' + (x.tarih ? mdTR(x.tarih) : 'tarih yok') + '</span><span>' + (x.tutar ? x.tutar + ' ₺' : '') + '</span><small>' + miloEsc(x.not || '') + '</small></div>'; }).join('') + '</div>' : '<div class="md-bos">Paket ödemesi girilmedi.</div>')
         + mdAylikAidatHTML(u) + '</div>';
 }
@@ -300,12 +319,13 @@ function mdPaketBitenler() {
         let o = mdOzet(u), p = o.son; if (!p || p.dersler.length < 7) return null;
         let sonraki = MD.odeme[mdKey(u) + '|' + (p.no + 1)]; if (sonraki && sonraki.odendi) return null;
         if (p.dolu && !o.hak && p.bit && (new Date(bugun) - new Date(p.bit)) / 864e5 > 45) return null;
-        let h = (MD.hatirlatma || {})[mdKey(u) + '|' + p.no];
+        let h = (MD.hatirlatma || {})[mdKey(u) + '|' + p.no + (p.dolu ? '|bitti' : '')]; // 2026-12-10: 7. ders hatırlatması ile 8. ders 'bitti, yenilendi' bildirimi ayrı
         return { u: u, o: o, p: p, kalan: Math.max(0, 8 - p.dersler.length), hak: o.hak, gonderildi: h && h.t ? h.t : null };
     }).filter(Boolean).sort(function (a, b) { return (a.gonderildi ? 1 : 0) - (b.gonderildi ? 1 : 0) || a.kalan - b.kalan || a.u.ad.localeCompare(b.u.ad, 'tr'); });
 }
 function mdPaketBul(u) { return mdPaketBitenler().find(function (x) { return x.u === u; }) || null; }
 function mdPaketMesaj(x) {
+    if (!x.kalan && typeof mpkBittiMesaj === 'function') return mpkBittiMesaj(x.u, x.p, x.o);
     let ilk = typeof miloIlkAdBuyuk === 'function' ? miloIlkAdBuyuk(x.u.ad) : x.u.ad.split(' ')[0], p = x.p;
     let son = x.o.odemeler.filter(function (o) { return o.tutar; }).pop();
     return 'Merhaba 🌟 MILO FITT KIDS\'ten yazıyoruz.\n\n' + ilk + ' için kısa bilgi:\n'
@@ -320,7 +340,7 @@ async function mdPaketHatirlat(kEnc) {
     if (tel.startsWith('0')) tel = '90' + tel.slice(1); else if (tel && !tel.startsWith('90')) tel = '90' + tel;
     if (tel) window.open('https://api.whatsapp.com/send?phone=' + tel + '&text=' + encodeURIComponent(msg), '_blank');
     else { try { await navigator.clipboard.writeText(msg); showToast('Veli telefonu yok — mesaj kopyalandı, kendin yapıştır.', 'warning'); } catch (e) { showToast('Veli telefonu yok.', 'warning'); } }
-    let kayit = {}; kayit[mdKey(u) + '|' + x.p.no] = { t: Date.now() };
+    let kayit = {}; kayit[mdKey(u) + '|' + x.p.no + (x.kalan ? '' : '|bitti')] = { t: Date.now() };
     try { MD.hatirlatma = await mdMetaYaz('paket_hatirlatma', kayit); } catch (e) { MD.hatirlatma = Object.assign({}, MD.hatirlatma, kayit); }
     mdCiz(true);
 }
@@ -363,7 +383,7 @@ function mdVeliMesaj(kEnc) {
 // çubukları, en çok gelen / en uzun süredir yok, öğrenci tablosu (paket, geldi/gelmedi/hasta/telafi, açık hak, son geliş,
 // paket ödemesi) + gün gün çizelge. Öğrenci raporu (dikey): özet, son aylar takvimi, paketler, ödemeler — veliye verilebilir.
 // ================================================================================================
-const MD_PDF_RENK = { g: [19, 138, 128], y: [180, 55, 47], m: [37, 99, 235], h: [109, 75, 184], t: [138, 90, 0], k: [107, 121, 118] };
+const MD_PDF_RENK = { g: [19, 138, 128], y: [180, 55, 47], m: [37, 99, 235], h: [109, 75, 184], t: [138, 90, 0], k: [107, 121, 118], o: [107, 121, 118] };
 function mdPdfBaslik(pdf, T, mx, uw, y, baslik, rozet) {
     pdf.setTextColor(27, 36, 34); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(17); pdf.text(T(baslik), mx, y + 8);
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(107, 121, 118); pdf.text('MILO FITT KIDS', mx, y + 14);
@@ -785,7 +805,7 @@ function mdCss() {
         '.md-paket-bas{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px;color:var(--s-dim)}.md-paket-bas b{font-size:15px;color:var(--s-ink);font-weight:800}',
         '.md-noktalar{display:flex;flex-wrap:wrap;gap:6px}.md-n{display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:42px;border-radius:9px;font-size:13px;font-weight:800;line-height:1.1}.md-n small{font-size:9.5px;font-weight:700}',
         '.md-n.g{background:var(--s-vurgu-a);color:#0F6F67}.md-n.y{background:var(--s-kirmizi-a);color:var(--s-kirmizi)}.md-n.h{background:var(--s-mor-a);color:var(--s-mor)}.md-n.t{background:var(--s-amber-a);color:var(--s-amber)}',
-        '.md-n.bos{background:transparent;border:1px dashed #CBD5D2;color:#A6B1AE}.md-n.hak{background:transparent;border:1.5px dashed var(--s-uyari);color:var(--s-amber)}',
+        '.md-n.o{background:#EEF2F1;color:#6B7976}.md-n.bos{background:transparent;border:1px dashed #CBD5D2;color:#A6B1AE}.md-n.hak{background:transparent;border:1.5px dashed var(--s-uyari);color:var(--s-amber)}',
         '.md-odeme{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.md-odeme input[type=number],.md-odeme input[type=date],.md-odeme input[type=text]{min-height:40px;border-radius:10px;border:1px solid var(--s-line);background:var(--s-kagit);color:var(--s-ink);padding:0 10px;font:inherit;font-size:13px}',
         '.md-odeme input[type=number]{width:104px}.md-odeme input[type=text]{flex:1;min-width:170px}.md-odeme label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.md-odeme label input{width:18px;height:18px;accent-color:var(--s-vurgu)}',
         '.md-odemeler{display:grid}.md-odemeler div{display:grid;grid-template-columns:80px 110px 90px 1fr;gap:10px;align-items:baseline;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--s-line)}.md-odemeler small{color:var(--s-dim);font-size:13px}',
