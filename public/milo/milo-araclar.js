@@ -68,7 +68,7 @@ async function maYukle(zorla) {
     let [u, a, p, per, tur, eg, dr] = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), miloApi('/antrenman-programi'), miloApi('/personnel'), maMeta('kisi_turleri'), maMeta('egitmen_ders_yoklama'), maMeta('yoklama_durum'), typeof mdnYukle === 'function' ? mdnYukle(zorla) : null]);
     MA.durum = dr || {};
     MA.uyeler = u.members || []; MA.slotlar = p.slots || []; MA.personel = per.personnel || []; MA.tur = tur; MA.egDers = eg;
-    MA.att = {}; (a.attendance || []).forEach(r => { (MA.att[r.tarih] = MA.att[r.tarih] || {})[r.ad] = { geldi: r.geldi !== 0 && r.geldi !== false, saat: r.saat, grup: r.grup }; });
+    MA.att = {}; (a.attendance || []).forEach(r => { (MA.att[r.tarih] = MA.att[r.tarih] || {})[r.ad] = { geldi: r.geldi !== 0 && r.geldi !== false, saat: r.saat, grup: r.grup, giren: r.giren || null }; });
     try { miloUyeler = MA.uyeler; } catch (e) {}
     MA.yuklendi = true;
 }
@@ -226,7 +226,7 @@ function maDerslerHTML() {
             <div class="ma-dbas"><div class="ma-saat">${s.baslangicSaat}<small>${s.bitisSaat}</small></div><div class="ma-dad">${miloEsc(s.grup || 'Ders')}${simdi ? ' · <span style="color:var(--milo-teal)">ŞU AN</span>' : ''}${s.dersPlani ? `<div class="ma-alt">📝 ${miloEsc(s.dersPlani)}</div>` : ''}</div>
                 ${iptal ? '<span class="ma-durum y">İptal</span>' : !uy.length ? '' : iso > bugun ? `<span class="ma-say">${uy.length} kayıtlı${s.kapasite ? ' / ' + s.kapasite : ''}</span>` : `<span class="ma-say"><b>${gel}</b>/${uy.length} geldi${yok ? ' · ' + yok + ' gelmedi' : ''}</span>`}
                 ${alinir && isaretsiz.length ? `<button class="ma-btn ana" onclick="maKalanlarGeldi(${s.id}, '${iso}')">✅ ${isaretsiz.length === uy.length ? 'Hepsi' : 'Kalanlar (' + isaretsiz.length + ')'} geldi</button>` : ''}</div>
-            ${alinir ? maEgitmenHTML(s.id, iso) : ''}
+            ${alinir ? maEgitmenHTML(s.id, iso) : ''}${alinir ? maAlanHTML(uy, iso) : ''}
             ${uy.length ? `<div class="ma-kisiler">${uy.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => maKisiHTML(u, iso, alinir)).join('')}</div>` : '<div class="ma-alt">Bu derse kayıtlı üye yok — Program sekmesinden ekleyebilirsin.</div>'}</div>`;
     }).join('');
     let kayitsiz = maAktifler().filter(u => maDurum(u, iso) === 'g' && !kayitliTum.includes(u));
@@ -235,6 +235,11 @@ function maDerslerHTML() {
     return `<div class="ma-gunler">${cip}</div><div class="ma-alt" style="font-weight:800; letter-spacing:.05em; text-transform:uppercase">${MA_GUN[gd]} ${maTarih(iso)}${iso === bugun ? ' · bugün' : ''}</div>
         ${iso <= bugun ? maNotHTML(iso) : ''}${mesaj}${kartlar || '<div class="ma-kart"><div class="ma-alt">Bu gün ders yok.</div></div>'}
         ${kayitsiz.length ? `<div class="ma-kart"><div class="ma-dad">Derse kayıtlı olmadan gelenler (${kayitsiz.length})</div><div class="ma-kisiler">${kayitsiz.map(u => maKisiHTML(u, iso, true)).join('')}</div></div>` : ''}`;
+}
+// ✍️ v546: yoklamayı kim aldı (ortak yoklama — eğitmenler birbirinin aldığını görür, devam ettirebilir)
+function maAlanHTML(uy, iso) {
+    let l = []; uy.forEach(u => { let r = (MA.att[iso] || {})[u.ad]; if (r && r.giren && l.indexOf(r.giren) === -1) l.push(r.giren); });
+    return l.length ? '<div class="ma-alt" style="margin:2px 0 6px">✍️ Yoklamayı alan: <b>' + l.map(miloEsc).join(', ') + '</b></div>' : '';
 }
 function maKisiHTML(u, iso, alinir) {
     let st = maDurum(u, iso), r = (MA.att[iso] || {})[u.ad], k = maKey(u.grup, u.ad), mis = maTur(u) === 'misafir';
@@ -247,7 +252,7 @@ async function maYoklama(key, iso, geldi) {
     let saat = iso === maBugun() ? new Date().toTimeString().slice(0, 5) : ((MA.att[iso] || {})[u.ad] || {}).saat || '00:00';
     try {
         await miloApi('/attendance/auto', { method: 'POST', body: JSON.stringify({ tarih: iso, ad: u.ad, grup: u.grup, saat, elle: true, geldi }) });
-        (MA.att[iso] = MA.att[iso] || {})[u.ad] = { geldi, saat, grup: u.grup };
+        (MA.att[iso] = MA.att[iso] || {})[u.ad] = { geldi, saat, grup: u.grup, giren: (typeof miloOturum !== 'undefined' && miloOturum && miloOturum.ad) || null };
         maCiz();
     } catch (e) { showToast('Kaydedilemedi — bağlantıyı kontrol et.', 'error'); }
 }

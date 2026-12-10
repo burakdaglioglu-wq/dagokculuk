@@ -12,18 +12,18 @@ export function registerMiloAttendanceRoutes(router: Router): void {
     return json({ attendance: results });
   });
 
-  router.post("/api/milo/attendance/auto", async (request, env) => {
+  router.post("/api/milo/attendance/auto", async (request, env, params) => {
     const body = await readJson<{ tarih: string; ad: string; grup?: string | null; saat: string; elle?: boolean; geldi?: boolean }>(request);
     if (!body.tarih || !body.ad || !body.saat) return badRequest("tarih, ad, saat are required");
     const elle = body.elle ? 1 : 0;
     const geldi = body.geldi === false ? 0 : 1;
 
     await env.DB_MILO.prepare(
-      `INSERT INTO attendance_auto (tarih, ad, grup, saat, elle, geldi) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(tarih, ad) DO UPDATE SET saat = excluded.saat, grup = excluded.grup, elle = excluded.elle, geldi = excluded.geldi
+      `INSERT INTO attendance_auto (tarih, ad, grup, saat, elle, geldi, giren) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(tarih, ad) DO UPDATE SET saat = excluded.saat, grup = excluded.grup, elle = excluded.elle, geldi = excluded.geldi, giren = excluded.giren
        WHERE excluded.elle = 1 OR (attendance_auto.elle = 0 AND excluded.saat <= attendance_auto.saat)`
     )
-      .bind(body.tarih, body.ad, body.grup ?? null, body.saat, elle, geldi)
+      .bind(body.tarih, body.ad, body.grup ?? null, body.saat, elle, geldi, (params && params._oturumAd) || null) // v546 yoklamayı kim aldı
       .run();
 
     return json({ applied: true });

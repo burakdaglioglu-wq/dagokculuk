@@ -41,6 +41,7 @@ import { registerMiloGunlukNotRoutes } from "./routes/milo/gunlukNot";
 import { registerMiloSporcuGirisiRoutes } from "./routes/milo/sporcuGirisi";
 import { registerMiloGruplarRoutes } from "./routes/milo/gruplar";
 import { registerMiloAraclarRoutes } from "./routes/milo/araclar";
+import { registerMiloEgitmenRoutes, miloMaliMi, miloMaliGizle } from "./routes/milo/egitmen";
 import { registerTanitimRoutes } from "./routes/tanitim";
 import { registerIhtiyacRoutes } from "./routes/ihtiyac";
 import { registerTeknikAnalizRoutes } from "./routes/teknikAnaliz";
@@ -96,6 +97,7 @@ registerMiloGunlukNotRoutes(router);
 registerMiloSporcuGirisiRoutes(router);
 registerMiloGruplarRoutes(router);
 registerMiloAraclarRoutes(router);
+registerMiloEgitmenRoutes(router);
 registerTanitimRoutes(router);
 registerIhtiyacRoutes(router);
 registerTeknikAnalizRoutes(router);
@@ -138,6 +140,7 @@ const PUBLIC_YAZMA_YOLLARI = new Set<string>([
   "/api/tanitim/talep",
   "/api/ihtiyac",
   "/api/milo/sporcu-girisi",
+  "/api/milo/egitmen-kayit", // 🧑‍🏫 eğitmen başvurusu (oturumsuz; hesap yönetici onayına kadar kapalı, IP başına sınırlı)
   "/api/milo/sporcu-foto", // 📷 sporcunun kendi fotoğrafı — ad + doğum yılı kontrolü içeride
   // Sporcu girişi bildirimi + sporcunun kendi fotoğrafı: oturum yok, sunucu ad + kodu athletes tablosundan kontrol eder.
   "/api/sporcu-giris",
@@ -233,6 +236,12 @@ export default {
     const match = router.match(request.method, url.pathname);
     if (match) {
       try {
+        // 💰 v546: Milo'da mali işler (aidat, personel ücreti, aidat tutarı, paket ödemeleri) yalnız yöneticiye — eğitmene boş/403
+        if (url.pathname.startsWith("/api/milo/") && miloMaliMi(url.pathname)) {
+          const o = await yetkiliOturum(request, env, true);
+          if (!o) return unauthorized("oturum-yok");
+          if (o.rol !== "yonetici") return await miloMaliGizle(request, env, url.pathname);
+        }
         if (request.method === "GET" && OTURUMLU_OKUMA_YOLLARI.has(match.path)) {
           if (!(await yetkiliOturum(request, env, url.pathname.startsWith("/api/milo/")))) return unauthorized("oturum-yok");
         }
