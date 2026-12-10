@@ -2491,7 +2491,7 @@ function yzBracketHTML(el, sec) {
         return '<div class="yz-br-kol"><div class="yz-br-tur">' + esc(ad) + '</div><div class="yz-br-maclar">' + maclar.map(function (m) {
             let sat = function (t) { let k = m[t]; return '<div class="yz-bm-s' + (m.kazanan === t ? ' kaz' : m.kazanan && !m.bay ? ' kay' : '') + '"><span class="yz-bm-ad">' + (k ? yzSporcuEtiket(el, k, true) : (m.hazir && m.tur === 0 ? '<span class="yz-alt">BAY</span>' : '<span class="yz-alt">…</span>')) + '</span><b>' + (m.bay || m.bos || !m.a || !m.b ? '' : (t === 'a' ? m.puanA : m.puanB)) + '</b></div>'; };
             let cls = 'yz-bm' + (m.id === 'bronz' ? ' bronz' : '') + (m.suruyor ? ' suruyor' : '') + (m.oynanabilir ? ' oyn' : '') + (m.id === _yz.aktifMac && !sec.tv ? ' aktif' : '') + (m.bitti ? ' bitti' : '');
-            return '<div class="' + cls + '"' + (!sec.tv && (m.oynanabilir || (m.a && m.b)) ? ' onclick="yzMacSec(\'' + m.id + '\')"' : '') + '>' + (m.id === 'bronz' ? '<div class="yz-bm-et">🥉 Bronz</div>' : m.grupIlk ? '<div class="yz-bm-et">' + (m.grup === 'Makaralı' ? '⚙️ Makaralı' : '🏹 Klasik') + '</div>' : el.ayri && t === el.turlar.length - 1 && el.genel ? '<div class="yz-bm-et">🏆 Genel</div>' : '') + sat('a') + sat('b') + '</div>';
+            return '<div class="' + cls + '"' + (!sec.tv && (m.oynanabilir || (m.a && m.b)) ? ' onclick="yzMacSec(\'' + m.id + '\')"' : sec.tv && m.oynanabilir ? ' onclick="yzTvMacOdak(\'' + m.id + '\')" style="cursor:pointer" title="Skor girmek için öne al"' : '') + '>' + (m.id === 'bronz' ? '<div class="yz-bm-et">🥉 Bronz</div>' : m.grupIlk ? '<div class="yz-bm-et">' + (m.grup === 'Makaralı' ? '⚙️ Makaralı' : '🏹 Klasik') + '</div>' : el.ayri && t === el.turlar.length - 1 && el.genel ? '<div class="yz-bm-et">🏆 Genel</div>' : '') + sat('a') + sat('b') + '</div>';
         }).join('') + '</div></div>';
     }).join('');
     if (el.ayri) return yzBracketAyriHTML(el, sec);
@@ -2504,7 +2504,7 @@ function yzBracketAyriHTML(el, sec) {
         if (gizli) return '<div class="yz-bm" style="visibility:hidden"><div class="yz-bm-s"><span class="yz-bm-ad">·</span></div><div class="yz-bm-s"><span class="yz-bm-ad">·</span></div></div>';
         let sat = function (t) { let k = m[t]; return '<div class="yz-bm-s' + (m.kazanan === t ? ' kaz' : m.kazanan && !m.bay ? ' kay' : '') + '"><span class="yz-bm-ad">' + (k ? yzSporcuEtiket(el, k, true) : (m.bay ? '<span class="yz-alt">BAY</span>' : '<span class="yz-alt">…</span>')) + '</span><b>' + (m.bay || m.bos || !m.a || !m.b ? '' : (m.elle ? (m.kazanan === t ? '⏫' : '') : (t === 'a' ? m.puanA : m.puanB))) + '</b></div>'; };
         let cls = 'yz-bm' + (m.suruyor ? ' suruyor' : '') + (m.oynanabilir ? ' oyn' : '') + (m.id === _yz.aktifMac && !sec.tv ? ' aktif' : '') + (m.bitti ? ' bitti' : '');
-        return '<div class="' + cls + '"' + (!sec.tv && (m.oynanabilir || (m.a && m.b)) ? ' onclick="yzMacSec(\'' + m.id + '\')"' : '') + '>' + sat('a') + sat('b') + '</div>';
+        return '<div class="' + cls + '"' + (!sec.tv && (m.oynanabilir || (m.a && m.b)) ? ' onclick="yzMacSec(\'' + m.id + '\')"' : sec.tv && m.oynanabilir ? ' onclick="yzTvMacOdak(\'' + m.id + '\')" style="cursor:pointer" title="Skor girmek için öne al"' : '') + '>' + sat('a') + sat('b') + '</div>';
     };
     let grup = function (gi) {
         let yari = (el.slotlar || []).slice(gi * h, (gi + 1) * h).filter(Boolean).length, hG = 2; while (hG < yari) hG *= 2;
@@ -2699,22 +2699,22 @@ function yzTvPodyumHTML(o) {
 }
 function yzTvElemeHTML(o) {
     let d = o.durum, el = yzElemeHesapla(o);
-    let canli = el.maclar.filter(function (m) { return m.suruyor; });
-    if (el.ayri) { // v431: klasik ve makaralı aynı anda — her yaydan en az bir maç ekranda
-        ['Klasik', 'Makaralı'].forEach(function (g) { if (!canli.some(function (m) { return m.grup === g; })) { let x = el.maclar.find(function (m) { return m.oynanabilir && m.grup === g; }); if (x) canli.push(x); } });
-        if (!canli.length) canli = el.maclar.filter(function (m) { return m.oynanabilir; }).slice(0, 2);
-        canli.sort(function (a, b) { return (a.grup === 'Makaralı') - (b.grup === 'Makaralı'); });
-        canli = canli.slice(0, 4);
-    } else {
-        if (!canli.length) canli = el.maclar.filter(function (m) { return m.oynanabilir; }).slice(0, 2);
-        canli = canli.slice(0, 3);
-    }
+    // v543 (kullanıcı: "eşleşme sonrası bazılarının isimlerini görüyoruz, bazılarına skor giremiyoruz"): eskiden yalnız SÜREN maçlar
+    // (+ boşsa yaydan bir oynanabilir) çıkıyordu → ikinci yarı final ancak başka ekrandan skor girilince görünüyordu. Artık oynanabilir
+    // her maç kart olur (süren önce, tablodan dokunulan en başta), sığmayan sütunda kayar; TV tablosunda maça dokununca öne gelir.
     let elT = o.teselli && o.teselli.id === d.id ? yzElemeHesapla(o, o.teselli) : null; // v433 elenenler tablosu
-    if (elT) elT.maclar.filter(function (m) { return m.suruyor; }).forEach(function (m) { if (canli.length < 5) canli.push(m); });
+    let oyn = el.maclar.filter(function (m) { return m.oynanabilir; }).concat(elT ? elT.maclar.filter(function (m) { return m.oynanabilir; }) : []);
+    let canli = oyn.filter(function (m) { return m.suruyor; }).concat(oyn.filter(function (m) { return !m.suruyor; }));
+    if (_yz.tvOdak) { let od = canli.find(function (m) { return m.id === _yz.tvOdak; }); if (od) canli = [od].concat(canli.filter(function (m) { return m !== od; })); else _yz.tvOdak = null; }
+    if (el.ayri) { // v431: klasik ve makaralı aynı anda — her yaydan en az bir maç ekranda; klasik üstte
+        let sec = []; ['Klasik', 'Makaralı'].forEach(function (g) { let x = canli.find(function (m) { return m.grup === g; }); if (x) sec.push(x); });
+        canli.forEach(function (m) { if (sec.indexOf(m) < 0) sec.push(m); });
+        sec = sec.slice(0, 6); canli = sec.sort(function (a, b) { return (a.grup === 'Makaralı') - (b.grup === 'Makaralı') || canli.indexOf(a) - canli.indexOf(b); });
+    } else canli = canli.slice(0, 6);
     let gruplar = []; canli.forEach(function (m) { if (m.grup && gruplar.indexOf(m.grup) < 0) gruplar.push(m.grup); });
     let macKart = function (m) {
         let setler = ''; for (let i = 0; i < Math.max(m.toplamMi || !m.hedef ? 5 : m.hedef - 1, m.setler.length); i++) { let s = m.setler[i]; setler += '<span class="' + (s && s.tamam ? (s.ta > s.tb ? 'a' : s.tb > s.ta ? 'b' : 'e') : '') + '">' + (s && s.ta != null ? s.ta : '·') + '<i>' + (s && s.tb != null ? s.tb : '·') + '</i></span>'; }
-        return '<div class="yz-tv-mac"' + (m.grup ? ' style="border-top:6px solid ' + (m.grup === 'Makaralı' ? '#38bdf8' : '#f59e0b') + '"' : '') + '><div class="yz-tv-mac-tur">' + (m.grup ? (m.grup === 'Makaralı' ? '⚙️ ' : '🏹 ') : '') + esc(m.turAd) + (m.shootGerek ? ' · SHOOT-OFF' : '') + '</div>'
+        return '<div class="yz-tv-mac"' + (m.grup ? ' style="border-top:6px solid ' + (m.grup === 'Makaralı' ? '#38bdf8' : '#f59e0b') + '"' : '') + '><div class="yz-tv-mac-tur">' + (m.grup ? (m.grup === 'Makaralı' ? '⚙️ ' : '🏹 ') : '') + esc(m.turAd) + (m.shootGerek ? ' · SHOOT-OFF' : '') + (!m.suruyor && typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-10') : '') + '</div>'
             + '<div class="yz-tv-mac-sat tv-tik' + (m.kazanan === 'a' ? ' kaz' : '') + '" onclick="yzTvMacGir(\'' + m.id + '\',\'a\')" title="Skor gir"><span class="ad">' + yzFotoYuz(m.a) + '<span>' + yzSporcuEtiket(el, m.a) + '</span></span><b>' + m.puanA + '</b></div>'
             + '<div class="yz-tv-mac-sat tv-tik' + (m.kazanan === 'b' ? ' kaz' : '') + '" onclick="yzTvMacGir(\'' + m.id + '\',\'b\')" title="Skor gir"><span class="ad">' + yzFotoYuz(m.b) + '<span>' + yzSporcuEtiket(el, m.b) + '</span></span><b>' + m.puanB + '</b></div>'
             + '<div class="yz-tv-mac-setler">' + setler + '</div></div>';
@@ -2724,7 +2724,7 @@ function yzTvElemeHTML(o) {
         + '<div class="yz-tv-seri"><span class="yz-tv-seri-et">' + (el.bitti ? 'ELEME' : 'CANLI') + '</span><b style="font-size:3vw">' + (el.bitti ? 'BİTTİ' : gruplar.length > 1 ? '🏹 KLASİK + ⚙️ MAKARALI' : canli.length ? esc(canli[0].turAd) : '—') + '</b></div>'
         + (el.bitti ? '' : '<div class="yz-tv-saat">' + yzSayacHTML(o, 'yz-tv-sayac') + yzTvKontrolHTML(o, el) + '</div>') + '</div>'
         + (el.bitti ? yzTvPodyumHTML(Object.assign({}, o, { durum: Object.assign({}, d, { asama: 'bitti' }) })) : '')
-        + '<div class="yz-tv-eleme">' + (canli.length && !el.bitti ? '<div class="yz-tv-canli">' + canli.map(macKart).join('') + '</div>' : '') + '<div class="yz-tv-br">' + yzBracketHTML(el, { tv: true }) + (elT ? '<div class="yz-tv-teselli" style="margin-top:18px"><div class="yz-br-tur" style="text-align:left;font-size:1.05em;margin-bottom:4px">🔁 ELENENLER TABLOSU</div>' + yzBracketHTML(elT, { tv: true }) + '</div>' : '') + (yzTvKenarHTML(o) ? '<div class="yz-tv-kenar" style="max-width:560px;margin-top:18px">' + yzTvKenarHTML(o) + '</div>' : '') + '</div></div>';
+        + '<div class="yz-tv-eleme">' + (canli.length && !el.bitti ? '<div class="yz-tv-canli' + (canli.length > 2 ? ' sik' : '') + '">' + canli.map(macKart).join('') + '</div>' : '') + '<div class="yz-tv-br">' + yzBracketHTML(el, { tv: true }) + (elT ? '<div class="yz-tv-teselli" style="margin-top:18px"><div class="yz-br-tur" style="text-align:left;font-size:1.05em;margin-bottom:4px">🔁 ELENENLER TABLOSU</div>' + yzBracketHTML(elT, { tv: true }) + '</div>' : '') + (yzTvKenarHTML(o) ? '<div class="yz-tv-kenar" style="max-width:560px;margin-top:18px">' + yzTvKenarHTML(o) + '</div>' : '') + '</div></div>';
 }
 
 // ---------------------------------------------------------------- 📋 sporcu raporu
@@ -2941,7 +2941,8 @@ function yzEkCssYukle() {
         '.yz-rapor-gecmis{display:flex;gap:8px;flex-wrap:wrap}.yz-rapor-gecmis span{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--border-color);min-width:80px}.yz-rapor-gecmis span.bugun{border-color:var(--accent-orange)}.yz-rapor-gecmis b{font-size:18px}.yz-rapor-gecmis small{font-size:10.5px;color:var(--text-muted)}',
         // TV — eleme + podyum
         '.yz-tv-podyum{display:flex;gap:1.4vw;justify-content:center}.yz-tv-pod{display:flex;align-items:center;gap:1vw;padding:1vh 1.6vw;border-radius:1vw;background:#0d1a2e;border:1px solid #1d3354}.yz-tv-pod .m{font-size:2.6vw}.yz-tv-pod .a{font-size:1.9vw;font-weight:900}.yz-tv-pod .p{font-size:1.5vw;color:#fbbf24;font-weight:800}.yz-tv-pod.p1{border-color:#fbbf24}',
-        '.yz-tv-eleme{flex:1;display:flex;gap:1.6vw;overflow:hidden}.yz-tv-canli{display:flex;flex-direction:column;gap:1.4vh;width:36vw}',
+        '.yz-tv-eleme{flex:1;display:flex;gap:1.6vw;overflow:hidden}.yz-tv-canli{display:flex;flex-direction:column;gap:1.4vh;width:36vw;overflow-y:auto;scrollbar-width:thin}.yz-tv-canli>.yz-tv-mac{flex:0 0 auto}',
+        '.yz-tv-canli.sik{gap:1vh}.yz-tv-canli.sik .yz-tv-mac{padding:1vh 1.2vw;gap:.5vh}.yz-tv-canli.sik .yz-tv-mac-sat{font-size:1.45vw}.yz-tv-canli.sik .yz-tv-mac-sat b{font-size:2.3vw}.yz-tv-canli.sik .yz-tv-mac-tur{font-size:.9vw}.yz-tv-canli.sik .yz-tv-mac-setler span{font-size:1vw;padding:.3vh 0}',
         '.yz-tv-mac{background:#0d1a2e;border:1px solid #22c55e;border-radius:1.2vw;padding:1.4vh 1.4vw;display:flex;flex-direction:column;gap:.8vh}.yz-tv-mac-tur{font-size:1.1vw;font-weight:900;letter-spacing:.2em;color:#fbbf24;text-transform:uppercase}',
         '.yz-tv-mac-sat{display:flex;justify-content:space-between;align-items:center;font-size:2vw;font-weight:900}.yz-tv-mac-sat b{font-size:3.4vw}.yz-tv-mac-sat.kaz{color:#22c55e}.yz-tv-mac-sat .yz-seed{background:#1d3354;color:#8aa2c0;font-size:1vw;height:auto;padding:.2vh .5vw}',
         '.yz-tv-mac-setler{display:flex;gap:.6vw}.yz-tv-mac-setler span{flex:1;display:flex;flex-direction:column;align-items:center;background:#08121f;border-radius:.6vw;padding:.5vh 0;font-size:1.3vw;font-weight:800;color:#8aa2c0}.yz-tv-mac-setler span i{font-style:normal}.yz-tv-mac-setler span.a{color:#fff}.yz-tv-mac-setler span.b{color:#fff}',
@@ -3645,6 +3646,7 @@ function yzTvSiradaki() {
     let seri = Math.min(d.seri, yzFormat(d).seri - 1), k = yzHedefSirasi(o).find(function (x) { return !yzSkor(o, x)[seri]; });
     if (k) yzGirisAc(yzEnc(k), seri); else showToast('Bu serinin tüm skorları girildi.', 'success');
 }
+function yzTvMacOdak(id) { _yz.tvOdak = id; if (_yz.tv) yzTvCiz(); } // v543 TV tablosundaki maç kart olarak öne gelir
 function yzTvMacGir(macId, taraf) {
     let m = yzMacBul(yzOku(), macId); if (!m || m.kazanan || !m.a || !m.b) return;
     if (m.shootGerek) return yzMacShootGir(macId, taraf);
