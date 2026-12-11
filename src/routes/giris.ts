@@ -288,6 +288,7 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     }
     if (typeof b.aktif === "boolean") {
       await db.prepare("UPDATE kullanicilar SET aktif = ? WHERE id = ?").bind(b.aktif ? 1 : 0, id).run();
+      if (b.aktif) await db.prepare("UPDATE kullanicilar SET durum = NULL WHERE id = ?").bind(id).run().catch(() => {}); // başvuru Güvenlik ekranından açılırsa
       if (!b.aktif) {
         await db.prepare("DELETE FROM oturumlar WHERE kullanici_id = ?").bind(id).run();
         await db.prepare("DELETE FROM passkeyler WHERE kullanici_id = ?").bind(id).run();
