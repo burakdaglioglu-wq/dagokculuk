@@ -52,6 +52,7 @@ export default async function ({ log }) {
     dogrula(!kat.includes(kur.gelmeyen), 'gelmeyen tura girdi');
     dogrula(kat.includes(kur.tekAd), 'bağlantısız ad kulüp kaydına bağlanmadı: ' + kur.tekAd);
     esit(kat.length, 5, 'tur katılımcı sayısı');
+    dogrula(!(await p.evaluate((g) => yzDersYenileri(yzOku()).includes(g), kur.gelmeyen)), 'gelmeyen "Derse yeni geldi" şeridinde önerildi');
     log('gelmeyen dışarıda, "' + kur.tekAd.split('|')[1] + '" adla bağlandı ✓');
     // 3) iki seri gir → son seride "Elemeye geç" → tek soru
     await p.evaluate(() => {

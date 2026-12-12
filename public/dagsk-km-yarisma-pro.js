@@ -142,6 +142,34 @@ function yzHedefRozet(k, h) {
     let src = yzFotoSrc(k); yzFotoCss();
     return src ? '<span class="yz-sp-hedef yz-sp-foto" style="background-image:url(\'' + src + '\')"><i>' + esc(h) + '</i></span>' : '<span class="yz-sp-hedef">' + esc(h) + '</span>';
 }
+// 📷 Fotoğraf boyutu (v550, 2026-12-13, kullanıcı: "fotoğraflar büyük görünebilir, onu da ben ayarlayayım, hepsinde ama bütün temalarda"):
+// tablo, hedef kartı, skor girişi, maç, TV — tek ayar, cihazda saklanır. Boyut `zoom` ile (renk/temaya dokunmaz → her temada aynı).
+const YZ_FOTO_BOYUT = [{ ad: 'Normal', z: 1 }, { ad: 'Büyük', z: 1.4 }, { ad: 'Çok büyük', z: 1.8 }, { ad: 'Dev', z: 2.3 }];
+function yzFotoBoyut() { let n = parseInt(localStorage.getItem('dag_yz_foto_boyut'), 10); return n >= 0 && n < YZ_FOTO_BOYUT.length ? n : 0; }
+function yzFotoBoyutUygula() {
+    let st = document.getElementById('yz-foto-boyut-css');
+    if (!st) {
+        st = document.createElement('style'); st.id = 'yz-foto-boyut-css';
+        st.textContent = YZ_FOTO_BOYUT.map(function (b, i) { return i ? 'html.yz-foto-' + i + ' .yz-yuz,html.yz-foto-' + i + ' .yz-sp-hedef.yz-sp-foto{zoom:' + b.z + '}' : ''; }).join('')
+            + 'html[class*="yz-foto-"] .yz-tablo td.ad{white-space:nowrap}';
+        document.head.appendChild(st);
+    }
+    let h = document.documentElement; YZ_FOTO_BOYUT.forEach(function (b, i) { h.classList.remove('yz-foto-' + i); });
+    let n = yzFotoBoyut(); if (n) h.classList.add('yz-foto-' + n);
+}
+function yzFotoBoyutSec(n) {
+    try { localStorage.setItem('dag_yz_foto_boyut', String(n)); } catch (e) {}
+    yzFotoBoyutUygula(); yzCiz(); if (_yz.tv) yzTvCiz();
+    let m = document.getElementById('onay-mesaj'); if (m && m.querySelector('.yz-fb')) yzFotoBoyutMenu();
+}
+function yzFotoBoyutMenu() {
+    let n = yzFotoBoyut(), ornek = '<span class="yz-yuz" style="width:28px;height:28px;font-size:11px">AB</span>';
+    yzFotoCss();
+    onayIste('<div style="text-align:left" class="yz-fb"><b style="font-size:18px">📷 Fotoğraf boyutu</b><div class="yz-alt" style="margin:4px 0 12px">Tabloda, hedef kartlarında, skor girişinde, maçlarda ve TV\'de. Bütün temalarda aynı. Bu cihazda saklanır.</div>'
+        + '<div class="yz-cipler">' + YZ_FOTO_BOYUT.map(function (b, i) { return '<button type="button" class="yz-cip' + (i === n ? ' aktif' : '') + '" style="font-size:16px;padding:10px 16px" onclick="yzFotoBoyutSec(' + i + ')">' + b.ad + '</button>'; }).join('') + '</div>'
+        + '<div style="margin-top:14px;display:flex;align-items:center;gap:10px">' + ornek + '<span class="yz-alt">← örnek</span></div></div>', null);
+}
+yzFotoBoyutUygula();
 function yzFotoCss() {
     if (document.getElementById('yz-foto-css')) return;
     let st = document.createElement('style'); st.id = 'yz-foto-css';
@@ -727,6 +755,7 @@ function yzMenu() {
             + kart(MOR, 'canli', 'Canlı izle', 'Salon kamerası ekranda', 'yzCanliIzle()')
             + kart(MOR, 'kamera', 'Çok açılı kamera', '4 telefon, 4 açı, kayıt', 'yzCokAciAc()')
             + kart(MOR, 'tema', 'Tema', 'Renkler ve TV görünümü', 'yzAnaTemaAc()')
+            + kart(MOR, 'kamera', '📷 Fotoğraf boyutu' + yeni(), 'Şu an: ' + YZ_FOTO_BOYUT[yzFotoBoyut()].ad + ' · dokun → değiştir', 'yzFotoBoyutMenu()')
             + kart(MOR, _yz.ses ? 'ses' : 'sessiz', 'Düdük sesleri: ' + (_yz.ses ? 'açık' : 'kapalı'), 'Bu cihazda · dokun, değiştir', 'yzSesDegis()'))
         + '</div>'
         + '<footer class="yz-mn-son">'
@@ -781,7 +810,7 @@ function yzDersYenileri(o) {
     let d = o.durum; if (!d || d.asama !== 'tur') return [];
     let h = typeof kmHatlar === 'function' ? kmHatlar() : {}, karma = typeof kmKarmaMi === 'function' && kmKarmaMi(), cik = d.cikarilan || [];
     return (typeof _kmListe !== 'undefined' ? _kmListe : []).filter(function (s) {
-        let k = s.g + '|' + s.ad; if (d.katilimci.indexOf(k) !== -1 || cik.indexOf(k) !== -1 || !yzSporcuVar(k)) return false;
+        let k = s.g + '|' + s.ad; if (d.katilimci.indexOf(k) !== -1 || cik.indexOf(k) !== -1 || !yzSporcuVar(k) || yzGelmediMi(k)) return false; // v550: yoklamada gelmedi → önerilmez
         return !karma || h[k] === 'yarisma' || !h[k];
     }).map(function (s) { return s.g + '|' + s.ad; });
 }

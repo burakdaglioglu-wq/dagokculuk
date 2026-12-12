@@ -6950,6 +6950,12 @@ Kullanıcı: site "yapay zekâ yapmış gibi görünmesin" → iki taslak (Kulü
 - "Maç iki taraf atmadan bitiyor" (kullanıcı: "hepsi"): Yarışma eleme (yzMacPuan yalnız tamam setleri sayar), KM takım (v523 tamamTur), Düello Arena (v524 çarpışma), sporcu düellosu (rakipTamamlandi) incelendi — hepsi iki tarafı bekliyor; hata yeniden üretilemedi (eski sürümde açık kalan cihaz olabilir). Kalıcı test 220 (4 puanlık maç, set + toplam: X girilince kazanan yok, giriş Y'ye geçer).
 - Programdaki tur puanları eleme sırasında "🎯 Puanı değiştir" (yzElemeHedefMenu) ile başlamamış turlar için değiştirilebilir — kullanıcıya gösterildi.
 
+## §v550 (2026-12-13) — 📷 Yarışmada fotoğraf boyutu
+- Kullanıcı: "sporcuların fotoğrafları büyük görünebilir, onu da ben ayarlayayım, hepsinde ama bütün temalarda". ⋯ Tur ayarları › 📷 Fotoğraf boyutu (`yzFotoBoyutMenu`): Normal / Büyük 1.4 / Çok büyük 1.8 / Dev 2.3. `html.yz-foto-N` sınıfı + `zoom` (.yz-yuz, .yz-sp-hedef.yz-sp-foto) → tablo, hedef kartı, skor girişi, maç, TV; renge dokunmadığı için her temada aynı. localStorage `dag_yz_foto_boyut` (cihaz başına), dosya yüklenince `yzFotoBoyutUygula()`.
+- Fotoğraflar yalnız veli izni olanlar (fotoSrc izin 1; canlıda 60 sporcu) — değişmedi.
+- "🆕 Derse yeni geldi" şeridi yoklamada gelmedi olanı artık önermez (`yzDersYenileri` + `yzGelmediMi`).
+- Test 221; 219'a şerit kontrolü; 124 artık yarışma dosyasının yüklenmesini bekliyor (yarış koşulu).
+
 ## §v547 (2026-12-11) — 🧑‍🏫 Eğitmen girişi Dağ Okçuluk'ta + izin bildirimi, ay onayı, unutulan çıkış, puantaj çıktısı (iki kulüp)
 Kullanıcı (v546 sonrası): "burayı daha fazla geliştirelim, aynı şekilde Dağ Okçuluk'a da ekleyebiliriz". Karşılaştırma: Homebase / Deputy (izin talebi + onay, puantaj onayı, çıkışı unutana hatırlatma), Jackrabbit / iClassPro.
 - **Sunucu tek kod** src/routes/milo/egitmen.ts `registerEgitmenRoutes(router, onek, dbAl)` → Milo `/api/milo/*` (DB_MILO) + Dağ `/api/*` (DB). Yeni: `{onek}/egitmen-izin` POST (tur izin|gec|erken|rapor; gec/erken'de saat yazmak zorunlu; ≤31 gün, en çok 30 gün geriye; eğitmeninki 'bekliyor', yöneticinin girdiği 'tamam'), POST /:id {karar tamam|red} (yönetici), DELETE /:id (sahibi: bekleyen ya da süresi geçmemiş; yönetici hepsi). `{onek}/egitmen-saat-onay` POST {ay, kullaniciId, onay} (yönetici; çıkışsız kayıt varken olmaz; toplam_dk + gün anlık kaydı) → eğitmen o ayda elle ekle/düzelt/sil yapamaz (400 "onaylandı"), yönetici yapabilir. GET egitmen-saat artık izinler, bugunIzinli, onaylar da döner.

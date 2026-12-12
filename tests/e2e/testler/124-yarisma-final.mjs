@@ -9,7 +9,7 @@ export default async function ({ log }) {
   let yedek = null;
   try {
     await uygulamaAc(p);
-    await karisikSinifArac(p, 'yarisma');
+    await karisikSinifArac(p, 'yarisma', 'yzCiz');
     yedek = await p.evaluate(() => ({ tur: localStorage.getItem(yzAnahtar()), mod: localStorage.getItem('dag_yz_mod'), liste: JSON.stringify(_kmListe) }));
     const sec = (n) => p.evaluate((n) => {
       const l = []; ['minikler', 'kucukler', 'yildizlar', 'buyukler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (l.length < n && !turnuvaDB[g][ad].pasif && (typeof bugunkuSeriSayisi !== 'function' || bugunkuSeriSayisi(turnuvaDB[g][ad]) < 2)) l.push({ g, ad }); }));
