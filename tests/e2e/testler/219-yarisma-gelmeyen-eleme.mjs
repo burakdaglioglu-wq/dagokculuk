@@ -42,6 +42,7 @@ export default async function ({ log }) {
     await p.evaluate(() => yzCiz()); await p.waitForSelector('#yz-gun .yz-gun-sonraki', { timeout: 20000 });
     await p.click('#yz-gun .yz-gun-sonraki');
     await p.waitForSelector('#onay-modal', { state: 'visible' });
+    await p.waitForTimeout(300); await p.screenshot({ path: 'tests/e2e/_cikti/219-grup-baslat.png' });
     const mt = await p.textContent('#onay-mesaj');
     dogrula(/5 sporcu/.test(mt), 'pencerede 5 sporcu (4 gelen + bağlanan): ' + mt.slice(0, 200));
     dogrula(/Yoklamada gelmedi, alınmadı/.test(mt), 'gelmeyen uyarısı yok: ' + mt.slice(0, 300));
@@ -60,6 +61,7 @@ export default async function ({ log }) {
     await p.evaluate(() => yzBitirEleme());
     await p.waitForSelector('#onay-modal', { state: 'visible' });
     const em = await p.evaluate(() => { const m = document.getElementById('onay-mesaj'); const d = m.querySelector('details.yz-be-diger'); return { metin: m.textContent, details: !!d, acik: d && d.open, cip: [...m.querySelectorAll('.yz-cipler')[0].querySelectorAll('.yz-cip')].map((b) => b.textContent), btn: document.getElementById('onay-evet-btn').textContent }; });
+    await p.waitForTimeout(300); await p.screenshot({ path: 'tests/e2e/_cikti/219-eleme-pencere.png' });
     dogrula(/Seriler bitti — elemeye geç/.test(em.metin) && /1\. ↔ son/.test(em.metin), 'eleme penceresi özeti: ' + em.metin.slice(0, 160));
     dogrula(em.details && !em.acik, 'diğer ayarlar kapalı bölümde olmalı');
     dogrula(em.cip.includes('İlk 4') && em.cip.includes('Herkes (5)'), 'kaç sporcu çipleri: ' + em.cip.join('|'));
