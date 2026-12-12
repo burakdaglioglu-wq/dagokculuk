@@ -6956,6 +6956,9 @@ Kullanıcı: site "yapay zekâ yapmış gibi görünmesin" → iki taslak (Kulü
 - "🆕 Derse yeni geldi" şeridi yoklamada gelmedi olanı artık önermez (`yzDersYenileri` + `yzGelmediMi`).
 - Test 221; 219'a şerit kontrolü; 124 artık yarışma dosyasının yüklenmesini bekliyor (yarış koşulu).
 
+## §v551 (2026-12-13) — ☑️ Yarışma programı onay kutuları görünür
+- Kullanıcı (ekran görüntüsü: "Her tur başında bana sor" / "Bronz madalya maçı"): "bunlara tıklayamıyorum". Tıklama çalışıyordu ama #yp-kok'ta checkbox `appearance:none` → işaret hiç çizilmiyordu (Bronz işaretliyken boş). `dagsk-yarisma-program.js` CSS: kendi kutu (var(--k2) zemin, --s2 kenar), :checked → var(--vurgu) + beyaz SVG tik, focus halkası; etiket cursor pointer. Dosya ?v=16. Yarışma ekranının .yz-onay kutuları zaten appearance:auto. Test 222.
+
 ## §v547 (2026-12-11) — 🧑‍🏫 Eğitmen girişi Dağ Okçuluk'ta + izin bildirimi, ay onayı, unutulan çıkış, puantaj çıktısı (iki kulüp)
 Kullanıcı (v546 sonrası): "burayı daha fazla geliştirelim, aynı şekilde Dağ Okçuluk'a da ekleyebiliriz". Karşılaştırma: Homebase / Deputy (izin talebi + onay, puantaj onayı, çıkışı unutana hatırlatma), Jackrabbit / iClassPro.
 - **Sunucu tek kod** src/routes/milo/egitmen.ts `registerEgitmenRoutes(router, onek, dbAl)` → Milo `/api/milo/*` (DB_MILO) + Dağ `/api/*` (DB). Yeni: `{onek}/egitmen-izin` POST (tur izin|gec|erken|rapor; gec/erken'de saat yazmak zorunlu; ≤31 gün, en çok 30 gün geriye; eğitmeninki 'bekliyor', yöneticinin girdiği 'tamam'), POST /:id {karar tamam|red} (yönetici), DELETE /:id (sahibi: bekleyen ya da süresi geçmemiş; yönetici hepsi). `{onek}/egitmen-saat-onay` POST {ay, kullaniciId, onay} (yönetici; çıkışsız kayıt varken olmaz; toplam_dk + gün anlık kaydı) → eğitmen o ayda elle ekle/düzelt/sil yapamaz (400 "onaylandı"), yönetici yapabilir. GET egitmen-saat artık izinler, bugunIzinli, onaylar da döner.
