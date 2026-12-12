@@ -344,7 +344,7 @@ function yaHatHTML(o) {
                 + '<span class="ya-hs-pu">' + (e ? yzTop(e) : durum === 'sira' ? 'SIRADA' : 'GİR') + '</span></button>';
         }).join('') + '</div>';
     }).join('');
-    let sonIs = tamam && sonSeri ? '<div class="ya-hat-son">' + (n >= 2 ? '<button class="yz-btn buyuk" onclick="yzBitirEleme()">⚔️ Bitir → eleme</button>' : '') + '<button class="yz-btn buyuk" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button></div>' : '';
+    let sonIs = tamam && sonSeri ? '<div class="ya-hat-son">' + (n >= 2 ? '<button class="yz-btn buyuk" onclick="yzBitirEleme()">⚔️ Elemeye geç</button>' : '') + '<button class="yz-btn buyuk" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button></div>' : '';
     return '<div class="yz ya-hat">'
         + '<div class="ya-hat-bas"><div class="ya-hat-seri">' + (seri + 1) + '<small>/' + f.seri + '</small></div>'
         + '<div class="ya-hat-bilgi"><span>' + yzKatEtiket(d) + 'SERİ · ' + esc(d.ayar.mesafe) + ' · ' + esc(f.kisa) + '</span><span><b>' + girilen + '/' + n + '</b> girildi' + (f.yari ? ' · ' + (seri < f.yari ? '1.' : '2.') + ' yarı' : '') + '</span><i><b style="width:' + Math.round(girilen / Math.max(1, n) * 100) + '%"></b></i></div>'

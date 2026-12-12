@@ -28,9 +28,9 @@ export default async function ({ log }) {
       yzGuncelle((x) => { sp.forEach((k, i) => { const p = String(10 - i); x[yzSKey(x.durum.id, k)] = Array.from({ length: f.seri }, () => Array.from({ length: f.ok }, () => p)); }); x.durum.seri = f.seri - 1; });
       const m = document.getElementById('onay-modal'); if (m) m.style.display = 'none'; yzCiz();
     }, sp);
-    await p.waitForSelector('button:has-text("Bitir → eleme")', { timeout: 15000 });
+    await p.waitForSelector('button:has-text("Elemeye geç")', { timeout: 15000 });
     await p.screenshot({ path: O + 'tur-son.png' });
-    await p.locator('button', { hasText: 'Bitir → eleme' }).first().click();
+    await p.locator('button', { hasText: 'Elemeye geç' }).first().click();
     await p.waitForTimeout(400);
     dogrula(/Klasik ve makaralı ayrı/.test(await p.locator('#onay-modal').textContent()), 'pencerede yay seçeneği');
     await p.evaluate(() => { _yz.beN = yzOku().durum.katilimci.length; onayOnayla(); });

@@ -14,7 +14,7 @@ export default async function ({ log }) {
     // yerel test programı: kayıtlı sporculardan iki grup, bugünün tarihi, saatler ters sırada yazılı (kart saate göre dizmeli)
     const kur = await p.evaluate(() => {
       yzGuncelle((x) => { x.durum = null; });
-      const l = []; for (const g of Object.keys(turnuvaDB)) for (const ad of Object.keys(turnuvaDB[g] || {})) if (!turnuvaDB[g][ad].pasif) l.push(g + '|' + ad);
+      const l = []; for (const g of Object.keys(turnuvaDB)) for (const ad of Object.keys(turnuvaDB[g] || {})) if (!turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)) l.push(g + '|' + ad); // v548: bugün gelmedi olan alınmaz
       const sp = (k) => ({ k, ad: k.split('|')[1], yil: 2014 });
       const id = 'yp_test_gun_' + Date.now().toString(36);
       const prog = { id, ad: 'Test Yarışma Günü', tarih: bugunISO(), yer: 'Salon', t: Date.now(), gruplar: [
@@ -45,7 +45,7 @@ export default async function ({ log }) {
     await p.click('#yz-gun .yz-gun-sonraki');
     await p.waitForSelector('#onay-modal', { state: 'visible' });
     const mt = await p.textContent('#onay-mesaj');
-    dogrula(/Küçük Test başlasın mı/.test(mt) && /3 sporcu · 10m/.test(mt) && /1 kişi kulüp kaydında olmadığı/.test(mt), 'onay metni: ' + mt.slice(0, 160));
+    dogrula(/Küçük Test başlasın mı/.test(mt) && /3 sporcu · 10m/.test(mt) && /Kulüp kaydı bulunamadı \/ pasif, alınmadı: Kayıtsız/.test(mt), 'onay metni: ' + mt.slice(0, 160));
     await p.click('#onay-evet-btn'); await p.waitForTimeout(600);
     const d1 = await p.evaluate(() => { const d = yzOku().durum; return { asama: d.asama, kat: d.katilimci, mesafe: d.ayar.mesafe, yuz: d.ayar.yuz, sure: d.ayar.sure, f: yzFormat(d).seri, pg: d.programGrup }; });
     esit(d1.asama, 'tur', 'tur başladı');

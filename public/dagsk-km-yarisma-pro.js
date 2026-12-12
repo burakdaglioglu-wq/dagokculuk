@@ -173,7 +173,17 @@ function yzFotoCss() {
     document.head.appendChild(st);
 }
 function yzKisaAd(ad) { let p = String(ad).trim().split(/\s+/); return p.length > 1 ? p.slice(0, -1).join(' ') + ' ' + p[p.length - 1].charAt(0) + '.' : ad; }
-function yzRoster() { return (typeof kmYarismaListe === 'function' ? kmYarismaListe() : (typeof _kmListe !== 'undefined' ? _kmListe : [])).filter(function (k) { return turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]; }); }
+// v548 (kullanıcı: "yoklama aldım, sporcu gelmemiş, bakıyorum yarışmada ismi var — ne alaka"): bugünkü yoklamada
+// "gelmedi" işaretli sporcu yarışma listesine (kurulum + 🏁 grubu başlat) girmez. Yoklama alınmadıysa kimse düşmez;
+// gerekirse 👥 Sporcu ara ile elle eklenir.
+function yzGelmediMi(k) {
+    try {
+        let i = k.indexOf('|'), g = k.slice(0, i), ad = k.slice(i + 1), gun = typeof otomatikYoklamaDB !== 'undefined' && otomatikYoklamaDB && otomatikYoklamaDB[bugunISO()], r = gun && gun[ad];
+        if (!r || r.geldi !== false) return false;
+        return !(r.grup && r.grup !== g && turnuvaDB[r.grup] && turnuvaDB[r.grup][ad]); // aynı ad başka grupta: o kişinin kaydı
+    } catch (e) { return false; }
+}
+function yzRoster() { return (typeof kmYarismaListe === 'function' ? kmYarismaListe() : (typeof _kmListe !== 'undefined' ? _kmListe : [])).filter(function (k) { return turnuvaDB[k.g] && turnuvaDB[k.g][k.ad] && !yzGelmediMi(k.g + '|' + k.ad); }); }
 // Sayaç SANİYE olarak gösterilir (kullanıcı: '1:20 değil, 90'dan geri saysın').
 function yzSaat(sn) { return String(Math.max(0, Math.ceil(sn))); }
 function yzOkRenk(p) { return 'yz-r-' + (p === 'X' || p === '10' || p === '9' ? 'sari' : p === '8' || p === '7' ? 'kirmizi' : p === '6' || p === '5' ? 'mavi' : p === '4' || p === '3' ? 'siyah' : p === '2' || p === '1' ? 'beyaz' : 'kacan'); }
@@ -579,7 +589,7 @@ function yzTurHTML(o) {
         }).join('') + '</div></div>';
     }).join('');
     let ilerlemeBtn = tamam
-        ? (sonSeri ? '<button class="yz-btn ana buyuk" onclick="yzBitir()">🏁 Turu bitir — sonuçlar</button>' + (d.katilimci.length >= 2 ? '<button class="yz-btn buyuk" onclick="yzBitirEleme()">⚔️ Bitir → eleme' + yeniRozetGuvenli() + '</button>' : '') + '<button class="yz-btn buyuk yz-son-uzat" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button>' : '<button class="yz-btn ana buyuk" onclick="yzSonrakiSeri()">▶ ' + (seri + 2) + '. seriye geç</button>')
+        ? (sonSeri ? '<button class="yz-btn ana buyuk" onclick="yzBitir()">🏁 Turu bitir — sonuçlar</button>' + (d.katilimci.length >= 2 ? '<button class="yz-btn buyuk" onclick="yzBitirEleme()">⚔️ Elemeye geç' + yeniRozetGuvenli() + '</button>' : '') + '<button class="yz-btn buyuk yz-son-uzat" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button>' : '<button class="yz-btn ana buyuk" onclick="yzSonrakiSeri()">▶ ' + (seri + 2) + '. seriye geç</button>')
         : '<button class="yz-btn" onclick="yzSonrakiSeri()">' + (sonSeri ? 'Turu yine de bitir' : 'Beklemeden ' + (seri + 2) + '. seriye geç') + '</button>';
     // A · KOMUTA PANELİ (2026-10-27, kullanıcı: "yarışmadaki ana bölüm beyaz ve anlamsız duruyor, sekmeler…" → 3 taslaktan A,
     // renk "2 · Kömür + şeftali"; taslak https://claude.ai/artifact/JftztjtNFZWj4ngAW6ZrP3). Solda sabit panel: seri + ilerleme, sayaç,
@@ -860,7 +870,7 @@ function yzGirisTamamHTML(g, o, d) {
     return '<div class="yz-giris yz-giris-tamam" role="dialog" aria-modal="true" aria-label="Seri tamam">'
         + '<div class="yz-giris-bas"><div><b style="font-size:20px">✅ ' + (g.seri + 1) + '. seri tamam!</b><div class="yz-alt">' + d.katilimci.length + ' sporcunun hepsi girildi' + (f.yari && g.seri + 1 === f.yari ? ' · ☕ 1. yarı bitti, mola zamanı' : '') + '</div></div><button class="yz-btn" onclick="yzGirisKapat()" aria-label="Kapat">✕</button></div>'
         + '<div class="yz-tamam-btnlar">'
-        + (son ? '<button class="yz-btn ana buyuk" onclick="yzGirisKapat(); yzBitir()">🏁 Turu bitir — sonuçlar</button><button class="yz-btn buyuk" onclick="yzGirisKapat(); yzBitirEleme()">⚔️ Bitir → eleme</button><div class="yz-uzat-satir"><button class="yz-btn buyuk" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button><button class="yz-btn buyuk" onclick="yzSeriUzat(2, true)">➕ 2 seri daha</button></div>'
+        + (son ? '<button class="yz-btn ana buyuk" onclick="yzGirisKapat(); yzBitir()">🏁 Turu bitir — sonuçlar</button><button class="yz-btn buyuk" onclick="yzGirisKapat(); yzBitirEleme()">⚔️ Elemeye geç</button><div class="yz-uzat-satir"><button class="yz-btn buyuk" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button><button class="yz-btn buyuk" onclick="yzSeriUzat(2, true)">➕ 2 seri daha</button></div>'
             : '<button class="yz-btn ana buyuk" onclick="yzGirisSeriGec(true)">▶ ' + sonraki + '. seri + süreyi başlat</button><button class="yz-btn buyuk" onclick="yzGirisSeriGec(false)">▶ ' + sonraki + '. seriye geç (süre sonra)</button>')
         + '<button class="yz-btn" onclick="yzGirisKapat()">Kapat — tabloya bak</button><button class="yz-btn" onclick="yzAnalizAc()">📊 Sporcu Analizi — bu seriye kadar</button></div>'
         + '<div class="yz-alt" style="text-align:center">Enter: ' + (son ? 'turu bitir' : 'sonraki seri + süre') + ' · Esc: kapat</div></div>';
@@ -2077,7 +2087,26 @@ function yzGunProgram() {
 }
 function yzGunDakika(s) { let m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 9999; }
 function yzGunGruplar(p) { return p.gruplar.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) { return yzGunDakika(a.g.saat) - yzGunDakika(b.g.saat) || a.i - b.i; }).map(function (x) { return x.g; }); }
-function yzGunKayitli(g) { return (g.sporcular || []).filter(function (s) { return s.k && yzSporcuVar(s.k) && !(function () { let i = s.k.indexOf('|'), r = turnuvaDB[s.k.slice(0, i)]; r = r && r[s.k.slice(i + 1)]; return r && r.pasif; })(); }).map(function (s) { return s.k; }); }
+function yzGunPasif(k) { let i = k.indexOf('|'), r = turnuvaDB[k.slice(0, i)]; r = r && r[k.slice(i + 1)]; return !!(r && r.pasif); }
+// v548: programda kulüp kaydına bağlanmamış ad (ör. "Elif Kahraman") kulüpte TEK bir aktif sporcuyla birebir eşleşiyorsa ona bağlanır
+function yzGunAdNorm(s) { return String(s || '').toLocaleUpperCase('tr-TR').replace(/İ/g, 'I').replace(/\s+/g, ' ').trim(); }
+function yzGunAnahtar(s) {
+    if (s.k && yzSporcuVar(s.k)) return s.k;
+    let n = yzGunAdNorm(s.ad); if (!n) return null;
+    let bul = []; Object.keys(turnuvaDB).forEach(function (g) { let grp = turnuvaDB[g]; if (!grp || typeof grp !== 'object' || Array.isArray(grp)) return; Object.keys(grp).forEach(function (ad) { if (yzGunAdNorm(ad) === n && !(grp[ad] && grp[ad].pasif)) bul.push(g + '|' + ad); }); });
+    return bul.length === 1 ? bul[0] : null;
+}
+function yzGunAyir(g) {
+    let r = { kayitli: [], gelmedi: [], yok: [] };
+    (g.sporcular || []).forEach(function (s) {
+        let k = yzGunAnahtar(s);
+        if (!k || yzGunPasif(k)) return r.yok.push(s.ad || (s.k ? yzKAd(s.k) : '?'));
+        if (r.kayitli.indexOf(k) !== -1 || r.gelmedi.indexOf(k) !== -1) return;
+        (yzGelmediMi(k) ? r.gelmedi : r.kayitli).push(k);
+    });
+    return r;
+}
+function yzGunKayitli(g) { return yzGunAyir(g).kayitli; }
 function yzGunDurum(p, g, o) {
     let d = (o || yzOku()).durum, pg = d && d.programGrup;
     if (pg && pg.program === p.id && pg.grup === g.id) return d.asama === 'bitti' ? 'bitti' : 'suruyor';
@@ -2132,10 +2161,11 @@ function yzGunBaslat(pidEnc, gidEnc, ayarla) {
     try { localStorage.setItem('dag_yz_gun', JSON.stringify({ id: p.id, t: Date.now() })); } catch (e) {}
     if (ayarla) { kur(); if (d && d.asama === 'bitti') yzGuncelle(function (x) { if (x.durum && x.durum.asama === 'bitti') x.durum = null; }); yzCiz(); try { document.getElementById('km-icerik').scrollIntoView({ block: 'start' }); } catch (e) {} return showToast('⚙ ' + g.ad + ' kuruldu — kontrol edip başlat', 'success'); }
     let f = yzFormatBul(yzFormatAnahtar(g.seri || 10, g.ok || 3)), adlar = kayitli.map(function (k) { return esc(yzKisaAd(yzKAd(k))); });
-    let disari = (g.sporcular || []).length - kayitli.length;
+    let ayir = yzGunAyir(g), kisaL = function (l) { return l.map(function (x) { return esc(yzKisaAd(x.indexOf('|') !== -1 ? yzKAd(x) : x)); }).join(', '); };
     onayIste('<div style="text-align:left"><b style="font-size:18px">▶ ' + esc(g.ad) + ' başlasın mı?</b><div class="yz-alt" style="margin:6px 0 8px">' + kayitli.length + ' sporcu · ' + esc(g.mesafe || '') + ' · ' + esc((YZ_YUZ[g.yuz] && YZ_YUZ[g.yuz].ad) || g.yuz || '') + ' · ' + esc(f.kisa || ((g.seri || '?') + ' seri × ' + (g.ok || '?') + ' ok')) + ' · ' + (g.sure || 120) + ' sn · ' + esc(YZ_GUN_BICIM[b.tur] || '') + '</div>'
         + '<div style="font-size:13px;line-height:1.5;max-height:160px;overflow:auto">' + adlar.join(' · ') + '</div>'
-        + (disari > 0 ? '<div class="yz-alt" style="margin-top:6px">⚠ ' + disari + ' kişi kulüp kaydında olmadığı / pasif olduğu için alınmadı.</div>' : '')
+        + (ayir.gelmedi.length ? '<div class="yz-alt" style="margin-top:6px">🚫 Yoklamada gelmedi, alınmadı: <b>' + kisaL(ayir.gelmedi) + '</b> <span style="opacity:.8">(gelirse 👥 Sporcular ile eklenir)</span></div>' : '')
+        + (ayir.yok.length ? '<div class="yz-alt" style="margin-top:6px">⚠ Kulüp kaydı bulunamadı / pasif, alınmadı: <b>' + kisaL(ayir.yok) + '</b></div>' : '')
         + (d && d.asama === 'bitti' ? '<div class="yz-alt" style="margin-top:6px">Önceki turun sonucu Geçmiş turlar\'da kayıtlı.</div>' : '') + '</div>',
         function () { kur(); if (b.tur === 'eleme') yzDogrudanBaslat(); else yzBaslat(); showToast('🏁 ' + g.ad + ' başladı', 'success'); }, '▶ Başlat');
 }
@@ -2866,13 +2896,17 @@ function yzBitirElemeSor(v) { yzSonucHedefSor(v); }
 function yzBitirEleme(korun) {
     let o = yzOku(), d = o.durum; if (!d) return; let n = d.katilimci.length, sec = [4, 8, 16].filter(function (x) { return x < n; }).concat([n]);
     let eskiN = _yz.beN, plan = d.ayar.eleme && +d.ayar.eleme.boyut; _yz.beN = plan && sec.indexOf(plan) !== -1 ? plan : plan && plan >= n ? n : sec.indexOf(8) !== -1 ? 8 : n; if (korun && sec.indexOf(eskiN) !== -1) _yz.beN = eskiN; let ikiYay = !!yzYaySlotlar(d.katilimci); if (!korun) _yz.elemeYayAyri = ikiYay;
-    onayIste('<div style="text-align:left"><b>⚔️ Turu bitir ve elemeye geç</b><div class="yz-alt" style="margin:4px 0 10px">Sıralama kaydedilir; eşleşme bu sıralamaya göre (1–son, 2–sondan bir…).</div>'
-        + '<div class="yz-etiket">Tabloya kaç sporcu?</div><div class="yz-cipler">' + sec.map(function (x) { return '<button class="yz-cip' + (x === _yz.beN ? ' aktif' : '') + '" onclick="_yz.beN=' + x + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + (x === n ? 'Tümü (' + n + ')' : 'İlk ' + x) + '</button>'; }).join('') + '</div>'
+    // v548 (kullanıcı, yarışmadan bir gün önce: "seri bittikten sonra eleme başlat kısmını doğru ve kolay yap"): üstte tek cümle +
+    // yalnız "kaç sporcu"; diğer ayarlar kapalı "⚙ Diğer ayarlar"da (varsayılanlar aynı) → çoğu zaman tek dokunuş.
+    let ozet = yzElemeSistem(d.ayar.eleme) === 'set' ? 'set sistemi' : 'toplam puan';
+    onayIste('<div style="text-align:left"><b style="font-size:19px">⚔️ Seriler bitti — elemeye geç</b><div style="margin:6px 0 12px;font-size:14px;line-height:1.5">Sıralama kaydedilir. Eşleşme sıralamaya göre: <b>1. ↔ son</b>, 2. ↔ sondan bir… · ' + ozet + (ikiYay ? ' · klasik ve makaralı ayrı' : '') + '.</div>'
+        + '<div class="yz-etiket">Tabloya kaç sporcu girsin?</div><div class="yz-cipler">' + sec.map(function (x) { return '<button class="yz-cip' + (x === _yz.beN ? ' aktif' : '') + '" style="font-size:16px;padding:10px 16px" onclick="_yz.beN=' + x + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + (x === n ? 'Herkes (' + n + ')' : 'İlk ' + x) + '</button>'; }).join('') + '</div>'
+        + '<details class="yz-be-diger" style="margin-top:14px"' + (korun ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;padding:6px 0">⚙ Diğer ayarlar <span class="yz-alt" style="font-weight:600">(isteğe bağlı — eşleşme, elenenler, hedefler)</span></summary>'
         + (ikiYay ? '<label class="yz-onay" style="margin-top:10px"><input type="checkbox" checked onchange="_yz.elemeYayAyri=this.checked"> 🏹⚙️ Klasik ve makaralı ayrı eşleşsin</label>' : '')
         + '<div class="yz-etiket" style="margin-top:12px">Eşleşme' + yeniRozetGuvenli() + '</div><div class="yz-cipler">' + [[false, '📊 Sıralamaya göre (1–son)'], [true, '🎲 Kura (ilk 2 ayrı yarılarda)']].map(function (x) { return '<button class="yz-cip' + (!!_yz.beKura === x[0] ? ' aktif' : '') + '" onclick="_yz.beKura=' + x[0] + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + x[1] + '</button>'; }).join('') + '</div>'
         + yzElenenSecHTML(yzElenenMod(d.ayar.eleme), function (k) { return 'yzElenenAyarSessiz(\'' + k + '\');this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')'; }, true) + yzTekrarKutuHTML()
-        + (yzElemeSistem(d.ayar.eleme) === 'set' ? yzHedefSeciciHTML(d.ayar.eleme || {}, 'yzBitirElemeHedef', 'yzBitirElemeSor') : '') + '</div>',
-        function () { yzBitir(true); yzElemeBaslat(_yz.beN); }, '⚔️ Elemeye geç');
+        + (yzElemeSistem(d.ayar.eleme) === 'set' ? yzHedefSeciciHTML(d.ayar.eleme || {}, 'yzBitirElemeHedef', 'yzBitirElemeSor') : '') + '</details></div>',
+        function () { yzBitir(true); yzElemeBaslat(_yz.beN); }, '⚔️ Elemeyi başlat');
 }
 function yzTvKenarHTML(o) {
     let kn = o.kenar; if (!kn || !o.durum || kn.d !== o.durum.id) return '';
