@@ -24,7 +24,7 @@ export default async function ({ log }) {
       dogrula(o.saat >= 100, w + ' px: saat kutusu sığar (' + o.saat + ')');
       dogrula(o.tasma <= 1 && o.ustTasma <= 1 && !o.disari, w + ' px: taşma yok ' + JSON.stringify(o));
       esit(o.cb.join('x'), '20x20', w + ' px: seçim kutusu');
-      esit(o.bg, 'rgb(22, 8, 4)', 'kulüp koyu zemini');
+      esit(o.bg, 'rgb(11, 16, 32)', 'kulüp koyu zemini (v548 gece mavisi)');
       await p.screenshot({ path: 'tests/e2e/_cikti/207-' + w + '.png' });
     }
     await p.setViewportSize({ width: 1280, height: 860 }); await p.waitForTimeout(300);
