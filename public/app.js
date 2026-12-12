@@ -7275,6 +7275,13 @@
         // o cihazda bekledi — sporcular kendi girişlerinde skorlarını göremedi, kimse fark etmedi (küçük bulut yazısı). Artık
         // 30 sn'den eski bekleyen seri varsa antrenör cihazında köşede kalıcı bir şerit: kaç skor, ne zamandan beri, "Tekrar dene".
         // Kuyruk boşalınca kendiliğinden kaybolur. Sporcu girişinde gösterilmez.
+        function seriKuyrukYarismaVarMi() {
+            try {
+                if(typeof _yz !== 'undefined' && _yz && _yz.tv) return true;
+                let d = typeof yzOku === 'function' ? yzOku().durum : null;
+                return !!(d && d.asama && d.asama !== 'kurulum' && d.asama !== 'bitti');
+            } catch(e) { return false; }
+        }
         function seriKuyrukUyari() {
             let el = document.getElementById('seri-kuyruk-uyari');
             let simdi = Date.now(), eski = _seriBekleyen.filter(s => s && s.t && simdi - s.t > 30000);
@@ -7282,6 +7289,7 @@
             let ilk = Math.min(...eski.map(s => s.t)), dk = Math.max(1, Math.round((simdi - ilk) / 60000));
             let sure = dk < 60 ? dk + ' dakikadır' : Math.floor(dk / 60) + ' saattir';
             if(!el) { el = document.createElement('div'); el.id = 'seri-kuyruk-uyari'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+            el.classList.toggle('ust', seriKuyrukYarismaVarMi()); // v552: yarışma sürerken sol üstte (kullanıcı: "yarışma başlattığımda sol alt yerine sol üstte göster")
             let cevrim = navigator.onLine === false;
             el.innerHTML = `<b>⚠️ ${_seriBekleyen.length} skor sunucuya gitmedi</b><span>${cevrim ? 'Bu cihazda internet yok' : 'Bağlantı kurulamıyor'} · ${sure} bekliyor. Skorlar bu cihazda güvende; internet gelince kendiliğinden gider. O zamana kadar sporcular kendi girişlerinde bu skorları göremez.</span><button type="button" onclick="seriKuyrukTekrarDene()">↻ Tekrar dene</button>`;
         }

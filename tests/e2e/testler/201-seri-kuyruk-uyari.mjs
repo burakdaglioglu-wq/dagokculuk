@@ -21,6 +21,17 @@ export default async function ({ log }) {
     esit(await p.locator('#seri-kuyruk-uyari').count(), 0, 'sporcu girişinde uyarı olmamalı');
     await p.evaluate(() => { loggedInSporcu = null; seriKuyrukUyari(); });
     esit(await p.locator('#seri-kuyruk-uyari').count(), 1, 'antrenörde uyarı geri gelmeli');
+    // v552: yarışma sürerken sol üstte, yarışma yokken sol altta
+    const alt = await p.locator('#seri-kuyruk-uyari').boundingBox();
+    dogrula(alt.x < 40 && alt.y > 400, 'yarışma yokken sol altta olmalı: ' + JSON.stringify(alt));
+    const yzVardi = await p.evaluate(() => typeof yzOku === 'function');
+    if (!yzVardi) await p.evaluate(() => { window.yzOku = () => ({ durum: { asama: 'tur' } }); });
+    else await p.evaluate(() => { window.__yzEski = yzOku; window.yzOku = () => ({ durum: { asama: 'tur' } }); });
+    await p.evaluate(() => seriKuyrukUyari());
+    const ust = await p.locator('#seri-kuyruk-uyari').boundingBox();
+    dogrula(ust.x < 40 && ust.y < 120, 'yarışma sürerken sol üstte olmalı: ' + JSON.stringify(ust));
+    await p.evaluate(() => { if (window.__yzEski) { window.yzOku = window.__yzEski; delete window.__yzEski; } else delete window.yzOku; seriKuyrukUyari(); });
+    dogrula((await p.locator('#seri-kuyruk-uyari').boundingBox()).y > 400, 'yarışma bitince sol alta dönmeli');
     await p.screenshot({ path: 'tests/e2e/_cikti/201-seri-kuyruk.png' });
     // kuyruk boşalınca kalkar (sahte serileri sunucuya göndermeden temizle)
     await p.evaluate(() => { _seriBekleyen = _seriBekleyen.filter((s) => !/^e2e_kuyruk_/.test(s.id)); _seriBekleyenKaydet(); seriKuyrukUyari(); });
