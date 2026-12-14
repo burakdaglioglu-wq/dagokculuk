@@ -736,7 +736,8 @@ const YZ_MN_IK = {
     bayrak: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
     cop: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
     kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
-    sag: '<path d="M9 6l6 6-6 6"/>'
+    sag: '<path d="M9 6l6 6-6 6"/>',
+    madalya: '<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 6 3h4l2 5 2-5h4l-2.5 7.5"/>'
 };
 function yzMnIk(ad, b) { return '<svg viewBox="0 0 24 24" width="' + (b || 22) + '" height="' + (b || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + YZ_MN_IK[ad] + '</svg>'; }
 function yzMnKapat() { let k = document.getElementById('yz-mn'); if (k) k.remove(); document.removeEventListener('keydown', yzMnTus); }
@@ -765,7 +766,8 @@ function yzMenu() {
             + kart(YES, 'pdf', 'Sonuç PDF', 'Şu anki sıralama, indir ya da yazdır', 'yzPdf()')
             + kart(YES, 'yazici', 'Skor kâğıtları', 'Hedef başına boş kâğıt, yazdır', "yzEk('yzSkorKagitlariPdf')"))
         + grup('Ekran, kamera, eğlence',
-            kart(MOR, 'video', 'Video Ders' + yeni(), 'Yavaş çekim, yakın plan · molada döner', 'yzVideoDers(false)')
+            kart(MOR, 'madalya', '🏅 Onur Köşesi' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : ''), 'Molada TV: madalya alanlar, skor kartları döner', 'yzOnurKosesi()')
+            + kart(MOR, 'video', 'Video Ders' + yeni(), 'Yavaş çekim, yakın plan · molada döner', 'yzVideoDers(false)')
             + kart(MOR, 'mikrofon', 'Yetenek Şovu', 'Çocuklar için sahne ekranı', 'yzSovEkran()')
             + kart(MOR, 'canli', 'Canlı izle', 'Salon kamerası ekranda', 'yzCanliIzle()')
             + kart(MOR, 'kamera', 'Çok açılı kamera', '4 telefon, 4 açı, kayıt', 'yzCokAciAc()')
@@ -2292,18 +2294,20 @@ function yzGunCss() {
 }
 function yzArsivKartHTML() {
     if (!_yz.arsivCekildi) { _yz.arsivCekildi = true; yzArsivCek(function () { let d = yzOku().durum; if (_yz.mod === 'siralama' && (!d || !d.asama || d.asama === 'kurulum')) yzCiz(); }); }
-    let l = yzArsivOku().slice(-8).reverse(); if (!l.length) return '<div class="yz-kart"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>🏆 Yarışmalar</span><button class="yz-btn ana" onclick="yarismaProgramiAc()" title="Kulüp içi yarışma: gruplar, saatler, mesafe, hedef yüzü">📋 Program</button><button class="yz-btn" onclick="yzYarismalarAc()">🏆 Yarışmalar</button><button class="yz-btn" onclick="yzEk(\'yzLigAc\')" title="Kulüp ligi — sezon sıralaması, TV, kupa töreni">🏅 Kulüp ligi</button></div><div class="yz-alt">Hafta sonu yarışmasını ekle; seçtiğin sporcuların kendi ekranında geri sayım, hazırlık, hedef ve analiz çıkar.</div></div>';
-    return '<div class="yz-kart"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📚 Geçmiş turlar</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="yz-btn ana" onclick="yarismaProgramiAc()" title="Kulüp içi yarışma: gruplar, saatler, mesafe, hedef yüzü">📋 Program</button><button class="yz-btn" onclick="yzYarismalarAc()">🏆 Yarışmalar</button><button class="yz-btn" onclick="yzEk(\'yzLigAc\')" title="Kulüp ligi — sezon sıralaması, TV, kupa töreni">🏅 Kulüp ligi</button><button class="yz-btn" onclick="yzAnalizAc()">📊 Sporcu Analizi</button></span></div><div class="yz-arsiv">' + l.map(function (r) {
+    let l = yzArsivOku().slice(-8).reverse(); if (!l.length) return '<div class="yz-kart"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>🏆 Yarışmalar</span><button class="yz-btn ana" onclick="yarismaProgramiAc()" title="Kulüp içi yarışma: gruplar, saatler, mesafe, hedef yüzü">📋 Program</button><button class="yz-btn" onclick="yzYarismalarAc()">🏆 Yarışmalar</button><button class="yz-btn" onclick="yzEk(\'yzLigAc\')" title="Kulüp ligi — sezon sıralaması, TV, kupa töreni">🏅 Kulüp ligi</button><button class="yz-btn" onclick="yzOnurKosesi()" title="Molada TV: madalya alanlar ve skor kartları döner">🎖️ Onur Köşesi' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : '') + '</button></div><div class="yz-alt">Hafta sonu yarışmasını ekle; seçtiğin sporcuların kendi ekranında geri sayım, hazırlık, hedef ve analiz çıkar.</div></div>';
+    return '<div class="yz-kart"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📚 Geçmiş turlar</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="yz-btn ana" onclick="yarismaProgramiAc()" title="Kulüp içi yarışma: gruplar, saatler, mesafe, hedef yüzü">📋 Program</button><button class="yz-btn" onclick="yzYarismalarAc()">🏆 Yarışmalar</button><button class="yz-btn" onclick="yzEk(\'yzLigAc\')" title="Kulüp ligi — sezon sıralaması, TV, kupa töreni">🏅 Kulüp ligi</button><button class="yz-btn" onclick="yzOnurKosesi()" title="Molada TV: madalya alanlar ve skor kartları döner">🎖️ Onur Köşesi' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : '') + '</button><button class="yz-btn" onclick="yzAnalizAc()">📊 Sporcu Analizi</button></span></div><div class="yz-arsiv">' + l.map(function (r) {
         let ilk = (r.sporcular || []).slice(0, 3).map(function (s) { return esc(yzKisaAd(s.ad)) + ' ' + s.toplam; }).join(' · ');
         return '<button class="yz-arsiv-sat" onclick="yzArsivGoster(\'' + yzEnc(r.id) + '\')"><span class="yz-arsiv-t">' + yzTarihTR(r.tarih) + '</span><span class="yz-arsiv-f">' + esc(r.mesafe) + ' · ' + yzFormatBul(r.format).kisa + ' · ' + (r.sporcular || []).length + ' sporcu</span><span class="yz-arsiv-i">' + ilk + '</span></button>';
     }).join('') + '</div></div>';
 }
+// 🏅 v554 Madalya Onur Köşesi (dagsk-onur-kosesi.js): TV kapanmadan üstüne açılır, kapanınca TV yerinde kalır
+function yzOnurKosesi(tarih) { if (typeof onurKosesiYukle === 'function') onurKosesiYukle(tarih ? { tarih: tarih } : {}); }
 function yzArsivGoster(idEnc) {
     let id = decodeURIComponent(idEnc), r = yzArsivOku().find(function (x) { return x.id === id; }); if (!r) return;
     let satir = (r.sporcular || []).map(function (s) {
         return '<tr><td>' + s.sira + '</td><td style="text-align:left"><b>' + esc(s.ad) + '</b></td><td><b>' + s.toplam + '</b></td><td>' + s.on + '</td><td>' + s.x + '</td><td>' + (s.hp ? (s.toplam >= s.hp ? '✓ ' : '') + s.hp : '·') + '</td><td>' + (s.eleme ? esc(s.eleme) : '·') + '</td></tr>';
     }).join('');
-    onayIste('<div style="text-align:left"><b>📚 ' + yzTarihTR(r.tarih) + ' · ' + esc(r.mesafe) + ' · ' + yzFormatBul(r.format).ad + '</b><div class="yz-tablo-kap" style="margin-top:10px"><table class="yz-tablo"><thead><tr><th>#</th><th class="ad">SPORCU</th><th>TOPLAM</th><th>10+X</th><th>X</th><th>HEDEF</th><th>ELEME</th></tr></thead><tbody>' + satir + '</tbody></table></div>'
+    onayIste('<div style="text-align:left"><div style="float:right"><button class="yz-btn" onclick="onayKapat(); yzOnurKosesi(\'' + r.tarih + '\')">🎖️ Onur Köşesi' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : '') + '</button></div><b>📚 ' + yzTarihTR(r.tarih) + ' · ' + esc(r.mesafe) + ' · ' + yzFormatBul(r.format).ad + '</b><div class="yz-tablo-kap" style="margin-top:10px"><table class="yz-tablo"><thead><tr><th>#</th><th class="ad">SPORCU</th><th>TOPLAM</th><th>10+X</th><th>X</th><th>HEDEF</th><th>ELEME</th></tr></thead><tbody>' + satir + '</tbody></table></div>'
         + '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>' + (r.lig ? '🏆 Bu tur <b>kulüp ligine sayılıyor</b>' : 'Bu tur lige sayılmıyor') + '</span><button class="yz-btn" onclick="onayKapat(); yzEk(\'yzLigTurDegistir\', \'' + yzEnc(r.id) + '\', ' + (r.lig ? 'false' : 'true') + ')">' + (r.lig ? 'Ligden çıkar' : '🏆 Lige ekle') + '</button></div></div>', null);
 }
 

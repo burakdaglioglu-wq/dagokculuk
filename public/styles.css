@@ -2832,6 +2832,7 @@
         .ks-yarisma-btn .dolu { border: 0; background: #0A0A0A; color: #F5F2EF; }
         body.light-theme .ks-yarisma-btn .dolu { background: #FFFFFF; color: #17120E; }
         .ks-yarisma-btn .bos { border: 1.5px solid currentColor; background: transparent; color: inherit; }
+        .ks-yarisma-btn .onur { grid-column: 1 / -1; min-height: 44px; border-style: dashed; } /* v554 🏅 Onur Köşesi */
         .ks-karo { min-height: 148px; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 12px; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--ks-cizgi); background: var(--ks-kart); color: var(--ks-yazi); min-width: 0; }
         .ks-karo.acik { background: var(--ks-acik); color: var(--ks-acik-yazi); border-color: var(--ks-acik); }
         .ks-karo .ks-karo-ikon { color: var(--ks-vurgu2); display: inline-flex; }
