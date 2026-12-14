@@ -15,6 +15,7 @@
      (Gökdelen Çatıları, Orman, Dinozor Vadisi, Lunapark + YENI_ENGEL) · 🎓 dublör kariyeri (IMZA, her ders bir imza hareketi). DEVIR v540.
    v520: sesler ?v=2 — v519 kayıtlarının başında Gemini yönetmen talimatı da okunmuştu (~15 sn), kırpıldı.
    SES: Gemini "Fenrir" hareket sesleri /ses/motor/<id>.mp3, kural sesi /ses/kural/motor.mp3 (scripts/kural-ses-gemini.mjs motor).
+   v555 MOTOR 5.0 (kullanıcı seçti): 🎤 ŞOV İSTEĞİ (seri öncesi risk seçimi) · 🦖 KANYON KAÇIŞI (her ders bir bölüm, kovalayan canavar). DEVIR v555.
    KABUK: mtSahneKur · mtGuncelle · mtSeri(s, i, kaydedilecek, done) · mtAnlik · mtGeriYukle · mtSporcu.
    ================================================================================================ */
 (function () {
@@ -134,7 +135,7 @@
     const A_GUN = () => 'dag_km_motor_' + konum(), A_KAL = () => 'dag_km_mtk_' + konum(), A_AYAR = 'dag_km_mt_ayar';
     const oku = (a, v) => { try { const x = JSON.parse(localStorage.getItem(a) || 'null'); return x == null ? v : x; } catch (e) { return v; } };
     const yaz = (a, x) => { try { localStorage.setItem(a, JSON.stringify(x)); } catch (e) { } };
-    function ayar() { const a = oku(A_AYAR, {}); if (a.kolay == null) a.kolay = true; if (a.oy == null) a.oy = true; if (a.tekrar == null) a.tekrar = true; if (a.gorev == null) a.gorev = true; return a; }
+    function ayar() { const a = oku(A_AYAR, {}); if (a.kolay == null) a.kolay = true; if (a.oy == null) a.oy = true; if (a.tekrar == null) a.tekrar = true; if (a.gorev == null) a.gorev = true; if (a.istek == null) a.istek = true; if (a.kac == null) a.kac = true; return a; }
     function gun() { let st = oku(A_GUN(), null); if (!st || st.tarih !== bugun()) { st = { tarih: bugun(), tur: 1, atan: {}, takla: {}, seri: 0, ok: 0 }; yaz(A_GUN(), st); } return st; }
     function kal() { const k = oku(A_KAL(), null) || { arena: 0, acik: 1, cosku: 0, takla: 0 }; k.arena = Math.min(k.arena || 0, ARENA.length - 1); return k; }
     const A_GAR = 'dag_km_mtg';
@@ -185,6 +186,46 @@
         k.l[b.key] = b; try { sessionStorage.setItem(A_KARE, JSON.stringify(k)); } catch (e) { const ks = Object.keys(k.l); if (ks.length > 1) { delete k.l[ks[0] === b.key ? ks[1] : ks[0]]; try { sessionStorage.setItem(A_KARE, JSON.stringify(k)); } catch (e2) { } } }
     }
     function kareAl(b) { try { const c = document.createElement('canvas'); c.width = G.W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(G.cv, 0, 0, G.W, H); b.img = c.toDataURL('image/png'); kareKaydet(b); } catch (e) { } }
+
+    /* ================================================================ v555 MOTOR 5.0 (kullanıcı seçti: "Şov isteği" + "Kanyon kaçışı")
+       🎤 ŞOV İSTEĞİ: seriden önce sporcu ya da sıradakiler bir istek seçer (isteğe bağlı, seri başına tek dokunuş). Şart çocuğun KENDİ
+          ortalamasına göre (yeni başlayan da tutturabilsin): 🙂 Kolay = bir ok ortalama+, 😎 Cesur = seri toplamı, 🤯 Çılgın = bir ok
+          ortalama+3 (en çok 10/X). Tutarsa: 🔧 +1/+2/+3, tribün coşkusu, havai fişek; tutmazsa yalnız alkış (ceza yok).
+       🦖 KANYON KAÇIŞI: kalıcı hikâye (konum başına, K.kac). Sınıfın her oku motoru öne taşır, canavar her seride sınıfın kendi
+          temposunun %85'i kadar yaklaşır (E = sınıf ortalaması × 3). Tur bitince (herkes attıktan sonra) sınıf yol seçer: ⚡ kısa yol
+          (bitiş yakın, canavar bu tur hızlı) / 🛣️ uzun yol (bitiş uzak, canavar yavaş). Canavar yetişirse kimse kaybetmez: sınıf hep
+          birlikte "KAÇ!" diye bağırır, koç 📣 düğmesine basar, motor kaçar. Bitişe varınca bölüm biter; sonraki bölüm sonraki derste
+          (ya da ▶ ile hemen). Bölüm bitmezse ders sonunda "devamı gelecek derste". Zorluk kendini ayarlar (z). */
+    const ISTEK = { kolay: { ik: '🙂', ad: 'KOLAY', p: 1, c: 6 }, cesur: { ik: '😎', ad: 'CESUR', p: 2, c: 12 }, cilgin: { ik: '🤯', ad: 'ÇILGIN', p: 3, c: 20 } };
+    function istekSart(tip, ort) {
+        const r = Math.max(3, Math.min(9, Math.round(ort || 5)));
+        if (tip === 'kolay') return { tur: 'ok', v: r, yazi: 'bir ok ' + r + ' ve üstü' };
+        if (tip === 'cesur') { const b = Math.min(29, 3 * r + 2); return { tur: 'top', v: b, yazi: 'seri toplamı ' + b + ' ve üstü' }; }
+        const c = Math.min(10, r + 3); return { tur: 'ok', v: c, yazi: c >= 10 ? 'bir ok 10 ya da X' : 'bir ok ' + c + ' ve üstü' };
+    }
+    function istekTuttu(sart, oklar) { return sart.tur === 'top' ? oklar.reduce((a, v) => a + puanOf(v), 0) >= sart.v : oklar.some((v) => puanOf(v) >= sart.v); }
+    let _istek = null; // { key, tip } — sıradaki çocuk değişince düşer
+    const BOLUM = [
+        { id: 'trex', ik: '🦖', ad: 'T-Rex Kaçışı', kim: 'T-REX', giris: 'Motorların sesi dev bir T-Rex\'i uyandırdı!' },
+        { id: 'tir', ik: '🚚', ad: 'Kaçak Dev Tır', kim: 'DEV TIR', giris: 'Freni patlayan dev bir tır yokuştan iniyor!' },
+        { id: 'lav', ik: '🌋', ad: 'Lav Seli', kim: 'LAV SELİ', giris: 'Yanardağ patladı, lav arkadan akıyor!' },
+        { id: 'cig', ik: '❄️', ad: 'Çığ Geliyor', kim: 'ÇIĞ', giris: 'Dağdan dev bir çığ kopup geliyor!' },
+        { id: 'ufo', ik: '🛸', ad: 'UFO Takibi', kim: 'UFO', giris: 'Meraklı bir UFO motorları almak istiyor!' }
+    ];
+    const bolumOf = (kc) => BOLUM[(kc ? kc.no : 0) % BOLUM.length];
+    function kacE() { const o = atabilenler().map(ortalama).filter((x) => x > 0); const m = o.length ? o.reduce((a, b) => a + b, 0) / o.length : 6; return Math.max(9, Math.min(29, Math.round(m * 3))); }
+    function kacYeni(no, z) {
+        const n = Math.max(1, atabilenler().length), E = kacE(), g0 = Math.round(E * n * 0.35 + E);
+        return { no, B: 0, C: -g0, g0, L: Math.round(E * n * 2.6), E, z: z || 1, yol: null, yolTur: 0, yolSor: 0, yak: false, bitti: false, gun: bugun(), selam: null };
+    }
+    // K (kal) üzerinde çalışır; gerekirse yeni bölüm açar ve yazar
+    function kac(K) {
+        if (!ayar().kac) return null;
+        if (!K.kac) { K.kac = kacYeni(0); yaz(A_KAL(), K); }
+        else if (K.kac.bitti && K.kac.gun !== bugun()) { K.kac = kacYeni(K.kac.no + 1, K.kac.z); yaz(A_KAL(), K); }
+        return K.kac;
+    }
+    function kacQ(kc) { if (!kc || kc.bitti) return 0; if (kc.yak) return 1; return Math.max(0, Math.min(1, 1 - (kc.B - kc.C) / (kc.g0 * 1.5))); }
 
     /* ================================================================ ses */
     let AC = null;
@@ -562,6 +603,32 @@
     function havaiFisek(n, gec) { for (let i = 0; i < n; i++) sonra(() => { if (!G) return; const x = G.kam + 40 + Math.random() * (G.W - 80), y = 25 + Math.random() * 45; kivilcim(x, y, 22, [['#f8d81c', '#fff'], ['#e84a3a', '#f8b83a'], ['#7de0f8', '#fff'], ['#5ac54f', '#f8d81c'], ['#e85ab4', '#fff']][i % 5], 110); SES.fisek(); }, (gec || 0) + i * 200); }
     // dünya koordinatı: motor resmindeki bir noktanın (ix, iy) sahnedeki yeri
     function dunya(ix, iy) { const lx = (-24 + ix * 2) * (G.sx || 1), ly = -48 + iy * 2, c = Math.cos(G.aci), s = Math.sin(G.aci); return [G.mx + 12 + lx * c - ly * s, G.my - 11 + lx * s + ly * c]; }
+    // 🦖 v555 kovalayan: ekranın solundan, yaklaştıkça içeri girer (q 0 → 1)
+    const TREX = ['...........ggggggg..', '..........ggggggggg.', '..........ggkgggggg.', '..........ggggggggg.', '..........gggggrrrr.', '..........ggggw.w.w.', '.........ggggg......', 'g.......gggggg......', 'gg....gggggggg.g....', '.ggggggggggddggg....', '..gggggggggddg......', '...ggggggggddg......', '....gggg..ggg.......'];
+    const TREX_AC = ['...........ggggggg..', '..........ggggggggg.', '..........ggkgggggg.', '..........ggggggggg.', '..........ggggw.w.w.', '..........ggggrrrrr.', '..........gggggw.w..', 'g.......gggggg......', 'gg....gggggggg.g....', '.ggggggggggddggg....', '..gggggggggddg......', '...ggggggggddg......', '....gggg..ggg.......'];
+    function kacCiz(t, now) {
+        const k = G.kacG; if (!k) return; k.q += (k.h - k.q) * 0.05; if (k.q < 0.02 && k.h < 0.02) return;
+        const X = G.x, q = k.q, sal = Math.sin(t * 10), yak = q > 0.75;
+        const x0 = Math.round(-70 + q * 92), yer = ZEMIN + 8;
+        if (k.tip === 'trex') {
+            const ac = yak && Math.floor(t * 4) % 2 === 0, m = ac ? TREX_AC : TREX, kx = 3;
+            spr(X, m, { g: '#3f9a3a', k: '#111', r: '#c0303a', w: '#fff', d: '#8fd46a' }, x0, yer - 13 * kx - 12 + Math.round(Math.abs(sal) * 2), kx);
+            const ad = Math.floor(t * 8) % 2; fr(x0 + 13 * kx - 6 + ad * 6, yer - 12, 6, 12, '#3f9a3a'); fr(x0 + 22 * kx / 2 + 6 - ad * 6, yer - 12, 6, 12, '#2f7a2a');
+        } else if (k.tip === 'tir') {
+            const y = yer - 40 + Math.round(Math.abs(sal)); fr(x0 - 20, y, 62, 30, '#d8dae8'); fr(x0 - 20, y, 62, 3, '#fff'); fr(x0 - 14, y + 8, 50, 6, '#e84a3a');
+            fr(x0 + 44, y + 6, 26, 24, '#e84a3a'); fr(x0 + 56, y + 9, 11, 9, '#7de0f8'); fr(x0 + 66, y + 22, 5, 5, Math.floor(t * 6) % 2 ? '#fff3a0' : '#f8d81c');
+            [x0 - 12, x0 + 20, x0 + 54].forEach((wx) => { fr(wx, yer - 10, 12, 10, '#1b1b2a'); fr(wx + 4, yer - 7, 4, 4, '#8a8ca0'); });
+            if (Math.random() < 0.4) parca({ x: G.kam + x0 + 48, y: y - 2, vx: -10, vy: -26, l: 0.6, s: 3, buyu: 5, g: -10, tip: 'duman', renk: '#6a6878' });
+        } else if (k.tip === 'lav' || k.tip === 'cig') {
+            const lav = k.tip === 'lav', uc = x0 + 66;
+            for (let x = 0; x < uc; x += 3) { const h = 34 + Math.sin(x * 0.12 + t * 5) * 6 + (uc - x < 24 ? -(24 - (uc - x)) * 1.2 : 0); fr(x, yer - h, 3, h, lav ? (x % 9 ? '#e8561c' : '#f8a02a') : (x % 9 ? '#eef6fc' : '#cfe4f4')); fr(x, yer - h, 3, 2, lav ? '#f8d81c' : '#fff'); }
+            if (Math.random() < 0.5) parca(lav ? { x: G.kam + uc - 6, y: yer - 36, vx: 20 + Math.random() * 30, vy: -60, l: 0.6, s: 2, g: 200, tip: 'ates' } : { x: G.kam + uc - 4, y: yer - 30, vx: 30, vy: -40, l: 0.7, s: 3, g: 160, renk: '#fff' });
+        } else if (k.tip === 'ufo') {
+            const ux = x0 + 30, uy = 52 + Math.round(sal * 4); X.globalAlpha = 0.25; for (let j = 0; j < yer - uy - 8; j += 2) fr(ux - 8 - j * 0.35, uy + 8 + j, 16 + j * 0.7, 2, '#7cff6b'); X.globalAlpha = 1;
+            fr(ux - 22, uy, 44, 7, '#8a8ca0'); fr(ux - 26, uy + 3, 52, 4, '#6a6c80'); fr(ux - 10, uy - 8, 20, 9, '#7de0f8'); for (let i = 0; i < 5; i++) fr(ux - 20 + i * 10, uy + 4, 3, 2, Math.floor(t * 6 + i) % 2 ? '#f8d81c' : '#e84a3a');
+        }
+        if (yak && Math.floor(now / 300) % 2) yazi(k.tip === 'trex' ? 'ROAAAR!' : k.tip === 'tir' ? 'DIIIT!' : k.tip === 'ufo' ? 'BİİİP!' : 'VUUUŞ!', Math.max(40, x0 + 40), 34, 12, '#ff6a5a');
+    }
     function cizim(now) {
         if (!G || !G.cv.isConnected) { if (G) cancelAnimationFrame(G.raf); G = null; return; }
         G.raf = requestAnimationFrame(cizim);
@@ -605,6 +672,7 @@
         parcaCiz(dts);
         if (G.hava) havaOn(t);
         X.restore();
+        if (!G.tekrar) kacCiz(t, now);
         if (G.flas > 0.02) { X.fillStyle = 'rgba(255,244,214,' + G.flas.toFixed(3) + ')'; X.fillRect(0, 0, W, H); G.flas *= 0.86; } else G.flas = 0;
         if (G.hiz < 0.8 || G.tekrar) { X.fillStyle = 'rgba(0,0,0,.35)'; X.fillRect(0, 0, W, 10); X.fillRect(0, H - 10, W, 10); }
         if (G.tekrar) { // TV tekrar görünümü: tarama çizgileri + köşede kırmızı nokta
@@ -860,7 +928,7 @@
             '.mt-sonra{font-size:12px;color:#a9a4d8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.mt-sonra-k{color:#f4f1de;text-decoration:underline dotted;text-underline-offset:3px;padding:4px 2px}.mt-sonra-k:hover{color:#f8d81c}',
             '.mt-dug{display:flex;gap:6px;margin-left:auto;pointer-events:auto}.mt-dug button{font:700 14px "Pixelify Sans",monospace;min-height:40px;min-width:40px;padding:0 10px;border:2px solid #3b3577;background:rgba(10,8,22,.85);color:#f4f1de;cursor:pointer}',
             '.mt-dug button:focus-visible{outline:3px solid #7dd3fc}',
-            '.mt-ust.kilit .mt-oy,.mt-ust.kilit .mt-son,.mt-ust.kilit .mt-final,.mt-ust.kilit .mt-dug{display:none}.mt-final-oyn .mt-ust{display:none}.mt-final-oyn #km-oyun-dok{display:none!important}',
+            '.mt-ust.kilit .mt-kac-sec,.mt-ust.kilit .mt-kac-dug,.mt-ust.kilit .mt-kac button,.mt-ust.kilit .mt-istek-b button:not(.on),.mt-ust.kilit .mt-oy,.mt-ust.kilit .mt-son,.mt-ust.kilit .mt-final,.mt-ust.kilit .mt-dug{display:none}.mt-final-oyn .mt-ust{display:none}.mt-final-oyn #km-oyun-dok{display:none!important}',
             '.mt-garaj canvas{position:static!important}',
             '.mt-gp{display:block;font-size:11px!important;color:#f8d81c!important;margin-top:2px}',
             '.mt-oy{flex-direction:column;align-items:stretch;gap:4px}.mt-oy small{font-size:11px;color:#7cff6b;font-weight:700}.mt-oy-b{display:flex;gap:6px}.mt-oy-b button,.mt-final button{font:700 14px "Pixelify Sans",monospace;min-height:40px;padding:0 10px;border:2px solid #3b3577;background:#120f24;color:#f4f1de;cursor:pointer}.mt-oy-b button.on{border-color:#7cff6b;background:#1f3a1a;box-shadow:0 0 0 2px #7cff6b inset}',
@@ -891,7 +959,16 @@
             '.mt-kart .mt-arac button.on{border-color:#7cff6b;background:#1f3a1a;outline:0}.mt-kart .mt-arac button.kilit{opacity:.5;cursor:not-allowed}.mt-arac small{font-size:11px;color:#a9a4d8}',
             '.mt-kar{display:grid;gap:4px;background:#120f24;padding:8px 10px;border-left:4px solid #ff6ad8}.mt-kar b{color:#ff9ae8;font-size:15px}.mt-kar small{font-size:12px;color:#a9a4d8}',
             '.mt-kar-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:2px}.mt-kar-l span{background:#1d1940;padding:5px 6px;font-size:13px;color:#6a6690}.mt-kar-l span.on{color:#f4f1de;box-shadow:inset 0 -2px 0 #ff6ad8}',
-            '@media (max-width:700px){.mt-kar-l{grid-template-columns:repeat(2,minmax(0,1fr))}}'
+            '@media (max-width:700px){.mt-kar-l{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+            // v555
+            '.mt-istek,.mt-kac{flex-direction:column;align-items:stretch;gap:4px}.mt-istek>small,.mt-kac>small{font-size:11px;font-weight:700;color:#ff9a5a}.mt-istek>small{color:#ff6ad8}',
+            '.mt-istek-b{display:flex;gap:6px}.mt-istek-b button,.mt-kac button{font:700 14px "Pixelify Sans",monospace;min-height:40px;padding:2px 10px;border:2px solid #3b3577;background:#120f24;color:#f4f1de;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}',
+            '.mt-istek-b button small,.mt-kac button small{font-size:10px;color:#a9a4d8;font-weight:700}.mt-istek-b button.on{background:#ff6ad8;border-color:#fff;color:#1a0a1a}.mt-istek-b button.on small{color:#3a0a2a}',
+            '.mt-kac-bas{color:#ff9a5a!important}.mt-kac-yol{position:relative;height:20px;min-width:200px;margin-top:2px;background:linear-gradient(90deg,#3a2a1a,#5a4028);border:2px solid #3b3577}.mt-kac-yol i{position:absolute;top:0;font-style:normal;font-size:16px;line-height:18px;transform:translateX(-50%);transition:left .8s}.mt-kac-yol i.f{right:-4px;transform:none}',
+            '.mt-kac.yak,.mt-kac-yol.yak{border-color:#ff6a5a;animation:mtYak .5s steps(2) infinite}@keyframes mtYak{50%{border-color:#f8d81c}}',
+            '.mt-kac-dug{background:#e84a3a!important;color:#fff!important;font-size:16px!important;min-height:48px!important}',
+            '.mt-kac-sec{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}.mt-kac-sec>small{width:100%;font-size:11px;color:#7cff6b;font-weight:700}',
+            '@media (max-width:700px){.mt-istek>small,.mt-istek-b button small,.mt-kac-yol,.mt-kac-bas{display:none}.mt-kac,.mt-istek{padding:3px 6px}}'
         ].join('\n');
         document.head.appendChild(st);
     }
@@ -914,12 +991,34 @@
         let gv = null; if (ayar().gorev) { const once = st.gorev && st.gorev.tur === st.tur; gv = gorevAl(st); if (!once) yaz(A_GUN(), st); }
         const hv = havaOf(st), mg = st.mega || { p: 0, r: [] }, mh = megaHedef(n);
         const gorevHtml = gv ? '<div class="mt-kutu mt-gorev" title="Sınıfın ortak görevi: olunca sürpriz hava + mega rampaya 3 parça"><small>🎯 ' + st.tur + '. TUR GÖREVİ ' + yr2 + '</small><b>' + esc(gorevYazi(gv)) + '</b><small' + (gv.tamam ? ' class="ok">✅ TAMAM!' : '>' + Math.min(gv.say, gv.hedef) + ' / ' + gv.hedef) + '</small>' + (hv ? '<small class="hv">' + HAVA[hv][0] + ' ' + HAVA[hv][1] + '</small>' : '') + '</div>' : (hv ? '<div class="mt-kutu mt-gorev"><small class="hv">' + HAVA[hv][0] + ' ' + HAVA[hv][1] + '</small></div>' : '');
+        // v555 🎤 şov isteği + 🦖 kanyon kaçışı
+        const yr3 = typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : '';
+        if (_istek && (!s || _istek.key !== kimlik(s))) _istek = null;
+        const istekHtml = s && ayar().istek ? '<div class="mt-kutu mt-istek" title="Seriden önce bir istek seç: tutarsa havai fişek, 🔧 ve tribün coşkusu"><small>🎤 ŞOV İSTEĞİ · ' + esc(buyuk(ilkAd(s.ad))) + ' ne yapsın? ' + yr3 + '</small><div class="mt-istek-b">'
+            + Object.keys(ISTEK).map((k) => { const x = ISTEK[k], sa = istekSart(k, ortalama(s)); return '<button type="button" data-mt="istek-' + k + '" class="' + (_istek && _istek.tip === k ? 'on' : '') + '" title="Tutarsa 🔧 +' + x.p + '">' + x.ik + ' ' + x.ad + '<small>' + esc(sa.yazi) + '</small></button>'; }).join('') + '</div></div>' : '';
+        const kc = kac(K), bl = bolumOf(kc);
+        let kacHtml = '', kacBar = '';
+        if (kc) {
+            const yuz = (v) => Math.max(2, Math.min(94, Math.round((v + kc.g0) / Math.max(1, kc.L + kc.g0) * 92) + 2));
+            // harita tribün kutusunun içinde üçüncü çubuk (HUD Skor Gir panelinin altına taşmasın); ayrı kutu yalnız iş varken
+            kacBar = '<small style="margin-top:4px" class="mt-kac-bas">' + bl.ik + ' KANYON KAÇIŞI · BÖLÜM ' + (kc.no + 1) + ': ' + esc(buyuk(bl.ad)) + ' · ' + (kc.bitti ? '✅ kaçtınız!' : kc.yak ? '😱 ' + esc(bl.kim) + ' YETİŞTİ!' : Math.max(0, Math.round(kc.B - kc.C)) + ' m geride · 🏁 ' + Math.max(0, Math.round(kc.L - kc.B)) + ' m' + (kc.yolTur === st.tur && kc.yol ? ' · ' + (kc.yol === 'kisa' ? '⚡ kısa yol' : '🛣️ uzun yol') : '')) + ' ' + yr3 + '</small>'
+                + '<div class="mt-kac-yol' + (kc.yak ? ' yak' : '') + '" aria-label="Kaçış haritası"><i class="c" style="left:' + (kc.bitti ? 2 : yuz(kc.C)) + '%">' + bl.ik + '</i><i class="b" style="left:' + (kc.bitti ? 94 : yuz(kc.B)) + '%">🏍️</i><i class="f">🏁</i></div>';
+            const yolSor = !kc.bitti && kc.yolSor === st.tur && kc.yolTur !== st.tur;
+            if (kc.bitti) kacHtml = '<div class="mt-kutu mt-kac"><small>' + bl.ik + ' BÖLÜM ' + (kc.no + 1) + ' TAMAM · devamı gelecek derste: ' + bolumOf({ no: kc.no + 1 }).ik + ' ' + esc(bolumOf({ no: kc.no + 1 }).ad) + '</small><button type="button" data-mt="kac-sonraki">▶ Sonraki bölümü şimdi başlat</button></div>';
+            else if (kc.yak) kacHtml = '<div class="mt-kutu mt-kac yak"><button type="button" class="mt-kac-dug" data-mt="kac-kac">📣 ' + esc(bl.kim) + ' YETİŞTİ! HEP BİRLİKTE: KAÇ!!!</button></div>';
+            else if (yolSor) kacHtml = '<div class="mt-kutu mt-kac"><div class="mt-kac-sec"><small>🛤️ YOL AYRIMI · sınıf seçsin ' + yr3 + '</small><button type="button" data-mt="kac-kisa">⚡ Kısa yol<small>bitiş yakın · ' + esc(bl.kim.toLocaleLowerCase('tr-TR')) + ' bu tur hızlı</small></button><button type="button" data-mt="kac-uzun">🛣️ Uzun yol<small>bitiş uzak · ' + esc(bl.kim.toLocaleLowerCase('tr-TR')) + ' bu tur yavaş</small></button></div></div>';
+            if (G && !_kilit && !G.final && kc.selam !== bugun()) {
+                const ilk = kc.B === 0; kc.selam = bugun(); yaz(A_KAL(), K);
+                G.bant = { m: bl.ik + ' BÖLÜM ' + (kc.no + 1) + ': ' + buyuk(bl.ad), alt: ilk ? bl.giris : 'Kaldığımız yerden: ' + bl.kim.toLocaleLowerCase('tr-TR') + ' ' + Math.max(0, Math.round(kc.B - kc.C)) + ' m geride!', t: performance.now(), sure: 3400, renk: '#ff9a5a' };
+            }
+        }
+        if (G && !_kilit && !G.final) { const h = kacQ(kc); if (!G.kacG) G.kacG = { q: 0, h: 0, tip: bl.id }; G.kacG.h = kc ? h : 0; G.kacG.tip = bl.id; }
         $('mt-ust').innerHTML = '<div class="mt-kutu mt-arena"><b>' + A.ik + ' ' + esc(buyuk(A.ad)) + '</b></div>'
             + '<div class="mt-kutu mt-cos"><div style="flex:1"><small>TRİBÜN COŞKUSU → ' + (K.arena + 1 < ARENA.length ? 'yeni arena: ' + ARENA[K.arena + 1].ik + ' ' + esc(ARENA[K.arena + 1].ad) : 'büyük final arenası') + '</small><div class="mt-bar"><i style="width:' + Math.min(100, Math.round(K.cosku / hed * 100)) + '%"></i></div>'
-            + '<small style="margin-top:4px">🛝 MEGA RAMPA ' + mg.p + '/' + mh + ' · dolunca dev rampadan uçuş ' + yr2 + '</small><div class="mt-bar mega"><i style="width:' + Math.min(100, Math.round(mg.p / mh * 100)) + '%"></i></div></div></div>'
+            + '<small style="margin-top:4px">🛝 MEGA RAMPA ' + mg.p + '/' + mh + ' · dolunca dev rampadan uçuş ' + yr2 + '</small><div class="mt-bar mega"><i style="width:' + Math.min(100, Math.round(mg.p / mh * 100)) + '%"></i></div>' + kacBar + '</div></div>'
             + gorevHtml
             + (s ? '<div class="mt-kutu mt-sira" data-km-secici data-km-atti="' + attiIdx + '" title="Dokun: kim atacak?"><span class="mt-kask" style="background:' + (sus.kask ? '#f8d81c' : sus.renk) + '"></span><span><small>SIRADA · ' + st.tur + '. TUR · ' + tamam + '/' + n + '</small><b>' + esc(buyuk(ilkAd(s.ad))) + '</b><small class="mt-gp">' + ((ARAC.find((x) => x.id === sus.arac) || ARAC[0]).ik) + ' 🎓 ' + esc(UNVAN(sus.kariyer)) + ' · 🔧 ' + sus.p + (sonrakiParca ? ' · ' + sonrakiParca.ik + ' ' + esc(sonrakiParca.ad) + ' ' + (sonrakiParca.p - sus.p) + ' kaldı' : ' · garaj tamam') + '</small></span>' + (sonraki.length ? '<span class="mt-sonra">sonra: ' + sonraki.join(' · ') + '</span>' : '') + '</div>' : '<div class="mt-kutu mt-sira" data-km-secici data-km-atti="' + attiIdx + '"><span><small>' + st.tur + '. TUR</small><b>SPORCU SEÇ</b></span></div>')
-            + oyHtml + finalHtml
+            + kacHtml + istekHtml + oyHtml + finalHtml
             + '<div class="mt-dug"><button type="button" data-mt="garaj" title="Kendi motorum">🏍️ Garaj ' + yr + '</button><button type="button" data-mt="kareler" title="Günün kareleri">🖼️</button><button type="button" data-mt="nasil" title="Hareketler">📜</button><button type="button" data-mt="ayar" title="Ayarlar">⚙️</button><button type="button" id="mt-yeni-btn" data-mt="yeni" title="Turu baştan başlat">↺</button></div>';
         if (G && !_kilit && !G.final && !G.mega) { G.hava = hv; G.megaR = mg.r || []; G.megaH = mh; }
         if (G && !_kilit && !G.final) { G.arena = K.arena; G.sus = sus; G.renk = sus ? sus.renk : '#e84a3a'; G.ad = s ? buyuk(ilkAd(s.ad)) : ''; if (ayar().oy && G.engeller && G.engeller[1] !== (_oy.sec || _oy.a)) oyUygula(); }
@@ -935,19 +1034,19 @@
     let _nasilAcik = false;
     function kartKapat() { const k = $('mt-kart'); if (k) k.remove(); _nasilAcik = false; if (!(G && G.final)) finalSinif(false); }
     function nasilAc(sesli) {
-        const d = kartAc('<h3>🏍️ PİKSEL MOTOR GÖSTERİSİ</h3><p>Her ok bir atlayış! Puan ne kadar yüksekse hareket o kadar çılgın; her puanın birkaç hareketi var, 7 ve üstünde engel PATLAR. Herkesin okları tribünü coşturur; coşku dolunca yeni arena açılır.</p><p>💥 <b>KOMBO:</b> art arda iki sarı (9·10·X) = KOMBO, üç sarı = SÜPER KOMBO! 🙋 Bekleyenler ortadaki engeli seçer. 🏍️ Her seri ve takla garaja 🔧 puan verir: alev boya, altın kask, pelerin, kanatlar… 🏁 Günün son serisinde herkes atınca hep birlikte BÜYÜK ATLAYIŞ!</p><p>🚲 <b>YENİ ARAÇLAR:</b> garajın 🔧 puanıyla BMX, ATV, jet-ski ve uzay motoru açılır, herkes kendi aracını seçer. 🎓 <b>DUBLÖR KARİYERİ:</b> her derste yeni bir imza hareketi öğrenirsin (kasırga, kalp izi, okçu pozu…); serinin en iyi okunda yaparsın. 🏙️🌲🦖🎡 Yeni mekânlar: çatılar, orman, dinozor vadisi, lunapark.</p><p>🛝 <b>MEGA RAMPA:</b> 5 ve üstü her ok rampaya bir parça ekler (sarı iki). Dolunca son parçayı koyan dev rampadan uçar! 🎯 Her turun bir sınıf görevi var; olursa sürpriz hava: gece, yağmur, kar ya da rüzgâr. 📺 Güzel atlayışlar seri sonunda TEKRAR gösterilir, 🖼️ herkesin en güzel anı günün karesi olur.</p><div class="mt-tablo">'
+        const d = kartAc('<h3>🏍️ PİKSEL MOTOR GÖSTERİSİ</h3><p>Her ok bir atlayış! Puan ne kadar yüksekse hareket o kadar çılgın; her puanın birkaç hareketi var, 7 ve üstünde engel PATLAR. Herkesin okları tribünü coşturur; coşku dolunca yeni arena açılır.</p><p>💥 <b>KOMBO:</b> art arda iki sarı (9·10·X) = KOMBO, üç sarı = SÜPER KOMBO! 🙋 Bekleyenler ortadaki engeli seçer. 🏍️ Her seri ve takla garaja 🔧 puan verir: alev boya, altın kask, pelerin, kanatlar… 🏁 Günün son serisinde herkes atınca hep birlikte BÜYÜK ATLAYIŞ!</p><p>🚲 <b>YENİ ARAÇLAR:</b> garajın 🔧 puanıyla BMX, ATV, jet-ski ve uzay motoru açılır, herkes kendi aracını seçer. 🎓 <b>DUBLÖR KARİYERİ:</b> her derste yeni bir imza hareketi öğrenirsin (kasırga, kalp izi, okçu pozu…); serinin en iyi okunda yaparsın. 🏙️🌲🦖🎡 Yeni mekânlar: çatılar, orman, dinozor vadisi, lunapark.</p><p>🛝 <b>MEGA RAMPA:</b> 5 ve üstü her ok rampaya bir parça ekler (sarı iki). Dolunca son parçayı koyan dev rampadan uçar! 🎯 Her turun bir sınıf görevi var; olursa sürpriz hava: gece, yağmur, kar ya da rüzgâr. 📺 Güzel atlayışlar seri sonunda TEKRAR gösterilir, 🖼️ herkesin en güzel anı günün karesi olur.</p><p>🎤 <b>ŞOV İSTEĞİ:</b> atmadan önce bir istek seç (Kolay, Cesur, Çılgın; şart herkesin kendi seviyesine göre). Tutarsa havai fişek ve 🔧, tutmazsa yine alkış! 🦖 <b>KANYON KAÇIŞI:</b> oklarınız motoru öne taşır, arkadan bir canavar gelir. Tur bitince sınıf yol seçer: ⚡ kısa ya da 🛣️ uzun. Canavar yetişirse hep birlikte <b>KAÇ!</b> diye bağırın. Bölüm bitmezse devamı gelecek derste!</p><div class="mt-tablo">'
             + TABLO.map((r) => '<div><b class="' + r[1] + '">' + r[0] + '</b>' + r[2] + '</div>').join('') + '</div>' + (ayar().kolay ? '<p style="font-size:13px;color:#a9a4d8">Kolaylık açık: yeni başlayanların zayıf okları bir-iki hareket yukarı sayılır.</p>' : '')
             + '<div class="mt-btn"><button type="button" data-k="kapat">▶ Başlayalım</button><button type="button" class="ikinci" data-k="dinle">🔊 Dinle</button></div>', sesli);
         if (!d) return; _nasilAcik = true; d.querySelector('[data-k="kapat"]').onclick = () => { kartKapat(); if (_klip) try { _klip.pause(); } catch (e) { } }; d.querySelector('[data-k="dinle"]').onclick = () => { try { if (_klip) _klip.pause(); _klip = new Audio('/ses/kural/motor.mp3?v=2'); _klip.play().catch(() => { }); } catch (e) { } };
     }
     function ayarAc() {
         const a = ayar(), K = kal();
-        const d = kartAc('<h3>⚙️ Motor Gösterisi ayarları</h3><p>Kolaylık: ortalaması düşük çocuğun zayıf okları bir-iki hareket yukarı sayılır (9, 10, X ve M değişmez).</p><div class="mt-btn"><button type="button" data-k="kolay" class="' + (a.kolay ? 'on' : 'ikinci') + '">' + (a.kolay ? '✓ Kolaylık açık' : 'Kolaylık kapalı') + '</button><button type="button" data-k="oy" class="' + (a.oy ? 'on' : 'ikinci') + '">' + (a.oy ? '✓ Bekleyenler engel seçer' : 'Engel seçimi kapalı') + '</button><button type="button" data-k="tekrar" class="' + (a.tekrar ? 'on' : 'ikinci') + '">' + (a.tekrar ? '✓ 📺 Anın tekrarı' : 'Tekrar kapalı') + '</button><button type="button" data-k="gorev" class="' + (a.gorev ? 'on' : 'ikinci') + '">' + (a.gorev ? '✓ 🎯 Tur görevi' : 'Görev kapalı') + '</button></div>'
+        const d = kartAc('<h3>⚙️ Motor Gösterisi ayarları</h3><p>Kolaylık: ortalaması düşük çocuğun zayıf okları bir-iki hareket yukarı sayılır (9, 10, X ve M değişmez).</p><div class="mt-btn"><button type="button" data-k="kolay" class="' + (a.kolay ? 'on' : 'ikinci') + '">' + (a.kolay ? '✓ Kolaylık açık' : 'Kolaylık kapalı') + '</button><button type="button" data-k="oy" class="' + (a.oy ? 'on' : 'ikinci') + '">' + (a.oy ? '✓ Bekleyenler engel seçer' : 'Engel seçimi kapalı') + '</button><button type="button" data-k="tekrar" class="' + (a.tekrar ? 'on' : 'ikinci') + '">' + (a.tekrar ? '✓ 📺 Anın tekrarı' : 'Tekrar kapalı') + '</button><button type="button" data-k="gorev" class="' + (a.gorev ? 'on' : 'ikinci') + '">' + (a.gorev ? '✓ 🎯 Tur görevi' : 'Görev kapalı') + '</button><button type="button" data-k="istek" class="' + (a.istek ? 'on' : 'ikinci') + '">' + (a.istek ? '✓ 🎤 Şov isteği' : 'Şov isteği kapalı') + '</button><button type="button" data-k="kac" class="' + (a.kac ? 'on' : 'ikinci') + '">' + (a.kac ? '✓ 🦖 Kanyon kaçışı' : 'Kanyon kaçışı kapalı') + '</button></div>'
             + '<p>Arena (açılanlar + yeni mekânlar):</p><div class="mt-btn">' + ARENA.map((A, i) => (i < Math.max(1, K.acik) || i >= 6) ? '<button type="button" data-ar="' + i + '" class="' + (i === K.arena ? 'on' : 'ikinci') + '">' + A.ik + ' ' + esc(A.ad) + (i >= 6 && i >= Math.max(1, K.acik) ? ' ✨' : '') + '</button>' : '').join('') + '</div><div class="mt-btn"><button type="button" data-k="kapat">Tamam</button></div>');
         if (!d) return;
         d.querySelector('[data-k="kolay"]').onclick = () => { const x = ayar(); x.kolay = !x.kolay; yaz(A_AYAR, x); ayarAc(); };
         d.querySelector('[data-k="oy"]').onclick = () => { const x = ayar(); x.oy = !x.oy; yaz(A_AYAR, x); if (G && !_kilit) { G.engeller = engelSec(G.arena); oyUygula(); } hud(); ayarAc(); };
-        ['tekrar', 'gorev'].forEach((k) => { d.querySelector('[data-k="' + k + '"]').onclick = () => { const x = ayar(); x[k] = !x[k]; yaz(A_AYAR, x); hud(); ayarAc(); }; });
+        ['tekrar', 'gorev', 'istek', 'kac'].forEach((k) => { d.querySelector('[data-k="' + k + '"]').onclick = () => { const x = ayar(); x[k] = !x[k]; yaz(A_AYAR, x); hud(); ayarAc(); }; });
         d.querySelectorAll('[data-ar]').forEach((b) => b.onclick = () => { const k = kal(); k.arena = +b.dataset.ar; yaz(A_KAL(), k); if (G) { G.arena = k.arena; G.engeller = engelSec(k.arena); if (ayar().oy && _oy) G.engeller[1] = _oy.sec || _oy.a; G.durum = []; } hud(); ayarAc(); });
         d.querySelector('[data-k="kapat"]').onclick = kartKapat;
     }
@@ -1066,7 +1165,7 @@
         if (G.bant) { const q = (now - G.bant.t) / G.bant.sure; if (q < 1) { X.fillStyle = 'rgba(10,8,22,.82)'; X.fillRect(W / 2 - 130, 60, 260, 40); yazi(G.bant.m, W / 2, 74, 12, G.bant.renk || '#f8d81c'); if (G.bant.alt) yazi(G.bant.alt, W / 2, 90, 8, '#c6e4f8'); } else G.bant = null; }
         if (T > F.Tson) {
             const f = F.done; G.final = null; G.parc = []; G.mx = 30; G.kam = 0; G.bekle = true; G.P = POZ.sur; G.aci = 0;
-            const d = kartAc('<h3>🎆 BÜYÜK FİNAL!</h3><p>Bugün hep birlikte <b>' + F.topT + ' takla</b> attınız' + (F.kombo ? ', <b>' + F.kombo + ' kombo</b> yaptınız' : '') + '. ' + n + ' motor <b>' + F.N + ' otobüsün</b> üstünden uçtu!</p><p>Harika bir gösteriydi. 👏</p><div class="mt-btn"><button type="button" data-k="kapat">👏 Alkışlar!</button><button type="button" class="ikinci" data-k="kareler">🖼️ Günün kareleri</button></div>');
+            const d = kartAc('<h3>🎆 BÜYÜK FİNAL!</h3><p>Bugün hep birlikte <b>' + F.topT + ' takla</b> attınız' + (F.kombo ? ', <b>' + F.kombo + ' kombo</b> yaptınız' : '') + '. ' + n + ' motor <b>' + F.N + ' otobüsün</b> üstünden uçtu!</p><p>Harika bir gösteriydi. 👏</p>' + (function () { const kc = ayar().kac ? kal().kac : null; if (!kc) return ''; const b = bolumOf(kc); return kc.bitti ? '<p>🏁 ' + b.ik + ' ' + esc(b.ad) + ' bölümünden kaçtınız! Devamı gelecek derste: ' + bolumOf({ no: kc.no + 1 }).ik + ' ' + esc(bolumOf({ no: kc.no + 1 }).ad) + '</p>' : '<p>📖 <b>Devamı gelecek derste…</b> ' + b.ik + ' ' + esc(b.kim.toLocaleLowerCase('tr-TR')) + ' hâlâ peşinizde, 🏁 ' + Math.max(0, Math.round(kc.L - kc.B)) + ' m kaldı!</p>'; })() + '<div class="mt-btn"><button type="button" data-k="kapat">👏 Alkışlar!</button><button type="button" class="ikinci" data-k="kareler">🖼️ Günün kareleri</button></div>');
             if (d) { finalSinif(true); d.querySelector('[data-k="kapat"]').onclick = kartKapat; d.querySelector('[data-k="kareler"]').onclick = () => { karelerAc(); finalSinif(false); }; }
             if (f) try { f(); } catch (e) { }
         }
@@ -1084,7 +1183,11 @@
             if (m === 'nasil') nasilAc(true); else if (m === 'kareler') karelerAc(); else if (m === 'ayar') ayarAc(); else if (m === 'yeni') yeniSor(); else if (m === 'garaj') garajAc();
             else if (m === 'oy-a' || m === 'oy-b') { if (_kilit || !_oy) return; _oy.sec = _oy[m.slice(3)]; oyUygula(); ton(880, 0.08, 0, 'square', 0.05); hud(); }
             else if (m === 'final') finalBaslat(); else if (m === 'final-git') finalGit(); else if (m === 'final-izle') { if (!_kilit) { kilitle(true); buyukAtlayis(() => { kilitle(false); hud(); }); } }
-            else if (m === 'final-iptal') { const st = gun(); delete st.final; yaz(A_GUN(), st); hud(); } };
+            else if (m === 'final-iptal') { const st = gun(); delete st.final; yaz(A_GUN(), st); hud(); }
+            else if (m.indexOf('istek-') === 0) { if (_kilit) return; const sp = siradaki(), tip = m.slice(6); if (!sp || !ISTEK[tip]) return; _istek = _istek && _istek.tip === tip ? null : { key: kimlik(sp), tip }; if (_istek) { [523, 659, 784].forEach((f, j) => ton(f, 0.08, j * 0.06, 'square', 0.05)); if (G) G.tribun = performance.now(), G.tribunYazi = '🎤 İSTEK: ' + ISTEK[tip].ik + ' ' + ISTEK[tip].ad + '!'; } hud(); }
+            else if (m === 'kac-kisa' || m === 'kac-uzun') { if (_kilit) return; const K = kal(), kc = kac(K), st = gun(); if (!kc || kc.yolTur === st.tur) return; kc.yol = m === 'kac-kisa' ? 'kisa' : 'uzun'; kc.yolTur = st.tur; kc.L = Math.round(kc.B + (kc.L - kc.B) * (kc.yol === 'kisa' ? 0.8 : 1.1)); yaz(A_KAL(), K); if (G) G.bant = { m: kc.yol === 'kisa' ? '⚡ KISA YOL: KANYONUN ÜSTÜNDEN!' : '🛣️ UZUN YOL: KÖPRÜDEN!', alt: kc.yol === 'kisa' ? 'bitiş yaklaştı · ama ' + bolumOf(kc).kim.toLocaleLowerCase('tr-TR') + ' bu tur hızlı' : 'bitiş uzadı · ' + bolumOf(kc).kim.toLocaleLowerCase('tr-TR') + ' bu tur yavaş', t: performance.now(), sure: 2200, renk: '#7cff6b' }; [392, 523, 659].forEach((f, j) => ton(f, 0.1, j * 0.08, 'square', 0.05)); hud(); }
+            else if (m === 'kac-kac') { const K = kal(), kc = kac(K); if (!kc || !kc.yak) return; kc.yak = false; kc.C = kc.B - Math.round(kc.g0 * 0.7); kc.z = Math.max(0.6, (kc.z || 1) * 0.92); yaz(A_KAL(), K); if (G) { G.flas = 0.6; G.sars = 6; G.bant = { m: '📣 KAÇ!!! NİTRO!', alt: 'sınıfın sesiyle motor fırladı · ' + bolumOf(kc).kim.toLocaleLowerCase('tr-TR') + ' geride kaldı!', t: performance.now(), sure: 2400, renk: '#7cff6b' }; egzoz('#f89a2a', 14); motorSes(1.2); } SES.tezahurat(); hud(); }
+            else if (m === 'kac-sonraki') { if (_kilit) return; const K = kal(); if (!K.kac || !K.kac.bitti) return; K.kac = kacYeni(K.kac.no + 1, K.kac.z); yaz(A_KAL(), K); hud(); } };
         hud(); G.raf = requestAnimationFrame(cizim);
         if (_nasilAcik) nasilAc(false); else try { const an = 'dag_km_kural_motor', b = bugun(), test = !!navigator.webdriver && !window.__mtTest; if (localStorage.getItem(an) !== b && !test) { localStorage.setItem(an, b); nasilAc(true); } } catch (e) { }
     }
@@ -1101,8 +1204,11 @@
         // durum HEMEN hesaplanır (animasyon yarıda kalsa da doğru)
         st.atan[key] = st.tur; st.seri++; st.ok += oklar.length; const tk = hAnah.reduce((a, k) => a + (k === 'super' ? 3 : k === 'kombo' ? 2 : (k === 'x' || k === 10) ? 1 : 0), 0); if (tk) st.takla[key] = (st.takla[key] || 0) + tk;
         st.kombo = (st.kombo || 0) + ks.filter(Boolean).length;
+        // v555 🎤 şov isteği (bu çocuk için seçildiyse)
+        const istek = A.istek && _istek && _istek.key === key ? _istek : null; _istek = null;
+        const isSart = istek ? istekSart(istek.tip, ort) : null, isTuttu = istek ? istekTuttu(isSart, oklar) : false, isX = istek ? ISTEK[istek.tip] : null;
         // garaj: 🔧 her seri +1, her takla +1; yeni açılan parçalar seri sonunda kutlanır
-        const susOnce = susOf(s), gar = garaj(), gk = gar[key] || {}, p0 = gk.p || 0; gk.p = p0 + 1 + tk;
+        const susOnce = susOf(s), gar = garaj(), gk = gar[key] || {}, p0 = gk.p || 0; gk.p = p0 + 1 + tk + (isTuttu ? isX.p : 0);
         // 🎓 v540 dublör kariyeri: günün ilk serisinde yeni imza hareketi; imza her seri sırayla değişir
         const kar = gk.kar || { n: 0, gun: null, gs: 0, i: 0 }; let ogrendi = null;
         if (kar.gun !== bugun()) { kar.gun = bugun(); kar.gs = (kar.gs || 0) + 1; if (kar.n < IMZA.length) { kar.n++; ogrendi = IMZA[kar.n - 1]; } }
@@ -1112,7 +1218,7 @@
         // 🏁 günün son serisi: herkes atınca BÜYÜK ATLAYIŞ
         let finalHazir = false;
         if (st.final && !st.final.bitti) { st.final.atan[key] = 1; finalHazir = atabilenler().every((x) => st.final.atan[kimlik(x)]); if (finalHazir) st.final.bitti = true; }
-        const coskuEk = oklar.reduce((a, v) => a + coskuPuan(v), 0); K.cosku = (K.cosku || 0) + coskuEk; K.takla = (K.takla || 0) + tk;
+        const coskuEk = oklar.reduce((a, v) => a + coskuPuan(v), 0) + (isTuttu ? isX.c : 0); K.cosku = (K.cosku || 0) + coskuEk; K.takla = (K.takla || 0) + tk;
         let yeniArena = null, ilerledi = false; const hed = coskuHedef(n), eskiArena = K.arena;
         if (K.cosku >= hed) { K.cosku -= hed; if (K.arena + 1 < ARENA.length) { K.arena++; K.acik = Math.max(K.acik || 1, K.arena + 1); yeniArena = ARENA[K.arena]; ilerledi = true; } else { K.cosku = 0; yeniArena = ARENA[K.arena]; } }
         // v538 🎯 tur görevi (sınıf ortak; olmazsa kimse suçlanmaz, zorluk kendini ayarlar)
@@ -1129,6 +1235,16 @@
         st.mega = st.mega || { p: 0, r: [] }; for (let j = 0; j < megaEk; j++) st.mega.r.push(susOnce.renk); st.mega.p += megaEk;
         let megaRenk = null; if (st.mega.p >= mh) { megaRenk = st.mega.r.slice(0, mh); st.mega = { p: st.mega.p - mh, r: st.mega.r.slice(mh) }; st.megaSay = (st.megaSay || 0) + 1; }
         const turBitti = herkesAtti(st);
+        // 🦖 v555 kanyon kaçışı: sınıfın okları motoru taşır, kovalayan sınıfın temposunun %85'iyle gelir
+        const kc = A.kac ? kac(K) : null, kacQ0 = kacQ(kc); let kacOlay = null;
+        if (kc && !kc.bitti) {
+            const hiz = kc.yolTur === st.tur ? (kc.yol === 'kisa' ? 1.25 : kc.yol === 'uzun' ? 0.8 : 1) : 1;
+            kc.B += coskuEk; kc.C += Math.round(kc.E * 0.85 * (kc.z || 1) * hiz);
+            if (kc.B >= kc.L) { kc.bitti = true; kc.yak = false; kc.gun = bugun(); kc.z = Math.min(1.4, (kc.z || 1) * 1.08); kacOlay = 'bitti'; }
+            else if (kc.C >= kc.B) { kc.C = kc.B; if (!kc.yak) kacOlay = 'yak'; kc.yak = true; }
+            else if (kc.B - kc.C < kc.E * 1.5) kacOlay = 'yakin';
+            if (turBitti && !kc.bitti) kc.yolSor = st.tur + 1;
+        }
         if (turBitti && gv && !gv.bitti) { gv.bitti = true; gorevKacti = true; st.gorevZ = Math.max(0.5, (st.gorevZ || 1) * 0.8); }
         if (turBitti) st.tur++;
         yaz(A_GUN(), st); yaz(A_KAL(), K);
@@ -1155,10 +1271,16 @@
             // kutlama: toplam yüksekse eller havada + havai fişek, ortaysa şaha kalkış, değilse seyirciye el sallar
             G.kutlama = { t: G.saat, x0: G.mx, tip: topla >= 27 ? 'buyuk' : topla >= 20 ? 'sahla' : 'selam' }; if (topla >= 27) havaiFisek(6, 200);
             let gec = 1500;
+            if (istek) { sonra(() => { if (!G) return; if (isTuttu) { G.flas = 0.45; G.bant = { m: '🎤 İSTEK YERİNE GELDİ! ' + isX.ik, alt: isX.ad + ': ' + isSart.yazi + ' · 🔧 +' + isX.p + ' · tribün coştu', t: performance.now(), sure: 2400, renk: '#ff6ad8' }; SES.tezahurat(); havaiFisek(istek.tip === 'cilgin' ? 10 : istek.tip === 'cesur' ? 6 : 3); G.kutlama = { t: G.saat, x0: G.mx, tip: 'buyuk' }; [523, 659, 784, 1046, 1318].forEach((f, j) => ton(f, 0.12, j * 0.08, 'square', 0.05)); } else { G.bant = { m: '🎤 İSTEK DENENDİ! 😄', alt: 'cesaretine alkış 👏 bir dahaki seride yine dene!', t: performance.now(), sure: 2000, renk: '#7de0f8' }; G.kutlama = { t: G.saat, x0: G.mx, tip: 'selam' }; ton(330, 0.12, 0, 'triangle', 0.05); ton(262, 0.18, 0.12, 'triangle', 0.05); } }, gec); gec += isTuttu ? 2400 : 2000; }
+            if (kc && kacOlay) { sonra(() => { if (!G) return; const b = bolumOf(kc); if (G.kacG) G.kacG.h = kacQ(kc);
+                if (kacOlay === 'bitti') { G.bant = { m: '🏁 BÖLÜM ' + (kc.no + 1) + ' TAMAM: KAÇTINIZ!', alt: b.kim.toLocaleLowerCase('tr-TR') + ' geride kaldı · devamı gelecek derste: ' + bolumOf({ no: kc.no + 1 }).ik + ' ' + bolumOf({ no: kc.no + 1 }).ad, t: performance.now(), sure: 3000, renk: '#7cff6b' }; SES.tezahurat(); havaiFisek(8); G.kutlama = { t: G.saat, x0: G.mx, tip: 'buyuk' }; }
+                else if (kacOlay === 'yak') { G.sars = 8; G.bant = { m: '😱 ' + b.kim + ' YETİŞTİ!', alt: 'HEP BİRLİKTE BAĞIRIN: KAÇ!!! (📣 düğmesi)', t: performance.now(), sure: 3000, renk: '#ff6a5a' }; gurultu(0.9, 0.3, 300); ton(80, 0.5, 0, 'sawtooth', 0.07); }
+                else { G.bant = { m: b.ik + ' ' + b.kim + ' YAKLAŞIYOR!', alt: 'sadece ' + Math.max(0, Math.round(kc.B - kc.C)) + ' m geride · sıradaki hızlı olsun!', t: performance.now(), sure: 1800, renk: '#ff9a5a' }; ton(110, 0.3, 0, 'sawtooth', 0.05); }
+            }, gec); gec += kacOlay === 'yakin' ? 1800 : 3000; } else if (kc && G.kacG) sonra(() => { if (G && G.kacG) G.kacG.h = kacQ(kc); }, gec);
             acilan.forEach((x) => { sonra(() => { if (!G) return; G.sus = susOf(s); G.renk = G.sus.renk; G.bant = { m: '🔓 YENİ PARÇA: ' + x.ik + ' ' + buyuk(x.ad) + '!', alt: G.ad + ' garajına eklendi', t: performance.now(), sure: 2000, renk: '#7cff6b' }; havaiFisek(5); [784, 988, 1175, 1568].forEach((f, j) => ton(f, 0.12, j * 0.08, 'square', 0.05)); G.kutlama = { t: G.saat, x0: G.mx, tip: 'buyuk' }; }, gec); gec += 2000; });
             if (gorevOldu) { sonra(() => { if (!G) return; const hv = st.hava && st.hava.tip; G.hava = hv; G.flas = 0.5; G.bant = { m: '✅ GÖREV TAMAM: ' + buyuk(GOREV[gv.tip].ad(gv.hedef)) + '!', alt: 'sürpriz: ' + (hv ? HAVA[hv][0] + ' ' + HAVA[hv][1] : '') + ' · mega rampaya +3', t: performance.now(), sure: 2600, renk: '#7cff6b' }; SES.tezahurat(); havaiFisek(6); [523, 659, 784, 1046, 1318].forEach((f, j) => ton(f, 0.14, j * 0.08, 'square', 0.05)); if (hv === 'yagmur') gurultu(1.4, 0.22, 260, 0.3); }, gec); gec += 2600; }
             if (yeniArena) { sonra(() => { if (!G) return; G.arena = K.arena; G.engeller = engelSec(K.arena); G.durum = []; G.bant = { m: yeniArena.ik + (ilerledi ? ' YENİ ARENA: ' : ' BÜYÜK FİNAL: ') + buyuk(yeniArena.ad) + '!', alt: ilerledi ? 'Tribün coştu, gösteri yeni arenada sürüyor' : 'Tribün yine coştu, bravo!', t: performance.now(), sure: 2200, renk: '#7cff6b' }; klip('arena'); [523, 659, 784, 1046].forEach((f, j) => ton(f, 0.12, j * 0.08)); }, gec); gec += 2200; }
-            if (turBitti) { sonra(() => { if (!G) return; G.bant = { m: 'HERKES ATLADI! ' + (st.tur - 1) + '. TUR TAMAM', alt: gorevKacti ? 'görev bu tur olmadı · yeni turda yeni görev!' : 'hep birlikte harika bir gösteri', t: performance.now(), sure: 2000, renk: '#f8d81c' }; klip('tur'); SES.tezahurat(); }, gec); gec += 2000; }
+            if (turBitti) { sonra(() => { if (!G) return; G.bant = { m: 'HERKES ATLADI! ' + (st.tur - 1) + '. TUR TAMAM', alt: kc && !kc.bitti && kc.yolSor === st.tur ? '🛤️ yol ayrımı: sınıf yol seçsin!' : gorevKacti ? 'görev bu tur olmadı · yeni turda yeni görev!' : 'hep birlikte harika bir gösteri', t: performance.now(), sure: 2000, renk: '#f8d81c' }; klip('tur'); SES.tezahurat(); }, gec); gec += 2000; }
             const sifirla = () => { G.mx = 30; G.kam = 0; G.sonuc = null; G.durum = []; G.kutlama = null; G.kb = null; G.engeller = engelSec(G.arena); oyYeni(); if (A.oy) G.engeller[1] = _oy.a; G.bekle = true; };
             const kapanis = (g) => {
                 if (finalHazir) { sonra(() => { if (!G) return bit(); G.bant = { m: '🏁 HERKES SON SERİSİNİ ATTI!', alt: 'şimdi hep birlikte… BÜYÜK ATLAYIŞ!', t: performance.now(), sure: 2200, renk: '#f8d81c' }; SES.tezahurat(); }, g); g += 2200; sonra(() => { if (!G) return bit(); sifirla(); buyukAtlayis(bit); }, g); return; }
@@ -1169,8 +1291,13 @@
             kapanis(gec);
         };
         G.bekle = false;
-        if (ogrendi) { G.bant = { m: '🎓 YENİ HAREKET: ' + ogrendi.ik + ' ' + ogrendi.ad + '!', alt: G.ad + ' bugün öğrendi · ' + UNVAN(kar.n) + ' · ' + kar.n + '/' + IMZA.length, t: performance.now(), sure: 2200, renk: '#ff6ad8' }; [523, 784, 1046, 1318].forEach((f, j) => ton(f, 0.12, j * 0.09, 'square', 0.05)); sonra(() => { if (G) sirayla(0); else bit(); }, 2300); }
+        if (G.kacG) G.kacG.h = kacQ0;
+        if (istek) { G.bant = { m: '🎤 ŞOV İSTEĞİ: ' + isX.ik + ' ' + isX.ad + '!', alt: G.ad + ' · ' + isSart.yazi, t: performance.now(), sure: 1900, renk: '#ff6ad8' }; [523, 659, 784].forEach((f, j) => ton(f, 0.1, j * 0.08, 'square', 0.05)); }
+        const basla = () => {
+        if (ogrendi) { if (!G) return bit(); G.bant = { m: '🎓 YENİ HAREKET: ' + ogrendi.ik + ' ' + ogrendi.ad + '!', alt: G.ad + ' bugün öğrendi · ' + UNVAN(kar.n) + ' · ' + kar.n + '/' + IMZA.length, t: performance.now(), sure: 2200, renk: '#ff6ad8' }; [523, 784, 1046, 1318].forEach((f, j) => ton(f, 0.12, j * 0.09, 'square', 0.05)); sonra(() => { if (G) sirayla(0); else bit(); }, 2300); }
         else sirayla(0);
+        };
+        if (istek) sonra(() => { if (G) basla(); else bit(); }, 2000); else basla();
     }
     // imza: yükseklik / uzunluk / takla puandan gelir; imza yalnız duruşu, burguyu, izi verir (zor iniş efektleri kalkar)
     function imzaUygula(h, im) {
@@ -1186,6 +1313,6 @@
     window.mtAnlik = mtAnlik;
     window.mtGeriYukle = mtGeriYukle;
     window.mtSporcu = (g, ad) => (gun().takla[g + '|' + ad] || 0);
-    window._mtIc = { ARAC, IMZA, UNVAN, aracResmi, imzaUygula, YENI_ENGEL, gorevZorla: (x) => { _gorevZorla = x || null; }, havaZorla: (x) => { _havaZorla = x || null; }, megaHedef, GOREV, HAVA, kareler, karelerAc, v538: () => (G ? { mega: !!G.mega, tekrar: !!G.tekrar, hava: G.hava || null, megaR: (G.megaR || []).length } : null),
+    window._mtIc = { ISTEK, istekSart, istekTuttu, BOLUM, kacE, kacYeni, kacQ, istek: () => _istek, kacDurum: () => kal().kac || null, kacG: () => (G && G.kacG ? Object.assign({}, G.kacG) : null), ARAC, IMZA, UNVAN, aracResmi, imzaUygula, YENI_ENGEL, gorevZorla: (x) => { _gorevZorla = x || null; }, havaZorla: (x) => { _havaZorla = x || null; }, megaHedef, GOREV, HAVA, kareler, karelerAc, v538: () => (G ? { mega: !!G.mega, tekrar: !!G.tekrar, hava: G.hava || null, megaR: (G.megaR || []).length } : null),
         zorla: (x) => { _zorla = x || null; }, engelZorla: (l) => { _engelZorla = l || null; }, HAREKET, VARYANT, POZ, hareketSec, motorCiz, surucuTek, pozCanli, ARENA, hareketAnahtar, bonusOf, coskuHedef, coskuPuan, gun, kal, ayar, komboSeviye, susOf, garaj, PARCA, OZEL, oy: () => _oy, buyukAtlayis, finalBaslat, final: () => (G && G.final ? { N: G.final.N, topT: G.final.topT, n: G.final.rid.length, Tson: G.final.Tson } : null), durum: () => ({ G: G ? { ak: !!(G.ak), arena: G.arena, W: G.W, patlama: G.patlama || 0, engeller: (G.engeller || []).slice(), bant: G.bant && G.bant.m, yazi: G.yazi && G.yazi.m } : null, kilit: _kilit }) };
 })();
