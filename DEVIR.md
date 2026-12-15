@@ -7045,3 +7045,6 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - Neden: her parça ayrı ağ (~190 çizim + gölge), piksel başına 20+ gürültü hesabı, 2048 gölge, yüksek çözünürlük.
 - `topla(kok)`: bölüm/ninja parçaları köşe renkli TEK ağda birleşir; yalnız `har(...)` işaretli (hareket eden) parçalar ayrı. Yeni engel eklerken hareketli parçayı `har()` ile işaretle, yoksa donuk kalır. `mat()` artık yalnız renk taşıyıcı.
 - Gök/deniz gürültüsü bir kez hesaplanan dokudan (`GT`); gölge 1024, yalnız hareketliler düşürür; piksel bütçesi `BUT` + `hizOlc` (2 yavaş pencere → kademe); boşta ~30 kare. Seri ekran kartsız da gerçek sürede biter (ham ≤ 0,2).
+
+## §v558 (2026-12-16) — 🥷 Ninja Parkur: ⏩ Hız + ⏭ Geç
+- Kullanıcı: "çok sayıda sporcu olursa bekleme çok fazla olur, hızlandırma görünür yerde olsun". Üst şeritte sürekli görünen Normal / Hızlı (2×) / Turbo (4×), `dag_km_pk_hiz` (cihazda); seçilmediyse 12+ sporcuda Hızlı. Hareket sürerken yeşil ⏭ Geç: `gec()` animasyonu bırakır, sahne kayıttan kurulur (seri zaten yazılmıştır).
