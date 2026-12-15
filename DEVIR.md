@@ -7039,3 +7039,9 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - **3B** `dunyaKur(kap)`: 3 dünya (gok/lav/tapinak), 8 engel (`ENG`), `esitle(K, atan, bekleyen)` sahneyi kayıtla eşitler; `alan(sag, alt)` kamerayı Skor Gir panelinin açık bıraktığı yere kaydırır (setViewOffset); yavaş cihazda `hizOlc` çözünürlük → gölge düşürür; WebGL yoksa sade görünüm, kurallar aynı.
 - Kural sesi `/ses/kural/parkur.mp3` (Gemini Fenrir, 2.5-flash-preview-tts; 3.8 modeli talimatı da okudu, betik reddetti), 📜 düğmesinde çalar. Seri sonu spikeri ortak (`anSpikerSoyle`).
 - Test 227. Çocuklarla DENENMEDİ: seri başı süre (~15 sn) ve seviye eşiği sorulmalı.
+
+## §v557 (2026-12-16) — 🥷 Ninja Parkur kasma düzeltmesi
+- Kullanıcı: "oyun çok ama çok kasıyor". Ölçüm (1920×1080, işlemci 4× yavaş): kare ~45 ms, en uzun 330 ms → ~4 ms, 30–96 ms.
+- Neden: her parça ayrı ağ (~190 çizim + gölge), piksel başına 20+ gürültü hesabı, 2048 gölge, yüksek çözünürlük.
+- `topla(kok)`: bölüm/ninja parçaları köşe renkli TEK ağda birleşir; yalnız `har(...)` işaretli (hareket eden) parçalar ayrı. Yeni engel eklerken hareketli parçayı `har()` ile işaretle, yoksa donuk kalır. `mat()` artık yalnız renk taşıyıcı.
+- Gök/deniz gürültüsü bir kez hesaplanan dokudan (`GT`); gölge 1024, yalnız hareketliler düşürür; piksel bütçesi `BUT` + `hizOlc` (2 yavaş pencere → kademe); boşta ~30 kare. Seri ekran kartsız da gerçek sürede biter (ham ≤ 0,2).

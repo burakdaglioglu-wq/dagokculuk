@@ -16,7 +16,7 @@ export default async function ({ log }) {
     const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.parkur && KM_OYUN_TEMALAR.parkur.ad, secici: kmOyunSeciciKartlari().includes('Ninja Parkur'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_parkur_'), kalici: KM_OYUN_SIFIR_ONEK.some((x) => 'dag_km_pkk_x'.startsWith(x)), kabuk: kmOyun3BMi('parkur') }));
     esit(kur.ad, 'Ninja Parkur', 'tema'); dogrula(kur.secici, 'seçicide kart'); dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'parkur 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-parkur.js?v=1'); const I = _pkIc, K = I.yeniParkur();
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-parkur.js?v=2'); const I = _pkIc, K = I.yeniParkur();
       const tip = [['X', 9], ['9', 9], ['8', 9], ['8', 7], ['5', 5], ['4', 5], ['M', 5]].map((a) => I.tipOf(a[0], a[1])).join(',');
       I.okUygula(K, '8', 7); const a1 = K.adim; I.okUygula(K, 'M', 7); const a2 = K.adim; I.okUygula(K, '2', 7); const son = K.son.t, ev = I.okUygula(K, 'X', 7);
       return { tip, a1, a2, kapi: K.kapi, adim: K.adim, halka: K.halka, evKapi: ev.kapi, gecti: K.bol.t === son, fark: K.bol.t !== K.son.t }; });
@@ -50,6 +50,8 @@ export default async function ({ log }) {
     const r1 = await seri(['X', '10', '1'], idx[0]); cek = false; await ara;
     esit(r1.sonra, r1.once + 1, 'seri kayda yazıldı'); esit(r1.gun.atan[r1.key], 1, 'atan sayıldı'); esit([r1.kal.kapi, r1.kal.adim, r1.kal.halka].join(), '1,0,5', 'kapı + halka');
     esit(r1.kal.bol.t, oy.t, 'seçilen dünyaya geçildi'); esit(r1.d.kilit, false, 'kilit açık'); esit(r1.d.d.tema, oy.t, 'sahne yeni dünyada'); esit(r1.kapiYazi + ',' + r1.halkaYazi, '1,5', 'sayaçlar');
+    // v557 kasma: hareketli parçalar dışında her şey tek ağda (önce ~300 ayrı ağ vardı)
+    const ag = await p.evaluate(() => _pkIc.durum().d.ag); dogrula(ag < 130, 'sahnede ağ sayısı az (' + ag + ')');
     // 2) geri al
     const ga = await p.evaluate(() => { window.confirm = () => true; try { kmOyunSonGirisiGeriAl(); } catch (e) { if (/quota/i.test(String(e))) return 'kota'; throw e; } const K = _pkIc.kal(); return { atan: Object.keys(_pkIc.gun().atan).length, k: [K.kapi, K.adim, K.halka, K.bol.t].join(), sahne: _pkIc.durum().d.tema }; });
     if (ga !== 'kota') { esit(ga.atan, 0, 'geri al: atan silinir'); esit(ga.k, '0,0,0,gok', 'geri al: parkur geri döner'); esit(ga.sahne, 'gok', 'geri al: sahne de döner'); }
@@ -73,7 +75,7 @@ export default async function ({ log }) {
     await p.setViewportSize({ width: 1280, height: 720 });
     // 7) WebGL yok → sade görünümde de seri işler
     const sd = await p.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };
-      try { const kod = await (await fetch('/dagsk-km-parkur.js?v=1')).text(); (0, eval)(kod); pkSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _pkIc.kal(), o = a.kapi * 3 + a.adim; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); pkSeri(_kmOyunRosterCache[0], 0, ['8', '1', 'M'], () => ok(true)); }); const b = _pkIc.kal(); return { sade: _pkIc.durum().sade, uc: _pkIc.durum().uc, bitti, fark: b.kapi * 3 + b.adim - o }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
+      try { const kod = await (await fetch('/dagsk-km-parkur.js?v=2')).text(); (0, eval)(kod); pkSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _pkIc.kal(), o = a.kapi * 3 + a.adim; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); pkSeri(_kmOyunRosterCache[0], 0, ['8', '1', 'M'], () => ok(true)); }); const b = _pkIc.kal(); return { sade: _pkIc.durum().sade, uc: _pkIc.durum().uc, bitti, fark: b.kapi * 3 + b.adim - o }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
     esit(sd.sade, true, 'sade görünüm'); esit(sd.uc, false, '3B açılmadı'); esit(sd.bitti, true, 'sade görünümde seri biter'); esit(sd.fark, 2, 'sade görünümde kurallar aynı');
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource/.test(h));
     esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));
