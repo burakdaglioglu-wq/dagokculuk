@@ -25,6 +25,7 @@ export const SPIKER = {
   blok: 'Dikkat dikkat! Karşımızda dev bir canavar var! Hep birlikte vuruyoruz! Sarı ok... kritik vuruş! Ve herkes atınca, canavar yıkılıyor! Hazır mısınız? Başlıyoruz!',
   canavar: 'Arena hazır! Hep birlikte canavarı deviriyoruz! Göğsünde parlayan renge giren ok... iki kat vurur! Başlıyoruz!',
   motor: 'Motor gösterisi başlıyor! Her ok... bir atlayış! On gelirse takla, X gelirse çifte takla! Iska gelirse... mindere uçuyoruz! Hazır mısınız?',
+  parkur: 'Ninja parkuru başlıyor! Her ok... bir engel! İyi ok taklayla geçer, zayıf ok kenara tutunur! X gelirse... ninja gücü! Cam kapıya gelince hep birlikte bağırıyoruz: Kİ-AY! Hazır mısınız?',
   hayalet: 'Konakta hayaletler saklanıyor! Fenerin baktığı eşyaya iyi ok atarsan... hayaleti yakalarsın! Zayıf ok atarsan, hayalet kaçar... ama nereye kaçtığını görürsün, peşinden! Süre dolmadan hepsini kavanoza koyun!',
   hapsirik: 'Her ok yaratığı gıdıklıyor! Çubuk dolunca... hapşırır! Ve masal kitabımıza yeni bir sayfa eklenir!'
 };

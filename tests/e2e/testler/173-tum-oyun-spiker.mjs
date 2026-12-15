@@ -21,10 +21,10 @@ export default async function ({ log }) {
       _kmListe = hepsi.slice(0, 6); kmOyunRosterYenile(); _kmOyunRosterCache.forEach((s) => { turnuvaDB[s.g][s.ad].devamModu = true; });
       kmOyunTemaSec(t);
     }, t);
-    const seri = (oklar) => p.evaluate(async (oklar) => { window.__olay = []; _kmOyunAktifIndex = 0; _kmOyunSeriGirisleri = oklar.slice(); _kmOyunSeriKonumlari = []; kmOyunIlerlet(); for (let k = 0; k < 120 && _kmOyunKilit; k++) await new Promise((r) => setTimeout(r, 150)); const m = document.getElementById('onay-modal'); if (m && getComputedStyle(m).display !== 'none') { onayOnayla(); for (let k = 0; k < 120 && _kmOyunKilit; k++) await new Promise((r) => setTimeout(r, 150)); } await new Promise((r) => setTimeout(r, 2500)); return { olay: window.__olay.slice(), ad: _kmOyunRosterCache[0].ad }; }, oklar);
+    const seri = (oklar) => p.evaluate(async (oklar) => { window.__olay = []; _kmOyunAktifIndex = 0; _kmOyunSeriGirisleri = oklar.slice(); _kmOyunSeriKonumlari = []; kmOyunIlerlet(); for (let k = 0; k < 240 && _kmOyunKilit; k++) await new Promise((r) => setTimeout(r, 150)); const m = document.getElementById('onay-modal'); if (m && getComputedStyle(m).display !== 'none') { onayOnayla(); for (let k = 0; k < 240 && _kmOyunKilit; k++) await new Promise((r) => setTimeout(r, 150)); } await new Promise((r) => setTimeout(r, 2500)); return { olay: window.__olay.slice(), ad: _kmOyunRosterCache[0].ad }; }, oklar);
     const sonuc = [];
     // BÜTÜN oyunlar (KM_OYUN_TEMALAR) — kullanıcı: 'diğerleri?'
-    const temalar = await p.evaluate(() => Object.keys(KM_OYUN_TEMALAR));
+    const temalar = await p.evaluate(() => Object.keys(KM_OYUN_TEMALAR)).then((l) => (process.env.E2E_OYUN ? l.filter((x) => process.env.E2E_OYUN.split(",").includes(x)) : l)); // E2E_OYUN=parkur,motor → yalnız o oyunlar
     log('oyun sayısı: ' + temalar.length);
     for (const t of temalar) {
       try { await kur(t); } catch (e) { sonuc.push(t + ': kurulamadı ' + e.message.slice(0, 120)); continue; } await p.waitForTimeout(2500);

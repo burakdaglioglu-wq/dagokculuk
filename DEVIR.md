@@ -7030,3 +7030,12 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - Kural (tek cümle): her ok bir vuruş, puan kaç ise o kadar katman kırılır; X = 10 + takozlar. Hareketler `VARYANT` (X ejder/kaplan/kasırga · 9–10 uçan tekme/ejder/kasırga · 7–8 tekme/yumruk/topuk · 5–6 yumruk/dirsek/topuk · 1–4 yumruk/dirsek · M "AH!"/minderde kayma), art arda aynı hareket gelmez. Bekleyenler minderde "Kİ-Aİ!" (kollar kalkar).
 - Sınıf: kırılan katmanlar sınıf kuşağını doldurur (`KUSAK` beyaz→siyah, hedef ≈ bir tur `kusakHedef(n)`), her kuşak yeni malzeme açar (`MALZ`: tahta, tuğla, buz, kiremit, karpuz, taş, cam, altın; malzeme sporcuya göre döner). Kalıcı `dag_km_krk_<konum>`; günün turu `dag_km_kirma_<konum>` (12 saat). Sıralama/yıldız yok.
 - Test `212-kirma`.
+
+## §v556 (2026-12-16) — 🥷 Yeni oyun: Ninja Parkur (3B, tema `parkur`)
+- Kullanıcı kraloyun "Ninja Obby Parkour" bağlantısını attı: "bu oyuna benzer oyun yapalım" → oynanır taslak https://claude.ai/artifact/7rNZuqye73ApqXVXEYmAvd → "YAYINLA". Çizim/kurallar özgün, dış görsel yok.
+- `public/dagsk-km-parkur.js` (`?v=1`, pk*), three r128 vendor. Kabuk Motor/Kırma ile aynı (`KM_PX`): pkSahneKur/pkGuncelle/pkSeri/pkAnlik/pkGeriYukle/pkSporcu; geri al alanı `pk`.
+- **Kural** (`tipOf`, `okUygula`): her ok bir engel. X `guc` (3 halka) · seviye ve üstü `takla` (1), 9–10 `cift` (2) · seviyenin altı `pay` (tutunur, geçer) · M `dus` (aynı engel, sıradaki ok; yol geri gitmez). Seviye = `esikOf(ortalama)` 5/7/9 (Zombi/Macera ile aynı). 3 engelde bir cam kapı (Kİ-AY), arkasındaki dünya bekleyenlerin seçimi (`K.son`). Kazanan/sıralama/yıldız yok.
+- **Durum:** kalıcı parkur `dag_km_pkk_<konum>` {kapi, halka, adim 0–2, bol {t,e[3]}, son} (12 saatte SİLİNMEZ); günün turu `dag_km_parkur_<konum>` (12 saat kuralı). Seri sonucu animasyondan önce yazılır, animasyon olay listesini (ev) oynatır.
+- **3B** `dunyaKur(kap)`: 3 dünya (gok/lav/tapinak), 8 engel (`ENG`), `esitle(K, atan, bekleyen)` sahneyi kayıtla eşitler; `alan(sag, alt)` kamerayı Skor Gir panelinin açık bıraktığı yere kaydırır (setViewOffset); yavaş cihazda `hizOlc` çözünürlük → gölge düşürür; WebGL yoksa sade görünüm, kurallar aynı.
+- Kural sesi `/ses/kural/parkur.mp3` (Gemini Fenrir, 2.5-flash-preview-tts; 3.8 modeli talimatı da okudu, betik reddetti), 📜 düğmesinde çalar. Seri sonu spikeri ortak (`anSpikerSoyle`).
+- Test 227. Çocuklarla DENENMEDİ: seri başı süre (~15 sn) ve seviye eşiği sorulmalı.
