@@ -61,7 +61,7 @@ export default async function ({ log }) {
     await p.locator('#kmoa-duzen button', { hasText: 'Eski' }).click(); await p.waitForTimeout(900);
     dogrula(await p.evaluate(() => !document.querySelector('#km-oyun-wrap.yalin') && [...document.querySelectorAll('.km-oyun-topbar button')].filter((b) => b.offsetParent).length >= 7), 'eski düğmeler geri');
     dogrula(await p.isVisible('#km-oyun-takim-toggle-row'), 'eski takım satırı');
-    await p.locator('.km-oyun-topbar button', { hasText: 'Değiştir' }).click(); esit(await p.locator('#km-oyun-secici > .card').count(), 48, 'eski 48 kart');
+    await p.locator('.km-oyun-topbar button', { hasText: 'Değiştir' }).click(); esit(await p.locator('#km-oyun-secici > .card').count(), await p.evaluate(() => Object.keys(KM_OYUN_TEMALAR).filter(kmOyunGorunurMu).length + 4) /* + kelime, yuva, kurtarma, parti kartları */, 'eski düzende görünen her oyun bir kart (v563: 11 gizli)');
     await p.evaluate(() => { kmOyunDuzenSec(false); localStorage.removeItem('dag_km_oyun_siralama'); }); await p.waitForTimeout(900); dogrula(await p.isVisible('#km-oyun-degistir'), 'sade düzene dönüş');
     // 🏅 tören kapanınca özet
     const sira = await p.evaluate(async () => {
@@ -78,6 +78,6 @@ export default async function ({ log }) {
     await p.click('#km-oyun-diger > button'); const mn = await p.locator('.km-oyun-diger-menu').boundingBox(); dogrula(mn.x >= 0 && mn.x + mn.width <= 390, 'menü 390 px\'te sığar');
     await p.evaluate(() => { kmOyunDigerKapat(); kmOyunSeciciAc(); }); dogrula(await p.evaluate(() => document.documentElement.scrollWidth <= 391), '390 px taşma');
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
-    log('🧹 6 kart, 48 oyun eksiksiz, 3 düğme, süre, eski düzen, tören→özet, telefon tamam');
+    log('🧹 6 kart, görünen oyunlar eksiksiz, 3 düğme, süre, eski düzen, tören→özet, telefon tamam');
   } finally { await ctx.close(); }
 }

@@ -8799,7 +8799,7 @@
         // v449: işe göre gruplar (telefon menüsü ve masaüstü kenar menüsü aynı listeden)
         const YONETICI_BOLUMLER = [
             ['DERS', [['panel','📊','Genel Bakış'],['yoklama','✅','Yoklama'],['yokcikti','🖨️','Yoklama Çıktısı'],['program','📅','Antrenman Programı'],['bugunskor','🎯','Skor Girenler'],['defter','📒','Öğrenci Defteri'],['gunluk','📝','Ders Günlüğü']]],
-            ['SPORCULAR', [['kullanicilar','👥','Sporcular & Skor'],['girisler','🔑','Sporcu Girişleri'],['hizliduzenle','📝','Hızlı Düzenle'],['fiziksel','🗂️','Fiziksel Dosya'],['belge','📋','Belge Takibi'],['deneme','🌱','Deneme Dersleri']]],
+            ['SPORCULAR', [['kullanicilar','👥','Sporcular & Skor'],['girisler','🔑','Sporcu Girişleri'],['hizliduzenle','📝','Hızlı Düzenle'],['belge','📋','Belge Takibi'],['deneme','🌱','Deneme Dersleri']]],
             ['VELİ & KULÜP', [['velilink','💌','Velilere Gönder'],['aidat','💳','Aidat'],['rapor','📄','Aile Raporu'],['duyuru','📢','Duyuru Gönder'],['ihtiyac','💬','Öneri, Övgü & Şikayet'],['kisiler','🪪','Eğitmen & Misafir'],['vitrin','📺','Tanıtım Ekranı']]],
             ['BAKIM', [['ciftkayit','🧹','Çift Kayıt'],['silinenler','🗑️','Silinenler'],['yedek','💾','Yedek'],['guvenlik','🔐','Güvenlik']]]
         ];
@@ -14997,7 +14997,7 @@
             yildiz: { mesafe: '18-30 m', ok: 6, not: 'Hedef kağıdı analizi: grup nerede toplanıyor?' },
             buyuk: { mesafe: '30-70 m', ok: 6, not: 'Yarışma ritmi: sayaçla atış, seri ortalaması takip.' }
         };
-        const KM_DA_OYUN = { minik: ['hapsirik', 'balon', 'akvaryum'], kucuk: ['zombi', 'blok', 'hapsirik'], yildiz: ['arena', 'ninja', 'kelime'], buyuk: ['yukselis', 'arena', 'pist'] };
+        const KM_DA_OYUN = { minik: ['hapsirik', 'resimavi', 'akvaryum'], kucuk: ['zombi', 'blok', 'hapsirik'], yildiz: ['arena', 'ninja', 'kelime'], buyuk: ['yukselis', 'arena', 'parkur'] }; // v563: balon/pist gizlendi
         const KM_DA_SOGUMA = [
             { ikon: '🤝', ad: 'Omuz çapraz germe', doz: '20 sn × her kol', not: 'Kol göğüs önünden karşıya, diğer el dirseği çeker.' },
             { ikon: '💪', ad: 'Triseps germe', doz: '20 sn × her kol', not: 'El sırta, diğer el dirseği aşağı bastırır.' },
@@ -18079,7 +18079,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
 
         // v403 (2026-11-11): Dev Tahta, Uyuyan Dev, Fitil Hattı salonda tutmadı (kurallar anlaşılmadı, yavaş,
         // adil değil, ekranda bozuk). Kod duruyor; düzeltilene kadar seçicide, önerilerde ve son oyunda görünmez.
-        const KM_OYUN_GIZLI = ['tahta', 'timsah', 'bomba'];
+        // v563 (2026-12-17): kullanım verisine göre kullanıcı seçti ('Kullanılmayan özellikler' sayfası) — hiç ya da aylardır oynanmayan 8 oyun.
+        // Kod ve kayıtlar duruyor; seçicide, önerilerde, Ders Akışı'nda ve son oyunda görünmez.
+        const KM_OYUN_GIZLI = ['tahta', 'timsah', 'bomba', 'pist', 'futboltakim', 'kehanet', 'fener', 'balon', 'monopoly', 'hedef', 'futbol'];
         // 🏝️ Hazine Adası 3B oyunları (v420, dagsk-km-hazine3d.js): kendi mekaniği olan üç tema, aynı 3B sahne.
         var KM_H3 = ['filo', 'kacis', 'topsavasi'];
         // 🥷 Gölge Yolu 3B (v421, dagsk-km-ninja3d.js): Çatı Koşusu (bireysel) + Ejder Kulesi (hep birlikte), 5 bölümlük ilerleme.

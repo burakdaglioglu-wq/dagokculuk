@@ -20,7 +20,9 @@ const YA_KELIME = { on: '10', dokuz: '9', sekiz: '8', yedi: '7', 'altı': '6', a
     x: 'X', iks: 'X', eks: 'X', ekis: 'X', iksi: 'X', merkez: 'X', 'ıks': 'X',
     'ıska': 'M', iska: 'M', m: 'M', em: 'M', 'sıfır': 'M', sifir: 'M', 'boş': 'M', bos: 'M', 'dışarı': 'M', disari: 'M', miss: 'M', 'kaçtı': 'M' };
 const YA_KOMUT = { kaydet: 'kaydet', tamam: 'kaydet', sil: 'sil', geri: 'sil', atla: 'atla', 'sıradaki': 'atla', siradaki: 'atla', dur: 'dur', kapat: 'dur', bitir: 'dur' };
-function yaSesVarMi() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+// v563 (2026-12-17): kullanıcı 'Sesle puan'ı kaldırdı (Kullanılmayan özellikler seçimi) — düğmeler görünmez, çözümleyici kod duruyor.
+const YA_SES_KALDIRILDI = true;
+function yaSesVarMi() { return !YA_SES_KALDIRILDI && !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
 // Metni puanlara çevirir: ["9","8","10"] ve komutlar. Rakam dizileri açgözlü: "9810" → 9, 8, 10 · "0" → M.
 function yaSesCoz(metin) {
     let t = String(metin || '').toLocaleLowerCase('tr').replace(/[.,;:!?'"’\-]/g, ' ').split(/\s+/).filter(Boolean), r = [];

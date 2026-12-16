@@ -7091,3 +7091,10 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - **Yoklama** (`ksYoklamaHTML` dagsk-km-sade.js): programdan başlatılmış derste "BU DERSE KAYITLI · 17:30" ve "DERS DIŞI GELENLER"; kutu "Ders dışı gelen ekle". Ders dışı biri eklenince `ksDersDisiSor`: "Bu derse kaydet" (`kmProgramKatilimci`) / "Yalnız bugün".
 - **Yeni ders penceresi:** bugün programda ders varsa (`kmModalYalinUygula`) arama + kulüp listesi + Başlat gizli, "✋ Elle seç" açar; şimdiki ders büyük.
 - Test 231 (saat 17:35'e sabitlenir); 168 yeni menü yoluna göre güncellendi. 52-tv-hedef-seridi v561 öncesinden beri kırık.
+
+## §v563 (2026-12-17) — 🧹 Kullanılmayanlar kaldırıldı
+- Canlı D1'den (yalnız okuma) son kullanım tarihleri çıkarıldı (`km_ortak` dag_km_temagecmisi_* = oyun başına son oynanış, 3 Kasım'dan beri; `meta.updated_at`; tablo sayıları). "Kullanılmayan özellikler" seçim sayfası (claude.ai artifact) kullanıcıya gösterildi; kullanıcı seçti.
+- **Oyunlar gizlendi** (`KM_OYUN_GIZLI`): Pist Yarışı, Takım Futbolu, Kehanet, Fener Alayı, Balon Yarışı, Mini Monopoly, Hedef Tahtası, Bireysel Futbol (+ v403'ten Dev Tahta, Uyuyan Dev, Fitil Hattı). Kod ve kayıtlar duruyor; seçicide, önerilerde, son oyunda görünmez. Ders Akışı önerileri: balon → resimavi, pist → parkur.
+- **Fiziksel Dosya** yönetici menüsünden çıktı (`YONETICI_BOLUMLER`); dosya ve `/api/fiziksel` duruyor (test 103 doğrudan açar).
+- **Sesle puan** kaldırıldı: `YA_SES_KALDIRILDI = true` (dagsk-yarisma-arti.js) → mikrofon düğmeleri görünmez; çözümleyici kod duruyor (test 167 doğrudan çağırır).
+- 228 sabit 48 kart yerine görünen oyun sayısına bakar.
