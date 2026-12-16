@@ -13090,6 +13090,8 @@
         function kmGeri() {
             // v560 tek geri düğmesi: araçtaysan bir önceki ekrana, Tüm araçlar'daysan ana ekrana; ana ekrandaysan platform kapanır.
             if(kmYalin()) {
+                // v562: yarışmanın alt ekranından (tur kurulumu, eleme ayarı…) geri → yarışma panosu; tur sürerken / panodayken → ana ekran
+                if(_kmAktifSekme === 'yarisma' && typeof yzTurlereDon === 'function' && document.querySelector('#km-icerik .yz-ust-bar .yz-link') && !(function() { try { let d = yzOku().durum; return d && (d.asama === 'tur' || d.asama === 'eleme'); } catch(e) { return false; } })()) { yzTurlereDon(); return; }
                 if(document.getElementById('km-icerik').style.display !== 'none') { let t = _kmTumdanMi; kmIzgaraGeriDon(); if(t) kmTumAc(true); return; }
                 if(_kmTumAcik) return kmIzgaraGeriDon();
             }
@@ -13279,11 +13281,13 @@
             let konum = (_kmKonumlar || []).find(function(k){ return k.id === (_kmAktifKonum || 'varsayilan'); });
             let konumAd = konum ? konum.ad : 'Ana Salon';
             let gecenDk = _kmBaslangicZamani ? Math.max(0, Math.floor((Date.now() - _kmBaslangicZamani) / 60000)) : 0;
-            let liste = _kmListe || [], say = { geldi: 0, gelmedi: 0, bos: 0 }, h = kmHatlar(), ySay = 0;
+            let liste = _kmListe || [], say = { geldi: 0, gelmedi: 0, bos: 0 }, h = kmHatlar(), ySay = 0, turda = {};
+            // v562: süren yarışma turundaki sporcular da Yarışma sayılır (önce turda 10 sporcu varken burada 'Yarışma 0' yazıyordu)
+            try { let d = typeof yzOku === 'function' ? yzOku().durum : null; if(d && (d.asama === 'tur' || d.asama === 'eleme')) (d.katilimci || []).forEach(function(k) { turda[k] = 1; }); } catch(e) {}
             liste.forEach(function(k) {
                 let y = yoklamaBugun[k.ad] && yoklamaBugun[k.ad].grup === k.g ? yoklamaBugun[k.ad] : null;
                 say[!y ? 'bos' : (y.geldi === false ? 'gelmedi' : 'geldi')]++;
-                if(h[k.g + '|' + k.ad] === 'yarisma') ySay++;
+                if(h[k.g + '|' + k.ad] === 'yarisma' || turda[k.g + '|' + k.ad]) ySay++;
             });
             let n = liste.length, yuzde = function(x) { return n ? (x / n * 100).toFixed(1) : 0; };
             let ikon = function(d, b) { return '<svg width="' + (b || 16) + '" height="' + (b || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
@@ -13292,12 +13296,14 @@
             kart.innerHTML = ''
                 + '<div class="ks-bas"><div style="min-width:0"><span class="ks-etiket">' + esc(GUN_ADI_TR[new Date().getDay()] + (kmYalin() ? '' : ' · ' + konumAd) + (gecenDk ? ' · ' + gecenDk + ' dk' : '')) + '</span><h2 class="ks-dev">' + (kmYalin() ? esc(konumAd) : 'Karışık Sınıf') + '</h2></div>'
                 + '<button type="button" class="ks-hap" onclick="kmKonumDegistir()" aria-label="Sınıf değiştir">' + ikon('<path d="M7 7h11l-3-3M17 17H6l3 3"/>') + 'Değiştir</button></div>'
+                + (kmYalin() ? '<div id="ks-ders-saati"></div>' : '') // v562 ⏰ ders saati kartı (dagsk-km-sablon-ozet.js kmDersSaatiCiz)
                 + '<div class="ks-serit"><button type="button" class="ks-serit-ana" onclick="ksAc(\'yoklama\')" aria-label="Yoklama: ' + say.geldi + ' geldi, ' + n + ' sporcu">'
                 + '<span class="ks-serit-ust"><b>Yoklama</b>' + yokYazi + '</span>'
                 + '<span class="ks-bar" aria-hidden="true"><i style="width:' + yuzde(say.geldi) + '%"></i><i class="k" style="width:' + yuzde(say.gelmedi) + '%"></i></span></button>'
                 + '<button type="button" class="ks-serit-ekle" onclick="ksAc(\'yoklama\',\'ekle\')">' + ikon('<path d="M12 5v14M5 12h14"/>') + 'Sporcu</button></div>'
                 + '<button type="button" class="ks-serit ks-kimne" onclick="ksAc(\'kimne\')"><span class="ks-soluk">Kim ne yapıyor?</span>'
                 + '<span class="ks-nokta y">Yarışma ' + ySay + '</span><span class="ks-nokta">Oyun ' + (n - ySay) + '</span><span class="ks-ok">' + ikon('<path d="M9 6l6 6-6 6"/>') + '</span></button>';
+            try { if(kmYalin() && typeof kmDersSaatiCiz === 'function') kmDersSaatiCiz(); } catch(e) {}
         }
         // FAZ 7 — Araç ızgarası: 12 aracın hepsi kart olarak. Sadece ARAÇ SEÇİMİNİ gösterir, kendi
         // hesaplama mantığı YOK — durum satırları ya zaten var olan, saklı bir alanı okuyor (Yoklama:

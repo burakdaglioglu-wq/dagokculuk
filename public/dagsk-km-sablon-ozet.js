@@ -260,10 +260,11 @@ function kmDersSlot() { try { let v = JSON.parse(localStorage.getItem(kmDersSlot
 function kmProgramDersleriCiz() {
     let el = document.getElementById('km-program-dersler'); if (!el) return;
     // ders sürerken (programdan başlatılmış): bugünün ders listesi yerine bu dersin bilgisi + 📌 açıklaması
-    if (kmProgramOrtaDersMi()) { let sl = kmDersSlot(); el.innerHTML = '<div class="kmp-ortaders">📌 <b>' + kmSablonEsc(kmProgramDersAd(sl)) + '</b> dersi sürüyor. Sporcuları seçip onaylarsan bugünkü derse eklenir/çıkarılır; satırdaki <b>📌 Programda / ＋ Programa</b> düğmesi kişiyi <b>ders programına kalıcı</b> olarak ekler ya da çıkarır.</div>'; return; }
+    if (kmProgramOrtaDersMi()) { kmModalYalinUygula(false); let sl = kmDersSlot(); el.innerHTML = '<div class="kmp-ortaders">📌 <b>' + kmSablonEsc(kmProgramDersAd(sl)) + '</b> dersi sürüyor. Sporcuları seçip onaylarsan bugünkü derse eklenir/çıkarılır; satırdaki <b>📌 Programda / ＋ Programa</b> düğmesi kişiyi <b>ders programına kalıcı</b> olarak ekler ya da çıkarır.</div>'; return; }
     kmProgramSlotlariGetir().then(function (sl) {
         let liste = kmBugunDersleri(sl).slice(0, 3);
-        if (!liste.length) { el.innerHTML = ''; return; }
+        if (!liste.length) { el.innerHTML = ''; kmModalYalinUygula(false); return; }
+        setTimeout(function () { kmModalYalinUygula(true); }, 0);
         el.innerHTML = '<div class="kms-baslik">📅 Bugünün dersleri — dokun, kayıtlı sporcularla başlasın</div><div class="kmp-liste">' + liste.map(function (x) {
             let n = kmDersSporculari(x.s).length;
             return '<button class="kmp-ders' + (x.simdi ? ' simdi' : '') + '" onclick="kmProgramDersBaslat(' + JSON.stringify(x.s.id).replace(/"/g, '&quot;') + ')"' + (n ? '' : ' disabled') + '><span class="kmp-saat">' + kmSablonEsc(x.s.baslangicSaat) + '<small>' + kmSablonEsc(x.s.bitisSaat) + '</small></span><span class="kmp-ad"><b>' + kmSablonEsc(x.s.grup || 'Ders') + '</b><small>' + (n ? n + ' kayıtlı sporcu' : 'kayıtlı sporcu yok') + (x.simdi ? ' · şimdi' : '') + '</small></span><span class="kmp-git">▶ Başlat</span></button>';
@@ -628,3 +629,64 @@ function kmDenemeSonuc(id, sonuc) {
         + '.kmd-sec{flex-wrap:wrap}.kmd-sec button{white-space:nowrap}';
     document.head.appendChild(st);
 })();
+
+// ============================================================================================
+// ⏰ DERS SAATİ KARTI (v562, 2026-12-17, kullanıcı: "ders saati geldiyse o ders saatini başlatalım mı gibi sorular sorsun").
+// Karışık Sınıf ana ekranının en üstünde (yalın düzen): (1) bağlı dersin bitiş saati geçtiyse "Dersi bitirelim mi?";
+// (2) programdaki bir ders 15 dk içinde başlıyorsa / 30 dk önce başladıysa "Başlatalım mı?" — açık ders yoksa tek dokunuşla
+// kayıtlı sporcularla başlar ve yoklama açılır; başka bir ders açıksa önce o dersi bitirmeyi önerir (üzerine yazmaz).
+// "Şimdi değil" bu cihazda o gün için o kartı susturur. kmSinifKartiCiz her dakika yeniden çizdiği için saatle kendiliğinden değişir.
+// Yeni ders penceresi (yalın): bugünün dersleri büyük, kulübün tüm sporcu listesi "Elle seç" altında kapalı.
+// ============================================================================================
+function kmDsSusturulan() { try { return JSON.parse(localStorage.getItem('dag_km_ds_sustur') || '{}'); } catch (e) { return {}; } }
+function kmDersSaatiSustur(k) { let d = kmDsSusturulan(), b = bugunISO(); Object.keys(d).forEach(function (x) { if (d[x] !== b) delete d[x]; }); d[k] = b; try { localStorage.setItem('dag_km_ds_sustur', JSON.stringify(d)); } catch (e) {} kmDersSaatiCiz(); }
+function kmDersSaatiKarar(slotlar, simdiDk) {
+    let dk = simdiDk == null ? (function () { let d = new Date(); return d.getHours() * 60 + d.getMinutes(); })() : simdiDk;
+    let bag = kmDersSlot(), sus = kmDsSusturulan(), bugun = bugunISO(), acik = (typeof _kmListe !== 'undefined' ? _kmListe : []).length;
+    let susmus = function (k) { return sus[k] === bugun; };
+    if (bag && acik) { let bit = kmDkSaat(bag.bit); if (dk >= bit + 5 && dk < bit + 180 && !susmus('bitir|' + bag.id)) return { tur: 'bitir', bag: bag }; }
+    let x = kmBugunDersleri(slotlar || []).find(function (y) { return dk >= y.bas - 15 && dk < y.bas + 30 && (!bag || bag.id !== y.s.id) && !susmus('basla|' + y.s.id); });
+    if (x) return { tur: 'basla', x: x, n: kmDersSporculari(x.s).length, acik: acik, bag: bag, basladi: dk >= x.bas };
+    return null;
+}
+function kmDersSaatiCiz() {
+    let el = document.getElementById('ks-ders-saati'); if (!el) return;
+    kmProgramSlotlariGetir().then(function (sl) {
+        el = document.getElementById('ks-ders-saati'); if (!el) return;
+        let k = kmDersSaatiKarar(sl), h = '';
+        let dug = function (yazi, fn, ana) { return '<button type="button" class="kds-btn' + (ana ? ' ana' : '') + '" onclick="' + fn + '">' + yazi + '</button>'; };
+        if (k && k.tur === 'bitir') {
+            h = '<div class="kds" data-kds="bitir"><b>⏰ ' + kmSablonEsc(kmProgramDersAd(k.bag)) + ' bitti</b><small>Dersi bitirelim mi? Yoklama ve veli mesajları hazır gelir.</small><div class="kds-is">'
+                + dug('Dersi bitir', 'kmDersiBitir()', true) + dug('Sonra', "kmDersSaatiSustur('bitir|" + kmSablonEsc(k.bag.id) + "')") + '</div></div>';
+        } else if (k) {
+            let ad = kmSablonEsc(k.x.s.baslangicSaat + ' ' + (k.x.s.ad || k.x.s.grup || 'ders')), idJ = JSON.stringify(k.x.s.id).replace(/"/g, '&quot;');
+            h = '<div class="kds" data-kds="basla"><b>📅 ' + ad + (k.basladi ? ' başladı' : ' başlıyor') + '</b>'
+                + '<small>' + k.n + ' kayıtlı sporcu' + (k.acik ? ' · şu an açık ders var (' + k.acik + ' sporcu' + (k.bag ? ', ' + kmSablonEsc(k.bag.bas) : '') + '). Önce onu bitir, sonra bu ders kayıtlılarıyla başlar.' : '. Başlatalım mı? Yoklama hazır açılır.') + '</small><div class="kds-is">'
+                + (k.acik ? dug('Açık dersi bitir', 'kmDersiBitir()', true) : dug('Başlat', 'kmDersSaatiBaslat(' + idJ + ')', !!k.n))
+                + dug('Şimdi değil', "kmDersSaatiSustur('basla|" + kmSablonEsc(k.x.s.id) + "')") + '</div></div>';
+        }
+        el.innerHTML = h;
+    });
+}
+async function kmDersSaatiBaslat(id) {
+    await kmProgramDersBaslat(id);
+    setTimeout(function () { try { if ((_kmListe || []).length && typeof ksAc === 'function') ksAc('yoklama'); } catch (e) {} }, 500);
+}
+(function () {
+    let st = document.createElement('style');
+    st.textContent = '.kds{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;margin-bottom:10px;background:linear-gradient(135deg,rgba(255,106,26,.22),rgba(255,106,26,.06));border:1.5px solid rgba(255,140,60,.6)}'
+        + '.kds b{font-size:17px;font-weight:900}.kds small{font-size:13px;line-height:1.4;opacity:.85}'
+        + '.kds-is{display:flex;gap:8px;margin-top:8px}.kds-btn{flex:1;min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;font:inherit;font-weight:800;font-size:15px;cursor:pointer}'
+        + '.kds-btn.ana{flex:2;background:#ff6a1a;border-color:#ff6a1a;color:#fff}'
+        + '#karisik-modal.kmp-yalin:not(.kmp-elle) #km-ara,#karisik-modal.kmp-yalin:not(.kmp-elle) #km-liste,#karisik-modal.kmp-yalin:not(.kmp-elle) #km-sablonlar,#karisik-modal.kmp-yalin:not(.kmp-elle) #km-baslat-btn,#karisik-modal.kmp-yalin:not(.kmp-elle) #km-sayac{display:none!important}'
+        + '#karisik-modal.kmp-yalin .kmp-ders{min-height:64px}#karisik-modal.kmp-yalin .kmp-ders.simdi{min-height:78px;border-width:2px}#karisik-modal.kmp-yalin .kmp-ders.simdi .kmp-saat{font-size:20px}#karisik-modal.kmp-yalin .kmp-ders.simdi .kmp-ad b{font-size:16px}'
+        + '.kmp-elle-btn{width:100%;min-height:48px;margin:4px 0 8px;border-radius:12px;border:1px dashed var(--border-color);background:transparent;color:var(--text-main);font:inherit;font-weight:800;cursor:pointer}';
+    document.head.appendChild(st);
+})();
+// Yeni ders penceresi: bugünün dersleri varsa (yalın, ders sürmüyorken) sporcu listesi "Elle seç" altında
+function kmModalYalinUygula(dersVar) {
+    let m = document.getElementById('karisik-modal'), el = document.getElementById('km-program-dersler'); if (!m || !el) return;
+    let ac = dersVar && typeof kmYalin === 'function' && kmYalin() && !(typeof _kmEkleModu !== 'undefined' && _kmEkleModu) && !kmProgramOrtaDersMi();
+    m.classList.toggle('kmp-yalin', ac);
+    if (ac && !el.querySelector('.kmp-elle-btn')) el.insertAdjacentHTML('beforeend', '<button type="button" class="kmp-elle-btn" onclick="let m=document.getElementById(\'karisik-modal\');m.classList.toggle(\'kmp-elle\');this.textContent=m.classList.contains(\'kmp-elle\')?\'▴ Elle seçimi kapat\':\'✋ Elle seç — kulübün bütün sporcuları\'">' + (m.classList.contains('kmp-elle') ? '▴ Elle seçimi kapat' : '✋ Elle seç — kulübün bütün sporcuları') + '</button>');
+}

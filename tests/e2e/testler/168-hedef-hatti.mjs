@@ -31,7 +31,7 @@ export default async function ({ log }) {
     esit(await p.locator('.ya-hs.sira').count(), 1, 'tek sporcu SIRADA');
     const ilk = await p.evaluate(() => yzHedefSirasi(yzOku())[0]);
     esit(await p.locator('.ya-hs.sira').getAttribute('data-k'), ilk, 'sıradaki ilk hedefteki sporcu');
-    dogrula(await p.locator('#yz-sayac').isVisible(), 'süre görünmüyor');
+    dogrula(await p.locator('#yz-sayac, .ya-hat-sure.kucuk').first().isVisible(), 'süre görünmüyor'); // v562 yalın: süre çalışmıyorken küçük ⏱
     dogrula(await p.locator('#ya-bar').isVisible(), 'alt çubuk yok');
     await ekran('1-hat');
 
@@ -48,12 +48,12 @@ export default async function ({ log }) {
     await ekran('2-bir-girdi');
 
     // ⋯ menü açılır
-    await p.locator('.ya-hat-menu').click();
-    await p.waitForSelector('#onay-modal .ya-menu');
-    await p.evaluate(() => { document.getElementById('onay-modal').style.display = 'none'; });
+    // v562 yalın: kartta ⋯ yok — Karışık Sınıf ⋯ › 🏹 Tur ayarları; alttaki düğmeler menünün 'Bu tur' grubunda
+    await p.click('#km-menu-btn'); await p.click('#km-menu-acilir .ya-km-tur');
+    await p.waitForSelector('#yz-mn .ya-bu-tur');
 
     // Ayrıntılı ekran ↔ sade
-    await p.locator('.ya-hat-ayr').click();
+    await p.locator('#yz-mn .yz-mn-k', { hasText: 'Ayrıntılı ekran' }).click();
     await p.waitForSelector('.yz-a-araclar');
     esit(await p.evaluate(() => localStorage.getItem('dag_yz_masa')), 'eski', 'tercih saklanmalı');
     await p.locator('.ya-hat-ayr.ust').click();

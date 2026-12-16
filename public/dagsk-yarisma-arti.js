@@ -106,7 +106,7 @@ function yaBarHTML(o) {
         + '<button class="ya-bar-k" onclick="yaSonDuzelt()"' + (sonVar ? '' : ' disabled') + ' title="Son girişi düzelt"><i>↩</i><small>Düzelt</small></button>'
         + ana
         + (yaSesVarMi() ? '<button class="ya-bar-k' + (_ya.ses.acik ? ' aktif' : '') + '" onclick="yaSesDegis()" title="Sesle puan"><i>🎤</i><small>' + (_ya.ses.acik ? 'Açık' : 'Ses') + '</small></button>' : '')
-        + (o.sayac ? '' : '<button class="ya-bar-k" onclick="yzSayacBaslat()" title="Seri süresini başlat"><i>⏱</i><small>Süre</small></button>')
+        + (o.sayac || yaYalin() ? '' : '<button class="ya-bar-k" onclick="yzSayacBaslat()" title="Seri süresini başlat"><i>⏱</i><small>Süre</small></button>')
         + '</div>';
 }
 function yaBarYenile() {
@@ -333,6 +333,7 @@ function yaHatHTML(o) {
     let bek = yzBekleyenler(o, seri), girilen = n - bek.length, sonSeri = seri >= f.seri - 1, tamam = !bek.length;
     let sira = {}; yzSiralama(o).forEach(function (r) { sira[r.k] = r; });
     let sir = yaSiradaki(o), siradaki = sir && sir.k;
+    let yal = yaYalin(), sd = yzSayacDurum(o), sureVar = !!o.sayac && ['hazirlik', 'atis', 'son'].indexOf(sd.faz) > -1;
     let yariArasi = f.yari && seri === f.yari && d.katilimci.every(function (k) { return !yzSkor(o, k)[seri]; });
     let gruplar = {}; yzHedefSirasi(o).forEach(function (k) { let h = String((d.hedefler || {})[k] || '?'), no = h.replace(/[A-D]$/, ''); (gruplar[no] = gruplar[no] || []).push(k); });
     let liste = Object.keys(gruplar).sort(function (a, b) { return (+a) - (+b); }).map(function (no) {
@@ -347,13 +348,14 @@ function yaHatHTML(o) {
     let sonIs = tamam && sonSeri ? '<div class="ya-hat-son">' + (n >= 2 ? '<button class="yz-btn buyuk" onclick="yzBitirEleme()">⚔️ Elemeye geç</button>' : '') + '<button class="yz-btn buyuk" onclick="yzSeriUzat(1, true)">➕ 1 seri daha</button></div>' : '';
     return '<div class="yz ya-hat">'
         + '<div class="ya-hat-bas"><div class="ya-hat-seri">' + (seri + 1) + '<small>/' + f.seri + '</small></div>'
-        + '<div class="ya-hat-bilgi"><span>' + yzKatEtiket(d) + 'SERİ · ' + esc(d.ayar.mesafe) + ' · ' + esc(f.kisa) + '</span><span><b>' + girilen + '/' + n + '</b> girildi' + (f.yari ? ' · ' + (seri < f.yari ? '1.' : '2.') + ' yarı' : '') + '</span><i><b style="width:' + Math.round(girilen / Math.max(1, n) * 100) + '%"></b></i></div>'
-        + '<button class="ya-hat-sure" onclick="' + (o.sayac ? 'yzSureMenu()' : 'yzSayacBaslat()') + '" aria-label="' + (o.sayac ? 'Süre' : 'Süreyi başlat') + '">' + yzSayacHTML(o, 'yz-sayac') + '</button>'
-        + '<button class="ya-hat-menu" onclick="yzMenu()" aria-label="Diğer: TV, analiz, mola, hedefler">⋯</button></div>'
+        + '<div class="ya-hat-bilgi"><span>' + yzKatEtiket(d) + (yal ? 'Seri ' + (seri + 1) + '/' + f.seri + ' · ' : 'SERİ · ') + esc(d.ayar.mesafe) + ' · ' + esc(f.kisa) + '</span><span><b>' + girilen + '/' + n + '</b> ' + (yal ? 'sporcu girdi' : 'girildi') + (f.yari ? ' · ' + (seri < f.yari ? '1.' : '2.') + ' yarı' : '') + '</span><i><b style="width:' + Math.round(girilen / Math.max(1, n) * 100) + '%"></b></i></div>'
+        + (yal && !sureVar ? '<button class="ya-hat-sure kucuk" onclick="yzSayacBaslat()" aria-label="Seri süresini başlat">⏱<small>' + (sd.faz === 'bitti' ? 'Yeni süre' : 'Süre') + '</small></button>'
+            : '<button class="ya-hat-sure" onclick="' + (o.sayac ? 'yzSureMenu()' : 'yzSayacBaslat()') + '" aria-label="' + (o.sayac ? 'Süre' : 'Süreyi başlat') + '">' + yzSayacHTML(o, 'yz-sayac') + '</button>')
+        + (yal ? '' : '<button class="ya-hat-menu" onclick="yzMenu()" aria-label="Diğer: TV, analiz, mola, hedefler">⋯</button>') + '</div>'
         + (yariArasi ? '<div class="yz-bilgi">☕ 1. yarı bitti — kısa mola. Hazır olunca süreyi başlat.</div>' : '')
         + yzYenilerHTML(o, false)
         + '<div class="ya-hat-liste">' + liste + '</div>' + sonIs
-        + '<div class="ya-hat-is">'
+        + (yal ? '' : '<div class="ya-hat-is">'
         + '<button class="yz-btn" onclick="yzTvAc()">📺 TV</button>'
         + '<button class="yz-btn" onclick="yzSporcuSecici(\'tur\')">👥 Sporcular (' + n + ')</button>'
         + '<button class="yz-btn" onclick="yzSeriUzat(1)">➕ Seri ekle</button>'
@@ -361,7 +363,7 @@ function yaHatHTML(o) {
         + (o.sayac ? '<button class="yz-btn" onclick="yzSayacDurdur()">⏹ Süreyi sıfırla</button>' : '')
         + '<button class="yz-btn yz-mola-btn" onclick="yzMolaMenu()">' + yzMolaBtnYazi(o) + '</button>'
         + '</div>'
-        + '<button class="ya-hat-ayr" onclick="yaMasaSec(\'eski\')">Ayrıntılı ekran: tablo, grafik, tüm araçlar →</button>'
+        + '<button class="ya-hat-ayr" onclick="yaMasaSec(\'eski\')">Ayrıntılı ekran: tablo, grafik, tüm araçlar →</button>')
         + '</div>';
 }
 
@@ -397,7 +399,7 @@ function yaHatHTML(o) {
     };
     // 👍 tur ekranına çubuk + araç ızgarasına Koç özeti / Yolculuk
     let asilCiz = yzCiz;
-    yzCiz = function () { let r = asilCiz.apply(this, arguments); try { yaBarYenile(); } catch (e) {} return r; };
+    yzCiz = function () { let r = asilCiz.apply(this, arguments); try { yaBarYenile(); } catch (e) {} try { yaAltBaslik(); } catch (e) {} return r; };
     // Araç ızgarası bilerek en fazla 7 düğme (v380 sadelik, test 105) — Koç özeti ve Yolculuk "⋯ Diğer" menüsünün başında
     let asilTur = yzTurHTML;
     yzTurHTML = function (o) {
@@ -491,6 +493,10 @@ function yaHatHTML(o) {
         '.ya-hs.sira{border-color:#f59e5b;background:linear-gradient(90deg,rgba(245,158,91,.2),#1b1d22 72%)}.ya-hs.sira .ya-hs-pu{font-size:13px;letter-spacing:.06em;color:#f59e5b}',
         '.ya-hs.bek .ya-hs-pu{font-size:13px;color:#71717a;letter-spacing:.06em}',
         '.ya-hat-son{display:flex;gap:8px;flex-wrap:wrap}.ya-hat-son .yz-btn{flex:1}',
+        '.ks-yalin .ya-hat-bilgi span{white-space:normal;overflow:visible;font-size:12.5px;letter-spacing:0}',
+        '.ya-hat-sure.kucuk{flex:0 0 58px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#23262d;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1}.ya-hat-sure.kucuk small{font-size:10.5px;font-weight:800;color:#a1a1aa;margin-top:3px}',
+        '.ks-yalin #km-icerik .yz-ust-bar:not(:has(.yz-ust-sag)){display:none}',
+        '.ya-km-tur{display:flex!important;flex-direction:column;align-items:flex-start;font-weight:900!important;border:1.5px solid #fb923c!important;margin-bottom:6px!important}.ya-km-tur small{font-weight:600;font-size:11.5px;opacity:.75}',
         '.ya-hat-is{display:flex;flex-wrap:wrap;gap:8px}.ya-hat-is .yz-btn{flex:1 1 auto;min-height:46px}',
         '.ya-hat-ayr{background:none;border:0;color:#a1a1aa;font:inherit;font-size:13.5px;font-weight:700;padding:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.ya-hat-ayr.ust{display:block;margin:0 auto 6px;color:#f59e5b}',
         '.ya-p-arka{position:fixed;inset:0;z-index:32100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}',
@@ -531,3 +537,64 @@ function yaHatHTML(o) {
     ].join('\n');
     document.head.appendChild(st);
 })();
+
+// ------------------------------------------------------------------------------------------------ 🧹 YALIN YARIŞMA (v562)
+// Kullanıcı (2026-12-17): "karışık sınıfı biraz daha düzeltelim" → yarışma ekranı: tek başlık, tek ⋯, alttaki 6 düğme ⋯ içinde,
+// süre kutusu yalnız süre çalışırken, tur bilgisi kesilmeden, sayılar ayrı ayrı. Yalnız Karışık Sınıf sade düzende (kmYalin).
+function yaYalin() { try { return typeof kmYalin === 'function' && kmYalin(); } catch (e) { return false; } }
+function yaTurEkraniMi() { let ic = document.getElementById('km-icerik'); return !!ic && ic.style.display !== 'none' && !!ic.querySelector('.ya-hat'); }
+Object.assign(YZ_MN_IK, {
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    geri: '<path d="M15 6l-6 6 6 6"/>',
+    saat: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    kahve: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',
+    tablo: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+    ders: '<path d="M4 6h16M4 12h16M4 18h10"/>'
+});
+(function () {
+    let asilMenu = yzMenu;
+    yzMenu = function () {
+        let r = asilMenu.apply(this, arguments);
+        try {
+            let o = yzOku(), d = o.durum, gv = document.querySelector('#yz-mn .yz-mn-govde');
+            if (!yaYalin() || !gv || !d || d.asama !== 'tur' || d.ayar.dogrudan) return r;
+            let f = yzFormat(d), seri = Math.min(d.seri, f.seri - 1), sd = yzSayacDurum(o), sureVar = !!o.sayac && ['hazirlik', 'atis', 'son'].indexOf(sd.faz) > -1;
+            let k = function (ik, ad, alt, fn) { return '<button type="button" class="yz-mn-k" style="--r:#fb923c" onclick="yzMnYap(\'' + fn.replace(/'/g, "\\'") + '\')"><span class="yz-mn-i">' + yzMnIk(ik) + '</span><span class="yz-mn-y"><b>' + ad + '</b><small>' + alt + '</small></span><span class="yz-mn-ok">' + yzMnIk('sag', 18) + '</span></button>'; };
+            gv.insertAdjacentHTML('afterbegin', '<section class="yz-mn-g ya-bu-tur"><h4>Bu tur</h4><div class="yz-mn-izgara">'
+                + k('tv', 'TV ekranı', 'Salondaki ekranda canlı sıralama', 'yzTvAc()')
+                + (seri > 0 ? k('geri', (seri) + '. seriye dön', 'Önceki seriyi düzelt', 'yzOncekiSeri()') : '')
+                + (sureVar ? k('saat', 'Süreyi sıfırla', 'Seri süresini durdur', 'yzSayacDurdur()') : k('saat', 'Süreyi başlat', 'Hatta geç, sonra atış süresi', 'yzSayacBaslat()'))
+                + k('kahve', yzMolaBtnYazi(o).replace(/^☕ /, ''), 'Mola sayacı, TV\'de geri sayım', 'yzMolaMenu()')
+                + k('tablo', 'Ayrıntılı ekran', 'Tablo, grafik, tüm araçlar', "yaMasaSec('eski')")
+                + '</div></section>');
+        } catch (e) {}
+        return r;
+    };
+    if (typeof kmMenuAcKapat === 'function') {
+        let asilKm = kmMenuAcKapat;
+        // Karışık Sınıf ⋯ menüsü aynen kalır (Dersi Bitir tek dokunuş — test 121); tur sürerken en üstte 'Tur ayarları' düğmesi
+        window.kmMenuAcKapat = kmMenuAcKapat = function () {
+            let r = asilKm.apply(this, arguments);
+            try {
+                let m = document.getElementById('km-menu-acilir'), b = m && m.querySelector('.ya-km-tur');
+                if (m && m.style.display !== 'none' && yaYalin() && yaTurEkraniMi()) { if (!b) m.insertAdjacentHTML('afterbegin', '<button type="button" class="km-mn ya-km-tur" onclick="kmMenuAcKapat();yzMenu()">🏹 Tur ayarları<small>TV, süre, mola, sporcular, seri</small></button>'); }
+                else if (b) b.remove();
+            } catch (e) {}
+            return r;
+        };
+    }
+    // başlık: yarışmanın hangi ekranı (Sıralama Turu, Doğrudan Eleme…) — ayrı kırıntı çubuğu yalında gizli
+    let asilUst = yzUstBarEkle;
+    yzUstBarEkle = function (kirinti, sag) {
+        let r = asilUst.apply(this, arguments);
+        try { let b = document.getElementById('km-baslik'); if (b && yaYalin() && !sag) b.textContent = kirinti ? String(kirinti).replace(/<[^>]*>/g, '').replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü]+/, '') : 'Yarışma'; } catch (e) {}
+        return r;
+    };
+})();
+// alt satır (başlığın altı): turdaki ve dersteki sporcu sayısı ayrı ayrı
+function yaAltBaslik() {
+    if (!yaYalin() || !yaTurEkraniMi()) return;
+    let el = document.getElementById('km-ders-sayac'), d = yzOku().durum; if (!el || !d) return;
+    let ders = (typeof _kmListe !== 'undefined' ? _kmListe : []).length;
+    el.textContent = (typeof kmKonumAdi === 'function' && kmKonumAdi() ? '📍 ' + kmKonumAdi() + ' · ' : '') + 'Derste ' + ders + ' · turda ' + d.katilimci.length + ' sporcu';
+}

@@ -213,6 +213,15 @@ function ksDerseEkle(gE, aE, sessiz) {
     _ks.ara = '';
     if (!sessiz) showToast(ad + ' derse eklendi', 'success');
     ksCiz(true);
+    if (!sessiz) ksDersDisiSor(g, ad);
+}
+// v562: programdan başlatılmış derste kayıtlı olmayan biri eklenince: yalnız bugün mü, bu derse kalıcı mı?
+function ksDersSlotu() { try { return typeof kmYalin === 'function' && kmYalin() && typeof kmDersSlot === 'function' ? kmDersSlot() : null; } catch (e) { return null; } }
+function ksDersDisiSor(g, ad) {
+    let slot = ksDersSlotu(); if (!slot || (slot.katilimcilar || []).some(function (k) { return k.g === g && k.ad === ad; })) return;
+    onayIste('<b>' + esc(ad) + '</b> ' + esc((slot.bas || '') + ' dersine') + ' kayıtlı değil.<br><small>Yalnız bugün mü geldi, yoksa bu derse kalıcı olarak kaydedeyim mi?</small>', function () {
+        kmProgramKatilimci(slot, g, ad, true).then(function (ok) { if (ok) ksCiz(true); }); // program + bugünkü ders bağlantısı güncellenir
+    }, 'Bu derse kaydet', 'Yalnız bugün');
 }
 function ksPasifEkle(gE, aE) {
     let g = ksD(gE), ad = ksD(aE), sp = turnuvaDB[g] && turnuvaDB[g][ad]; if (!sp) return;
@@ -273,7 +282,8 @@ function ksYoklamaHTML() {
             + '<button type="button" class="ks-aday-yeni" onclick="ksEkranAc(\'yeni\',{tur:\'sporcu\',ad:_ks.ara.trim()})">' + ksIkon('sporcu', 20, 2) + '<span>Listede yok mu? <b>Yeni sporcu oluştur</b></span></button>'
             + '</div>';
     }
-    let satirlar = liste.map(function (k) {
+    let slot = ksDersSlotu(), kayitli = {}; if (slot) (slot.katilimcilar || []).forEach(function (k) { kayitli[k.g + '|' + k.ad] = 1; });
+    let satirHTML = function (k) {
         let y = durum[k.g + '|' + k.ad], gE = ksE(k.g), aE = ksE(k.ad);
         return '<div class="ks-sat' + (y === 'gelmedi' ? ' gelmedi' : '') + '">'
             + '<span class="ks-av' + (y ? '' : ' bekliyor') + '">' + (y ? esc(ksBas(k.ad)) : '?') + '</span>'
@@ -282,15 +292,19 @@ function ksYoklamaHTML() {
             + '<button type="button" class="ks-yb' + (y === 'gelmedi' ? ' no' : '') + '" aria-pressed="' + (y === 'gelmedi') + '" aria-label="' + esc(k.ad) + ' gelmedi" onclick="ksYoklamaYaz(\'' + gE + '\',\'' + aE + '\',' + (y === 'gelmedi' ? 'null' : '\'gelmedi\'') + ')">' + ksIkon('carpi', 18, 2.6) + '</button>'
             + '<button type="button" class="ks-cik" aria-label="' + esc(k.ad) + ' dersten çıkar" title="Dersten çıkar" onclick="ksDerstenCikar(\'' + gE + '\',\'' + aE + '\')">' + ksIkon('cop', 16, 2) + '</button>'
             + '</div>';
-    }).join('');
+    };
+    let disari = slot ? liste.filter(function (k) { return !kayitli[k.g + '|' + k.ad]; }) : [], icerde = slot ? liste.filter(function (k) { return kayitli[k.g + '|' + k.ad]; }) : liste;
+    let satirlar = icerde.map(satirHTML).join('');
+    let disariHTML = disari.length ? '<div class="ks-bolum ks-disari"><span>DERS DIŞI GELENLER · ' + disari.length + '</span><span>bugün</span></div><div class="ks-liste">' + disari.map(satirHTML).join('') + '</div>' : '';
     return ksUst('ksKapat()', 'Bugün · ' + ksKonumAd())
         + '<div class="ks-sayac-satir"><div><span class="ks-sayac">' + say.geldi + '<span>/' + liste.length + '</span></span>'
         + '<span class="ks-sayac-alt"><em class="y">' + say.geldi + ' geldi</em> · <em class="k">' + say.gelmedi + ' gelmedi</em> · ' + say.bos + ' işaretsiz</span></div>'
         + (say.bos ? '<button type="button" class="ks-hap-btn acik" onclick="ksKalanlarGeldi()">' + ksIkon('tik', 16, 2.6) + 'Kalanlar geldi</button>' : '') + '</div>'
-        + '<label class="ks-ekle-kutu">' + ksIkon('arti', 18, 2.4) + '<input id="ks-ara" type="search" autocomplete="off" placeholder="Derse sporcu ekle — isim yaz" aria-label="Derse sporcu ekle" value="' + esc(_ks.ara) + '" oninput="_ks.ara=this.value; ksCiz(true)"></label>'
+        + '<label class="ks-ekle-kutu">' + ksIkon('arti', 18, 2.4) + '<input id="ks-ara" type="search" autocomplete="off" placeholder="' + (slot ? 'Ders dışı gelen ekle — isim yaz' : 'Derse sporcu ekle — isim yaz') + '" aria-label="Derse sporcu ekle" value="' + esc(_ks.ara) + '" oninput="_ks.ara=this.value; ksCiz(true)"></label>'
         + aday
-        + '<div class="ks-bolum"><span>DERSTEKİLER</span><span>GELDİ · GELMEDİ</span></div>'
-        + '<div class="ks-liste">' + (satirlar || '<div class="ks-bos">Derste henüz kimse yok. Yukarıya bir isim yaz.</div>') + '</div>'
+        + '<div class="ks-bolum"><span>' + (slot ? esc('BU DERSE KAYITLI · ' + (slot.bas || '')) : 'DERSTEKİLER') + '</span><span>GELDİ · GELMEDİ</span></div>'
+        + '<div class="ks-liste">' + (satirlar || '<div class="ks-bos">' + (slot ? 'Bu derse kayıtlı sporcu derste değil.' : 'Derste henüz kimse yok. Yukarıya bir isim yaz.') + '</div>') + '</div>'
+        + disariHTML
         + '<div class="ks-alt-bar"><button type="button" class="ks-ana-btn" onclick="ksEkranAc(\'kimne\')">Tamam · Kim ne yapacak?' + ksIkon('ileri', 18, 2.4) + '</button></div>';
 }
 
@@ -572,6 +586,7 @@ function ksCss() {
         + '.ks-aday{border-radius:14px;background:var(--ks-kart);border:1px solid var(--ks-cizgi);padding:4px 12px;margin-top:-4px}'
         + '.ks-aday mark{background:transparent;color:var(--ks-vurgu2);font-weight:800}.ks-aday-bos{padding:12px 0;font-size:13px;color:var(--ks-soluk)}'
         + '.ks-aday-yeni{width:100%;min-height:50px;border:0;background:transparent;color:var(--ks-yazi);font:inherit;font-size:14px;display:flex;align-items:center;gap:10px;cursor:pointer;padding:0;text-align:left}.ks-aday-yeni svg{color:var(--ks-vurgu2);flex-shrink:0}.ks-aday-yeni b{color:var(--ks-vurgu2)}'
+        + '.ks-disari{margin-top:16px;color:#f59e0b}'
         + '.ks-bolum{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ks-soluk);margin-top:6px}'
         + '.ks-liste{display:flex;flex-direction:column}'
         + '.ks-sat{min-height:62px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ks-cizgi)}.ks-liste .ks-sat:last-child{border-bottom:0}'
