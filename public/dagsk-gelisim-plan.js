@@ -163,6 +163,7 @@ function gpOzKaydet(g) {
     let s = _gpOz, ad = loggedInSporcu; if (!s || !ad || !s.his || !s.odak || s.yorgun < 0) return;
     gpOzYaz(g, ad, { his: s.his, odak: s.odak, yorgun: s.yorgun }); _gpOz = null;
     showToast('✓ Teşekkürler — koçun görecek', 'success'); gelisimWidgetCiz();
+    try { if (typeof syListeCiz === 'function') syListeCiz(); } catch (e) {}
 }
 // ---- 🧑‍🏫 koç: sporcu profilinde tek panel (yonetim-panel.js ekPanel) ----
 function gelisimPanelHTML(g, ad) {

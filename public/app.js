@@ -287,6 +287,7 @@
                 (s.gunler || [s.gun]).forEach(function(gun) { satirlar.push({ s: s, gun: gun }); });
             });
             satirlar.sort(function(a,b){ return a.gun - b.gun || a.s.baslangicSaat.localeCompare(b.s.baslangicSaat); });
+            if(typeof syAktif === 'function' && syAktif()) { el.innerHTML = syProgramHTML(satirlar, ad); return; } // v561: yalnız kendi dersleri
             let html = '<div class="card" style="margin-bottom:14px;">'
                 + '<div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">📅 HAFTALIK PROGRAM</div>';
             satirlar.forEach(function(satir) {
@@ -406,6 +407,7 @@
             let sp = turnuvaDB[aktifGrup] && turnuvaDB[aktifGrup][loggedInSporcu];
             let dolduMu = !!(sp && sp.hazirOlma && sp.hazirOlma.tarih === bugunISO());
             banner.style.display = dolduMu ? 'none' : 'block';
+            try { if(typeof syListeCiz === 'function') syListeCiz(); } catch(e) {}
         }
         function hazirOlmaModalAc() {
             ['uyku','yorgunluk','motivasyon'].forEach(k => { let v = k === 'yorgunluk' ? 5 : 7; document.getElementById('ho-'+k).value = v; document.getElementById('ho-'+k+'-deger').innerText = v; });
@@ -7873,7 +7875,11 @@
             try {
                 if(!veliBeklenen && !_sgLink) {
                     let k = hatirlaOku();
-                    if(k && k.ad) { setTimeout(() => { try { if(!loggedInSporcu && document.getElementById('giris-ekrani').style.display !== 'none') hatirlaGiris(); } catch(e) {} }, 500); }
+                    if(k && k.ad) {
+                        // v561: hatırlanan sporcu "Hangi hedef?" / "Platform" ekranlarını görmeden doğrudan kendi ana ekranına; tutmazsa kendi giriş kartı
+                        let ks = document.getElementById('kulup-secim-ekrani'); if(ks) ks.style.display = 'none';
+                        setTimeout(() => { try { if(!loggedInSporcu && document.getElementById('giris-ekrani').style.display !== 'none') { hatirlaGiris(); if(!loggedInSporcu) platformSec('sporcu'); } } catch(e) {} }, 500);
+                    }
                 }
             } catch(e) {}
             bulutBaslat();
@@ -12570,6 +12576,7 @@
                 ['ana','timer','skor','canlitakip','liderlik','klasman','egitmen','takimlar','dersicerik','video','teknik','hedef-hakemi-daha','duello','basari','oyun','refleks','gelisim'].forEach(id => g('tab-'+id, true));
                 try { sekmeAc('skor'); } catch(e) {}
             }
+            try { if(typeof syUygula === 'function') syUygula(); } catch(e) {} // 🧹 v561 yalın sporcu düzeni
             // FAZ 3 — alt bar/Daha kısayol butonları kendi gerçek tab-* karşılıklarının o anki
             // görünürlüğünü izler (ör. Sayaç sporcu rolünde gizli — kısayolu da gizlensin).
             try {
@@ -35196,6 +35203,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         window.addEventListener('load', altBarYukseklikSenkron);
         document.addEventListener('DOMContentLoaded', altBarYukseklikSenkron);
         function sekmeAc(sekmeAd) {
+            try { if(typeof syAltKapat === 'function') syAltKapat(); } catch(e) {}
             if(sekmeAd === 'video') { try { kmVaGeriKoy(); } catch(e) {} videoModulleriYukle().catch(function() {}); }
             document.querySelectorAll('.sekme-btn').forEach(b => b.classList.remove('aktif')); 
             document.querySelectorAll('.sekme-icerik').forEach(c => c.classList.remove('aktif')); 
@@ -36391,6 +36399,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let seri = evOdevSeri(g, ad);
             showToast(seri > 1 ? '🔥 ' + seri + ' gün üst üste! Harika gidiyorsun' : '✅ Bugünkü ev ödevin tamam — eline sağlık!', 'success');
             evOdevWidgetCiz();
+            try { if(typeof syListeCiz === 'function') syListeCiz(); } catch(e) {}
         }
         let _evOdevSenk = false;
         function evOdevWidgetCiz() {
@@ -37060,6 +37069,14 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let vitrinHtml = vitrinSec.length ? `<div style="display:flex; gap:4px; margin-top:4px;">${vitrinSec.slice(0,3).map(id => { let r = kazanilmis.find(x=>x.id===id); let def = (typeof ROZETLER!=='undefined') ? ROZETLER.find(x=>x.id===id) : null; let e = def ? def.emoji : r ? r.emoji : ''; return e ? `<div style="font-size:16px;" title="${def?def.ad:''}">${e}</div>` : ''; }).join('')}</div>` : '';
             // 🏆 Yarışma kartı (2026-10-20, dagsk-yarismalar.js): sporcu bir yarışmaya kayıtlıysa ana ekranın en üstünde
             setTimeout(function() { yrsAnaKartYukle(f.grup, ad); }, 0);
+            // 🧹 v561 yalın sporcu ekranı (dagsk-sporcu-yalin.js): tek ekran — kart · Skor gir · sıradaki ders · Bugün yapacakların
+            if(loggedInSporcu === ad && typeof syAktif === 'function' && syAktif()) {
+                el.innerHTML = syAnaHTML({ g: f.grup, ad, sp, sv, coin: sp.coin, streak, foto: kendiFoto, fotoDegis: typeof sporcuFotoDegistir === 'function', avatarEmoji, cerceveRenk, sonNot });
+                try { syListeCiz(); } catch(e) {}
+                try { duyuruSlaytiBaslat('duyuru-slayt-ana'); } catch(e) {}
+                try { sonrakiDersWidgetGuncelle(); } catch(e) {}
+                return;
+            }
             el.innerHTML = `
             <button type="button" class="dfm-kart" onclick="dagFilm3dAcYukle()" style="width:100%; display:flex; align-items:center; gap:14px; text-align:left; margin:0 0 10px; padding:14px 18px; min-height:68px; border-radius:18px; border:1px solid rgba(255,210,63,.5); background:linear-gradient(120deg,#0b2233,#0a1420 60%,#120a18); color:#fff; cursor:pointer; font:inherit;"><span style="font-size:32px; line-height:1;">🎯</span><span style="flex:1; min-width:0;"><b style="display:block; font-size:17px;">Okun Yolculuğu · 3B film</b><small style="color:#cfe3ee;">3 dakika: tarih, yaylar, atışın 8 adımı, okun uçuşu, puanlama, güvenlik</small></span><span style="font-weight:900; color:#FFD23F;">▶</span></button>
             <button type="button" class="dfm-kart" onclick="dagFilmAcYukle()" style="width:100%; display:flex; align-items:center; gap:14px; text-align:left; margin:0 0 12px; padding:16px 18px; min-height:76px; border-radius:18px; border:1px solid rgba(255,106,26,.55); background:linear-gradient(120deg,#2a1206,#120a18 60%,#0a0f1c); color:#fff; cursor:pointer; font:inherit;"><span style="font-size:34px; line-height:1;">🎬</span><span style="flex:1; min-width:0;"><b style="display:block; font-size:17px; font-weight:900;">Okçuluk: Bizim Hikâyemiz ${typeof yeniRozet === 'function' ? yeniRozet() : ''}</b><small style="display:block; color:#c9d2e3; font-size:13px; margin-top:3px;">3 dakikalık film · yaylar, atış okulu, yarışmalar, gelecek</small></span><span style="font-size:26px; color:#FF6A1A;">▶</span></button>
@@ -37969,6 +37986,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 ${devamSerisi > 0 ? `<div style="font-size:11px; font-weight:800; color:var(--gold); background:rgba(251,191,36,0.12); border:1px solid var(--gold); border-radius:20px; padding:4px 10px; white-space:nowrap;">🔥 ${devamSerisi} hafta üst üste</div>` : ''}
             </div>
             <div id="ist-gelisim" data-ad="${esc(ad)}">${typeof istPanoHTML === 'function' ? istPanoHTML(f.grup, ad, sp) : ''}</div>
+            ${loggedInSporcu === ad && typeof syAktif === 'function' && syAktif() ? '<div id="gelisim-widget"></div>' : ''}
             <div class="glass-panel" style="padding:12px 14px; margin-bottom:14px;">
                 <div style="font-weight:800; font-size:13px; margin-bottom:8px;">📄 Sezon Raporu</div>
                 <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Tüm sezon istatistiklerini (katılım, ortalama, en iyi seri) içeren bir rapor indir ya da aileye WhatsApp'tan gönder.</div>
@@ -38007,6 +38025,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             </details>
             <button onclick="sekmeAc('skor')" class="btn btn-primary" style="width:100%; margin-top:4px;">🎯 Antrenman Başlat</button>`;
             biyomotorGrafikleriCiz(sp, '-oz');
+            try { if(document.querySelector('#icerik-gelisim #gelisim-widget')) (typeof gelisimWidgetCiz === 'function' ? Promise.resolve() : dagskEkYukle('dagsk-gelisim-plan.js?v=1')).then(function() { gelisimWidgetCiz(); }).catch(function() {}); } catch(e) {}
         }
         let klasmanYay = 'hepsi';
         function klasmanYaySec(y) { klasmanYay = y; klasmanDoldur(); }

@@ -36,8 +36,8 @@ export default async function ({ log }) {
     dogrula(r.html, 'pano bölümleri eksik');
     // (2) gerçek ekran: ana ekranda kart → Gelişim
     await p.evaluate(() => { try { kurulumRehberiKapat(); } catch (e) {} sekmeAc('ana'); sporcuAnaDoldur(); });
-    await p.waitForSelector('#icerik-ana .ist-ana', { timeout: 8000 });
-    await p.click('#icerik-ana .ist-ana');
+    await p.waitForSelector('#icerik-ana .spk-ist', { timeout: 8000 }); // v561: sade ana ekranda kartın OK ORT. kutusu
+    await p.click('#icerik-ana .spk-ist');
     await p.waitForSelector('#icerik-gelisim.aktif #ist-pano .ist-kpi', { timeout: 8000 });
     for (const d of [7, 30, 0]) { await p.evaluate((d) => { IST.donem = d; istYenile(); }, d); await p.waitForTimeout(100); dogrula(await p.locator('#ist-pano .ist-cip button[aria-pressed="true"]').count() === 1, 'dönem çipi'); }
     dogrula(await p.evaluate(() => [...document.querySelectorAll('#ist-pano *')].every((e) => { let r = e.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 1; })), 'pano telefonda taşıyor');
