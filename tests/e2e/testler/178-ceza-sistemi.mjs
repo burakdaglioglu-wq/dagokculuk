@@ -10,7 +10,7 @@ export default async function ({ log }) {
     await uygulamaAc(p);
     await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => localStorage.getItem('dag_km_ceza'));
-    await p.evaluate(() => { localStorage.removeItem('dag_km_ceza'); kmOyunAyarAc(); });
+    await p.evaluate(() => { localStorage.removeItem('dag_km_ceza'); kmOyunAyarAc('ceza'); });
     await p.waitForSelector('#km-oyun-ayar-modal .kmoa-ceza', { timeout: 10000 });
     esit(await p.evaluate(() => ['bomba', 'timsah', 'tahta', 'gerilim', 'sinav'].every((y) => kmCezaAcik(y))), true, 'varsayılan: hepsi açık');
     // ana anahtar kapat → hiçbir yerde ceza yok, panel tek satır

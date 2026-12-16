@@ -35,7 +35,7 @@ export default async function ({ log }) {
     esit(t.join(','), 'bir,bir,hata!', 'art arda yazı seyreltme');
     // ayardan kapat → eskisi gibi
     await p.waitForTimeout(2700);
-    await p.evaluate(() => kmOyunAyarAc()); await p.waitForTimeout(400);
+    await p.evaluate(() => kmOyunAyarAc('gelismis')); await p.waitForTimeout(400);
     const dugme = p.locator('#km-oyun-ayar-modal button', { hasText: 'Sade ekran açık' });
     dogrula(await dugme.count() === 1, 'ayarda Sade ekran düğmesi');
     await p.screenshot({ path: 'tests/e2e/_cikti/195-ayar.png' });

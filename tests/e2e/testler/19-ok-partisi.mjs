@@ -8,7 +8,7 @@ export default async function ({ log }) {
   try {
     await uygulamaAc(p);
     await karisikSinifArac(p, 'oyunlar');
-    await p.evaluate(() => { localStorage.removeItem('dag_km_parti_' + (_kmAktifKonum || 'varsayilan')); kmOyunSeciciAc(); });
+    await p.evaluate(() => { localStorage.removeItem('dag_km_parti_' + (_kmAktifKonum || 'varsayilan')); kmOyunSeciciAc(); kmSecTumDegis(); });
     await p.locator('#km-oyun-secici .card', { hasText: 'Ok Partisi' }).click();
     await p.waitForFunction(() => typeof kmPartiCiz === 'function' && document.querySelector('#kp-kok'), null, { timeout: 30000 });
     await p.locator('#kp-kok button', { hasText: '2 takım' }).click();

@@ -13,7 +13,7 @@ export default async function ({ log }) {
     await p.evaluate(() => kmOyunTemaSec('kale'));
     await p.waitForFunction(() => !!document.getElementById('kale-svg'), null, { timeout: 30000 });
     dogrula(await p.locator('.km-oyun-topbar button', { hasText: 'Yeniden başlat' }).count() === 1, 'üst çubukta Yeniden başlat yok');
-    await p.locator('.km-oyun-topbar button', { hasText: 'Ayarlar' }).click();
+    await p.click('#km-oyun-diger > button'); await p.locator('.km-oyun-topbar button', { hasText: 'ayarlar' }).click(); await p.click('#km-oyun-ayar-modal .kmoa-gelismis > summary');
     await p.waitForSelector('#km-oyun-ayar-modal .kmoa-acik', { timeout: 5000 });
     const ust = await p.locator('#km-oyun-ayar-modal .kmoa-acik').textContent();
     dogrula(/Kale Savunması/.test(ust) && /heyecanı/.test(ust) && /seviyesi/.test(ust), 'açık oyunun (Kale) ayarları üstte değil: ' + ust.slice(0, 120));
@@ -23,7 +23,7 @@ export default async function ({ log }) {
     dogrula(await p.evaluate(() => { const b = document.getElementById('onay-evet-btn'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b.contains(e) && /1\. dalgadan/.test(document.getElementById('onay-mesaj').textContent); }), 'Kale yeniden başlat onayı görünmedi');
     await p.evaluate(() => onayKapat());
     // 🔊 ses: kapat → anahtar + kale sesAcik kapalı; aç → kale tercihi de açık
-    await p.evaluate(() => kmOyunAyarAc());
+    await p.evaluate(() => kmOyunAyarAc('gelismis'));
     await p.locator('#km-oyun-ayar-modal .kmoa-arac button', { hasText: 'Ses' }).click();
     esit(await p.evaluate(() => localStorage.getItem('dag_km_oyun_sessiz')), '1', 'ses kapanmadı');
     dogrula(/Ses kapalı/.test(await p.locator('#km-oyun-ayar-modal .kmoa-arac').textContent()), 'ses düğmesi kapalı göstermiyor');
@@ -68,7 +68,7 @@ export default async function ({ log }) {
     dogrula(!z.kapali && !z.bes && z.yedi, 'sıfırlama süresi ayarı çalışmadı: ' + JSON.stringify(z));
     // telefon genişliği: taşma yok
     await p.setViewportSize({ width: 390, height: 800 });
-    await p.evaluate(() => kmOyunAyarAc()); await p.waitForTimeout(200);
+    await p.evaluate(() => kmOyunAyarAc('gelismis')); await p.waitForTimeout(200);
     dogrula(await p.evaluate(() => { const k = document.querySelector('#km-oyun-ayar-modal .kmoa-kutu'); return k.scrollWidth <= k.clientWidth + 1; }), '390 px\'te Ayarlar taşıyor');
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     log('Ayarlar: açık oyun (Kale) üstte + 🔄 yeniden başlat · 🧩 içerik aç/kapat (sapancı) · tek ses · gün özeti · sıfırlama Kapalı/6 saat · üst çubukta 🔄 · 390 px');

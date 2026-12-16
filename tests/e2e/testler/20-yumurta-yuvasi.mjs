@@ -11,7 +11,7 @@ export default async function ({ log }) {
     await p.waitForFunction(() => _kmListe.length > 0 && _kmListe.some((k) => turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]), null, { timeout: 30000 });
     // Temiz başlangıç: ilk sporcunun yuvasını sil, seri limitini aç
     const sp0 = await p.evaluate(() => { const k = _kmListe.find((x) => turnuvaDB[x.g] && turnuvaDB[x.g][x.ad]); const sp = turnuvaDB[k.g][k.ad]; if (sp.oyun) delete sp.oyun.yuva; sp.devamModu = true; return { g: k.g, ad: k.ad }; });
-    await p.evaluate(() => kmOyunSeciciAc());
+    await p.evaluate(() => { kmOyunSeciciAc(); kmSecTumDegis(); });
     await p.locator('#km-oyun-secici .card', { hasText: 'Yumurta Yuvası' }).click();
     await p.waitForFunction(() => typeof kmYuvaCiz === 'function' && document.querySelector('#yv-kok'), null, { timeout: 30000 });
     // ilk kart → yumurta seçimi

@@ -123,7 +123,7 @@ function glCezaKart(gi, iska) {
     let kalan = sn, z = setInterval(() => { kalan--; let e = document.getElementById('gl-ceza-sn'); if (!e) return clearInterval(z); e.textContent = Math.max(0, kalan); if (kalan <= 0) son(true); }, 1000);
     let son = (yapti) => { clearInterval(z); k.remove(); if (yapti && _gl.giris === gi) gi.ceza = (gi.ceza || 0) + 1; };
     k.querySelector('#gl-ceza-tamam').onclick = () => son(true); k.querySelector('#gl-ceza-gec').onclick = () => son(false);
-    k.querySelector('#gl-ceza-ayar').onclick = () => { son(false); if (typeof kmOyunAyarAc === 'function') kmOyunAyarAc(); };
+    k.querySelector('#gl-ceza-ayar').onclick = () => { son(false); if (typeof kmOyunAyarAc === 'function') kmOyunAyarAc('ceza'); };
 }
 function glTestSil() { let gi = _gl.giris; if (gi && gi.oklar.length) { gi.oklar.pop(); kmSeviyeCiz(); } }
 function glTestKaydet() {
@@ -156,7 +156,7 @@ function kmSeviyeCiz() {
         let top = gi.oklar.reduce((a, o) => a + glOkDeger(o), 0), seriler = [];
         for (let i = 0; i < gi.p.ok; i += 3) seriler.push(gi.oklar.slice(i, i + 3));
         el.innerHTML = `<div class="gl"><div class="gl-kart gl-giris">
-            <div class="gl-giris-ust"><div><div class="gl-ust">SEVİYE TESTİ · ${gi.p.m} m · ${glEsc(gi.p.hedef)} <button onclick="kmOyunAyarAc()" title="Ceza sistemi ayarları" style="margin-left:6px;border:1px solid var(--border-color);background:transparent;color:inherit;border-radius:999px;padding:2px 10px;font-size:11px;cursor:pointer">⚠️ Ceza: ${typeof kmCezaAcik === 'function' && kmCezaAcik('sinav') ? 'açık' : 'kapalı'}</button></div><div class="gl-baslik">${glEsc(gi.ad)}</div></div>
+            <div class="gl-giris-ust"><div><div class="gl-ust">SEVİYE TESTİ · ${gi.p.m} m · ${glEsc(gi.p.hedef)} <button onclick="kmOyunAyarAc('ceza')" title="Ceza sistemi ayarları" style="margin-left:6px;border:1px solid var(--border-color);background:transparent;color:inherit;border-radius:999px;padding:2px 10px;font-size:11px;cursor:pointer">⚠️ Ceza: ${typeof kmCezaAcik === 'function' && kmCezaAcik('sinav') ? 'açık' : 'kapalı'}</button></div><div class="gl-baslik">${glEsc(gi.ad)}</div></div>
                 <div class="gl-hero-sayi"><b>${top}</b><small>${gi.oklar.length}/${gi.p.ok} ok · ort ${gi.oklar.length ? (top / gi.oklar.length).toFixed(2).replace('.', ',') : '–'}</small></div></div>
             <div class="gl-seriler">${seriler.map((s, i) => `<span class="gl-seri${s.length === 3 ? ' tamam' : ''}${Math.floor(gi.oklar.length / 3) === i ? ' simdi' : ''}"><small>${i + 1}</small>${[0, 1, 2].map(j => `<i class="${s[j] ? 'o-' + s[j] : ''}">${s[j] || ''}</i>`).join('')}</span>`).join('')}</div>
             <div class="gl-pad">${GL_PAD.map(v => `<button class="o-${v}" onclick="glTestOk('${v}')"${gi.oklar.length >= gi.p.ok ? ' disabled' : ''}>${v}</button>`).join('')}</div>

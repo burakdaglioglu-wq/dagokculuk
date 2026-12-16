@@ -9,7 +9,7 @@ export default async function ({ log }) {
     await uygulamaAc(p);
     await karisikSinifArac(p, 'oyunlar');
     await p.waitForFunction(() => _kmListe.length > 0 && _kmListe.some((k) => turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]), null, { timeout: 30000 });
-    await p.evaluate(() => { localStorage.removeItem(kmHatAnahtari()); _kmListe.forEach((k) => { const sp = turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]; if (sp) sp.devamModu = true; }); kmOyunSeciciAc(); });
+    await p.evaluate(() => { localStorage.removeItem(kmHatAnahtari()); _kmListe.forEach((k) => { const sp = turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]; if (sp) sp.devamModu = true; }); kmOyunSeciciAc(); kmSecTumDegis(); });
     await p.locator('#km-oyun-secici .card', { hasText: 'Hayvan Kurtarma' }).click();
     await p.waitForFunction(() => typeof kmKurtarmaCiz === 'function' && document.querySelector('#kr-kok'), null, { timeout: 30000 });
     // temiz başlangıç: yeni oyun (başlangıç = şimdi)

@@ -4940,7 +4940,7 @@ function yzTorenKontrol(o) {
 // görseller/sesler; başlık ve sahneler dışarıdan gelir. veri: {ust, baslik, sahne:[{ad, liste:[{k,ad,sira,puan,alt}]}], katilimci:[k]}
 function yzOzelToren(v) {
     yzTorenKapatYerel(); yzSesHazirla();
-    _yz.toren = { basla: Date.now() + 800, sahne: v.sahne, adim: '', ozel: true, katilimci: v.katilimci || [] };
+    _yz.toren = { basla: Date.now() + 800, sahne: v.sahne, adim: '', ozel: true, bitince: v.bitince, katilimci: v.katilimci || [] };
     let el = document.createElement('div'); el.id = 'yz-toren'; el.className = 'yz-toren';
     el.innerHTML = '<div class="yz-tor-isik a"></div><div class="yz-tor-isik b"></div><div class="yz-tor-konfeti"></div>'
         + '<div class="yz-tor-bas"><div class="yz-tor-ust">' + esc(v.ust || '') + '</div><div class="yz-tor-baslik">' + esc(v.baslik || 'MADALYA TÖRENİ') + '</div><div class="yz-tor-grup"></div></div>'
@@ -4973,7 +4973,7 @@ function yzToren3dTik(T, gi, ic, acik, son) {
     let kalan = YZ_TOR.r1 - ic; T.uc.geriSay(acik === 2 && L >= 1 && kalan > 0 && kalan <= 2.4 ? Math.ceil(kalan / 0.8) : 0);
 }
 function yzTorenKapatYerel() { clearInterval(_yz.torenZ); _yz.torenZ = null; if (_yz.toren && _yz.toren.uc) { try { _yz.toren.uc.kapat(); } catch (e) {} } _yz.toren = null; let e = document.getElementById('yz-toren'); if (e) e.remove(); }
-function yzTorenBitir() { if (_yz.toren && _yz.toren.ozel) { yzTorenKapatYerel(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} return; } yzGuncelle(function (x) { x.toren = null; }); yzTorenKapatYerel(); }
+function yzTorenBitir() { if (_yz.toren && _yz.toren.ozel) { let bitince = _yz.toren.bitince; yzTorenKapatYerel(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} if (bitince) setTimeout(bitince, 350); return; } yzGuncelle(function (x) { x.toren = null; }); yzTorenKapatYerel(); }
 // İleri: başlangıcı sonraki olaya kaydır (ortak durumda — tüm ekranlar birlikte atlar)
 function yzTorenIleri() {
     let T = _yz.toren; if (!T) return;

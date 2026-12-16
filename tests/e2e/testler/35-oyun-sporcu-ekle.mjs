@@ -12,8 +12,8 @@ export default async function ({ log }) {
     await karisikSinifArac(p, 'oyunlar');
     listeYedek = await p.evaluate(() => JSON.stringify(_kmListe));
     await p.evaluate(() => kmOyunTemaSec('zirve'));
-    await p.locator('button', { hasText: '⚙️ Ayarlar' }).first().click();
-    await p.locator('#km-oyun-ayar-modal button', { hasText: 'Yeni sporcu kaydet' }).click();
+    await p.click('#km-oyun-diger > button');
+    await p.click('#km-oyun-yeni-sporcu'); // v559: ⋯ menüsünde
     await p.fill('#kmoa-ad', AD);
     await p.locator('#kmoa-grup button', { hasText: 'Yıldızlar' }).click();
     await p.locator('#km-oyun-ayar-modal button', { hasText: 'Kaydet' }).click();
@@ -24,8 +24,8 @@ export default async function ({ log }) {
     dogrula(await p.evaluate((a) => _kmListe.some((k) => k.g === 'yildizlar' && k.ad === a), AD), 'derse eklenmedi');
     dogrula(await p.evaluate((a) => _kmOyunRosterCache.some((s) => s.ad === a), AD), 'oyunda görünmüyor');
     // aynı isim tekrar → yeni kayıt açılmaz, derse ekleme önerilir
-    await p.locator('button', { hasText: '⚙️ Ayarlar' }).first().click();
-    await p.locator('#km-oyun-ayar-modal button', { hasText: 'Yeni sporcu kaydet' }).click();
+    await p.click('#km-oyun-diger > button');
+    await p.click('#km-oyun-yeni-sporcu'); // v559: ⋯ menüsünde
     await p.fill('#kmoa-ad', AD.toLocaleLowerCase('tr-TR'));
     await p.locator('#km-oyun-ayar-modal button', { hasText: 'Kaydet' }).click(); await p.waitForTimeout(300);
     dogrula((await p.locator('#onay-mesaj').innerText()).includes('zaten'), 'aynı isim uyarısı yok');

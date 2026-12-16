@@ -7048,3 +7048,12 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 
 ## §v558 (2026-12-16) — 🥷 Ninja Parkur: ⏩ Hız + ⏭ Geç
 - Kullanıcı: "çok sayıda sporcu olursa bekleme çok fazla olur, hızlandırma görünür yerde olsun". Üst şeritte sürekli görünen Normal / Hızlı (2×) / Turbo (4×), `dag_km_pk_hiz` (cihazda); seçilmediyse 12+ sporcuda Hızlı. Hareket sürerken yeşil ⏭ Geç: `gec()` animasyonu bırakır, sahne kayıttan kurulur (seri zaten yazılmıştır).
+
+## §v559 (2026-12-16) — 🧹 Yalın oyun düzeni
+- Kullanıcı: "karmaşıklıktan uzaklaşmak istiyorum, oyunlardan başlayalım" → 10 maddelik öneri → "hepsini yap". Küp Baskını taslakta bekliyor. Kabul edilen kural: **yeni oyun girerse eskisi 6'dan çıkar; YENİ rozeti yalnız en son eklenen oyunda** (`KM_SEC_EN_YENI`, yeni oyunda bunu değiştir).
+- **Anahtar:** `kmOyunYalin()` (`dag_km_oyun_duzen`; `'eski'` = v558 düzeni, cihazda). Ayarlar › Gelişmiş › Oyun ekranı düzeni. Wrap'ta `.yalin` sınıfı; eski HTML `kmOyunUstEskiHTML` / `kmOyunSeciciKartlariEski` içinde duruyor.
+- **Seçim ekranı** (`kmOyunSeciciKartlari`): Devam et + 6 resimli kart (`kmSecSabit`, kulüp geneli meta `km_oyun_sabit` {l,t}, yerel `dag_km_oyun_sabit`) + "Tüm oyunlar" 5 grupta (`KM_SEC_GRUP`, tek cümlelik açıklamalar burada; yeni oyunu bir gruba ekle, yoksa "Diğer"e düşer). 📌 dolu listede hangisinin yerine geleceğini sorar. Resimler `KM_SEC_RESIM` (`public/oyunlar/`, hayali isimlerle çekildi).
+- **Üst çubuk** (`kmOyunUstYalinHTML`): Oyun değiştir · ⋯ · Tam ekran; karma derste ek olarak 📺 Yarışma TV. ⋯ üç başlık: Sınıf / Ses ve süre / Oyun. Bireysel-Takım satırı (`kmOyunTakimSatiriHTML`) menünün içinde, takım açıksa başlıkta `#km-oyun-mod-not`.
+- **Süre:** `KM_OYUN_SURE` Kısa/Normal/Uzun → aynı ayar anahtarları (`h.sure`, Özel kapalıyken). Normal = eski standart. Motor, Parkur, Gizli Kelime, Arena'nın ayrı süresi yok, ekran bunu yazar.
+- **Sıralama** yalında sabit Adil (`dag_km_oyun_siralama`, Gelişmiş'ten değişir). **🏅 Tören ve özet** (`kmOyunTorenVeOzet`): gün sonu töreni, kapanınca (`yzOzelToren` `bitince`) ders özeti; dersi KAPATMAZ ("Dersi Bitir" ayrı, arşivler). Oyun töreni Tüm araçlar'da (`oyuntoren`).
+- `kmOyunAyarAc('gelismis'|'ceza')` Gelişmiş'i açık getirir. Test 228; 19/20/23/35/86/116/178/195 yeni yerlere göre güncellendi.

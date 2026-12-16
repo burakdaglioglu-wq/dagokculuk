@@ -19,11 +19,10 @@ export default async function ({ log }) {
       return { n: _kmListe.length, disari: temiz[6] || null };
     });
     dogrula(kur.n === 5 && kur.disari, 'en az 7 seri atmamış sporcu gerekli');
-    await p.waitForSelector('#km-kv-btn', { timeout: 30000 });
+    await p.waitForSelector('#km-kv-btn', { state: 'attached', timeout: 30000 });
     esit((await p.locator('#km-kv-btn b').textContent()).trim(), '5', 'düğmede kişi sayısı');
-    dogrula(/dag-yeni/.test(await p.locator('#km-kv-btn').innerHTML()), 'YENİ rozeti');
 
-    await p.click('#km-kv-btn');
+    await p.click('#km-oyun-diger > button'); await p.click('#km-kv-btn');
     await p.waitForSelector('#km-kv .km-kv-kisi');
     esit(await p.locator('#km-kv .km-kv-kisi.on').count(), 5, '5 kişi geldi işaretli');
     esit((await p.locator('#km-kv-uygula').textContent()).trim(), 'Kapat', 'değişiklik yokken Kapat');
@@ -49,7 +48,7 @@ export default async function ({ log }) {
     esit(s1.cik, 2, '2 çıkan hatırlanır'); esit(s1.yok, '11', 'çıkanlara yoklamada gelmedi'); esit(s1.btn, '4', 'düğme sayısı'); esit(s1.kayit, 4, 'liste kaydedildi');
 
     // tekrar aç: çıkanlar soluk duruyor; birini geri seç → derse döner, "gelmedi" silinir
-    await p.click('#km-kv-btn');
+    await p.click('#km-oyun-diger > button'); await p.click('#km-kv-btn');
     await p.waitForSelector('#km-kv .km-kv-kisi');
     esit(await p.locator('#km-kv .km-kv-kisi').count(), 6, 'çıkanlar panelde görünür');
     esit(await p.locator('#km-kv .km-kv-kisi:not(.on)').count(), 2, 'çıkanlar gelmedi');
@@ -68,7 +67,7 @@ export default async function ({ log }) {
 
     // telefon: tam ekran panel, yana taşmaz
     await p.setViewportSize({ width: 390, height: 800 });
-    await p.click('#km-kv-btn');
+    await p.click('#km-oyun-diger > button'); await p.click('#km-kv-btn');
     await p.waitForSelector('#km-kv .km-kv-kisi');
     const tel = await p.evaluate(() => { const k = document.querySelector('.km-kv-kutu').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, w: Math.round(k.width), sutun: getComputedStyle(document.querySelector('.km-kv-izgara')).gridTemplateColumns.split(' ').length }; });
     dogrula(tel.sw <= 392, '390 px yana taşmaz: ' + tel.sw); esit(tel.w, 390, 'telefonda tam genişlik'); esit(tel.sutun, 3, 'telefonda 3 sütun');
