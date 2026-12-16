@@ -13042,7 +13042,7 @@
                 let data = await res.json();
                 let sunucudaki = _kmSunucuListeDegerlendir(_kmAktifKonum || 'varsayilan', data); // 12 saatten eski unutulmuş ders sayılmaz
                 if(sunucudaki && sunucudaki.length && JSON.stringify(sunucudaki) !== JSON.stringify(secilen)) {
-                    let devamMi = confirm(`⚠️ Bu konumda zaten ${sunucudaki.length} sporculu bir ders kayıtlı!\n\nÜzerine yazarsan o ders (ve kaydettiği ilerleme) kaybolur.\n\nYine de üzerine yazılsın mı?\n\n(İptal edip "🔁 Konum Değiştir" ile o dersi bulup devam edebilirsin.)`);
+                    let devamMi = confirm(`⚠️ Bu konumda zaten ${sunucudaki.length} sporculu bir ders kayıtlı!\n\nÜzerine yazarsan o ders (ve kaydettiği ilerleme) kaybolur.\n\nYine de üzerine yazılsın mı?\n\n(İptal edip "🔁 Sınıf değiştir" ile o dersi bulup devam edebilirsin.)`);
                     if(!devamMi) { islemYukleniyorGizle(); return; }
                 }
             } catch(e) { /* ağ hatasıysa engelleme — mevcut davranışa düş */ }
@@ -13067,7 +13067,7 @@
             document.getElementById('km-icerik').style.display = 'none';
             document.getElementById('km-sinif-karti').style.display = '';
             document.getElementById('km-arac-izgara').style.display = '';
-            document.getElementById('karisik-platform').classList.add('ks-ana-acik');
+            document.getElementById('karisik-platform').classList.add('ks-ana-acik'); _kmTumAcik = false; _kmTumdanMi = false; kmUstBaslik();
             // "Geçen süre" başlangıcı BURADA tutulur (kmBaslat() değil) çünkü platforma girişin üç
             // yolu var — yeni ders (kmBaslat), yerelden devam (kmAcYerel), sunucudan devam (kmKonumaGir'in
             // fetch callback'i) — üçü de burada birleşiyor, kmBaslat() sadece birini kapsardı. Zaten
@@ -13081,6 +13081,11 @@
         }
 
         function kmGeri() {
+            // v560 tek geri düğmesi: araçtaysan bir önceki ekrana, Tüm araçlar'daysan ana ekrana; ana ekrandaysan platform kapanır.
+            if(kmYalin()) {
+                if(document.getElementById('km-icerik').style.display !== 'none') { let t = _kmTumdanMi; kmIzgaraGeriDon(); if(t) kmTumAc(true); return; }
+                if(_kmTumAcik) return kmIzgaraGeriDon();
+            }
             // Ders bitmedi — platfomu kapat, ana ekrana dön (ders devam ediyor)
             try { if(window.DAGSK_CADENCE) DAGSK_CADENCE.stopCadence(); } catch(e) {}
             try { kmVaGeriKoy(); } catch(e) {}
@@ -13115,6 +13120,7 @@
                 let btn = document.getElementById('kms-'+k);
                 if(btn) btn.classList.toggle('aktif', k === s);
             });
+            kmUstBaslik();
             if(s !== 'ritim') {
                 try { if(window.DAGSK_CADENCE) DAGSK_CADENCE.stopCadence(); } catch(e) {}
             }
@@ -13218,6 +13224,7 @@
             document.getElementById('km-icerik-geri-bar').style.display = 'flex';
             document.getElementById('km-icerik').style.display = 'block';
             kmAracKullanildi(id);
+            _kmTumdanMi = _kmTumAcik; _kmTumAcik = false;
             kmSekme(id);
         }
         // FAZ 7 — Izgaraya geri dönüş. kmGeri() DEĞİL (o tüm platformu kapatır). Reaksiyon/Ritim'den
@@ -13228,12 +13235,13 @@
             if(_kmAktifSekme === 'reaksiyon') { try { kmRfxTemizle(); } catch(e) {} }
             if(_kmAktifSekme === 'ritim') { try { if(window.DAGSK_CADENCE) DAGSK_CADENCE.stopCadence(); } catch(e) {} }
             if(_kmAktifSekme === 'durus') { try { kmVaGeriKoy(); } catch(e) {} }
-            _kmAktifSekme = null;
+            _kmAktifSekme = null; _kmTumAcik = false; _kmTumdanMi = false;
             document.getElementById('km-icerik-geri-bar').style.display = 'none';
             document.getElementById('km-icerik').style.display = 'none';
             document.getElementById('km-sinif-karti').style.display = '';
             document.getElementById('km-arac-izgara').style.display = '';
             document.getElementById('karisik-platform').classList.add('ks-ana-acik');
+            kmUstBaslik();
             try { kmSinifKartiCiz(); } catch(e) {}
             try { kmAracIzgaraCiz(); } catch(e) {}
         }
@@ -13275,7 +13283,7 @@
             let yokYazi = !n ? '<span>Derste kimse yok</span>'
                 : '<span><em>' + say.geldi + ' geldi</em>' + (say.gelmedi ? ' · ' + say.gelmedi + ' gelmedi' : '') + (say.bos ? ' · ' + say.bos + ' bekliyor' : '') + '</span>';
             kart.innerHTML = ''
-                + '<div class="ks-bas"><div style="min-width:0"><span class="ks-etiket">' + esc(GUN_ADI_TR[new Date().getDay()] + ' · ' + konumAd + (gecenDk ? ' · ' + gecenDk + ' dk' : '')) + '</span><h2 class="ks-dev">Karışık Sınıf</h2></div>'
+                + '<div class="ks-bas"><div style="min-width:0"><span class="ks-etiket">' + esc(GUN_ADI_TR[new Date().getDay()] + (kmYalin() ? '' : ' · ' + konumAd) + (gecenDk ? ' · ' + gecenDk + ' dk' : '')) + '</span><h2 class="ks-dev">' + (kmYalin() ? esc(konumAd) : 'Karışık Sınıf') + '</h2></div>'
                 + '<button type="button" class="ks-hap" onclick="kmKonumDegistir()" aria-label="Sınıf değiştir">' + ikon('<path d="M7 7h11l-3-3M17 17H6l3 3"/>') + 'Değiştir</button></div>'
                 + '<div class="ks-serit"><button type="button" class="ks-serit-ana" onclick="ksAc(\'yoklama\')" aria-label="Yoklama: ' + say.geldi + ' geldi, ' + n + ' sporcu">'
                 + '<span class="ks-serit-ust"><b>Yoklama</b>' + yokYazi + '</span>'
@@ -13291,7 +13299,7 @@
         // Tıklanınca AYNEN mevcut kmSekme(s) çağrılıyor — dispatch'e dokunulmadı.
         const KM_ARAC_LISTESI = [
             // Yoklama Analizi (2026-09-28) — kod: public/dagsk-km-yoklama-analiz.js
-            { id:'yoklamaanaliz', ad:'Yoklama', grup:'yesil', icon:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+            { id:'yoklamaanaliz', ad:'Yoklama Analizi', grup:'yesil', icon:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
             { id:'skor', ad:'Skor Gir', grup:'birincil', icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>' },
             { id:'lider', ad:'Liderlik', grup:'sari', icon:'<path d="M7 4h10v3.5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4.5v1a4 4 0 0 0 4 4"/><path d="M17 5h2.5v1a4 4 0 0 1-4 4"/><path d="M10 15.5V18H8v2h8v-2h-2v-2.5"/>' },
             { id:'klasman', ad:'Klasman', grup:'sari', icon:'<path d="M5 19V13"/><path d="M12 19V8"/><path d="M19 19v-5"/>' },
@@ -13482,7 +13490,23 @@
             let sonT = kmAnaSonOyun(), sonTh = sonT && KM_OYUN_TEMALAR[sonT];
             let skorDurum = kmAracDurumSatiri('skor');
             let fl = (function(){ try { return Object.keys(kyDepoOku('form_lab') || {}).length ? 'Son analizler karnede' : 'Kamerayla duruş'; } catch(e) { return 'Kamerayla duruş'; } })();
-            let digerAcik = kmDigerAcik();
+            let digerAcik = kmDigerAcik(), yalin = kmYalin();
+            if(yalin) {
+                let karo = function(id, sinif, ik, ad, alt, is) { return '<button type="button" class="ks-karo' + sinif + '" data-ana="' + id + '" onclick="' + is + '"><span class="ks-karo-ikon">' + ikon(ik, 28) + '</span><span class="ks-karo-yazi"><span class="ks-kart-baslik">' + ad + '</span><small>' + alt + '</small></span></button>'; };
+                let ana = document.getElementById('km-arac-ana'); ana.hidden = _kmTumAcik;
+                ana.innerHTML = '<div class="ks-yarisma" data-ana="yarisma">'
+                    + '<button type="button" class="ks-yarisma-bas" onclick="kmAracSec(\'yarisma\')"><span style="min-width:0"><span class="ks-etiket">' + esc(yEtiket) + '</span><span class="ks-kart-baslik">Yarışma</span></span>' + ikon(IK.kupa, 34) + '</button>'
+                    + '<div class="ks-yarisma-btn">' + (tur ? '<button type="button" class="dolu" onclick="kmAracSec(\'yarisma\')">' + ikon(IK.oynat, 15) + 'Devam et</button>' : '<button type="button" class="dolu" onclick="ksAc(\'yarisma\')">' + ikon(IK.arti, 16, 2.6) + 'Yeni yarışma</button>')
+                    + '<button type="button" class="bos" onclick="kmKarmaYarismayaGec(true)">' + ikon(IK.tv, 16, 2.2) + 'TV</button></div></div>'
+                    + karo('oyunlar', ' acik', IK.oyun, 'Oyun', sonTh ? '▶ ' + esc(sonTh.ad) : 'Sınıfça oyna', sonTh ? 'kmAnaSonOyunAc()' : 'kmAracSec(\'oyunlar\')')
+                    + karo('skor', '', IK.hedef, 'Skor Gir', (_kmListe || []).length + ' sporcu', 'kmAracSec(\'skor\')')
+                    + karo('formlab', '', IK.formlab, 'Form Lab', 'Kamerayla duruş', 'kmAracSec(\'formlab\')')
+                    + '<button type="button" class="ks-satir" data-ana="tum" onclick="kmTumAc()">' + ikon(IK.diger, 20) + '<b>Tüm araçlar</b><span>Video, sıralama, teknik, gelişim…</span>' + ikon(IK.sag, 16) + '</button>';
+                document.getElementById('km-arac-diger').hidden = !_kmTumAcik;
+                document.getElementById('km-arac-govde').innerHTML = kmTumAraclarHTML();
+                kmAracFiltre(); return;
+            }
+            document.getElementById('km-arac-ana').hidden = false;
             document.getElementById('km-arac-ana').innerHTML = ''
                 + '<div class="ks-yarisma" data-ana="yarisma">'
                 + '<button type="button" class="ks-yarisma-bas" onclick="kmAracSec(\'yarisma\')"><span style="min-width:0"><span class="ks-etiket">' + esc(yEtiket) + '</span><span class="ks-kart-baslik">Yarışma</span></span>' + ikon(IK.kupa, 34) + '</button>'
@@ -13515,12 +13539,117 @@
                 + '<p class="km-arac-yok" id="km-arac-yok" hidden>Bu adla bir araç yok. Başka bir kelime dene.</p>';
             kmAracFiltre();
         }
+        // ===== 🧹 YALIN KARIŞIK SINIF (2026-12-16, v560) =====
+        // Kullanıcı: "şimdi karışık sınıfı düzeltelim" → 9 maddelik öneri → "yap hepsini". Ana ekran: yoklama + kim ne yapıyor + 4 kart
+        // (Yarışma, Oyun, Skor Gir, Form Lab) + tek "Tüm araçlar" satırı. Tüm araçlar ayrı görünüm, kapalı gruplar, her araç BİR kez.
+        // ⋯ menüsü üç başlık; Ders Paneli kalktı (işleri Yoklama ve Kim ne yapıyor ekranlarında); tek geri düğmesi (üstteki ←).
+        // KURAL: ana ekrana yeni düğme eklenmez — yeni araç KM_TUM_GRUPLAR'a girer. Cihaz anahtarı 'dag_km_duzen' = 'eski' → v559 düzeni.
+        function kmYalin() { try { return localStorage.getItem('dag_km_duzen') !== 'eski'; } catch(e) { return true; } }
+        function kmDuzenSec(eski) {
+            try { if(eski) localStorage.setItem('dag_km_duzen', 'eski'); else localStorage.removeItem('dag_km_duzen'); } catch(e) {}
+            let g = document.getElementById('km-arac-izgara'); if(g) g.innerHTML = '';
+            kmIzgaraGeriDon();
+            showToast(eski ? 'Eski düzen geri geldi' : 'Sade düzen açık', 'success');
+        }
+        let _kmTumAcik = false, _kmTumdanMi = false, _kmGrupAcik = {};
+        const KM_TUM_GRUPLAR = [
+            { id:'ders', ad:'Ders', alt:'Plan, içerik, veli', idler:['yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
+            { id:'yarisma', ad:'Yarışma ekleri', alt:'Program, resmi tur, onur köşesi', idler:['yarismaprogram','resmitur','onur'] },
+            { id:'siralama', ad:'Sıralama', alt:'Liderlik, klasman, lig', idler:['lider','klasman','canli','lig','milyonok'] },
+            { id:'video', ad:'Video', alt:'Kamera, ders, analiz, film', idler:['videoders','videoanaliz','cokaci','durus','film3d','film'] },
+            { id:'teknik', ad:'Teknik', alt:'Koçluk, ok analizi, ölçüm', idler:['kocluk','teknikanaliz','okanaliz','ritim','atisolcer','okhizi'] },
+            { id:'gelisim', ad:'Gelişim', alt:'Yük, test, kuvvet', idler:['yuk','seviye','kuvvet','fitness','performans','baski','makarali'] },
+            { id:'motivasyon', ad:'Motivasyon', alt:'Tören, tanıtım, davranış', idler:['oyuntoren','vitrin','reaksiyon','kasifkarti','pozitif','disiplin'] },
+        ];
+        // Üst çubuk: başlık açık ekranın adı, sınıflar, ⋯ menüsünün içeriği. Her görünüm değişiminde çağrılır.
+        function kmUstBaslik() {
+            let p = document.getElementById('karisik-platform'); if(!p) return;
+            let y = kmYalin(), ic = document.getElementById('km-icerik'), aracta = !!ic && ic.style.display !== 'none';
+            p.classList.toggle('ks-yalin', y);
+            p.classList.toggle('ks-tum', y && !aracta && _kmTumAcik);
+            p.classList.toggle('ks-skor', y && aracta && _kmAktifSekme === 'skor');
+            let m = document.getElementById('km-menu-acilir');
+            if(m && m.dataset.duzen !== (y ? 'yalin' : 'eski')) {
+                if(!m._eski) m._eski = m.innerHTML;
+                m.dataset.duzen = y ? 'yalin' : 'eski';
+                m.innerHTML = y ? kmMenuYalinHTML() : m._eski + '<button type="button" onclick="kmMenuAcKapat();kmDuzenSec(false)" class="adm-btn adm-btn-sm" style="width:100%;justify-content:flex-start;margin-top:4px;">🧹 Sade düzene dön</button>';
+            }
+            if(typeof ozdHareketModu === 'function' && ozdHareketModu()) return; // özel ders kendi başlığını yazar
+            let b = document.getElementById('km-baslik'); if(!b) return;
+            let a = y && aracta ? kmAracBul(_kmAktifSekme) : null;
+            if(aracta && y && !a) return; // oyunun içinden açılan alt ekran (yumurta, parti…): başlık kalır
+            b.textContent = a ? a.ad : (y && _kmTumAcik ? 'Tüm araçlar' : '🎯 Karışık Sınıf');
+        }
+        function kmMenuYalinHTML() {
+            let d = function(is, ad, ek) { return '<button type="button" class="km-mn' + (ek || '') + '" onclick="kmMenuAcKapat();' + is + '">' + ad + '</button>'; };
+            return '<div class="km-mn-bas">Sınıf</div>'
+                + d('kmSporcuEkle()', '➕ Derse sporcu ekle') + d("ksAc('yeni','sporcu')", '👤 Yeni sporcu kaydet') + d('kmKonumDegistir()', '🔁 Sınıf değiştir') + d("ksAc('yeni','sinif')", '🗂️ Yeni sınıf aç') + d('kmSablonKaydetAc()', '📋 Şablon olarak kaydet')
+                + '<div class="km-mn-bas">Paylaş</div>'
+                + d('kmSonucKartiPaylas()', '📸 Sonuç kartı') + d('kmDersOzetiAc()', '🏅 Ders sonu özeti') + d('kmOturumArsiviAc()', '📚 Eski dersler')
+                + '<div class="km-mn-bas">Ders</div>'
+                + d('kmYenile()', '🔄 Yenile') + d('kmDersiBitir()', '🏁 Dersi Bitir', ' bitir');
+        }
+        function kmYenile() { try { bulutManuelYenile(); } catch(e) {} let ic = document.getElementById('km-icerik'); if(ic && ic.style.display !== 'none') kmSekme(_kmAktifSekme); else { try { kmSinifKartiCiz(); } catch(e) {} try { kmAracIzgaraCiz(); } catch(e) {} } }
+        function kmTumAc(koru) {
+            _kmTumAcik = true; if(!koru) _kmGrupAcik = {}; // araçtan geri dönünce açık grup açık kalır
+            let inp = document.getElementById('km-arac-ara'); if(inp) inp.value = '';
+            document.getElementById('km-sinif-karti').style.display = 'none';
+            kmAracIzgaraCiz(); kmUstBaslik();
+            let g = document.getElementById('km-arac-izgara'); if(g && g.parentElement) g.parentElement.scrollTop = 0;
+        }
+        function kmGrupDegis(id) { _kmGrupAcik[id] = !_kmGrupAcik[id]; kmAracFiltre(); }
+        function kmTumAraclarHTML() {
+            let son = []; try { son = JSON.parse(localStorage.getItem('dagsk_km_son_araclar') || '[]'); } catch(e) {}
+            let tum = []; KM_TUM_GRUPLAR.forEach(function(g) { tum = tum.concat(g.idler); });
+            son = son.filter(function(id) { return tum.indexOf(id) >= 0; }).slice(0, 4);
+            let liste = function(l) { return '<div class="km-arac-liste">' + l.map(kmAracBul).filter(Boolean).map(kmAracKutu).join('') + '</div>'; };
+            return (son.length ? '<section class="km-arac-grup" data-grup="hizli"><div class="km-arac-grup-bas"><b>Son kullandıkların</b></div>' + liste(son) + '</section>' : '')
+                + '<section class="km-arac-grup" data-grup="ana" hidden>' + liste(KM_ARAC_ANA_SIRA) + '</section>' // ana ekrandaki dört kart: yalnız aramada görünür
+                + KM_TUM_GRUPLAR.map(function(g) {
+                    return '<section class="km-arac-grup ks-acar" data-grup="' + g.id + '"><button type="button" class="ks-acar-bas" aria-expanded="false" onclick="kmGrupDegis(\'' + g.id + '\')"><b>' + g.ad + '</b><span>' + g.alt + '</span><em>' + g.idler.length + '</em><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' + liste(g.idler) + '</section>';
+                }).join('')
+                + '<p class="km-arac-yok" id="km-arac-yok" hidden>Bu adla bir araç yok. Başka bir kelime dene.</p>'
+                + '<button type="button" class="ks-eski-duzen" onclick="kmDuzenSec(true)">Eski düzene dön</button>';
+        }
+        function kmTumFiltre() {
+            let inp = document.getElementById('km-arac-ara'), q = inp ? inp.value.trim().toLocaleLowerCase('tr') : '', toplam = 0;
+            document.querySelectorAll('#km-arac-govde .km-arac-grup').forEach(function(sec) {
+                let id = sec.dataset.grup, n = 0;
+                if(id === 'hizli') { sec.hidden = !!q; return; }
+                sec.querySelectorAll('.km-arac').forEach(function(b) { let ok = !q || b.dataset.ara.indexOf(q) >= 0; b.hidden = !ok; if(ok) n++; });
+                toplam += q ? n : 0; sec.hidden = q ? !n : id === 'ana';
+                let acik = !!q || !!_kmGrupAcik[id], bas = sec.querySelector('.ks-acar-bas');
+                if(bas) { bas.setAttribute('aria-expanded', String(acik)); sec.querySelector('.km-arac-liste').hidden = !acik; }
+            });
+            let yok = document.getElementById('km-arac-yok'); if(yok) yok.hidden = !q || toplam > 0;
+        }
+        // Skor Gir — sade kartlar (kmSkorCiz'in yalın çizimi). Dokunma işaretleri (data-km-skor-*, -duzenle-*, -bitir-*) eskisiyle aynı.
+        function kmSkorSadeHTML(liste, minSeri, limit, performans) {
+            let oz = function(x) { return String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); };
+            let kart = function(x) {
+                let tamam = x.sLen > minSeri, doldu = !x.sp.devamModu && x.sLen >= limit, pf = performans[x.g + '|' + x.ad] || { sira: -1 };
+                let bas = x.ad.trim().split(/\s+/).map(function(w) { return w[0] || ''; }).slice(0, 2).join('').toLocaleUpperCase('tr');
+                let veri = function(t) { return 'data-km-' + t + '-g="' + x.g + '" data-km-' + t + '-ad="' + oz(x.ad) + '"'; };
+                return '<div class="ks-sk' + (tamam ? ' tamam' : '') + '" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" ' + veri('skor') + ' aria-label="' + oz(x.ad) + ', skor gir">'
+                    + '<span class="ks-sk-av">' + (x.sp.fotoUrl ? '<img src="' + oz(x.sp.fotoUrl) + '" alt="">' : oz(bas)) + '</span>'
+                    + '<span class="ks-sk-ad"><b>' + oz(x.ad) + '</b><i>' + oz(LIG_ETIKET[x.g] || x.g) + ' · ' + x.sLen + ' seri' + (pf.sira >= 0 && pf.sira < 3 ? ' · ' + (pf.sira + 1) + '.' : '') + '</i></span>'
+                    + '<span class="ks-sk-puan">' + x.puan + '</span>'
+                    + '<span class="ks-sk-alt"><em>' + (doldu ? 'Seriler doldu' : tamam ? '✓ Bu tur girildi' : 'Skor gir') + '</em>'
+                    + (x.sLen > 0 ? '<button type="button" ' + veri('bitir') + '>Kartı Bitir</button>' : '')
+                    + '<button type="button" class="kalem" ' + veri('duzenle') + ' aria-label="' + oz(x.ad) + ' düzenle">✏️</button></span></div>';
+            };
+            let sira = liste.filter(function(x) { return x.sLen <= minSeri; }), girdi = liste.filter(function(x) { return x.sLen > minSeri; });
+            let bolum = function(ad, l) { return l.length ? '<div class="ks-sk-bolum"><b>' + ad + '</b><span>' + l.length + '</span></div><div class="ks-sk-liste">' + l.map(kart).join('') + '</div>' : ''; };
+            return '<div class="ks-sk-ust"><input type="text" id="km-skor-arama" placeholder="Sporcu ara…" aria-label="Sporcu ara" value="' + oz(_kmArama) + '" oninput="_kmArama=this.value;kmSkorCiz();var el=document.getElementById(\'km-skor-arama\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}">'
+                + '</div>' + bolum((minSeri + 1) + '. tur · sırada', sira) + bolum('Bu tur girildi', girdi);
+        }
         // dagsk-km-sade.js ekranları (yoklama · kimne · yarisma · yeni) — modül ilk dokunuşta yüklenir.
         function ksAc(ekran, arg) {
             if(typeof ksEkranAc === 'function') return ksEkranAc(ekran, arg);
             dagskEkYukle('dagsk-km-sade.js').then(function() { ksEkranAc(ekran, arg); }).catch(function() { showToast('Ekran yüklenemedi — internet bağlantını kontrol et.', 'error'); });
         }
         function kmAracFiltre() {
+            if(kmYalin()) return kmTumFiltre();
             let inp = document.getElementById('km-arac-ara'), q = inp ? inp.value.trim().toLocaleLowerCase('tr') : '', toplam = 0;
             document.querySelectorAll('#km-arac-govde .km-arac-grup').forEach(function(sec) {
                 if(sec.dataset.grup === 'hizli') { sec.hidden = !!q; return; } // ararken hızlı erişim tekrar olmasın
@@ -32458,6 +32587,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else liste.sort(function(a,b){ return a.ad.localeCompare(b.ad,'tr'); });
             let girilenBuTur = liste.filter(function(x){return x.sLen>minSeri;}).length + (liste.length&&liste.every(function(x){return x.sLen===minSeri;})&&minSeri>0?liste.length:0);
 
+            let yalin = kmYalin();
             // DÜZELTME (kullanım kolaylığı): arama+sıralama artık .adm-input/.adm-btn ile tutarlı, tur
             // banner'ı tek satıra indirildi, kartlar kendi liginin rengiyle HAFİF tonlanmış arka plana
             // sahip (renk kodlaması ile "kim hangi grupta" tek bakışta ayırt edilsin) ve daha az dolgulu.
@@ -32495,7 +32625,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     + '</div>';
             });
             html += '</div>';
-            el.innerHTML = liste.length ? html : html + '<div style="text-align:center;color:var(--text-muted);padding:30px;">'+(q?'Aramayla eşleşen sporcu yok.':'Liste boş — üstten ➕ Sporcu Ekle')+'</div>';
+            if(yalin) html = kmSkorSadeHTML(liste, minSeri, limit, performans);
+            el.innerHTML = liste.length ? html : html + '<div style="text-align:center;color:var(--text-muted);padding:30px;">'+(q?'Aramayla eşleşen sporcu yok.':'Derste kimse yok. ⋯ › Derse sporcu ekle')+'</div>';
             let sayac = document.getElementById('km-ders-sayac');
             if(sayac) sayac.textContent = (kmKonumAdi() ? '📍 ' + kmKonumAdi() + ' · ' : '') + _kmListe.length+' sporcu · '+liste.filter(function(x){return x.sLen>minSeri;}).length+'/'+liste.length+' bu turu girdi';
         }

@@ -18,9 +18,9 @@ export default async function ({ log }) {
   await karisikSinifArac(p, 'onur', 'onkSlaytlar');
   const eski = await p.evaluate((k) => { const e = localStorage.getItem('dag_yz_arsiv'); onurKosesiKapat(); const l = JSON.parse(e || '[]').concat(k); localStorage.setItem('dag_yz_arsiv', JSON.stringify(l)); return e; }, KAYIT);
   try {
-    // ana ekranda Yarışma kartında düğme + Diğer araçlar listesinde
+    // v560: ana ekrandan kalktı; Tüm araçlar › Yarışma ekleri'nde (ve Yarışma giriş ekranında)
     const ana = await p.evaluate(() => ({ dugme: !!document.querySelector('#km-arac-ana .ks-yarisma-btn .onur'), arac: !!document.querySelector('#km-arac-govde [onclick*="onur"], #km-arac-govde [data-arac="onur"]') || (typeof kmAracBul === 'function' && !!kmAracBul('onur')) }));
-    dogrula(ana.dugme, 'ana ekranda Onur Köşesi düğmesi yok'); dogrula(ana.arac, 'Diğer araçlarda Onur Köşesi yok');
+    dogrula(!ana.dugme, 'ana ekranda Onur Köşesi düğmesi kalmamalı'); dogrula(ana.arac, 'Tüm araçlarda Onur Köşesi yok');
 
     const s = await p.evaluate((t) => { const h = onkSlaytlar(t, 'herkes'), i = onkSlaytlar(t, 'ilk3'); const ozet = (l) => l.slaytlar.map((x) => x.tip === 'sporcu' ? x.s.ad + ':' + x.der : x.tip + ':' + x.tur.ad); return { h: ozet(h), i: ozet(i), serit: h.hepsi.length }; }, TARIH);
     log('herkes: ' + s.h.join(' › '));

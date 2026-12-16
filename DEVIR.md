@@ -7057,3 +7057,14 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - **Süre:** `KM_OYUN_SURE` Kısa/Normal/Uzun → aynı ayar anahtarları (`h.sure`, Özel kapalıyken). Normal = eski standart. Motor, Parkur, Gizli Kelime, Arena'nın ayrı süresi yok, ekran bunu yazar.
 - **Sıralama** yalında sabit Adil (`dag_km_oyun_siralama`, Gelişmiş'ten değişir). **🏅 Tören ve özet** (`kmOyunTorenVeOzet`): gün sonu töreni, kapanınca (`yzOzelToren` `bitince`) ders özeti; dersi KAPATMAZ ("Dersi Bitir" ayrı, arşivler). Oyun töreni Tüm araçlar'da (`oyuntoren`).
 - `kmOyunAyarAc('gelismis'|'ceza')` Gelişmiş'i açık getirir. Test 228; 19/20/23/35/86/116/178/195 yeni yerlere göre güncellendi.
+
+## §v560 (2026-12-16) — 🧹 Yalın Karışık Sınıf
+- Kullanıcı: "şimdi karışık sınıfı düzeltelim" → 9 maddelik öneri → "yap hepsini" (Ders Paneli'nin kalkması dahil).
+- **Anahtar:** `kmYalin()` (`dag_km_duzen`; `'eski'` = v559 düzeni, cihazda). Tüm araçlar'ın altında "Eski düzene dön"; eski ⋯ menüsünün sonunda "Sade düzene dön". Platformda `.ks-yalin`, `.ks-tum`, `.ks-skor` sınıfları (`kmUstBaslik`).
+- **Ana ekran:** sınıf adı, yoklama, kim ne yapıyor, 4 kart (Yarışma, Oyun, Skor Gir, Form Lab) + `[data-ana="tum"]`. KURAL: ana ekrana yeni düğme eklenmez; yeni araç `KM_TUM_GRUPLAR`'a girer (test 229 gruplanmamış aracı yakalar).
+- **Tüm araçlar** (`kmTumAc`, `kmTumAraclarHTML`, `kmTumFiltre`): son 4 araç, 7 kapalı grup, her araç bir kez; arama ana kartları da bulur. Eski `KM_ARAC_GRUPLAR` yalnız eski düzende. Eski araçlardaki YENİ rozetleri burada gizli.
+- **⋯ menüsü** `kmMenuYalinHTML`: Sınıf / Paylaş / Ders (Yenile buraya indi). Zemin artık dolu (önce cam kuralı yüzünden saydamdı, eski düzende de düzeldi).
+- **Tek geri:** üstteki ← (`kmGeri`): araç → (Tüm araçlar'dan açıldıysa) Tüm araçlar → ana ekran → çıkış. `#km-icerik-geri-bar` ve Yarışma'nın "← Karışık Sınıf" düğmesi yalında gizli. Başlık açık aracın adını yazar.
+- **Ders Paneli** yalın menüde yok (dosya ve `kmDersPaneli()` duruyor, eski düzende açılır). "Kalanlar geldi" Yoklama'da, "12 yaş ve üstü yarışma" Kim ne yapacak'ta zaten vardı.
+- **Skor Gir** `kmSkorSadeHTML`: sade kartlar, "N. tur · sırada" / "Bu tur girildi"; `data-km-skor/duzenle/bitir-*` işaretleri aynı. Sıradaki/A-Z düğmesi yalında yok (hep sıradakiler üstte).
+- Sınıf adı uyarısı: `.ks-grup` dagsk-km-sade.js'de kullanılıyor, açılır gruplar `.ks-acar`. Test 229; 34/101 eski düzeni korur, 77/98/225 yeni yerlere göre güncellendi.

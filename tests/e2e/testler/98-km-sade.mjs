@@ -82,7 +82,7 @@ export default async function ({ log }) {
 
     // ---- Yeni sporcu (derse de eklenir)
     yeniAd = benzersiz('TESTKS ');
-    await p.locator('.ks-alt-is button', { hasText: 'Yeni sporcu' }).click();
+    await p.click('#km-menu-btn'); await p.locator('.km-mn', { hasText: 'Yeni sporcu kaydet' }).click(); // v560: ⋯ menüsünde
     await p.waitForSelector('#ks-sp-ad');
     await p.fill('#ks-sp-ad', yeniAd.toLocaleLowerCase('tr-TR')); // küçük yazılır, kayıt BÜYÜK harfle
     await p.locator('#ks-ekran .ks-cip', { hasText: 'Minikler' }).click();
@@ -98,7 +98,7 @@ export default async function ({ log }) {
 
     // ---- Yeni sınıf
     const sinifAd = benzersiz('Test Sınıf ');
-    await p.locator('.ks-alt-is button', { hasText: 'Yeni sınıf' }).click();
+    await p.click('#km-menu-btn'); await p.locator('.km-mn', { hasText: 'Yeni sınıf aç' }).click();
     await p.waitForSelector('#ks-sinif-ad');
     await p.fill('#ks-sinif-ad', sinifAd);
     await p.locator('#ks-ekran .ks-grup', { hasText: 'Minikler' }).click();

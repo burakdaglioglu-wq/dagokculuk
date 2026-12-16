@@ -109,7 +109,7 @@ function kmKurtarmaCiz() {
         + '<div class="kr-cubuk"><i style="width:' + Math.round(k.acik / L.length * 100) + '%"></i></div>'
         + '<div class="kr-kilitler">' + kilitHTML + '</div><div class="kr-ipucu">' + ipucu + '</div></div></div>'
         + '<div class="kr-kurallar">' + ['sari', 'kirmizi', 'mavi', 'herhangi'].map(function (c) { return '<span>' + KR_RENK[c].ikon + ' <b>' + KR_RENK[c].ad + '</b> ' + KR_RENK[c].aciklama + '</span>'; }).join('') + '<span>⭐ <b>X</b> her kilidi açar</span></div>'
-        + (kisi ? '<div class="kr-kartlar">' + kartlar + '</div>' : '<p class="kr-bos">Oyunda çocuk yok — Ders Paneli\'nden derse ekle ya da hatlarını 🎮 Oyun yap.</p>')
+        + (kisi ? '<div class="kr-kartlar">' + kartlar + '</div>' : '<p class="kr-bos">Oyunda çocuk yok — ⋯ menüsünden derse ekle ya da Kim ne yapıyor ekranında 🎮 Oyun tarafına geçir.</p>')
         + (kurt ? '<div class="kr-raf"><div class="kr-raf-bas">🏡 Bugün kurtarılanlar · ' + r.kurtarilan.length + '</div><div class="kr-raf-ic">' + kurt + '</div></div>' : '')
         + '<p class="kr-not">👆 Kartına dokun → serini gir. Skor Gir, Oyunlar ve Yumurta\'dan girilen seriler de kilit açar.</p>';
     // yeni kurtarılan → kutlama (bu cihazda bir kez)

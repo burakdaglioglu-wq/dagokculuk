@@ -7,6 +7,7 @@ import { sayfaAc, uygulamaAc, karisikSinifArac, dogrula, esit, yataydaTasmaYok }
 export default async function ({ log }) {
   for (const [w, h] of [[1280, 900], [390, 844], [360, 740]]) {
     const { ctx, p, hatalar } = await sayfaAc({ genislik: w, yukseklik: h });
+    await ctx.addInitScript(() => localStorage.setItem('dag_km_duzen', 'eski')); // v560: bu test Eski düzeni korur; sade düzen 229'da
     try {
       await uygulamaAc(p);
       await karisikSinifArac(p, 'oyunlar');

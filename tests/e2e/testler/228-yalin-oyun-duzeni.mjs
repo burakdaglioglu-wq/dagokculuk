@@ -74,7 +74,7 @@ export default async function ({ log }) {
     });
     esit(sira, 'toren,ozet', 'önce tören sonra özet');
     // telefon
-    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
+    await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(2500); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
     await p.click('#km-oyun-diger > button'); const mn = await p.locator('.km-oyun-diger-menu').boundingBox(); dogrula(mn.x >= 0 && mn.x + mn.width <= 390, 'menü 390 px\'te sığar');
     await p.evaluate(() => { kmOyunDigerKapat(); kmOyunSeciciAc(); }); dogrula(await p.evaluate(() => document.documentElement.scrollWidth <= 391), '390 px taşma');
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
