@@ -7138,3 +7138,10 @@ Kullanıcı: "videolar döndürürken bana bazı önemli yerleri tekrar oynatmam
 - **⭐ Hazır önemli anlar**: havuz.json'da `anlar:[{t,ad}]` (e01–e06 bırakış/nişan, yeni kliplerde de). Sunucu havuzunda kayıtlı videonun meta'sı her açılışta havuz.json'dan tazelenir (video yeniden inmez), bu yüzden `surum` artırılmadı.
 - **Havuz**: `_videolar/egıtım-yenı` içindeki 4 yayından 14 yeni kesit e08–e21 ("Şampiyonlardan Teknik"): Mete bir atış üç açıdan, uzaktan tam vücut, ok grubu grafiği, finalde son ok, rakibe sarılmak, Grande önden nişan, Wiener makaralı çapa, ok yüzün yanında, Fullerton uzaktan, Emircan Haney önden + uzaktan, yandan çapa, genç Mete tam çekiş, günde 8 saat. Sessiz, 1280 px, crf 27. Yalnız ders-havuzu (oturumla). Toplam 77 video.
 - Test 177'ye tekrar + işaret + hazır an + sil eklendi; video-ders `?v=12`.
+
+## v570 — Motor Gösterisi: hız + Geç, tekrar varsayılan kapalı (2026-12-17)
+Kullanıcı: "motor oyunu çok uzun sürüyor, tekrarlar falan çok gereksiz kalıyor, oyunu hızlandırma seçeneği de olsun."
+- 📺 Anın tekrarı varsayılan KAPALI (`ayar()`: kayıtlı ayarda `tkv !== 570` ise bir kez `tekrar=false`); ⚙️ Ayarlar'dan açılabilir.
+- ⏩ Hız Normal / Hızlı / Turbo (1 / 2 / 4; `dag_km_mt_hiz`, seçilmediyse 12+ sporcuda Hızlı) sahnenin sol altında `#mt-hiz`, final/tekrar sırasında da görünür. Sanal saat (`G.saat`, parçacıklar), `sonra()` beklemeleri, bant ve hareket yazısı süreleri `_hz` ile bölünür; Turbo'da hareket ses klipleri çalmaz.
+- ⏭ Geç: yalnız hareket sürerken; animasyonu (atlayış, tekrar, mega rampa, büyük atlayış) bırakır, seri zaten kayıtlı, hemen biter (`_bitir`, `bit` tek sefer).
+- Script `?v=9`. Yeni test 233; 209 tekrar açık ayarla çalışır.

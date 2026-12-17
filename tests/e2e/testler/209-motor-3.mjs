@@ -12,10 +12,10 @@ export default async function ({ log }) {
     await uygulamaAc(p); await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-motor.js?v=8');
+      await dagskEkYukle('dagsk-km-motor.js?v=9');
       const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); }));
       const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_motor_' + kn, 'dag_km_mtk_' + kn, 'dag_km_mtg', 'dag_km_mt_ayar'].forEach((a) => localStorage.removeItem(a)); sessionStorage.removeItem('dag_km_mt_kare'); localStorage.setItem('dag_km_kural_motor', bugunISO());
-      _mtIc.gorevZorla('takla'); _mtIc.havaZorla('yagmur');
+      localStorage.setItem('dag_km_mt_ayar', JSON.stringify({ tekrar: true, tkv: 570 })); localStorage.setItem('dag_km_mt_hiz', '1'); _mtIc.gorevZorla('takla'); _mtIc.havaZorla('yagmur');
       _kmListe = t.slice(0, 3); kmOyunListeDegisti && kmOyunListeDegisti(); kmOyunTemaSec('motor');
     });
     try { await p.waitForSelector('#km-oyun-panel-motor .mt-sahne canvas', { timeout: 30000 }); } catch (e) { throw new Error('sahne yok: ' + hatalar.join(' | ') + ' tema=' + await p.evaluate(() => _kmOyunAktifTema)); } await p.waitForTimeout(800);
