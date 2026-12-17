@@ -13293,6 +13293,7 @@
             let ikon = function(d, b) { return '<svg width="' + (b || 16) + '" height="' + (b || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
             let yokYazi = !n ? '<span>Derste kimse yok</span>'
                 : '<span><em>' + say.geldi + ' geldi</em>' + (say.gelmedi ? ' · ' + say.gelmedi + ' gelmedi' : '') + (say.bos ? ' · ' + say.bos + ' bekliyor' : '') + '</span>';
+            if(kmYalin()) { kart.innerHTML = kmGeceAnaHTML(say, n, konumAd, ikon); try { if(typeof kmDersSaatiCiz === 'function') kmDersSaatiCiz(); } catch(e) {} return; }
             kart.innerHTML = ''
                 + '<div class="ks-bas"><div style="min-width:0"><span class="ks-etiket">' + esc(GUN_ADI_TR[new Date().getDay()] + (kmYalin() ? '' : ' · ' + konumAd) + (gecenDk ? ' · ' + gecenDk + ' dk' : '')) + '</span><h2 class="ks-dev">' + (kmYalin() ? esc(konumAd) : 'Karışık Sınıf') + '</h2></div>'
                 + '<button type="button" class="ks-hap" onclick="kmKonumDegistir()" aria-label="Sınıf değiştir">' + ikon('<path d="M7 7h11l-3-3M17 17H6l3 3"/>') + 'Değiştir</button></div>'
@@ -13479,6 +13480,35 @@
             kmAracIzgaraCiz();
             if(acik) { let d = document.getElementById('km-arac-diger'); if(d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         }
+        // 🌙 GECE ÇİMİ ANA EKRAN (v564, 2026-12-17). Kullanıcı: "karışık sınıfı tamamen değiştirelim … sık kullanılanlar büyük olsun"
+        // → A–D, D1–D4, K1–K4 taslakları (claude.ai tasarım tuvali) → "gece çimi olsun". Dersin adımları üst üste kartlar:
+        // Yoklama (sayı) · Isınma (dokun: bitti) · ATIŞ büyük kart (Skor gir + Oyun + Yarışma) · Bitir (Dersi Bitir). Altta TV, Tüm araçlar,
+        // büyük Sporcu ekle. Ders saati kartı (v562) en üstte. Renkler body.km-gece (styles.css). Eski düzen (kmYalin false) aynen.
+        function kmIsinmaAnahtar() { return 'dag_km_isinma_' + (_kmAktifKonum || 'varsayilan'); }
+        function kmIsinmaBitti() { try { return localStorage.getItem(kmIsinmaAnahtar()) === bugunISO(); } catch(e) { return false; } }
+        function kmIsinmaDegis() { try { if(kmIsinmaBitti()) localStorage.removeItem(kmIsinmaAnahtar()); else localStorage.setItem(kmIsinmaAnahtar(), bugunISO()); } catch(e) {} kmSinifKartiCiz(); }
+        function kmGeceAnaHTML(say, n, konumAd, ikon) {
+            let slot = null; try { slot = typeof kmDersSlot === 'function' ? kmDersSlot() : null; } catch(e) {}
+            let tik = '<span class="kg-nokta tamam">' + ikon('<path d="M4 12l5 5L20 6"/>', 14) + '</span>', bos = '<span class="kg-nokta"></span>';
+            let yokTamam = n > 0 && say.bos === 0, isinma = kmIsinmaBitti(), simdiYok = !yokTamam && say.geldi === 0;
+            let tur = kmAnaTurDurum(), sonT = kmAnaSonOyun(), sonTh = sonT && KM_OYUN_TEMALAR[sonT];
+            let skorAlt = ''; try { skorAlt = kmAracDurumSatiri('skor'); } catch(e) {}
+            let yAlt = tur ? (tur.asama === 'eleme' ? 'Eleme sürüyor' : 'Seri ' + ((tur.seri || 0) + 1) + ' sürüyor') : 'Sıralama · eleme · TV';
+            let saat = function(x) { return x ? '<em>' + esc(x) + '</em> · ' : ''; };
+            let IK_OYUN = '<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M17 13.5h.01"/>', IK_KUPA = '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>';
+            return '<div class="ks-bas kg-bas"><div style="min-width:0"><span class="ks-etiket">' + esc(GUN_ADI_TR[new Date().getDay()] + ' · ' + konumAd) + '</span><h2 class="kg-ad">' + esc(slot && slot.grup ? slot.grup : konumAd) + '</h2></div>'
+                + '<button type="button" class="ks-hap" onclick="kmKonumDegistir()" aria-label="Sınıf değiştir">' + ikon('<path d="M7 7h11l-3-3M17 17H6l3 3"/>') + 'Değiştir</button></div>'
+                + '<div id="ks-ders-saati"></div>'
+                + '<button type="button" class="kg-adim' + (simdiYok ? ' simdi' : yokTamam ? ' bitti' : '') + '" data-kg="yoklama" onclick="ksAc(\'yoklama\')">' + (yokTamam ? tik : bos) + '<b>' + saat(slot && slot.bas) + 'Yoklama</b><span>' + (n ? say.geldi + '/' + n + (say.bos ? ' · ' + say.bos + ' bekliyor' : '') : 'derste kimse yok') + '</span></button>'
+                + '<button type="button" class="kg-adim' + (isinma ? ' bitti' : '') + '" data-kg="isinma" onclick="kmIsinmaDegis()" aria-pressed="' + isinma + '">' + (isinma ? tik : bos) + '<b>Isınma</b><span>' + (isinma ? 'bitti' : 'dokun: bitti') + '</span></button>'
+                + '<div class="kg-atis" data-kg="atis"><div class="kg-atis-bas"><b>Atış</b>' + (simdiYok ? '' : '<span class="kg-simdi">ŞİMDİ</span>') + '</div>'
+                + '<button type="button" class="kg-skor" data-ana="skor" onclick="kmAracSec(\'skor\')"><small>' + esc(skorAlt || ((_kmListe || []).length + ' sporcu')) + '</small><span><b>Skor gir</b>' + ikon('<path d="M5 12h14M13 6l6 6-6 6"/>', 40) + '</span></button>'
+                + '<div class="kg-iki"><button type="button" data-ana="oyunlar" onclick="' + (sonTh ? 'kmAnaSonOyunAc()' : 'kmAracSec(\'oyunlar\')') + '">' + ikon(IK_OYUN, 24) + '<span><b>Oyun</b><small>' + esc(sonTh ? sonTh.ad : 'Sınıfça oyna') + '</small></span></button>'
+                + '<button type="button" data-ana="yarisma" onclick="kmAracSec(\'yarisma\')">' + ikon(IK_KUPA, 24) + '<span><b>Yarışma</b><small>' + esc(yAlt) + '</small></span></button></div></div>'
+                + '<button type="button" class="kg-adim kg-bitir" data-kg="bitir" onclick="kmDersiBitir()">' + bos + '<b>' + saat(slot && slot.bit) + 'Bitir</b><span>yoklama + özet</span></button>'
+                + '<div class="kg-alt"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar</button>'
+                + '<button type="button" class="kg-ekle" onclick="ksAc(\'yoklama\',\'ekle\')">' + ikon('<path d="M12 5v14M5 12h14"/>', 26) + 'Sporcu ekle</button></div>';
+        }
         function kmAracIzgaraCiz() {
             let izgara = document.getElementById('km-arac-izgara'); if(!izgara) return;
             if(!document.getElementById('km-arac-govde')) {
@@ -13506,8 +13536,8 @@
             let digerAcik = kmDigerAcik(), yalin = kmYalin();
             if(yalin) {
                 let karo = function(id, sinif, ik, ad, alt, is) { return '<button type="button" class="ks-karo' + sinif + '" data-ana="' + id + '" onclick="' + is + '"><span class="ks-karo-ikon">' + ikon(ik, 28) + '</span><span class="ks-karo-yazi"><span class="ks-kart-baslik">' + ad + '</span><small>' + alt + '</small></span></button>'; };
-                let ana = document.getElementById('km-arac-ana'); ana.hidden = _kmTumAcik;
-                ana.innerHTML = '<div class="ks-yarisma" data-ana="yarisma">'
+                let ana = document.getElementById('km-arac-ana'); ana.hidden = true; // v564 Gece Çimi: Skor/Oyun/Yarışma/Tüm araçlar ana ekranda (kmGeceAnaHTML)
+                if(false) ana.innerHTML = '<div class="ks-yarisma" data-ana="yarisma">'
                     + '<button type="button" class="ks-yarisma-bas" onclick="kmAracSec(\'yarisma\')"><span style="min-width:0"><span class="ks-etiket">' + esc(yEtiket) + '</span><span class="ks-kart-baslik">Yarışma</span></span>' + ikon(IK.kupa, 34) + '</button>'
                     + '<div class="ks-yarisma-btn">' + (tur ? '<button type="button" class="dolu" onclick="kmAracSec(\'yarisma\')">' + ikon(IK.oynat, 15) + 'Devam et</button>' : '<button type="button" class="dolu" onclick="ksAc(\'yarisma\')">' + ikon(IK.arti, 16, 2.6) + 'Yeni yarışma</button>')
                     + '<button type="button" class="bos" onclick="kmKarmaYarismayaGec(true)">' + ikon(IK.tv, 16, 2.2) + 'TV</button></div></div>'
@@ -13579,6 +13609,7 @@
             let p = document.getElementById('karisik-platform'); if(!p) return;
             let y = kmYalin(), ic = document.getElementById('km-icerik'), aracta = !!ic && ic.style.display !== 'none';
             p.classList.toggle('ks-yalin', y);
+            document.body.classList.toggle('km-gece', y); // v564 Gece Çimi renkleri (styles.css)
             p.classList.toggle('ks-tum', y && !aracta && _kmTumAcik);
             p.classList.toggle('ks-skor', y && aracta && _kmAktifSekme === 'skor');
             let m = document.getElementById('km-menu-acilir');

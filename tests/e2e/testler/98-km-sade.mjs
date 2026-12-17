@@ -30,7 +30,7 @@ export default async function ({ log }) {
     dogrula(ders.disari, 'derste olmayan sporcu bulunamadı');
 
     // ---- Yoklama
-    await p.locator('.ks-serit-ana').click();
+    await p.locator('[data-kg="yoklama"]').click(); // v564 Gece Çimi: Yoklama adımı
     await p.waitForSelector('#ks-ekran .ks-liste .ks-sat', { timeout: 20000 });
     esit(await p.locator('#ks-ekran .ks-liste .ks-sat').count(), 4, 'yoklamada 4 satır');
     const ilk = await p.locator('#ks-ekran .ks-liste .ks-sat').first().locator('.ks-ad b').innerText();
@@ -78,7 +78,7 @@ export default async function ({ log }) {
     const tur = await p.evaluate(() => { const d = yzOku().durum; return { n: d.katilimci.length, mesafe: d.ayar.mesafe, format: d.ayar.format }; });
     esit(tur.n, 1, 'turda yalnız yarışma tarafı (1)'); esit(tur.mesafe, '20m', 'mesafe'); esit(tur.format, 'yarim', 'format');
     await p.evaluate(() => kmIzgaraGeriDon());
-    dogrula(await p.locator('.ks-yarisma button', { hasText: 'Devam et' }).isVisible(), 'tur sürerken ana kartta Devam et yok');
+    dogrula(/sürüyor/.test(await p.locator('#km-sinif-karti [data-ana="yarisma"]').innerText()), 'tur sürerken ana ekranda Yarışma kartı sürüyor demeli'); // v564
 
     // ---- Yeni sporcu (derse de eklenir)
     yeniAd = benzersiz('TESTKS ');

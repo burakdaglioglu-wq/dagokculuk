@@ -15,7 +15,7 @@ export default async function ({ log }) {
       esit(await baslik(), 'Skor Gir', 'başlık açık aracı yazmalı');
       dogrula(!(await p.isVisible('#km-icerik-geri-bar')), 'ikinci geri düğmesi görünmemeli');
       esit(await p.locator('.ks-sk').count(), await p.evaluate(() => _kmListe.filter((s) => turnuvaDB[s.g] && turnuvaDB[s.g][s.ad]).length), 'her sporcuya bir kart');
-      esit(await p.evaluate(() => getComputedStyle(document.querySelector('.ks-sk')).backgroundColor), 'rgb(21, 21, 21)', 'kart sade zeminde');
+      esit(await p.evaluate(() => getComputedStyle(document.querySelector('.ks-sk')).backgroundColor), 'rgb(16, 35, 26)', 'kart Gece Çimi zemininde (v564)');
       const ad = await p.locator('.ks-sk').first().getAttribute('data-km-skor-ad');
       await p.fill('#km-skor-arama', ad.slice(0, 6)); dogrula(await p.locator('.ks-sk').count() >= 1, 'arama'); await p.fill('#km-skor-arama', '');
       // girilmiş sporcu kartı: "Bu tur girildi" + Kartı Bitir (yalnız çizim, kayıt yok)
@@ -27,12 +27,12 @@ export default async function ({ log }) {
       esit(await baslik(), 'Skor Gir', 'skordan dönünce Skor Gir');
       // ana ekran
       await geri();
-      esit(await p.locator('#km-arac-ana [data-ana]:visible').count(), 5, '4 kart + Tüm araçlar');
+      esit(await p.locator('#km-sinif-karti [data-ana]:visible').count(), 4, 'v564 Gece Çimi: Skor gir, Oyun, Yarışma + Tüm araçlar'); esit(await p.locator('#km-sinif-karti [data-kg]:visible').count(), 4, 'dört ders adımı');
       const dokun = await p.evaluate(() => [...document.querySelectorAll('#karisik-platform button')].filter((b) => b.offsetParent).length);
-      dogrula(dokun <= 13, 'ana ekranda en çok 13 düğme: ' + dokun);
+      dogrula(dokun <= 15, 'ana ekranda en çok 15 düğme (ders saati kartı varsa +2): ' + dokun);
       const alt = await p.evaluate(() => document.querySelector('[data-ana="tum"]').getBoundingClientRect().bottom); dogrula(alt <= h, 'kaydırmadan hepsi görünmeli: ' + alt + '/' + h);
       dogrula(await yataydaTasmaYok(p), 'ana ekran yatay taşma');
-      dogrula(await p.evaluate(() => [...document.querySelectorAll('.ks-karo .ks-kart-baslik')].every((b) => b.scrollWidth <= b.parentElement.clientWidth + 1)), 'kart başlığı sığmıyor');
+      dogrula(await p.evaluate(() => [...document.querySelectorAll('.kg-skor b, .kg-iki b, .kg-adim b')].every((b) => b.scrollWidth <= b.clientWidth + 1)), 'kart başlığı sığmıyor');
       // ⋯ menüsü
       await p.click('#km-menu-btn');
       esit((await p.locator('.km-mn-bas:visible').allTextContents()).join(), 'Sınıf,Paylaş,Ders', 'menü başlıkları');
@@ -54,9 +54,9 @@ export default async function ({ log }) {
       // tek geri: araç → Tüm araçlar → ana → çıkış
       await p.locator('.ks-acar-bas', { hasText: 'Sıralama' }).click(); await p.locator('.ks-acar .km-arac:visible', { hasText: 'Klasman' }).click(); esit(await baslik(), 'Klasman', 'araç başlığı');
       await geri(); esit(await baslik(), 'Tüm araçlar', 'araçtan Tüm araçlar\'a'); dogrula(await p.isVisible('[data-grup="hizli"]'), 'son kullanılan görünür');
-      await geri(); dogrula(await p.isVisible('#km-sinif-karti') && await p.isVisible('#km-arac-ana'), 'ana ekrana');
-      await p.click('.ks-yarisma-bas'); await p.waitForFunction(() => document.querySelector('.yz-ust-bar'), null, { timeout: 20000 });
-      dogrula(!(await p.isVisible('.yz-ust-bar > .yz-btn')), 'Yarışma\'da ikinci "← Karışık Sınıf" yok'); await geri(); dogrula(await p.isVisible('#km-arac-ana'), 'Yarışma\'dan ana ekrana');
+      await geri(); dogrula(await p.isVisible('#km-sinif-karti .kg-atis'), 'ana ekrana');
+      await p.click('#km-sinif-karti [data-ana="yarisma"]'); await p.waitForFunction(() => document.querySelector('.yz-ust-bar'), null, { timeout: 20000 });
+      dogrula(!(await p.isVisible('.yz-ust-bar > .yz-btn')), 'Yarışma\'da ikinci "← Karışık Sınıf" yok'); await geri(); dogrula(await p.isVisible('#km-sinif-karti .kg-atis'), 'Yarışma\'dan ana ekrana');
       // Eski düzen ve dönüş
       await p.click('[data-ana="tum"]'); await p.click('.ks-eski-duzen'); await p.waitForTimeout(300);
       dogrula(await p.isVisible('.ks-alt-is') && await p.isVisible('#karisik-platform .dagsk-yenile-fab'), 'eski düzen');

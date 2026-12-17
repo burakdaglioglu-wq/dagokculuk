@@ -2977,3 +2977,37 @@
 .sgs-tc em { font-style: normal; font-size: 9px; color: var(--text-muted); }
 #karne-gecmis-seriler .sgs-oz { margin-top: 0; }
 .sgs-gizle { display: none !important; }
+
+        /* 🌙 v564 GECE ÇİMİ — Karışık Sınıf sade düzen (kullanıcı taslaklardan "gece çimi olsun"). Renkler yalnız body.km-gece
+           (kmUstBaslik, kmYalin) ve koyu temada; açık tema ve Eski düzen değişmez. Ana ekran: kmGeceAnaHTML (app.js). */
+        body.km-gece:not(.light-theme) { --ks-zemin: #0A1712; --ks-kart: #10231A; --ks-kart2: #13261D; --ks-cizgi: #1F3A2D; --ks-yazi: #ECFDF5; --ks-soluk: #8FB8A6;
+            --ks-vurgu: #6EE7B7; --ks-vurgu-yazi: #052E1F; --ks-vurgu2: #34D399; --ks-acik: #ECFDF5; --ks-acik-yazi: #052E1F; --ks-yesil: #6EE7B7; --ks-kirmizi: #FF8A7A; }
+        .kg-bas { align-items: flex-end; }
+        .kg-ad { margin: 0; font-family: var(--ks-baslik-font); font-weight: 800; font-size: 32px; line-height: 1; color: var(--ks-yazi); overflow-wrap: anywhere; }
+        .kg-adim { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--ks-kart); color: var(--ks-soluk); font: inherit; text-align: left; cursor: pointer; transform: none !important; }
+        .kg-adim b { flex: 1; min-width: 0; font-size: 16px; color: var(--ks-yazi); }
+        .kg-adim b em { font-style: normal; color: var(--ks-soluk); font-weight: 700; }
+        .kg-adim > span:last-child { font-size: 14px; font-weight: 800; white-space: nowrap; }
+        .kg-adim.bitti > span:last-child { color: var(--ks-vurgu); }
+        .kg-adim.simdi { background: var(--ks-kart2); box-shadow: inset 0 0 0 2px var(--ks-vurgu); }
+        .kg-adim.simdi > span:last-child { color: var(--ks-vurgu); }
+        .kg-nokta { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ks-cizgi); display: grid; place-items: center; flex: none; box-sizing: border-box; }
+        .kg-nokta.tamam { border: 0; background: color-mix(in srgb, var(--ks-vurgu) 22%, transparent); color: var(--ks-vurgu); }
+        .kg-bitir { background: transparent; border: 1.5px dashed var(--ks-cizgi); }
+        .kg-atis { border-radius: 28px; background: color-mix(in srgb, var(--ks-vurgu) 14%, var(--ks-kart)); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+        .kg-atis-bas { display: flex; justify-content: space-between; align-items: center; color: var(--ks-yazi); font-size: 16px; }
+        .kg-simdi { font-size: 12.5px; font-weight: 800; color: var(--ks-vurgu-yazi); background: var(--ks-vurgu); border-radius: 99px; padding: 4px 10px; }
+        .kg-skor { border: 0; border-radius: 22px; background: var(--ks-vurgu); color: var(--ks-vurgu-yazi); min-height: 124px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font: inherit; cursor: pointer; transform: none !important; }
+        .kg-skor small { font-size: 14.5px; font-weight: 800; opacity: .78; }
+        .kg-skor > span { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .kg-skor b { font-family: var(--ks-baslik-font); font-size: 54px; line-height: .95; font-weight: 800; }
+        .kg-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .kg-iki button { border: 0; border-radius: 18px; background: var(--ks-zemin); color: var(--ks-yazi); min-height: 76px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; cursor: pointer; transform: none !important; }
+        .kg-iki button svg { color: var(--ks-vurgu); flex: none; }
+        .kg-iki b { display: block; font-size: 18px; }
+        .kg-iki small { display: block; font-size: 12.5px; color: var(--ks-soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kg-iki span { min-width: 0; }
+        .kg-alt { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; }
+        .kg-alt button { flex: 1; min-height: 56px; border: 0; border-radius: 16px; background: var(--ks-kart2); color: var(--ks-yazi); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transform: none !important; }
+        .kg-alt .kg-ekle { flex: 1.4; min-height: 74px; border-radius: 24px; background: var(--ks-acik); color: var(--ks-acik-yazi); font-weight: 800; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+        .kg-adim:focus-visible, .kg-skor:focus-visible, .kg-iki button:focus-visible, .kg-alt button:focus-visible { outline: 3px solid var(--ks-vurgu); outline-offset: 2px; }

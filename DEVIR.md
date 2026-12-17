@@ -7098,3 +7098,10 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - **Fiziksel Dosya** yönetici menüsünden çıktı (`YONETICI_BOLUMLER`); dosya ve `/api/fiziksel` duruyor (test 103 doğrudan açar).
 - **Sesle puan** kaldırıldı: `YA_SES_KALDIRILDI = true` (dagsk-yarisma-arti.js) → mikrofon düğmeleri görünmez; çözümleyici kod duruyor (test 167 doğrudan çağırır).
 - 228 sabit 48 kart yerine görünen oyun sayısına bakar.
+
+## §v564 (2026-12-17) — 🌙 Gece Çimi Karışık Sınıf
+- Kullanıcı: "karışık sınıfı tamamen değiştirelim, sade şık anlaşılır, sık kullanılanlar büyük" → claude.ai tasarım tuvalinde 12 taslak (A–D, D1–D4, K1–K4) → "gece çimi olsun" (K2).
+- **Renk:** `body.km-gece` (kmUstBaslik, yalnız `kmYalin()`) koyu temada `--ks-*` değişkenlerini koyu yeşil + nane yapar (styles.css v564 bloğu). Bütün ks ekranları (yoklama, kim ne, Tüm araçlar, menü, Skor Gir) bu renge geçer. Açık tema ve Eski düzen aynen.
+- **Ana ekran** `kmGeceAnaHTML` (app.js, `kmSinifKartiCiz` yalında bunu çizer): sınıf adı (bağlı dersin grubu ya da konum) + Değiştir · `#ks-ders-saati` (v562) · adımlar `[data-kg]`: Yoklama (sayı, bekleyen varsa "şimdi" çerçevesi) → Isınma (dokun: bitti, `dag_km_isinma_<konum>` = bugün, yalnız bu cihaz) → **Atış** kartı (büyük Skor gir `[data-ana=skor]`, Oyun = son oyun, Yarışma = hep `kmAracSec('yarisma')`) → Bitir (`kmDersiBitir`, bağlı dersin bitiş saati). Alt: TV ekranı, Tüm araçlar `[data-ana=tum]`, büyük Sporcu ekle (`ksAc('yoklama','ekle')`).
+- `kmAracIzgaraCiz` yalında `#km-arac-ana` hep gizli (eski 4 kart çizilmez); "Kim ne yapıyor?" şeridi ana ekrandan kalktı (yoklamanın "Tamam · Kim ne yapacak?" düğmesinde).
+- Testler: 229 (yeni ana ekran, renk), 98 (Yoklama adımı, Yarışma "sürüyor").
