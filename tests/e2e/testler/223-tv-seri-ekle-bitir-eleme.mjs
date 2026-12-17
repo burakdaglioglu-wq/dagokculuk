@@ -17,15 +17,16 @@ export default async function ({ log }) {
       yzTvAc();
     });
     await p.waitForTimeout(800);
-    const k = '#yz-tv div.yz-tv-kontrol';
+    await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300); const k = '#yz-tv .yzb-daha'; // v571: ⋯ Daha › Tur
     dogrula(await p.locator(k + ' .yz-tv-k', { hasText: '➕ Seri' }).count() === 1, 'TV çubuğunda ➕ Seri yok');
-    dogrula(await p.locator(k + ' .yz-tv-k', { hasText: '🏁 Bitir' }).count() === 1, 'TV çubuğunda (ara seride) 🏁 Bitir yok');
+    dogrula(await p.locator(k + ' .yz-tv-k', { hasText: 'Turu bitir' }).count() === 1, 'TV çubuğunda (ara seride) 🏁 Bitir yok');
     await p.locator(k).first().screenshot({ path: 'tests/e2e/_cikti/223-tv-cubuk.png' });
     // ➕ Seri → 11 seri
     await p.locator(k + ' .yz-tv-k', { hasText: '➕ Seri' }).click(); await p.waitForTimeout(400);
     esit(await p.evaluate(() => yzFormat(yzOku().durum).seri), 11, 'seri eklenmedi');
     // 🏁 Bitir → sayı çipleri
-    await p.locator(k + ' .yz-tv-k', { hasText: '🏁 Bitir' }).click();
+    await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300); // panel işten sonra kapanır
+    await p.locator(k + ' .yz-tv-k', { hasText: 'Turu bitir' }).click();
     await p.waitForSelector('#onay-modal #yz-bitir-eleme', { state: 'visible' });
     const cip = await p.$$eval('#onay-modal #yz-bitir-eleme .yz-cip', (b) => b.map((x) => x.textContent));
     esit(cip.join('|'), 'Herkes (13)|İlk 12|İlk 8|İlk 4', 'eleme sayı seçenekleri');

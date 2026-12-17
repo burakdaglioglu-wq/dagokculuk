@@ -70,7 +70,8 @@ export default async function ({ log }) {
     // Tablo'ya geç, Tema penceresinden İki perde'ye dön
     await p.evaluate(() => yzTvGorunumSec('tablo')); await p.waitForTimeout(500);
     dogrula(await p.locator('#yz-tv .yz-tv-tablo').count() === 1 && !(await p.locator('#yz-tv .yzp-tv').count()), "Tablo'ya geçmedi");
-    dogrula(await p.locator('#yz-tv button', { hasText: '🎬 Perde' }).count() >= 1, "Tablo'da Perde düğmesi yok");
+    await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300); // v571: ⋯ Daha › Ekran
+    dogrula(await p.locator('#yz-tv .yzb-daha button', { hasText: '🎬 İki perde' }).count() >= 1, "Tablo'da Perde düğmesi yok"); await p.evaluate(() => yzTvDaha(false));
     await p.evaluate(() => yzAnaTemaAc()); await p.waitForTimeout(200);
     await p.locator('#onay-modal button', { hasText: 'İki perde' }).click(); await p.waitForTimeout(600);
     dogrula(await p.locator('#yz-tv .yzp-tv').count() === 1, "Tema'dan İki perde'ye dönmedi");

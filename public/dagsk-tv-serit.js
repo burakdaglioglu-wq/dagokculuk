@@ -49,7 +49,7 @@ function yzhsTazele(el, o, sira) {
     yzhsCss();
     let yeni = !serit;
     if (yeni) { serit = document.createElement('div'); serit.id = 'yz-tv-serit'; serit.className = 'yzhs'; }
-    if (serit.parentNode !== el) { let tb = el.querySelector('.yz-tv-tablo'); el.insertBefore(serit, tb ? tb.nextSibling : null); }
+    { let tb = el.querySelector('.yz-tv-tablo'), ana = tb ? tb.parentNode : el; if (serit.parentNode !== ana) ana.insertBefore(serit, tb ? tb.nextSibling : null); } // v571: B düzeninde tablo .yzb-sol içinde
     el.classList.add('serit-var');
     // yeni skorlar: toplamı artan sporcu → ışık ona, "+fark"
     let gelen = [], eskiK = _yzhs.veri && _yzhs.veri[_yzhs.aktif] ? _yzhs.veri[_yzhs.aktif].k : null;

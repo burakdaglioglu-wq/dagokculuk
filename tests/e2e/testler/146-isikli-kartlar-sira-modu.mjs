@@ -61,7 +61,7 @@ export default async function ({ log }) {
 
     // diğer TV görünümleri: Tablo, Sahne, Hatlar → ✦
     await p.evaluate(() => yzSiraModuSec('ilk4'));
-    await p.evaluate(() => yzTvGorunumSec('tablo')); await p.waitForTimeout(700);
+    await p.evaluate(() => yzTvGorunumSec('tablo')); await p.waitForTimeout(700); await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300); // v571: mod düğmeleri ⋯ Daha panelinde
     const tb = await p.evaluate(() => ({ yildiz: document.querySelectorAll('#yz-tv .yz-tablo .yz-gizli-sira').length, n: yzOku().durum.katilimci.length, modDugme: document.querySelectorAll('#yz-tv .yz-tv-siramod button').length }));
     esit(tb.yildiz, tb.n - 4, 'Tablo: ilk 4 dışında ✦'); dogrula(tb.modDugme >= 3, 'TV tabloda mod düğmeleri yok');
     await p.screenshot({ path: O + '5-tablo.png' });

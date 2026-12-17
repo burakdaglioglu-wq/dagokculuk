@@ -52,11 +52,13 @@ export default async function ({ log }) {
     const s3 = await p.evaluate(() => ({ seri: yzOku().durum.seri, sayac: !!yzOku().sayac }));
     dogrula(s3.seri === 2 && s3.sayac, '3. seri + süre başlamadı: ' + JSON.stringify(s3));
     // 3) ◀ önceki seri (TV)
-    await p.locator('#yz-tv .yz-tv-k', { hasText: /^◀$/ }).click();
+    await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300); // v571: ⋯ Daha › Tur
+    await p.locator('#yz-tv .yzb-daha .yz-tv-k', { hasText: 'Önceki seri' }).click();
     await p.waitForTimeout(300);
     esit(await p.evaluate(() => yzOku().durum.seri), 1, '◀ önceki seriye dönmedi');
     // 4) TV'den 👥 → ders dışı sporcu ara + ekle → tura ve derse girer
-    await p.locator('#yz-tv .yz-tv-k', { hasText: '👥' }).click();
+    await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300);
+    await p.locator('#yz-tv .yzb-daha .yz-tv-k', { hasText: 'Sporcular' }).click();
     await p.waitForTimeout(300);
     dogrula(await p.locator('#yz-secici .yz-secici').isVisible(), 'TV\'de sporcu seçici görünmüyor');
     await p.locator('#yz-sec-ara').fill(ders.dis[1].ad.slice(0, 6));

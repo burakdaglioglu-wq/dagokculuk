@@ -676,14 +676,15 @@ function yzTabloHTML(o, sira, sec) {
     let d = o.durum, f = yzFormat(d), aktif = d.asama === 'bitti' ? -1 : Math.min(d.seri, f.seri - 1);
     let onceki = {}; if (sec.onceki) onceki = sec.onceki; else if (sec.hareket && aktif > 0) yzSiralama(o, aktif).forEach(function (r) { onceki[r.k] = r.sira; });
     let enIyi = sec.gelisim ? Math.max.apply(null, sira.slice(3).map(function (r) { return r.gelisim == null ? -1e9 : r.gelisim; }).concat([-1e9])) : null;
-    let bas = '<th class="sira">#</th>' + (sec.hareket ? '<th class="hr"></th>' : '') + '<th class="hdf">HEDEF</th><th class="ad">SPORCU</th>';
+    let B = !!sec.tvB, hp = sira.some(function (r) { return r.hedefPuan; });
+    let bas = '<th class="sira">#</th>' + (sec.hareket ? '<th class="hr"></th>' : '') + (B ? '' : '<th class="hdf">HEDEF</th>') + '<th class="ad">SPORCU</th>';
     for (let i = 0; i < f.seri; i++) { bas += '<th class="s' + (i === aktif ? ' aktif' : '') + '">' + (i + 1) + '</th>'; if (f.yari && i === f.yari - 1) bas += '<th class="yari">1.Y</th>'; }
     if (f.yari) bas += '<th class="yari">2.Y</th>';
-    bas += '<th class="top">TOPLAM</th>' + (sec.gelisim ? '<th class="gel">GELİŞİM</th>' : '') + '<th class="tmp">' + (aktif >= 0 ? (sira.some(function (r) { return r.hedefPuan; }) ? '🎯 HEDEF PUAN' : 'TEMPO') : 'HEDEF') + '</th><th class="on">10+X</th><th class="x">X</th>';
+    bas += '<th class="top">TOPLAM</th>' + (sec.gelisim ? '<th class="gel">GELİŞİM</th>' : '') + (B ? '<th class="ort" title="Ok başı ortalama">ORT</th>' : '') + (B && !hp ? '' : '<th class="tmp">' + (aktif >= 0 ? (sira.some(function (r) { return r.hedefPuan; }) ? '🎯 HEDEF PUAN' : 'TEMPO') : 'HEDEF') + '</th>') + '<th class="on">10+X</th><th class="x">X</th>';
     let govde = sira.map(function (r, idx) {
         let hr = '', ayrac = sec.gelisim && idx === 3 ? '<tr class="yz-ayrac"><td colspan="40">📈 EN ÇOK GELİŞENLER · kendi ortalamasına göre (ilk 3 gerçek puana göre)</td></tr>' : '';
         if (sec.hareket) { let p = yzSiraGizli(d, r) ? null : onceki[r.k]; hr = '<td class="hr">' + (p && p > r.sira ? '<span class="yuk">▲' + (p - r.sira) + '</span>' : p && p < r.sira ? '<span class="dus">▼' + (r.sira - p) + '</span>' : '') + '</td>'; }
-        let tr = ayrac + '<tr class="' + (r.sira <= 3 && r.toplam > 0 && !yzSiraGizli(d, r) ? 'p' + r.sira : '') + (sec.yeni && sec.yeni[r.k] ? ' yeni' : '') + (sec.tvGiris ? ' tv-tik' : '') + '" data-k="' + esc(r.k) + '"' + (sec.tvGiris ? ' onclick="yzTvSatir(\'' + yzEnc(r.k) + '\')"' : '') + '><td class="sira">' + yzSiraNo(d, r) + '</td>' + hr + '<td class="hdf">' + esc(r.hedef) + '</td><td class="ad">' + yzFotoYuz(r.k) + esc(sec.kompakt ? yzKisaAd(r.ad) : r.ad) + (sec.duzenle ? ' <button class="yz-an-btn" onclick="event.stopPropagation(); yzAnalizAc(\'' + encodeURIComponent(r.k) + '\')" title="' + esc(r.ad) + ' — analiz" aria-label="' + esc(r.ad) + ' analizi">📊</button>' : '') + (d.okK && d.okK[r.k] ? ' <span class="yz-okk" title="Bu sporcu seri başına ' + d.okK[r.k] + ' ok atıyor">' + d.okK[r.k] + ' ok</span>' : '') + '</td>';
+        let tr = ayrac + '<tr class="' + (r.sira <= 3 && r.toplam > 0 && !yzSiraGizli(d, r) ? 'p' + r.sira : '') + (sec.yeni && sec.yeni[r.k] ? ' yeni' : '') + (sec.tvGiris ? ' tv-tik' : '') + '" data-k="' + esc(r.k) + '"' + (sec.tvGiris ? ' onclick="yzTvSatir(\'' + yzEnc(r.k) + '\')"' : '') + '><td class="sira">' + yzSiraNo(d, r) + '</td>' + hr + '' + (B ? '' : '<td class="hdf">' + esc(r.hedef) + '</td>') + '<td class="ad">' + yzFotoYuz(r.k) + esc(sec.kompakt ? yzKisaAd(r.ad) : r.ad) + (B && r.hedef ? '<small class="yzb-hdf">hedef ' + esc(r.hedef) + '</small>' : '') + (sec.duzenle ? ' <button class="yz-an-btn" onclick="event.stopPropagation(); yzAnalizAc(\'' + encodeURIComponent(r.k) + '\')" title="' + esc(r.ad) + ' — analiz" aria-label="' + esc(r.ad) + ' analizi">📊</button>' : '') + (d.okK && d.okK[r.k] ? ' <span class="yz-okk" title="Bu sporcu seri başına ' + d.okK[r.k] + ' ok atıyor">' + d.okK[r.k] + ' ok</span>' : '') + '</td>';
         for (let i = 0; i < f.seri; i++) {
             let v = r.seriT[i], cls = 's' + (i === aktif ? ' aktif' : '') + (v == null ? ' bos' : ''), ic = v == null ? '·' : '<span class="yz-sv ' + yzSeriBant(v, f.ok) + '">' + v + '</span>';
             tr += sec.duzenle && (v != null || i <= aktif) ? '<td class="' + cls + ' tik" onclick="event.stopPropagation(); yzGirisAc(\'' + yzEnc(r.k) + '\',' + i + ')">' + ic + '</td>' : '<td class="' + cls + '">' + ic + '</td>';
@@ -691,7 +692,7 @@ function yzTabloHTML(o, sira, sec) {
         }
         if (f.yari) tr += '<td class="yari">' + (r.y2 || '·') + '</td>';
         let liderTop = sira.length ? Math.max.apply(null, sira.map(function (x) { return x.toplam; })) : 0;
-        return tr + '<td class="top">' + r.toplam + (sec.tvGiris || d.asama === 'bitti' ? '<i class="yz-lider-cub"><b style="width:' + (liderTop ? (r.toplam / liderTop * 100).toFixed(1) : 0) + '%"></b></i>' : '') + '</td>' + (sec.gelisim ? yzGelisimHucre(r, idx >= 3 && r.gelisim != null && r.gelisim === enIyi && enIyi > 0) : '') + yzTempoHucre(r, aktif < 0) + '<td class="on">' + r.on + '</td><td class="x">' + r.x + '</td></tr>';
+        return tr + '<td class="top">' + r.toplam + (sec.tvGiris || d.asama === 'bitti' ? '<i class="yz-lider-cub"><b style="width:' + (liderTop ? (r.toplam / liderTop * 100).toFixed(1) : 0) + '%"></b></i>' : '') + '</td>' + (sec.gelisim ? yzGelisimHucre(r, idx >= 3 && r.gelisim != null && r.gelisim === enIyi && enIyi > 0) : '') + (B ? '<td class="ort">' + (function () { let n = r.seriT.filter(function (v) { return v != null; }).length * (f.ok || 6); return n ? (r.toplam / n).toFixed(1).replace('.', ',') : '–'; })() + '</td>' : '') + (B && !hp ? '' : yzTempoHucre(r, aktif < 0)) + '<td class="on">' + r.on + '</td><td class="x">' + r.x + '</td></tr>';
     }).join('');
     return '<table class="yz-tablo' + (sec.kompakt ? ' kompakt' : '') + '"><thead><tr>' + bas + '</tr></thead><tbody>' + govde + '</tbody></table>';
 }
@@ -1307,7 +1308,7 @@ function yzTv2Css() {
     ].join('');
     document.head.appendChild(st);
 }
-function yzTvTus(e) { if (e.key === 'Escape' && document.getElementById('yz-hp-arka')) { e.preventDefault(); yzHedefKapat(); return; } if (e.key === 'Escape' && _yz.tv && !_yz.giris) { e.preventDefault(); yzTvKapat(); } }
+function yzTvTus(e) { if (e.key === 'Escape' && document.getElementById('yz-hp-arka')) { e.preventDefault(); yzHedefKapat(); return; } if (e.key === 'Escape' && _yz.tv && _yz.tvDaha && !_yz.giris) { e.preventDefault(); yzTvDaha(false); return; } if (e.key === 'Escape' && _yz.tv && !_yz.giris) { e.preventDefault(); yzTvKapat(); } }
 function yzTvCiz() {
     let el = document.getElementById('yz-tv'); if (!el) return;
     let ham = localStorage.getItem(yzAnahtar()); _yz.tvHam = ham;
@@ -1360,7 +1361,18 @@ function yzTvCiz() {
     let gorN = yzGruplar(o, sira).length, n = Math.max(sira.length + (gorN - 1) * 1.6 + (yzGorunum().mod === 'gelisim' ? gorN * 0.8 : 0), 4), yuk = Math.max(28, Math.min(84, Math.floor((window.innerHeight * (bitti ? 0.6 : 0.63)) / (n + 1))));
     el.style.setProperty('--yz-satir', yuk + 'px');
     let serit = document.getElementById('yz-tv-serit'); // 🎯 hedef şeridi yeniden çizimde korunur (animasyon baştan başlamasın)
-    el.innerHTML = '<button class="yz-tv-kapat" onclick="yzTvKapat()">✕ Kapat</button>'
+    // v571 B DÜZENİ (kullanıcı ekran fotoğrafıyla: "çok karışık bir arayüz ve çirkin" → 3 taslaktan B): solda sade tablo, sağda kontrol
+    // sütunu (süre + Başlat, seri, Skor gir, sonraki seri, Mola · Oyun · Daha); geri kalan her ayar ⋯ Daha panelinde (_yz.tvDaha).
+    el.classList.toggle('yzb', !bitti); yzTvBCss();
+    if (!bitti) el.innerHTML = '<button class="yz-tv-kapat" onclick="yzTvKapat()">✕ Kapat</button>'
+        + '<div class="yzb-sol"><div class="yzb-bas"><b class="yz-tv-ad">SIRALAMA TURU</b><span class="yz-tv-alt">DAĞ S.K. · ' + yzKatEtiket(d) + esc(d.ayar.mesafe) + ' · ' + f.ad + ' · ' + new Date(d.basla).toLocaleDateString('tr-TR') + '</span></div>'
+        + yzYenilerHTML(o, true)
+        + '<div class="yz-tv-tablo">' + yzGorunumHTML(o, sira, { hareket: true, yeni: yeni, tvGiris: true, duzenle: true, tvB: true }) + '</div>'
+        + yzTvOyunSeridiHTML() + '</div>'
+        + yzTvYanHTML(o, seri, bek, f)
+        + yzTvDuyuruHTML(o, sira, yeni)
+        + (_yz.tvDaha ? yzTvDahaHTML(o) : '');
+    else el.innerHTML = '<button class="yz-tv-kapat" onclick="yzTvKapat()">✕ Kapat</button>'
         + '<div class="yz-tv-bas">'
         + '<div class="yz-tv-kimlik"><div class="yz-tv-logo">DAĞ S.K.</div><div class="yz-tv-ad">' + (bitti ? 'SIRALAMA TURU · SONUÇLAR' : 'SIRALAMA TURU') + '</div><div class="yz-tv-alt">' + yzKatEtiket(d) + esc(d.ayar.mesafe) + ' · ' + f.ad + ' · ' + new Date(d.basla).toLocaleDateString('tr-TR') + '</div>' + yzGorunumKontrolHTML(o, true) + '</div>'
         + '<div class="yz-tv-seri">' + (bitti ? '<span class="yz-tv-seri-et">TUR</span><b style="font-size:3.8vw;margin-top:.6vh">BİTTİ</b><button class="yz-tv-k ana" style="margin-top:.8vh" onclick="yzTorenBaslat(true)">🏅 Tören</button>' : '<span class="yz-tv-seri-et">SERİ</span><b>' + (seri + 1) + '</b><span class="yz-tv-seri-top">/ ' + f.seri + '</span>') + (!bitti ? '<div class="yz-tv-bek">' + (bek ? bek + ' skor bekleniyor' : '✓ seri tamam') + '</div>' : '') + '</div>'
@@ -1372,11 +1384,11 @@ function yzTvCiz() {
         + '<div class="yz-tv-tablo">' + yzGorunumHTML(o, sira, { hareket: !bitti, yeni: yeni, tvGiris: !bitti, duzenle: true }) + '</div>'
         + yzTvOyunSeridiHTML()
         + yzTvDuyuruHTML(o, sira, yeni);
-    if (serit && !bitti) { let tb = el.querySelector('.yz-tv-tablo'); el.insertBefore(serit, tb ? tb.nextSibling : null); } else el.classList.remove('serit-var');
+    if (serit && !bitti) { let tb = el.querySelector('.yz-tv-tablo'); (tb ? tb.parentNode : el).insertBefore(serit, tb ? tb.nextSibling : null); } else el.classList.remove('serit-var');
     yzTvSigdir(el);
     // 🎯 hedef şeridi (dagsk-tv-serit.js): okların konumu + ısı haritası, ışık sporcudan sporcuya; büyük sayaçta alt yarıyı kaplar
     if (typeof yzhsTazele === 'function') yzhsTazele(el, o, sira);
-    else if (!bitti && typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-tv-serit.js?v=14').then(function () { let o2 = yzOku(); if (o2.durum && o2.durum.asama === 'tur') yzhsTazele(document.getElementById('yz-tv'), o2, yzSiralama(o2)); }).catch(function () {});
+    else if (!bitti && typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-tv-serit.js?v=15').then(function () { let o2 = yzOku(); if (o2.durum && o2.durum.asama === 'tur') yzhsTazele(document.getElementById('yz-tv'), o2, yzSiralama(o2)); }).catch(function () {});
     yzTorenKontrol(o);
     clearTimeout(_yz.duyuruZ); if (el.querySelector('.yz-tv-duyuru')) _yz.duyuruZ = setTimeout(function () { let e2 = document.querySelector('.yz-tv-duyuru'); if (e2) e2.classList.add('gizle'); }, 9000);
     yzTimerBaslat();
@@ -4003,8 +4015,60 @@ function yzTvGorunumSec(g, sessiz) {
     try { localStorage.setItem('dag_yz_tv_v418', '1'); localStorage.setItem('dag_yz_tv_v470', '1'); localStorage.setItem('dag_yz_tv_gorunum', g); } catch (e) {}
     if (sessiz) return;
     let m = document.getElementById('onay-modal'); if (m) m.style.display = 'none';
-    let el = document.getElementById('yz-tv'); if (el) { el.classList.remove('yzs-acik', 'yzh-acik', 'yzk-acik', 'yzp-acik'); el.innerHTML = ''; _yz.tvHam = null; yzTvCiz(); }
+    _yz.tvDaha = false; let el = document.getElementById('yz-tv'); if (el) { el.classList.remove('yzs-acik', 'yzh-acik', 'yzk-acik', 'yzp-acik', 'yzb'); el.innerHTML = ''; _yz.tvHam = null; yzTvCiz(); }
     showToast('TV: ' + YZ_TV_GORUNUMLER[g], 'success');
+}
+function yzTvYanHTML(o, seri, bek, f) {
+    let son = seri >= f.seri - 1, b = function (yazi, fn, cls, t) { return '<button class="yz-tv-k' + (cls ? ' ' + cls : '') + '" onclick="' + fn + '"' + (t ? ' title="' + t + '"' : '') + '>' + yazi + '</button>'; };
+    let karma = typeof kmKarmaMi === 'function' && kmKarmaMi();
+    return '<aside class="yzb-yan"><div class="yzb-kart yzb-sure"><div class="yz-tv-saat">' + yzSayacHTML(o, 'yz-tv-sayac') + '</div>'
+        + (o.sayac ? b('⏹ Sıfırla', 'yzSayacDurdur()') : b('▶ Başlat', 'yzSayacBaslat()', 'yesil', 'Süreyi başlat (10 sn hatta geçiş + atış)')) + '</div>'
+        + '<div class="yzb-kart yzb-seri"><div><small>SERİ</small><b>' + (seri + 1) + '<span> / ' + f.seri + '</span></b></div><em>' + (bek ? bek + ' skor<br>bekleniyor' : '✓ seri<br>tamam') + '</em></div>'
+        + (bek ? b('✎ Skor gir', 'yzTvSiradaki()', 'ana yzb-skor', 'Sıradaki sporcunun skorunu gir — satıra dokunarak da girebilirsin') : '')
+        + b(son ? '🏁 Turu bitir' : (seri + 2) + '. seriye geç ▶', son ? 'yzBitirSec()' : 'yzSonrakiSeri()', bek ? '' : 'ana yzb-skor', bek ? bek + ' sporcu girmedi — yine de geçebilirsin, sonradan tablodan girilir' : '')
+        + '<div class="yzb-alt">' + b(yzMolaBtnYazi(o), 'yzMolaMenu()', 'yz-mola-btn', 'Mola sayacı') + (karma ? b('🎮 Oyun', 'kmKarmaOyunaGec()', 'oyun', 'Oyun hattına geç') : b('🎯 Hedef', 'yzHedeflerAc()', '', 'Kişisel hedef puanları')) + b('⋯ Daha', 'yzTvDaha(true)', 'yzb-daha-btn', 'Süre, sıralama, gruplar, ekran, sporcular, tur') + '</div></aside>';
+}
+function yzTvDaha(ac) { _yz.tvDaha = !!ac; if (_yz.tv) yzTvCiz(); }
+function yzTvDahaHTML(o) {
+    let d = o.durum, f = yzFormat(d), seri = Math.min(d.seri, f.seri - 1), karma = typeof kmKarmaMi === 'function' && kmKarmaMi();
+    // panelden bir iş seçilince panel kapanır (açılan pencere önde kalsın); sıralama/grup düğmeleri paneli açık tutar
+    let b = function (yazi, fn, cls, t) { return '<button class="yz-tv-k' + (cls ? ' ' + cls : '') + '" onclick="_yz.tvDaha = false; yzTvCiz(); ' + fn + '"' + (t ? ' title="' + t + '"' : '') + '>' + yazi + '</button>'; };
+    let bol = function (ad, ic) { return '<section><small>' + ad + '</small><div class="yzb-dug">' + ic + '</div></section>'; };
+    let gor = yzTvGorunum();
+    return '<div class="yzb-daha-arka" onclick="yzTvDaha(false)"></div><div class="yzb-daha" role="dialog" aria-label="Daha fazla"><div class="yzb-daha-bas"><b>Daha</b><button class="yz-tv-k" onclick="yzTvDaha(false)" aria-label="Kapat">✕</button></div>'
+        + bol('TUR', b('👥 Sporcular (' + d.katilimci.length + ')', "yzSporcuSecici('tur')") + (seri > 0 ? b('◀ Önceki seri', 'yzOncekiSeri()', '', 'Skorlar silinmez') : '') + b('➕ Seri ekle', 'yzSeriUzat(1)', '', 'Şu an ' + f.seri + ' seri') + b('🏁 Turu bitir', 'yzBitirSec()') + b('⚙️ Tur menüsü', 'yzMenu()', '', 'PDF, yazdır, analiz, ses, iptal…'))
+        + bol('ARA', b('🎯 Kişisel hedefler', 'yzHedeflerAc()') + b('🎥 Video / ayna', 'yzVideoAc()') + (karma ? '' : ''))
+        + bol('SÜRE', b('⏱ ' + yzSure(d) + ' sn', 'yzSureMenu()', '', 'Süreyi değiştir') + b('⛶ Büyük sayaç', 'yzDevSayacDegis()', yzDevAyar() ? 'ana' : '', 'Süre başlayınca üstte dev şerit'))
+        + bol('SIRALAMA VE GRUPLAR', yzGorunumKontrolHTML(o, true))
+        + bol('EKRAN', Object.keys(YZ_TV_GORUNUMLER).map(function (g) { return b(YZ_TV_GORUNUMLER[g], "yzTvGorunumSec('" + g + "')", g === gor ? 'ana' : ''); }).join('') + b(yzTvTema() === 'kagit' ? '🌙 Koyu' : '☀️ Açık', 'yzTvTemaDegis()', '', 'Açık (Hedef Kâğıdı) / koyu') + b('✕ TV\'yi kapat', 'yzTvKapat()'))
+        + '</div>';
+}
+function yzTvBCss() {
+    if (document.getElementById('yzb-css')) return;
+    let st = document.createElement('style'); st.id = 'yzb-css';
+    st.textContent = [
+        '#yz-tv.yzb{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,21vw,360px);grid-template-rows:minmax(0,1fr);gap:1.4vw}',
+        '#yz-tv.yzb .yzb-sol{display:flex;flex-direction:column;gap:1.2vh;min-width:0;min-height:0}',
+        '#yz-tv.yzb .yzb-bas{display:flex;align-items:baseline;gap:1vw;flex-wrap:wrap}#yz-tv.yzb .yzb-bas .yz-tv-ad{font-size:2.2vw;font-weight:900;line-height:1.05}#yz-tv.yzb .yzb-bas .yz-tv-alt{font-size:max(12px,.95vw);opacity:.75}',
+        '#yz-tv.yzb .yz-tv-tablo{flex:1;min-height:0}',
+        '#yz-tv.yzb .yzb-yan{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:auto}',
+        '#yz-tv .yzb-kart{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:1vw;padding:1.4vh 1.1vw}',
+        '#yz-tv .yzb-sure{display:flex;flex-direction:column;gap:1vh}#yz-tv .yzb-sure .yz-tv-saat{display:block}#yz-tv .yzb-sure .yz-sayac{min-width:0;width:100%;box-sizing:border-box;text-align:center}#yz-tv .yzb-sure .yz-sayac-sure{font-size:5.4vw}',
+        '#yz-tv .yzb-seri{display:flex;align-items:center;justify-content:space-between;gap:.6vw}#yz-tv .yzb-seri small{display:block;font-size:max(11px,.8vw);letter-spacing:.14em;font-weight:800;opacity:.7}#yz-tv .yzb-seri b{font-size:3.4vw;font-weight:900;line-height:1}#yz-tv .yzb-seri b span{font-size:1.4vw;opacity:.6}#yz-tv .yzb-seri em{font-style:normal;text-align:right;color:#fdba74;font-weight:700;font-size:max(13px,1vw);line-height:1.25}',
+        '#yz-tv.yzb .yzb-yan .yz-tv-k{width:100%;display:flex;align-items:center;justify-content:center;font-size:max(15px,1.1vw);min-height:max(46px,6vh)}#yz-tv.yzb .yzb-yan .yzb-skor{font-size:max(18px,1.45vw);min-height:max(58px,8vh)}',
+        '#yz-tv .yzb-alt{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5vw}#yz-tv.yzb .yzb-alt .yz-tv-k{font-size:max(13px,.9vw);padding-left:4px;padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '#yz-tv.yzb .yz-tv-kapat{left:8px!important;right:auto!important;bottom:4px!important;top:auto!important}',
+        '#yz-tv .yz-tablo .yzb-hdf{font-size:.5em;font-weight:600;opacity:.6;margin-left:.5em;white-space:nowrap}#yz-tv .yz-tablo .ort{font-size:.82em;color:#9fb3cf}',
+        '#yz-tv .yzb-daha-arka{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.35)}',
+        '#yz-tv .yzb-daha{position:absolute;top:0;right:0;bottom:0;z-index:41;width:min(460px,38vw);box-sizing:border-box;background:#0b1730;border-left:1px solid #22385c;box-shadow:-2vw 0 4vw rgba(0,0,0,.45);padding:2vh 1.4vw;overflow:auto;display:flex;flex-direction:column;gap:1.8vh}',
+        '#yz-tv .yzb-daha-bas{display:flex;align-items:center;justify-content:space-between}#yz-tv .yzb-daha-bas b{font-size:max(20px,1.5vw);font-weight:900}',
+        '#yz-tv .yzb-daha section>small{display:block;font-size:max(11px,.75vw);letter-spacing:.14em;font-weight:800;opacity:.65;margin-bottom:.7vh}',
+        '#yz-tv .yzb-daha .yzb-dug,#yz-tv .yzb-daha .yz-tv-kontrol{display:flex;flex-wrap:wrap;gap:6px;max-width:none;justify-content:flex-start;margin:0}#yz-tv .yzb-daha .yz-tv-kontrol{width:100%}',
+        '#yz-tv .yzb-daha .yz-tv-k{font-size:max(14px,.9vw);min-height:42px}',
+        '#yz-tv.kagit .yzb-kart{background:var(--tvk-kart);border-color:var(--tvk-cizgi)}#yz-tv.kagit .yzb-seri em{color:#c2410c}#yz-tv.kagit .yzb-daha{background:var(--tvk-kart);border-color:var(--tvk-cizgi)}',
+        '@media (max-width:900px){#yz-tv.yzb{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#yz-tv.yzb .yzb-yan{order:-1;flex-direction:row;flex-wrap:wrap;overflow:visible}#yz-tv.yzb .yzb-yan>*{flex:1 1 140px}#yz-tv .yzb-alt{margin-top:0;flex-basis:100%}#yz-tv .yzb-daha{width:100%}#yz-tv .yzb-sure .yz-sayac-sure{font-size:9vw}#yz-tv .yzb-seri b{font-size:7vw}}'
+    ].join('');
+    document.head.appendChild(st);
 }
 function yzTvKontrolHTML(o, el) {
     let d = o.durum, dugme = function (yazi, fn, cls, baslik) { return '<button class="yz-tv-k' + (cls ? ' ' + cls : '') + '" onclick="' + fn + '"' + (baslik ? ' title="' + baslik + '"' : '') + '>' + yazi + '</button>'; };

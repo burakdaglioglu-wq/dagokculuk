@@ -42,7 +42,8 @@ export default async function ({ log }) {
     // Tablo'ya geç, geri gel; Tema penceresinde seçim
     await p.evaluate(() => yzTvGorunumSec('tablo')); await p.waitForTimeout(500);
     dogrula(await p.locator('#yz-tv .yz-tv-tablo').count() === 1 && !(await p.locator('#yz-tv .yzs-tv').count()), 'Tablo görünümüne geçmedi');
-    dogrula(await p.locator('#yz-tv button', { hasText: '🎭 Sahne' }).count() >= 1, "Tablo'da Sahne düğmesi yok");
+    await p.evaluate(() => yzTvDaha(true)); await p.waitForTimeout(300); // v571: görünüm seçimi ⋯ Daha panelinde
+    dogrula(await p.locator('#yz-tv .yzb-daha button', { hasText: '🎭 Sahne' }).count() >= 1, "Tablo'da Sahne düğmesi yok"); await p.evaluate(() => yzTvDaha(false));
     await p.evaluate(() => yzAnaTemaAc()); await p.waitForTimeout(200);
     dogrula(await p.locator('#onay-modal button', { hasText: 'Sahne' }).count() === 1, 'Tema penceresinde TV görünümü yok');
     await p.locator('#onay-modal button', { hasText: 'Sahne' }).click(); await p.waitForTimeout(600);

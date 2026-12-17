@@ -27,8 +27,8 @@ export default async function ({ log }) {
     const tur = await p.evaluate(() => ({ asama: yzOku().durum.asama, mod: yzOku().durum.ayar.siraModu, yildiz: document.querySelectorAll('#km-icerik .yz-tablo .yz-gizli-sira').length }));
     esit(tur.asama, 'tur', 'tur başlamalı'); esit(tur.mod, 'ilk4', 'mod ilk4'); esit(tur.yildiz, 4, 'tur sırasında ilk 4 dışında ✦');
     // TV son seri: 🏁 Bitir → iki seçenek
-    await p.evaluate(() => yzTvAc()); await p.waitForSelector('#yz-tv .yz-tv-kontrol', { timeout: 15000 }); await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(400);
-    await p.locator('#yz-tv .yz-tv-k', { hasText: '🏁 Bitir' }).first().click(); await p.waitForTimeout(300);
+    await p.evaluate(() => yzTvAc()); await p.waitForSelector('#yz-tv .yzb-yan', { timeout: 15000 }); await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(400);
+    await p.locator('#yz-tv .yzb-yan .yz-tv-k', { hasText: 'Turu bitir' }).first().click(); await p.waitForTimeout(300);
     esit(await p.locator('#yz-bitir-sira').count(), 1, 'Bitir: orijinal sıralama seçeneği'); esit(await p.locator('#yz-bitir-eleme').count(), 1, 'Bitir: eleme seçeneği');
     await p.screenshot({ path: O + '1-bitir-sec.png' });
     // yalnız sıralama → sonuç ekranı, ✦ yok, bant var

@@ -7145,3 +7145,10 @@ Kullanıcı: "motor oyunu çok uzun sürüyor, tekrarlar falan çok gereksiz kal
 - ⏩ Hız Normal / Hızlı / Turbo (1 / 2 / 4; `dag_km_mt_hiz`, seçilmediyse 12+ sporcuda Hızlı) sahnenin sol altında `#mt-hiz`, final/tekrar sırasında da görünür. Sanal saat (`G.saat`, parçacıklar), `sonra()` beklemeleri, bant ve hareket yazısı süreleri `_hz` ile bölünür; Turbo'da hareket ses klipleri çalmaz.
 - ⏭ Geç: yalnız hareket sürerken; animasyonu (atlayış, tekrar, mega rampa, büyük atlayış) bırakır, seri zaten kayıtlı, hemen biter (`_bitir`, `bit` tek sefer).
 - Script `?v=9`. Yeni test 233; 209 tekrar açık ayarla çalışır.
+
+## v571 — Sıralama Turu TV: sade B düzeni (2026-12-17)
+Kullanıcı (ekran fotoğrafı): "çok karışık bir arayüz ve çirkin" → 3 taslak (claude.ai/artifact/GrBHkRjWi6kDFynMmCSVKg) → "B olsun, daha ne konulsun araştır, yap, yayınla".
+- TV tablo görünümünde tur sürerken (`yzTvCiz`, `#yz-tv.yzb`): solda başlık + tablo, sağda kontrol sütunu `yzTvYanHTML`: süre + Başlat/Sıfırla, SERİ n/12 + bekleyen sayısı, ✎ Skor gir, sonraki seri / 🏁 Turu bitir, altta Mola · Oyun (karma derste) ya da Hedef · ⋯ Daha. Eski ~30 düğmelik kontrol satırı ve başlıktaki görünüm çipleri tur sırasında görünmez. Sonuç ekranı (bitti) eski düzende.
+- ⋯ Daha paneli `yzTvDahaHTML` (`_yz.tvDaha`, Esc / arka plan kapatır; bir işe basınca kapanır): TUR (Sporcular, Önceki seri, Seri ekle, Turu bitir, Tur menüsü) · ARA (Kişisel hedefler, Video/ayna) · SÜRE (süre, Büyük sayaç) · SIRALAMA VE GRUPLAR (`yzGorunumKontrolHTML`) · EKRAN (5 TV görünümü, açık/koyu, TV'yi kapat).
+- Tablo (`yzTabloHTML` `sec.tvB`): HEDEF sütunu yerine isim yanında küçük "hedef 1A"; TEMPO yalnız kişisel hedef puan varsa; yeni ORT (ok başı ortalama) — World Archery canlı sonuçlarında ortalama sütunu var, eşitlikte 10+X sonra X (ikisi de duruyor).
+- `dagsk-tv-serit.js` (?v=15) şeridi tablonun ebeveynine ekler. Test 234 yeni; 21, 109, 146, 147, 169, 223 Daha paneline göre güncellendi.
