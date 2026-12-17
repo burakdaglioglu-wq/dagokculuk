@@ -7105,3 +7105,9 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - **Ana ekran** `kmGeceAnaHTML` (app.js, `kmSinifKartiCiz` yalında bunu çizer): sınıf adı (bağlı dersin grubu ya da konum) + Değiştir · `#ks-ders-saati` (v562) · adımlar `[data-kg]`: Yoklama (sayı, bekleyen varsa "şimdi" çerçevesi) → Isınma (dokun: bitti, `dag_km_isinma_<konum>` = bugün, yalnız bu cihaz) → **Atış** kartı (büyük Skor gir `[data-ana=skor]`, Oyun = son oyun, Yarışma = hep `kmAracSec('yarisma')`) → Bitir (`kmDersiBitir`, bağlı dersin bitiş saati). Alt: TV ekranı, Tüm araçlar `[data-ana=tum]`, büyük Sporcu ekle (`ksAc('yoklama','ekle')`).
 - `kmAracIzgaraCiz` yalında `#km-arac-ana` hep gizli (eski 4 kart çizilmez); "Kim ne yapıyor?" şeridi ana ekrandan kalktı (yoklamanın "Tamam · Kim ne yapacak?" düğmesinde).
 - Testler: 229 (yeni ana ekran, renk), 98 (Yoklama adımı, Yarışma "sürüyor").
+
+## §v565 (2026-12-17) — 🎨 Karışık Sınıf renkleri
+- Kullanıcı: "renklerini değiştirebileyim, böyle bir seçenekte tut; ilk açıldığında siyah arka plan, turuncu ve gri tonları olsun".
+- `KM_RENKLER` (app.js): Siyah (varsayılan = :root `--ks-*`, ek sınıf yok), Gece Çimi, Bordo, Kömür. `kmRenk()` (`dag_km_renk`, yalnız bu cihaz), `kmRenkUygula` (kmUstBaslik'ten; yalnız sade düzen) → `body.km-renk-<id>`; koyu temada değişkenleri ezer. v564'teki `body.km-gece` kalktı.
+- Seçim: ⋯ menüsü › Ders › 🎨 Renkler → `#km-renk-pencere` (kmRenkAc/kmRenkSec/kmRenkKapat), 4 örnek kutu. Açık temada not gösterir.
+- Siyah temada Atış kartı gri (`body:not([class*="km-renk-"]) .kg-atis`), diğerlerinde vurgu tonlu. Test 229 renk seçimini dener.

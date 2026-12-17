@@ -15,7 +15,7 @@ export default async function ({ log }) {
       esit(await baslik(), 'Skor Gir', 'başlık açık aracı yazmalı');
       dogrula(!(await p.isVisible('#km-icerik-geri-bar')), 'ikinci geri düğmesi görünmemeli');
       esit(await p.locator('.ks-sk').count(), await p.evaluate(() => _kmListe.filter((s) => turnuvaDB[s.g] && turnuvaDB[s.g][s.ad]).length), 'her sporcuya bir kart');
-      esit(await p.evaluate(() => getComputedStyle(document.querySelector('.ks-sk')).backgroundColor), 'rgb(16, 35, 26)', 'kart Gece Çimi zemininde (v564)');
+      esit(await p.evaluate(() => getComputedStyle(document.querySelector('.ks-sk')).backgroundColor), 'rgb(21, 21, 21)', 'kart varsayılan siyah zeminde (v565)');
       const ad = await p.locator('.ks-sk').first().getAttribute('data-km-skor-ad');
       await p.fill('#km-skor-arama', ad.slice(0, 6)); dogrula(await p.locator('.ks-sk').count() >= 1, 'arama'); await p.fill('#km-skor-arama', '');
       // girilmiş sporcu kartı: "Bu tur girildi" + Kartı Bitir (yalnız çizim, kayıt yok)
@@ -38,6 +38,12 @@ export default async function ({ log }) {
       esit((await p.locator('.km-mn-bas:visible').allTextContents()).join(), 'Sınıf,Paylaş,Ders', 'menü başlıkları');
       dogrula(await p.evaluate(() => { const c = getComputedStyle(document.getElementById('km-menu-acilir')).backgroundColor; return /^rgb\(/.test(c); }), 'menü zemini saydam olmamalı');
       dogrula(!/Ders Paneli/.test(await p.textContent('#km-menu-acilir')), 'Ders Paneli menüde kalmamalı');
+      // v565 🎨 Renkler: 4 seçenek, seçince ks zemini değişir, Siyah'a dönünce varsayılan
+      await p.locator('#km-menu-acilir .km-mn', { hasText: 'Renkler' }).click(); esit(await p.locator('#km-renk-pencere .kr-sec').count(), 4, 'dört renk');
+      dogrula(await p.getAttribute('#km-renk-pencere .kr-sec[data-renk="siyah"]', 'aria-pressed') === 'true', 'varsayılan Siyah');
+      await p.click('#km-renk-pencere .kr-sec[data-renk="gece"]'); esit(await p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--ks-zemin').trim().toUpperCase()), '#0A1712', 'Gece Çimi zemini');
+      await p.click('#km-renk-pencere .kr-sec[data-renk="siyah"]'); esit(await p.evaluate(() => [...document.body.classList].filter((c) => c.startsWith('km-renk-')).length), 0, 'Siyah: ek sınıf yok'); await p.evaluate(() => kmRenkKapat());
+      await p.click('#km-menu-btn');
       esit(await p.evaluate(() => [...document.querySelectorAll('.km-mn')].filter((b) => { const f = b.getAttribute('onclick').split(';')[1].match(/^\w+/)[0]; return typeof window[f] !== 'function'; }).map((b) => b.textContent).join()), '', 'menüde çalışmayan düğme');
       const mk = await p.locator('#km-menu-acilir').boundingBox(); dogrula(mk.x >= 0 && mk.x + mk.width <= w && mk.y + mk.height <= h, 'menü ekrana sığmalı');
       await p.mouse.click(20, h - 10); dogrula(!(await p.isVisible('#km-menu-acilir')), 'dışarı dokununca kapanır');

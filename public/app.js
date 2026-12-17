@@ -13483,7 +13483,7 @@
         // 🌙 GECE ÇİMİ ANA EKRAN (v564, 2026-12-17). Kullanıcı: "karışık sınıfı tamamen değiştirelim … sık kullanılanlar büyük olsun"
         // → A–D, D1–D4, K1–K4 taslakları (claude.ai tasarım tuvali) → "gece çimi olsun". Dersin adımları üst üste kartlar:
         // Yoklama (sayı) · Isınma (dokun: bitti) · ATIŞ büyük kart (Skor gir + Oyun + Yarışma) · Bitir (Dersi Bitir). Altta TV, Tüm araçlar,
-        // büyük Sporcu ekle. Ders saati kartı (v562) en üstte. Renkler body.km-gece (styles.css). Eski düzen (kmYalin false) aynen.
+        // büyük Sporcu ekle. Ders saati kartı (v562) en üstte. Renkler: kmRenkUygula (varsayılan siyah-turuncu; body.km-renk-* seçenekler, styles.css). Eski düzen (kmYalin false) aynen.
         function kmIsinmaAnahtar() { return 'dag_km_isinma_' + (_kmAktifKonum || 'varsayilan'); }
         function kmIsinmaBitti() { try { return localStorage.getItem(kmIsinmaAnahtar()) === bugunISO(); } catch(e) { return false; } }
         function kmIsinmaDegis() { try { if(kmIsinmaBitti()) localStorage.removeItem(kmIsinmaAnahtar()); else localStorage.setItem(kmIsinmaAnahtar(), bugunISO()); } catch(e) {} kmSinifKartiCiz(); }
@@ -13609,7 +13609,7 @@
             let p = document.getElementById('karisik-platform'); if(!p) return;
             let y = kmYalin(), ic = document.getElementById('km-icerik'), aracta = !!ic && ic.style.display !== 'none';
             p.classList.toggle('ks-yalin', y);
-            document.body.classList.toggle('km-gece', y); // v564 Gece Çimi renkleri (styles.css)
+            kmRenkUygula(y); // v565 renk seçimi (varsayılan siyah-turuncu; Gece Çimi, Bordo, Kömür seçenek)
             p.classList.toggle('ks-tum', y && !aracta && _kmTumAcik);
             p.classList.toggle('ks-skor', y && aracta && _kmAktifSekme === 'skor');
             let m = document.getElementById('km-menu-acilir');
@@ -13624,6 +13624,37 @@
             if(aracta && y && !a) return; // oyunun içinden açılan alt ekran (yumurta, parti…): başlık kalır
             b.textContent = a ? a.ad : (y && _kmTumAcik ? 'Tüm araçlar' : '🎯 Karışık Sınıf');
         }
+        // 🎨 KARIŞIK SINIF RENKLERİ (v565, 2026-12-17). Kullanıcı: "renklerini değiştirebileyim, böyle bir seçenekte tut; ilk açıldığında siyah
+        // arka plan, turuncu ve gri tonları olsun". Bu cihazda saklanır (dag_km_renk). Yalnız sade düzen + koyu tema; açık tema değişmez.
+        const KM_RENKLER = [
+            { id: 'siyah', ad: 'Siyah', alt: 'Turuncu ve gri · varsayılan', z: '#0A0A0A', k: '#1C1C1C', v: '#FC5B01' },
+            { id: 'gece', ad: 'Gece Çimi', alt: 'Koyu yeşil ve nane', z: '#0A1712', k: '#13261D', v: '#6EE7B7' },
+            { id: 'bordo', ad: 'Bordo', alt: 'Koyu bordo ve gül', z: '#1C070C', k: '#2F0D15', v: '#FF8FA3' },
+            { id: 'komur', ad: 'Kömür', alt: 'Sıcak siyah ve mercan', z: '#141210', k: '#221E1B', v: '#FF5A4E' }
+        ];
+        function kmRenk() { let v = 'siyah'; try { v = localStorage.getItem('dag_km_renk') || 'siyah'; } catch(e) {} return KM_RENKLER.some(function(x) { return x.id === v; }) ? v : 'siyah'; }
+        function kmRenkUygula(y) {
+            if(y === undefined) y = kmYalin();
+            let r = kmRenk();
+            KM_RENKLER.forEach(function(x) { document.body.classList.toggle('km-renk-' + x.id, !!y && x.id === r && x.id !== 'siyah'); });
+        }
+        function kmRenkSec(id) {
+            try { if(id === 'siyah') localStorage.removeItem('dag_km_renk'); else localStorage.setItem('dag_km_renk', id); } catch(e) {}
+            kmRenkUygula(); kmRenkAc(true);
+        }
+        function kmRenkKapat() { let m = document.getElementById('km-renk-pencere'); if(m) m.remove(); }
+        function kmRenkAc(yenile) {
+            let m = document.getElementById('km-renk-pencere'); if(!m && yenile) return;
+            if(!m) { m = document.createElement('div'); m.id = 'km-renk-pencere'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Karışık Sınıf renkleri'); m.addEventListener('click', function(e) { if(e.target === m) kmRenkKapat(); }); document.body.appendChild(m); }
+            let sec = kmRenk();
+            m.innerHTML = '<div class="kr-kutu"><div class="kr-bas"><b>Renkler</b><button type="button" onclick="kmRenkKapat()">Kapat</button></div>'
+                + '<div class="kr-liste">' + KM_RENKLER.map(function(x) {
+                    return '<button type="button" class="kr-sec" data-renk="' + x.id + '" aria-pressed="' + (x.id === sec) + '" onclick="kmRenkSec(\'' + x.id + '\')">'
+                        + '<span class="kr-ornek" style="background:' + x.z + '"><i style="background:' + x.k + '"></i><i style="background:' + x.v + '"></i></span>'
+                        + '<span class="kr-yazi"><b>' + x.ad + '</b><small>' + x.alt + '</small></span>' + (x.id === sec ? '<span class="kr-tik">✓</span>' : '') + '</button>';
+                }).join('') + '</div>'
+                + (document.body.classList.contains('light-theme') ? '<p class="kr-not">Renkler koyu temada görünür. Şu an açık tema açık.</p>' : '<p class="kr-not">Yalnız bu cihazda değişir.</p>') + '</div>';
+        }
         function kmMenuYalinHTML() {
             let d = function(is, ad, ek) { return '<button type="button" class="km-mn' + (ek || '') + '" onclick="kmMenuAcKapat();' + is + '">' + ad + '</button>'; };
             return '<div class="km-mn-bas">Sınıf</div>'
@@ -13631,7 +13662,7 @@
                 + '<div class="km-mn-bas">Paylaş</div>'
                 + d('kmSonucKartiPaylas()', '📸 Sonuç kartı') + d('kmDersOzetiAc()', '🏅 Ders sonu özeti') + d('kmOturumArsiviAc()', '📚 Eski dersler')
                 + '<div class="km-mn-bas">Ders</div>'
-                + d('kmYenile()', '🔄 Yenile') + d('kmDersiBitir()', '🏁 Dersi Bitir', ' bitir');
+                + d('kmYenile()', '🔄 Yenile') + d('kmRenkAc()', '🎨 Renkler') + d('kmDersiBitir()', '🏁 Dersi Bitir', ' bitir');
         }
         function kmYenile() { try { bulutManuelYenile(); } catch(e) {} let ic = document.getElementById('km-icerik'); if(ic && ic.style.display !== 'none') kmSekme(_kmAktifSekme); else { try { kmSinifKartiCiz(); } catch(e) {} try { kmAracIzgaraCiz(); } catch(e) {} } }
         function kmTumAc(koru) {

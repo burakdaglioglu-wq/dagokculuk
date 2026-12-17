@@ -2980,7 +2980,7 @@
 
         /* 🌙 v564 GECE ÇİMİ — Karışık Sınıf sade düzen (kullanıcı taslaklardan "gece çimi olsun"). Renkler yalnız body.km-gece
            (kmUstBaslik, kmYalin) ve koyu temada; açık tema ve Eski düzen değişmez. Ana ekran: kmGeceAnaHTML (app.js). */
-        body.km-gece:not(.light-theme) { --ks-zemin: #0A1712; --ks-kart: #10231A; --ks-kart2: #13261D; --ks-cizgi: #1F3A2D; --ks-yazi: #ECFDF5; --ks-soluk: #8FB8A6;
+        body.km-renk-gece:not(.light-theme) { --ks-zemin: #0A1712; --ks-kart: #10231A; --ks-kart2: #13261D; --ks-cizgi: #1F3A2D; --ks-yazi: #ECFDF5; --ks-soluk: #8FB8A6;
             --ks-vurgu: #6EE7B7; --ks-vurgu-yazi: #052E1F; --ks-vurgu2: #34D399; --ks-acik: #ECFDF5; --ks-acik-yazi: #052E1F; --ks-yesil: #6EE7B7; --ks-kirmizi: #FF8A7A; }
         .kg-bas { align-items: flex-end; }
         .kg-ad { margin: 0; font-family: var(--ks-baslik-font); font-weight: 800; font-size: 32px; line-height: 1; color: var(--ks-yazi); overflow-wrap: anywhere; }
@@ -3011,3 +3011,23 @@
         .kg-alt button { flex: 1; min-height: 56px; border: 0; border-radius: 16px; background: var(--ks-kart2); color: var(--ks-yazi); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transform: none !important; }
         .kg-alt .kg-ekle { flex: 1.4; min-height: 74px; border-radius: 24px; background: var(--ks-acik); color: var(--ks-acik-yazi); font-weight: 800; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
         .kg-adim:focus-visible, .kg-skor:focus-visible, .kg-iki button:focus-visible, .kg-alt button:focus-visible { outline: 3px solid var(--ks-vurgu); outline-offset: 2px; }
+
+        /* 🎨 v565 renk seçimi (kmRenkUygula): varsayılan siyah-turuncu (yukarıdaki :root --ks-*), seçenekler body.km-renk-* */
+        body.km-renk-bordo:not(.light-theme) { --ks-zemin: #1C070C; --ks-kart: #2A0B12; --ks-kart2: #2F0D15; --ks-cizgi: #4A1A25; --ks-yazi: #FFF1F3; --ks-soluk: #C9A0AA;
+            --ks-vurgu: #FF8FA3; --ks-vurgu-yazi: #2A0710; --ks-vurgu2: #FFB3C1; --ks-acik: #FFF1F3; --ks-acik-yazi: #2A0710; --ks-yesil: #7EE2A8; --ks-kirmizi: #FF9F8A; }
+        body.km-renk-komur:not(.light-theme) { --ks-zemin: #141210; --ks-kart: #1E1B19; --ks-kart2: #221E1B; --ks-cizgi: #2F2A26; --ks-yazi: #F5EDE6; --ks-soluk: #A89F97;
+            --ks-vurgu: #FF5A4E; --ks-vurgu-yazi: #1A0B08; --ks-vurgu2: #FF7A6B; --ks-acik: #F5EDE6; --ks-acik-yazi: #141210; --ks-yesil: #6FCF8F; --ks-kirmizi: #FF8A7A; }
+        #km-renk-pencere { position: fixed; inset: 0; z-index: 32500; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
+        .kr-kutu { width: min(480px, 100%); background: var(--ks-zemin); color: var(--ks-yazi); border: 1px solid var(--ks-cizgi); border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+        .kr-bas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 18px; }
+        .kr-bas button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--ks-cizgi); background: transparent; color: var(--ks-yazi); font: inherit; font-weight: 800; cursor: pointer; }
+        .kr-liste { display: flex; flex-direction: column; gap: 8px; }
+        .kr-sec { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 14px; border-radius: 16px; border: 2px solid transparent; background: var(--ks-kart); color: var(--ks-yazi); font: inherit; text-align: left; cursor: pointer; transform: none !important; }
+        .kr-sec[aria-pressed=true] { border-color: var(--ks-vurgu); }
+        .kr-ornek { width: 64px; height: 44px; border-radius: 12px; display: flex; align-items: flex-end; gap: 4px; padding: 6px; box-sizing: border-box; flex: none; border: 1px solid rgba(255,255,255,.12); }
+        .kr-ornek i { flex: 1; height: 14px; border-radius: 4px; }
+        .kr-yazi { flex: 1; min-width: 0; } .kr-yazi b { display: block; font-size: 16px; } .kr-yazi small { font-size: 13px; color: var(--ks-soluk); }
+        .kr-tik { font-size: 20px; font-weight: 900; color: var(--ks-vurgu); }
+        .kr-not { margin: 12px 2px 0; font-size: 13px; color: var(--ks-soluk); }
+        /* v565: varsayılan siyah temada Atış kartı gri (kahverengi değil); renk seçeneklerinde vurgu tonlu kalır */
+        body:not([class*="km-renk-"]) .kg-atis { background: var(--ks-kart2); border: 1px solid var(--ks-cizgi); }
