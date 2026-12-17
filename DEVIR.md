@@ -7177,3 +7177,8 @@ Kullanıcı 12-16'da kraloyun "Cubros" bağlantısını attı: "SONRA BU OYUNU y
 - **3B** `dunyaKur(kap)`: taslaktaki sahne; `esitle(K, atan, ekip, kafes)` zindan/oda/kalan küp uymazsa zindanı kayıttan yeniden kurar; kahramanlar ada göre yeniden kullanılır. Parçalar `topla` ile birleşik (~30–50 çizim). ⏩ Hız (`dag_km_kb_hiz`, 12+ sporcuda Hızlı) + ⏭ Geç baştan var. Kamera Skor Gir panelinin açık bıraktığı yere kayar (`alan`). WebGL yoksa sade görünüm, kurallar aynı.
 - Kural sesi `/ses/kural/kup.mp3` (Gemini Fenrir, 2.5-flash-preview-tts, `scripts/kural-ses-gemini.mjs` SPIKER.kup), 📜 düğmesinde çalar.
 - Test 235. Çocuklarla DENENMEDİ: oda/Dev Küp canı (1,2n / 2,4n) ve seri süresi (~11 sn normal hızda, oda temizlenince) sorulmalı.
+
+## v575 — 🎋 Ninja Parkur: 4. dünya Bambu ormanı (2026-12-18)
+Kullanıcı: "ninjayı daha da geliştir" → seçenekler (yeni dünya / kuşak sınavı / kuşak töreni / bekleyenlere iş) → yalnız "Yeni engeller + 4. dünya" → taslak https://claude.ai/artifact/XDs6PEBEDCuV7HBpustUGv → "yayınla".
+- `dagsk-km-parkur.js` (`?v=5`): `TEMAD.orman` "Bambu ormanı", `ENGEL.orman` = `bambu` (sallanan sırıklar, tepeden tepeye `zip`, `bas` iner), `kutuk` (köprüde ±0,9 yuvarlanan kütükler, `kos` + `zip` h 2,4), `nilufer` (gölet, `kay:1` batan nilüferler). Gökyüzü/sis TEMA.orman (yeşil-turkuaz), uzak adalarda bambu. Kurallar aynı; kapıdan sonra bekleyenler 3 dünya arasından seçer.
+- Test 227: Bambu ormanı kontrolü eklendi. Uygulama içi testler çalıştırılamadı (test PIN'i yok); taslak sayfada ve tek başına çalıştırmada hata yok.

@@ -16,11 +16,13 @@ export default async function ({ log }) {
     const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.parkur && KM_OYUN_TEMALAR.parkur.ad, secici: kmOyunSeciciKartlari().includes('Ninja Parkur'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_parkur_'), kalici: KM_OYUN_SIFIR_ONEK.some((x) => 'dag_km_pkk_x'.startsWith(x)), kabuk: kmOyun3BMi('parkur') }));
     esit(kur.ad, 'Ninja Parkur', 'tema'); dogrula(kur.secici, 'seçicide kart'); dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'parkur 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-parkur.js?v=4'); const I = _pkIc, K = I.yeniParkur();
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-parkur.js?v=5'); const I = _pkIc, K = I.yeniParkur();
       const tip = [['X', 9], ['9', 9], ['8', 9], ['8', 7], ['5', 5], ['4', 5], ['M', 5]].map((a) => I.tipOf(a[0], a[1])).join(',');
       I.okUygula(K, '8', 7); const a1 = K.adim; I.okUygula(K, 'M', 7); const a2 = K.adim; I.okUygula(K, '2', 7); const son = K.son.t, ev = I.okUygula(K, 'X', 7);
       return { tip, a1, a2, kapi: K.kapi, adim: K.adim, halka: K.halka, evKapi: ev.kapi, gecti: K.bol.t === son, fark: K.bol.t !== K.son.t }; });
     esit(saf.tip, 'guc,cift,pay,takla,takla,pay,dus', 'puan + seviye → hareket');
+    // v575: 4. dünya Bambu ormanı, 3 yeni engel
+    esit(await p.evaluate(() => Object.keys(_pkIc.TEMAD).join() + '|' + _pkIc.ENGEL.orman.map((e) => _pkIc.AD[e]).join()), 'gok,lav,tapinak,orman|Bambu sırıkları,Yuvarlanan kütükler,Batan nilüferler', 'Bambu ormanı');
     esit([saf.a1, saf.a2].join(), '1,1', 'M yolu geri götürmez'); esit([saf.kapi, saf.adim, saf.halka, saf.evKapi].join(), '1,0,4,1', '3 engel = 1 kapı, halkalar 1+0+0+3');
     dogrula(saf.gecti && saf.fark, 'kapıdan seçilen dünyaya geçilir, arkasındaki başka dünya');
     // v568 seviye + amaç: kapılar kuşak kazandırır
@@ -93,7 +95,7 @@ export default async function ({ log }) {
     await p.setViewportSize({ width: 1280, height: 720 });
     // 7) WebGL yok → sade görünümde de seri işler
     const sd = await p.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };
-      try { const kod = await (await fetch('/dagsk-km-parkur.js?v=4')).text(); (0, eval)(kod); pkSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _pkIc.kal(), o = a.kapi * 3 + a.adim; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); pkSeri(_kmOyunRosterCache[0], 0, ['8', '1', 'M'], () => ok(true)); }); const b = _pkIc.kal(); return { sade: _pkIc.durum().sade, uc: _pkIc.durum().uc, bitti, fark: b.kapi * 3 + b.adim - o }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
+      try { const kod = await (await fetch('/dagsk-km-parkur.js?v=5')).text(); (0, eval)(kod); pkSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _pkIc.kal(), o = a.kapi * 3 + a.adim; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); pkSeri(_kmOyunRosterCache[0], 0, ['8', '1', 'M'], () => ok(true)); }); const b = _pkIc.kal(); return { sade: _pkIc.durum().sade, uc: _pkIc.durum().uc, bitti, fark: b.kapi * 3 + b.adim - o }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
     esit(sd.sade, true, 'sade görünüm'); esit(sd.uc, false, '3B açılmadı'); esit(sd.bitti, true, 'sade görünümde seri biter'); esit(sd.fark, 2, 'sade görünümde kurallar aynı');
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource/.test(h));
     esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));
