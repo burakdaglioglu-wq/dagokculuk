@@ -7123,3 +7123,10 @@ Kullanıcı: "8 bit başka bir oyun yaz" → taslak "Piksel oyunlar 2" (claude.a
 - `public/index.html` #saatler: saat tablosu artık `/api/tanitim/ders-saatleri`'nden (uygulamadaki ders programı) DEĞİL, antrenörün verdiği yaş grubu listesinden (elle `GRUPLAR`) geliyor. Üstte yaş grubu düğmeleri (6–8, 9–12, 12–14, 14–16, 16+, Yetişkin); seçilen grubun 7 günlük saatleri. Formda yaş yazılınca grup kendiliğinden seçilir; saat çipi "9–12 yaş · Pazartesi 17.30" olarak WhatsApp mesajına girer. **Ücret sitede yazılmaz** (kullanıcı isteği). API route'u duruyor, site artık çağırmıyor.
 - 14–16 saatleri kullanıcı vermedi → 12–14 ile aynı yazıldı (doğrulanacak). Bazı saatlerde yalnız başlangıç var (17.30, 18.40, 18.00, 15.40).
 - Bilgi görselleri (ücretli, WhatsApp'ta bilgi isteyene): `_reklam/bilgi-2026-12/bilgi-hepsi.mjs` → DAG-bilgi-<grup>.png (B1 koyu düzen, haftalık takvim). Saat değişirse hem burayı hem `index.html` GRUPLAR'ı güncelle.
+
+## v568 — Ninja Parkur: seviye ve amaç (2026-12-17)
+Kullanıcı: "Ninja parkur oyunu çok güzel oldu, burada seviye ve amaç koymak gerekebilir."
+- **Kuşak seviyeleri** (`dagsk-km-parkur.js`, `KUSAK`, `seviyeOf(kapi)`): kırılan kapılar sınıfa kuşak kazandırır. Beyaz 8 · Sarı 10 · Turuncu 12 · Yeşil 14 · Mavi 16 · Mor 18 · Kahverengi 20 · Siyah 24 kapı, sonra Siyah kuşak 2., 3. dan (24'er). Seviye kalıcı `K.kapi`'den hesaplanır (yeni kayıt alanı yok, eski parkurlar kaldığı seviyeden başlar). Sınıfın ortak seviyesi; kazanan/sıralama yok.
+- **Üst kutu**: eski "kapı" sayısının yerine `#pk-sev`: takılı kuşak, "Seviye N · Amaç: X kuşak", "a / b kapı" + ilerleme çubuğu, son kapıda "Son kapı!". YENİ rozeti Hız'dan buraya taşındı.
+- **3B**: seviyenin son kapısı altın çerçeve + kuşak renginde şerit; kırılınca büyük "<KUŞAK> KUŞAK!" + "SEVİYE N!", bütün ninjalar yeni kuşağı takar (`ninja(r, kus)`). Sade görünümde aynı yazı. `okUygula` olaya `ev.sev` ekler.
+- Nasıl oynanır kartına seviye satırı. Script `?v=4`. Test 227'ye seviye kuralı + kuşak kapısı eklendi.

@@ -21524,7 +21524,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncMotor() { if(typeof mtGuncelle === 'function' && document.querySelector('#km-oyun-panel-motor .mt-sahne')) mtGuncelle(); else kmOyunSahneKurMotor(); }
         function kmOyunAnimateMotor(s, i, kaydedilecek, done) { kmOyunMotorHazir().then(function() { mtSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🥷 Ninja Parkur (v556, dagsk-km-parkur.js) — Motor ile aynı kabuk, 3B
-        function kmOyunParkurHazir() { return dagskEkYukle('dagsk-km-parkur.js?v=3'); }
+        function kmOyunParkurHazir() { return dagskEkYukle('dagsk-km-parkur.js?v=4'); }
         function kmOyunSahneKurParkur() { kmOyunParkurHazir().then(function() { if(_kmOyunAktifTema === 'parkur' && document.getElementById('km-oyun-panel-parkur')) pkSahneKur(); }).catch(function() { showToast('Ninja Parkur yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncParkur() { if(typeof pkGuncelle === 'function' && document.querySelector('#km-oyun-panel-parkur .pk-sahne')) pkGuncelle(); else kmOyunSahneKurParkur(); }
         function kmOyunAnimateParkur(s, i, kaydedilecek, done) { kmOyunParkurHazir().then(function() { pkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
