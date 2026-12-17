@@ -768,6 +768,14 @@
   .saat-cip:hover{ border-color:rgba(255,106,26,.6); }
   .saat-cip[aria-pressed="true"]{ border-color:var(--accent); background:rgba(255,106,26,.14); }
   .saat-cip[aria-pressed="true"] small{ color:var(--ink); }
+  /* v567: yaş grubuna göre ders saatleri (ücret yok) */
+  .yg-secim{ display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+  .yg-btn{ min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); font:800 15px/1 'Archivo',sans-serif; letter-spacing:.02em; cursor:pointer; }
+  .yg-btn:hover{ border-color:rgba(255,106,26,.6); }
+  .yg-btn[aria-selected="true"]{ background:var(--accent); border-color:var(--accent); color:#111; }
+  .yg-bilgi{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; padding:18px 0 4px; }
+  .yg-bilgi b{ font:800 22px/1.1 'Archivo',sans-serif; }
+  .yg-bilgi span{ font:400 13px/1.5 'Roboto Mono',ui-monospace,monospace; color:var(--ink-soft); }
   .deneme-form{ position:relative; --kol:28px; padding:30px 26px; background:rgba(236,230,220,.035); border:1px solid var(--line); border-radius:6px; display:flex; flex-direction:column; gap:16px; }
   @media (min-width:901px){ .deneme-form{ position:sticky; top:84px; } }
   .deneme-form .vz-k{ border-color:var(--accent); }
@@ -1128,7 +1136,8 @@
     <div>
       <div class="s2-etiket">Ders saatleri</div>
       <h2 class="s2-h2" id="saat-baslik">Hangi gün, saat kaçta?</h2>
-      <p class="s2-giris">Okçuluk derslerinin haftalık saatleri. Sana uyan saate dokun, deneme dersi formuna eklensin; gruba biz yerleştiririz.</p>
+      <p class="s2-giris">Yaş grubunu seç, o grubun haftalık ders saatlerini gör. Her ders 90 dakika; yay, ok ve hedef kâğıdı bizden. Sana uyan saate dokun, deneme dersi formuna eklensin.</p>
+      <div class="yg-secim" id="yg-secim" role="tablist" aria-label="Yaş grubu"></div>
       <div class="saat-tablo" id="saat-tablo" aria-live="polite">
         <p class="saat-yukleniyor">Ders saatleri yükleniyor…</p>
       </div>
@@ -1565,7 +1574,7 @@
     guncelle();
   })();
 
-  // Ders saatleri + deneme dersi formu — saatler /api/tanitim/ders-saatleri'nden (grup adı/doluluk yok). Saat çipine
+  // Ders saatleri + deneme dersi formu — v567: yaş grubuna göre elle yazılmış saatler (ücret yok). Saat çipine
   // dokununca formdaki "Uygun zaman" seçilir. Form hiçbir şeyi sunucuya göndermez; WhatsApp'ta hazır mesaj açar.
   (function(){
     var GUN = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'], SIRA = [1,2,3,4,5,6,0];
@@ -1581,26 +1590,46 @@
       document.getElementById('df-saat-alan').hidden = b !== 'Okçuluk';
     }
     form.addEventListener('change', function(e){ if(e.target.name === 'brans') bransDegisti(); if(e.target.name === 'saat') saatSec(e.target.value); });
-    fetch('/api/tanitim/ders-saatleri').then(function(r){ return r.json(); }).then(function(d){
-      var saatler = (d && d.saatler) || [];
-      if(!saatler.length){ tablo.innerHTML = '<p class="saat-yukleniyor">Güncel ders saatleri için bize yaz.</p>'; return; }
-      var grup = {}; saatler.forEach(function(s){ (grup[s.gun] = grup[s.gun] || []).push(s); });
-      tablo.innerHTML = SIRA.map(function(g){
-        var l = grup[g] || [];
-        return '<div class="saat-gun' + (l.length ? '' : ' bos') + '"><span class="saat-gun-ad">' + GUN[g] + '</span><span class="saat-cipler">' +
-          (l.length ? l.map(function(s){ var dg = GUN[g] + ' ' + s.bas + '–' + s.bit;
-            return '<button type="button" class="saat-cip" data-deger="' + dg + '" aria-pressed="false">' + s.bas + '<small>–' + s.bit + '</small></button>'; }).join('') : '<span class="saat-yok">Ders yok</span>') +
+    // v567: saatler yaş grubuna göre, elle (antrenörün verdiği liste). Ücret sitede yazılmaz.
+    // gun: 0 Pazar … 6 Cumartesi; bit boşsa yalnız başlangıç saati gösterilir.
+    var GRUPLAR = [
+      { ad:'6–8 yaş', baslik:'Oyunlarla Okçuluk', min:0, max:8, saat:[[2,'16.30','18.00'],[4,'16.30','18.00'],[6,'11.00','12.30'],[0,'11.00','12.30']] },
+      { ad:'9–12 yaş', baslik:'Temel Okçuluk', min:9, max:11, saat:[[1,'17.30',''],[3,'17.30',''],[2,'18.00','19.30'],[6,'12.30','14.00'],[0,'12.30','14.00']] },
+      { ad:'12–14 yaş', baslik:'Teknik ve Yarışma', min:12, max:13, saat:[[1,'18.40',''],[3,'18.40',''],[6,'14.00','15.30'],[0,'14.00','15.30']] },
+      { ad:'14–16 yaş', baslik:'Performans', min:14, max:15, saat:[[1,'18.40',''],[3,'18.40',''],[6,'14.00','15.30'],[0,'14.00','15.30']] },
+      { ad:'16+ yaş', baslik:'İleri Seviye', min:16, max:17, saat:[[1,'18.40',''],[3,'18.40',''],[4,'18.00',''],[6,'14.00','15.30'],[6,'15.40','18.00'],[0,'14.00','15.30'],[0,'15.40','18.00']] },
+      { ad:'Yetişkin', baslik:'Herkes İçin Okçuluk', min:18, max:200, saat:[[4,'18.00',''],[6,'15.40','']] }
+    ];
+    var secim = document.getElementById('yg-secim'), aktif = 0;
+    function zaman(s){ return s[1] + (s[2] ? '–' + s[2] : ''); }
+    function grupCiz(i){
+      aktif = i; var g = GRUPLAR[i], gun = {};
+      g.saat.forEach(function(s){ (gun[s[0]] = gun[s[0]] || []).push(s); });
+      [].forEach.call(secim.children, function(b, k){ b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      tablo.innerHTML = '<div class="yg-bilgi"><b>' + g.ad + ' · ' + g.baslik + '</b><span>Her ders 90 dk · tüm ekipman dahil</span></div>' + SIRA.map(function(d){
+        var l = gun[d] || [];
+        return '<div class="saat-gun' + (l.length ? '' : ' bos') + '"><span class="saat-gun-ad">' + GUN[d] + '</span><span class="saat-cipler">' +
+          (l.length ? l.map(function(s){ var dg = g.ad + ' · ' + GUN[d] + ' ' + zaman(s);
+            return '<button type="button" class="saat-cip" data-deger="' + dg + '" aria-pressed="false">' + s[1] + (s[2] ? '<small>–' + s[2] + '</small>' : '') + '</button>'; }).join('') : '<span class="saat-yok">Ders yok</span>') +
           '</span></div>';
       }).join('');
-      sec.innerHTML = '<option value="">Fark etmez, siz önerin</option>' + SIRA.filter(function(g){ return grup[g]; }).map(function(g){
-        return '<optgroup label="' + GUN[g] + '">' + grup[g].map(function(s){ var dg = GUN[g] + ' ' + s.bas + '–' + s.bit; return '<option value="' + dg + '">' + dg + '</option>'; }).join('') + '</optgroup>';
+      sec.innerHTML = '<option value="">Fark etmez, siz önerin</option>' + SIRA.filter(function(d){ return gun[d]; }).map(function(d){
+        return '<optgroup label="' + GUN[d] + '">' + gun[d].map(function(s){ var dg = g.ad + ' · ' + GUN[d] + ' ' + zaman(s); return '<option value="' + dg + '">' + GUN[d] + ' ' + zaman(s) + '</option>'; }).join('') + '</optgroup>';
       }).join('');
-      tablo.addEventListener('click', function(e){
-        var b = e.target.closest('.saat-cip'); if(!b) return;
-        saatSec(b.dataset.deger);
-        if(window.innerWidth < 900) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }).catch(function(){ tablo.innerHTML = '<p class="saat-yukleniyor">Ders saatleri şu an yüklenemedi; WhatsApp’tan sorabilirsin.</p>'; });
+    }
+    secim.innerHTML = GRUPLAR.map(function(g, i){ return '<button type="button" class="yg-btn" role="tab" aria-selected="false">' + g.ad + '</button>'; }).join('');
+    secim.addEventListener('click', function(e){ var b = e.target.closest('.yg-btn'); if(b) grupCiz([].indexOf.call(secim.children, b)); });
+    var yasKutu = form.querySelector('[name="yas"]');
+    if(yasKutu) yasKutu.addEventListener('input', function(){
+      var y = parseInt(yasKutu.value, 10); if(!(y > 0)) return;
+      for(var i = 0; i < GRUPLAR.length; i++) if(y >= GRUPLAR[i].min && y <= GRUPLAR[i].max){ if(i !== aktif) grupCiz(i); break; }
+    });
+    tablo.addEventListener('click', function(e){
+      var b = e.target.closest('.saat-cip'); if(!b) return;
+      saatSec(b.dataset.deger);
+      if(window.innerWidth < 900) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    grupCiz(0);
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var v = function(n){ var el = form.querySelector('[name="' + n + '"]:checked') || form.elements[n]; return el ? String(el.value || '').trim() : ''; };
