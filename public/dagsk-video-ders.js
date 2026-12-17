@@ -7,6 +7,9 @@
 // Evre bulma: iki bilek arası mesafe gövde boyuna göre en uzun süre en yüksekte kaldığı aralık = çapa; o aralıkta buruna yakın bilek =
 // çeken el (sol/sağ elli fark etmez); çapadan sonra çeken elin ani kaçışı = bırakış; geriye doğru bilekler yarıya inene kadar = çekiş başı;
 // yay bileği omuz hizasına çıkış = kaldırma. Ölçümler yaklaşık (tek kamera, 2B) — karnede öyle yazar.
+// ⏪ TEKRAR + 📌 ÖNEMLİ ANLAR (v569, kullanıcı: "videolar dönerken bazı önemli yerleri tekrar oynatmama izin ver"): ⏪ son 4 sn'yi yavaş
+// tekrar oynatır, sonra kalınan yerden devam eder (molada döndürme bekler). 📌 o anı işaretler (bu cihazda, video başına); işaretler çip olur,
+// dokununca o an yavaş tekrar. havuz.json'da "anlar":[{t,ad}] hazır önemli anlar. Tuşlar: R tekrar, M işaretle.
 // Dışa açık: vdAc({ havuz:[{ad,url}], baslik, molaDongu }) · vdKapat()
 (function () {
     'use strict';
@@ -323,6 +326,7 @@
             '.vd-seritler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.vd-serit{position:relative;border-radius:10px;background:#ffffff10;padding:8px 10px;font:800 15px system-ui,sans-serif;letter-spacing:.06em;overflow:hidden;cursor:pointer;border:0;color:#cbd5e1;text-align:left}',
             '.vd-serit i{position:absolute;left:0;bottom:0;height:4px;background:var(--r);width:0}.vd-serit.on{background:color-mix(in srgb,var(--r) 30%,#0b1220);color:#fff}.vd-serit.gecti i{width:100%}',
             '.vd-kontrol{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
+            '.vd-anlar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.vd-anlar:empty{display:none}.vd-an{display:inline-flex;align-items:center;border-radius:999px;background:#facc1526;border:1px solid #facc1588;color:#fff;font:800 15px system-ui,sans-serif;overflow:hidden}.vd-an button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:40px;padding:4px 12px}.vd-an button.sil{padding:4px 10px 4px 2px;opacity:.7;font-size:13px}.vd-an.hazir{background:#38bdf826;border-color:#38bdf888}.vd-fsbar .vd-an{background:#0f172acc}',
             '.vd-kart{position:absolute;inset:0;display:grid;place-items:center;background:#070a12e8;z-index:3;animation:vdKay2 .5s both}@keyframes vdKay2{from{opacity:0}}',
             '.vd-kart>div{width:min(1100px,92%);max-height:92%;overflow:auto;background:#0f172a;border:1px solid #ffffff22;border-radius:24px;padding:3vh 3vw}',
             '.vd-kart h2{margin:0 0 .4em;font-size:clamp(34px,6vh,72px);line-height:1}.vd-kart p{font:600 clamp(15px,2vh,22px) system-ui,sans-serif;color:#cbd5e1;margin:.3em 0}',
@@ -373,7 +377,7 @@
             + '<button class="vd-btn" id="vd-kes-btn" title="Giriş kartı ve dondurmalar atlanır, karne kısa görünür, video bitince sıradaki başlar — hiç dokunmadan hepsi oynar">▶▶ Kesintisiz</button><button class="vd-btn" id="vd-dongu-btn">🔁 Molada döndür</button><button class="vd-btn" id="vd-cek-btn" title="Çek + analiz">📹<span class="yz"> Çek + analiz</span></button><button class="vd-btn" id="vd-yukle-btn" title="Video yükle">📂<span class="yz"> Video yükle</span></button><button class="vd-btn" id="vd-klasor-btn" title="Bir klasördeki bütün videoları havuza ekle (bu cihazda kalır)">📁<span class="yz"> Klasör ekle</span></button></div></span>'
             + '<button class="vd-btn" id="vd-kapat-btn">✕</button></div></div>'
             + '<div class="vd-orta"><div class="vd-sahne" id="vd-sahne"><canvas id="vd-tuval"></canvas></div><div class="vd-yan" id="vd-yan"></div></div>'
-            + '<div class="vd-alt"><div class="vd-seritler" id="vd-seritler"></div><div class="vd-kontrol"><span class="vd-k-sol"><button class="vd-btn ince" id="vd-iskelet">🦴 İskelet açık</button></span><span class="vd-k-orta"><button class="vd-btn yuv" id="vd-bastan" title="Baştan">⟲</button><button class="vd-btn yuv" id="vd-geri" title="Önceki evre (←)">⏮</button><button class="vd-btn yuv ana" id="vd-dur" title="Durdur / devam (boşluk)">⏸<span class="yz"> Durdur</span></button><button class="vd-btn yuv" id="vd-ileri" title="Sonraki evre (→)">⏭</button></span><span class="vd-k-sag"><button class="vd-btn ince" id="vd-elle" title="Videoyu bırakış anında durdur, sonra bas: evreler bu ana göre yeniden kurulur">📍 Bırakış burada</button></span></div></div>'
+            + '<div class="vd-alt"><div class="vd-seritler" id="vd-seritler"></div><div class="vd-anlar" id="vd-anlar"></div><div class="vd-kontrol"><span class="vd-k-sol"><button class="vd-btn ince" id="vd-iskelet">🦴 İskelet açık</button></span><span class="vd-k-orta"><button class="vd-btn yuv" id="vd-bastan" title="Baştan">⟲</button><button class="vd-btn yuv" id="vd-geri" title="Önceki evre (←)">⏮</button><button class="vd-btn yuv ana" id="vd-dur" title="Durdur / devam (boşluk)">⏸<span class="yz"> Durdur</span></button><button class="vd-btn yuv" id="vd-ileri" title="Sonraki evre (→)">⏭</button><button class="vd-btn yuv" id="vd-tekrar" title="Son 4 saniyeyi yavaş tekrar oynat (R)">⏪</button><button class="vd-btn yuv" id="vd-isaret" title="Bu anı işaretle, sonra dokunup tekrar oynat (M)">📌</button></span><span class="vd-k-sag"><button class="vd-btn ince" id="vd-elle" title="Videoyu bırakış anında durdur, sonra bas: evreler bu ana göre yeniden kurulur">📍 Bırakış burada</button></span></div></div>'
             + '<input type="file" id="vd-dosya" accept="video/*,.json" multiple hidden><input type="file" id="vd-klasor" webkitdirectory multiple hidden>';
         document.body.appendChild(kok);
         const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'auto'; video.crossOrigin = 'anonymous';
@@ -400,9 +404,10 @@
         $('vd-geri').onclick = () => adimaGit(Math.max(S.kesintisiz ? 0 : 1, S.adim - 1), -1);
         $('vd-ileri').onclick = () => adimaGit(S.adim + 1);
         $('vd-bastan').onclick = () => adimaGit(0);
+        $('vd-tekrar').onclick = () => tekrarSon(); $('vd-isaret').onclick = () => anIsaretle();
         $('vd-elle').onclick = () => { if (!S.A || !S.A.kar) return; const t = video.currentTime, k = S.havuz[S.i]; k.birakis = t; const A2 = analiz(S.A.kar, S.A.sesler, t); _onbellek.set(k.url, A2); S.A = A2; S.sen = senaryo(A2); if (k.id) dbGetir(k.id).then((r) => { if (r) { r.birakis = t; return dbKaydet(r); } }).catch(() => { }); adimaGit(1); };
         $('vd-iskelet').onclick = () => { S.iskelet = !S.iskelet; iskeletBtn(); if (S.iskelet) { const k = S.havuz[S.i]; if (k) _arkaIptal.delete(k.url); arkaHazirla(); } };
-        S.tusF = (e) => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'f' || e.key === 'F') { tamEkran(); return; } if (e.key === 'Escape') { if (S.kok.classList.contains('vd-fs')) tamEkran(false); else if (S.uz.z > 1) { S.uz = { z: 1, ox: 0, oy: 0 }; uzRozet(); } else vdKapat(); } else if (e.key === ' ') { e.preventDefault(); $('vd-dur').click(); } else if (/^[cC]$/.test(e.key)) aracSec('ciz'); else if (/^[sS]$/.test(e.key)) aracSec('spot'); else if (/^[bB]$/.test(e.key)) aracSec('buyut'); else if (e.key === 'Delete' || e.key === 'Backspace') aracSec('temizle'); else if (e.key === 'ArrowRight') $('vd-ileri').click(); else if (e.key === 'ArrowLeft') $('vd-geri').click(); };
+        S.tusF = (e) => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'f' || e.key === 'F') { tamEkran(); return; } if (e.key === 'Escape') { if (S.kok.classList.contains('vd-fs')) tamEkran(false); else if (S.uz.z > 1) { S.uz = { z: 1, ox: 0, oy: 0 }; uzRozet(); } else vdKapat(); } else if (e.key === ' ') { e.preventDefault(); $('vd-dur').click(); } else if (/^[rR]$/.test(e.key)) tekrarSon(); else if (/^[mM]$/.test(e.key)) anIsaretle(); else if (/^[cC]$/.test(e.key)) aracSec('ciz'); else if (/^[sS]$/.test(e.key)) aracSec('spot'); else if (/^[bB]$/.test(e.key)) aracSec('buyut'); else if (e.key === 'Delete' || e.key === 'Backspace') aracSec('temizle'); else if (e.key === 'ArrowRight') $('vd-ileri').click(); else if (e.key === 'ArrowLeft') $('vd-geri').click(); };
         document.addEventListener('keydown', S.tusF);
         donguBtn();
         cizDongusu(); dokunmaKur(); kesBtn();
@@ -437,6 +442,7 @@
                     try { await dbKaydet(rec); } catch (e) { /* kota → yine bu oturumda oynar */ }
                 } catch (e) { continue; }
             }
+            else rec.meta = Object.assign({ tur: 'analiz' }, m, { sunucu: true }); // başlık / anlar değişince indirmeden güncellenir
             ekle(kayittanKaynak(rec));
         }
         (await dbHepsi()).forEach((r) => { if (/^sv_/.test(r.id) && !gecerli[r.id]) dbSil(r.id).catch(() => { }); });
@@ -550,8 +556,9 @@
         const dugme = (id) => '<button class="vd-serit" data-f="' + id + '" style="--r:' + FAZ[id].renk + '">' + FAZ[id].ikon + ' ' + FAZ[id].ad + '<i></i></button>';
         el.innerHTML = FAZ_SIRA.map(dugme).join('');
         // tam ekran şeridi: analizde 6 evre + karne; izle videosunda adımlar (oynat / yavaş tekrar)
+        anCiz();
         if (fs) fs.innerHTML = S.A && S.A.izle
-            ? S.sen.map((a, j) => a.tip === 'oynat' ? '<button class="vd-serit" data-j="' + j + '" style="--r:' + ((a.ozel && a.ozel.renk) || '#38bdf8') + '">' + (a.hiz && a.hiz < 0.99 ? '🐢 YAVAŞ ÇEKİM' : '▶ ' + esc((a.ozel && a.ozel.ad) || 'İZLE')) + '<i></i></button>' : '').join('')
+            ? S.sen.map((a, j) => a.tip === 'oynat' && !a.tekrar ? '<button class="vd-serit" data-j="' + j + '" style="--r:' + ((a.ozel && a.ozel.renk) || '#38bdf8') + '">' + (a.hiz && a.hiz < 0.99 ? '🐢 YAVAŞ ÇEKİM' : '▶ ' + esc((a.ozel && a.ozel.ad) || 'İZLE')) + '<i></i></button>' : '').join('')
             : FAZ_SIRA.map(dugme).join('') + '<button class="vd-serit" data-f="karne" style="--r:#f97316">📋 KARNE<i></i></button>';
         S.kok.querySelectorAll('.vd-serit[data-f]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const f = b.dataset.f, j = S.sen.findIndex((s) => f === 'karne' ? s.tip === 'karne' : s.faz === f && s.tip !== 'giris'); if (j >= 0) adimaGit(j); }; });
         S.kok.querySelectorAll('.vd-serit[data-j]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); adimaGit(+b.dataset.j); }; });
@@ -603,6 +610,33 @@
         S.devam = () => { v.play().catch(() => { }); izle(); };
         if (!S.durdu) izle();
     }
+    /* ------------------------------------------------------------------ ⏪ tekrar + 📌 önemli anlar (v569) */
+    const AN_A = 'dag_vd_anlar';
+    const anKey = (k) => (k ? ((k.meta && k.meta.dosya) || k.id || k.ad) : '');
+    function anDepo() { try { return JSON.parse(localStorage.getItem(AN_A) || '{}') || {}; } catch (e) { return {}; } }
+    function anlarOku(k) { const hz = (k && k.meta && Array.isArray(k.meta.anlar)) ? k.meta.anlar.filter((a) => a && isFinite(+a.t)).map((a) => ({ t: +a.t, ad: a.ad || '', hazir: true })) : []; return hz.concat((anDepo()[anKey(k)] || []).map((t) => ({ t: +t }))).sort((a, b) => a.t - b.t); }
+    function anlarYaz(k, l) { try { const o = anDepo(); if (l.length) o[anKey(k)] = l; else delete o[anKey(k)]; localStorage.setItem(AN_A, JSON.stringify(o)); } catch (e) { } }
+    const dkSn = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    // [t0,t1] yavaş oynar, sonra kalınan yerden sürer; senaryoya geçici adım olarak girer (sıradaki videoda yok olur)
+    function tekrarOyna(t0, t1, etiket) {
+        if (!S || !S.sen || !S.A) return false; const a = S.adimT || {}, v = S.video, ct = v.currentTime, sure = S.A.sure || v.duration || t1;
+        t0 = Math.max(0, t0); t1 = Math.min(sure, t1); if (!(t1 > t0 + 0.2)) return false;
+        const ek = [{ tip: 'oynat', faz: a.faz || (S.A.izle ? 'moti' : 'birakis'), ozel: a.ozel, t0, t1, hiz: 0.4, zoom: a.zoom || 'tam', s: a.s, etiket: etiket || '⏪ TEKRAR · YAVAŞ ÇEKİM', tekrar: true }];
+        if (a.tip === 'oynat') { if (ct < a.t1 - 0.3) ek.push(Object.assign({}, a, { t0: Math.max(a.t0, ct), tekrar: true })); } else if (a.tip) ek.push(Object.assign({}, a, { tekrar: true }));
+        S.sen.splice(S.adim + 1, 0, ...ek); seritCiz(); adimaGit(S.adim + 1); return true;
+    }
+    function tekrarSon() { if (!S) return; const t = S.adimT && S.adimT.tip === 'dondur' ? S.adimT.t : S.video.currentTime; tekrarOyna(t - 4, t + 0.3); }
+    function anIsaretle() {
+        if (!S || !S.A) return; const k = S.havuz[S.i]; if (!k) return; const t = Math.round(S.video.currentTime * 10) / 10;
+        const l = (anDepo()[anKey(k)] || []).filter((x) => Math.abs(x - t) > 1); l.push(t); l.sort((a, b) => a - b); anlarYaz(k, l.slice(-12)); anCiz();
+        etiketGoster('📌 İŞARETLENDİ · ' + dkSn(t)); clearTimeout(S.etZ); S.etZ = setTimeout(() => { if (S && S.adimT) etiketGoster(S.adimT.etiket || ''); }, 1800);
+    }
+    function anSil(t) { const k = S && S.havuz[S.i]; if (!k) return; anlarYaz(k, (anDepo()[anKey(k)] || []).filter((x) => Math.abs(x - t) > 0.05)); anCiz(); }
+    function anCiz() {
+        if (!S) return; const k = S.havuz[S.i], l = anlarOku(k);
+        const h = l.map((a) => '<span class="vd-an' + (a.hazir ? ' hazir' : '') + '"><button type="button" data-an="' + a.t + '" title="Bu anı yavaş tekrar oynat">' + (a.hazir ? '⭐ ' : '📌 ') + esc(a.ad || dkSn(a.t)) + '</button>' + (a.hazir ? '' : '<button type="button" class="sil" data-an-sil="' + a.t + '" title="İşareti sil" aria-label="İşareti sil">✕</button>') + '</span>').join('');
+        ['#vd-anlar', '#vd-fs-anlar'].forEach((q) => { const e = S.kok.querySelector(q); if (!e) return; e.innerHTML = h; e.querySelectorAll('[data-an]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); if (q === '#vd-fs-anlar') fsBarGoster(); const a = l.find((x) => String(x.t) === b.dataset.an); tekrarOyna(+b.dataset.an - 2.5, +b.dataset.an + 2, (a && a.hazir ? '⭐ ' + (a.ad || 'ÖNEMLİ AN') : '📌 ÖNEMLİ AN · ' + dkSn(+b.dataset.an)).toLocaleUpperCase('tr-TR') + ' · YAVAŞ'); }; }); e.querySelectorAll('[data-an-sil]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); anSil(+b.dataset.anSil); }; }); });
+    }
     /* ------------------------------------------------------------------ 👆 dokunma: tek = durdur/devam, çift = tam ekran, tekerlek/iki parmak = yakınlaştır, sürükle = kaydır
        (v485, 2026-11-29; kullanıcı: "videoları ekrana dokunarak durdurabilmeliyim, tam ekrana çift tıkla atabilmeliyim, mouse ile yakınlaştırabilmeliyim") */
     function durdurDegis(ac) {
@@ -643,11 +677,11 @@
     function fsBarKur(s) {
         const bar = document.createElement('div'); bar.className = 'vd-fsbar gizli';
         bar.innerHTML = '<div class="vd-fs-sat"><b id="vd-fs-baslik"></b><button class="vd-btn" data-fs="kes" title="Kesintisiz: hepsi durmadan oynar"></button><button class="vd-btn" data-fs="iskelet">🦴</button><button class="vd-btn" data-fs="havuz" title="Havuz">🎞<span class="yz"> Havuz</span></button><button class="vd-btn" data-fs="cik" title="Küçült (Esc)">⤡<span class="yz"> Küçült</span></button><button class="vd-btn" data-fs="kapat" title="Video dersi kapat">✕</button></div>'
-            + '<div class="vd-fs-sat"><button class="vd-btn" data-fs="oncv" title="Önceki video">⏮<span class="yz"> Önceki video</span></button><button class="vd-btn" data-fs="geri" title="Önceki evre (←)">◀<span class="yz"> Evre</span></button><button class="vd-btn buyuk" data-fs="dur" title="Durdur / devam (boşluk)">⏸</button><button class="vd-btn" data-fs="ileri" title="Sonraki evre (→)"><span class="yz">Evre </span>▶</button><button class="vd-btn" data-fs="sonv" title="Sonraki video"><span class="yz">Sonraki video </span>⏭</button><button class="vd-btn" data-fs="bastan" title="Baştan">⟲</button></div>'
-            + '<div class="vd-fs-serit" id="vd-fs-seritler"></div>';
+            + '<div class="vd-fs-sat"><button class="vd-btn" data-fs="oncv" title="Önceki video">⏮<span class="yz"> Önceki video</span></button><button class="vd-btn" data-fs="geri" title="Önceki evre (←)">◀<span class="yz"> Evre</span></button><button class="vd-btn buyuk" data-fs="dur" title="Durdur / devam (boşluk)">⏸</button><button class="vd-btn" data-fs="ileri" title="Sonraki evre (→)"><span class="yz">Evre </span>▶</button><button class="vd-btn" data-fs="sonv" title="Sonraki video"><span class="yz">Sonraki video </span>⏭</button><button class="vd-btn" data-fs="bastan" title="Baştan">⟲</button><button class="vd-btn" data-fs="tekrar" title="Son 4 saniyeyi yavaş tekrar (R)">⏪<span class="yz"> Tekrar</span></button><button class="vd-btn" data-fs="isaret" title="Bu anı işaretle (M)">📌<span class="yz"> İşaretle</span></button></div>'
+            + '<div class="vd-fs-serit" id="vd-fs-seritler"></div><div class="vd-anlar" id="vd-fs-anlar"></div>';
         s.appendChild(bar);
         const $ = (id) => S.kok.querySelector('#' + id), git = (d) => { if (S.havuz.length) kaynakAc((S.i + d + S.havuz.length) % S.havuz.length); };
-        const is = { kes: kesintisizDegis, iskelet: () => $('vd-iskelet').click(), havuz: havuzAcKapa, cik: () => tamEkran(false), kapat: vdKapat, oncv: () => git(-1), sonv: () => git(1), geri: () => $('vd-geri').click(), ileri: () => $('vd-ileri').click(), dur: () => durdurDegis(), bastan: () => adimaGit(0) };
+        const is = { kes: kesintisizDegis, iskelet: () => $('vd-iskelet').click(), havuz: havuzAcKapa, cik: () => tamEkran(false), kapat: vdKapat, oncv: () => git(-1), sonv: () => git(1), geri: () => $('vd-geri').click(), ileri: () => $('vd-ileri').click(), dur: () => durdurDegis(), bastan: () => adimaGit(0), tekrar: () => tekrarSon(), isaret: () => anIsaretle() };
         bar.querySelectorAll('[data-fs]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); fsBarGoster(); is[b.dataset.fs](); }; });
         bar.addEventListener('pointerenter', () => { S.barUstte = true; }); bar.addEventListener('pointerleave', () => { S.barUstte = false; fsBarGoster(); });
         s.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && S.kok.classList.contains('vd-fs')) fsBarGoster(); });
@@ -751,7 +785,7 @@
             + '<div class="vd-odak" style="animation-delay:' + (0.4 + o.length * 0.25) + 's">👉 SONRAKİ ATIŞTA: ' + esc(odak) + '</div>'
             + '<div style="display:flex;gap:10px;margin-top:2vh;flex-wrap:wrap"><button class="vd-btn" onclick="vdIc.bastan()">⟲ Dersi tekrar oynat</button><button class="vd-btn" onclick="vdIc.birakis()">💥 Bırakışı tekrar göster</button>' + (S.havuz.length > 1 ? '<button class="vd-btn ana" onclick="vdIc.sonraki()">▶ Sıradaki video</button>' : '') + '</div>');
     }
-    window.vdIc = { bastan: (j) => adimaGit(j == null ? 1 : j), birakis: () => { const j = S.sen.findIndex((s) => s.faz === 'birakis'); adimaGit(j); }, sonraki: () => kaynakAc((S.i + 1) % S.havuz.length) };
+    window.vdIc = { tekrarSon: () => tekrarSon(), anIsaretle: () => anIsaretle(), anlar: () => (S ? anlarOku(S.havuz[S.i]) : []), adim: () => (S ? { adim: S.adim, n: S.sen ? S.sen.length : 0, a: S.adimT, t: S.video.currentTime, i: S.i } : null), bastan: (j) => adimaGit(j == null ? 1 : j), birakis: () => { const j = S.sen.findIndex((s) => s.faz === 'birakis'); adimaGit(j); }, sonraki: () => kaynakAc((S.i + 1) % S.havuz.length) };
 
     /* ------------------------------------------------------------------ 🎨 çizim */
     function cizDongusu() {

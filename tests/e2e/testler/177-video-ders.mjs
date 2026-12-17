@@ -17,7 +17,7 @@ export default async function ({ log }) {
     if (!fs.existsSync(K + '/' + ad)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', renk + '=size=320x240:rate=30:duration=3', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', K + '/' + ad]);
   }
   fs.writeFileSync(K + '/havuz.json', JSON.stringify({ videolar: [
-    { dosya: 'a-durus.mp4', ad: 'Deneme duruş', tur: 'izle', faz: 'durus', baslik: 'AYAKLAR OMUZ GENİŞLİĞİNDE', maddeler: ['BİR', 'İKİ', 'ÜÇ'], ses: false, yavas: [0.5, 1.5, 0.5] },
+    { dosya: 'a-durus.mp4', ad: 'Deneme duruş', tur: 'izle', faz: 'durus', baslik: 'AYAKLAR OMUZ GENİŞLİĞİNDE', maddeler: ['BİR', 'İKİ', 'ÜÇ'], ses: false, yavas: [0.5, 1.5, 0.5], anlar: [{ t: 1, ad: 'Deneme an' }] },
     { dosya: 'b-capa.mp4', ad: 'Deneme çapa', tur: 'izle', faz: 'capa', baslik: 'ÇAPA DENEME', maddeler: ['A', 'B', 'C'], ses: false }
   ] }));
   const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -76,6 +76,14 @@ export default async function ({ log }) {
     await p.waitForFunction(() => /AYAKLAR OMUZ/.test((document.querySelector('#vd-yan .vd-faz') || {}).textContent || ''), null, { timeout: 15000 });
     const b1 = await p.evaluate(() => ({ mad: document.querySelectorAll('#vd-yan .vd-mad div').length, bas: document.getElementById('vd-baslik').textContent, serit: document.querySelector('#vd-seritler .vd-serit.on') && document.querySelector('#vd-seritler .vd-serit.on').dataset.f }));
     esit(b1.mad, 3, 'izle: 3 madde'); esit(b1.bas, 'Deneme duruş', 'başlık havuz.json\'dan'); esit(b1.serit, 'durus', 'evre şeridi');
+    // v569 ⏪ tekrar + 📌 önemli an: tekrar geçici adım olarak girer, işaret bu cihazda kalır, çipe dokununca o an yavaş oynar, ✕ siler
+    const tk = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); localStorage.removeItem('dag_vd_anlar'); await w(600); const o = vdIc.adim(); const hazir = document.querySelectorAll('#vd-anlar .vd-an.hazir').length;
+      document.getElementById('vd-tekrar').click(); await w(200); const a = vdIc.adim(), et = (document.querySelector('#vd-sahne .vd-etiket') || {}).textContent || '';
+      document.getElementById('vd-isaret').click(); await w(100); const cip = document.querySelectorAll('#vd-anlar .vd-an').length, fs = document.querySelectorAll('#vd-fs-anlar .vd-an').length, depo = Object.keys(JSON.parse(localStorage.getItem('dag_vd_anlar') || '{}')).length;
+      document.querySelector('#vd-anlar .vd-an:not(.hazir) [data-an]').click(); await w(200); const c = vdIc.adim(), et2 = (document.querySelector('#vd-sahne .vd-etiket') || {}).textContent || '';
+      document.querySelector('#vd-anlar [data-an-sil]').click(); await w(50); return { once: o.n, sonra: a.n, tekrar: !!(a.a && a.a.tekrar && a.a.hiz < 1), et, hazir, cip, fs, depo, c: !!(c.a && c.a.tekrar), et2, kalan: document.querySelectorAll('#vd-anlar .vd-an').length }; });
+    dogrula(tk.sonra >= tk.once + 1 && tk.tekrar && /TEKRAR/.test(tk.et), '⏪ tekrar yavaş adım: ' + JSON.stringify(tk)); esit(tk.hazir, 1, 'havuz.json hazır an çipi');
+    esit(tk.cip + ',' + tk.fs + ',' + tk.depo, '2,2,1', '📌 işaret çipi (normal + tam ekran) ve kayıt'); dogrula(tk.c && /ÖNEMLİ AN/.test(tk.et2), 'çip o anı yavaş oynatır: ' + tk.et2); esit(tk.kalan, 1, '✕ işareti siler');
     await p.waitForFunction(() => /YAVAŞ ÇEKİM/.test((document.querySelector('#vd-sahne .vd-etiket') || {}).textContent || ''), null, { timeout: 15000 });
     await p.screenshot({ path: 'tests/e2e/_cikti/177-izle.png' });
     await p.waitForSelector('#vd-kok .vd-kart', { timeout: 15000 }); // son kartı

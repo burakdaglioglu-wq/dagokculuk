@@ -336,6 +336,12 @@
         9.5,
         11.5,
         0.4
+      ],
+      "anlar": [
+        {
+          "t": 10.5,
+          "ad": "Bırakış"
+        }
       ]
     },
     {
@@ -355,6 +361,12 @@
         5.5,
         7.5,
         0.4
+      ],
+      "anlar": [
+        {
+          "t": 6.5,
+          "ad": "Bırakış"
+        }
       ]
     },
     {
@@ -374,6 +386,12 @@
         0.8,
         3.2,
         0.6
+      ],
+      "anlar": [
+        {
+          "t": 2,
+          "ad": "Parmaklar bırakır"
+        }
       ]
     },
     {
@@ -393,6 +411,12 @@
         2,
         5,
         0.6
+      ],
+      "anlar": [
+        {
+          "t": 3.5,
+          "ad": "Nişan"
+        }
       ]
     },
     {
@@ -412,6 +436,12 @@
         5.5,
         8.5,
         0.4
+      ],
+      "anlar": [
+        {
+          "t": 7,
+          "ad": "Bırakış"
+        }
       ]
     },
     {
@@ -431,6 +461,12 @@
         8.5,
         10.5,
         0.5
+      ],
+      "anlar": [
+        {
+          "t": 9.5,
+          "ad": "Bırakış"
+        }
       ]
     },
     {
@@ -446,6 +482,263 @@
         "ODAKLAN"
       ],
       "ses": true
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e08-mete-arkadan-nisan.mp4",
+      "ad": "Mete Gazoz · bir atış üç açıdan",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ARKADAN, ÖNDEN, HEDEF",
+      "maddeler": [
+        "ARKADAN: VÜCUT HEDEFE YAN",
+        "ÖNDEN: İP YÜZÜN ORTASINDA",
+        "SABIR: OK GİDENE KADAR KIPIRDAMA"
+      ],
+      "ses": false,
+      "anlar": [
+        {
+          "t": 4.5,
+          "ad": "Arkadan nişan"
+        },
+        {
+          "t": 7.5,
+          "ad": "Önden çapa"
+        },
+        {
+          "t": 9.5,
+          "ad": "Ok hedefte"
+        }
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e09-mete-uzaktan-tam-atis.mp4",
+      "ad": "Mete Gazoz · uzaktan tam vücut",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DURUŞ: DİMDİK",
+      "maddeler": [
+        "AYAKLAR OMUZ GENİŞLİĞİNDE",
+        "GÖVDE DİK, OMUZLAR AŞAĞIDA",
+        "BAŞ HEDEFE DÖNÜK"
+      ],
+      "ses": false,
+      "yavas": [
+        3.5,
+        6.5,
+        0.5
+      ],
+      "anlar": [
+        {
+          "t": 4.8,
+          "ad": "Uzaktan tam çekiş"
+        }
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e10-ok-grubu.mp4",
+      "ad": "Okların gittiği yer · grup",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "OKLAR BİR ARADA",
+      "maddeler": [
+        "HER ATIŞ AYNI = OKLAR YAN YANA",
+        "ÖNCE GRUP, SONRA ORTA",
+        "SAKİN TEKRAR KAZANDIRIR"
+      ],
+      "ses": false,
+      "anlar": [
+        {
+          "t": 2,
+          "ad": "Ok uçuşu"
+        },
+        {
+          "t": 7,
+          "ad": "Okların grubu"
+        }
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e11-final-son-ok.mp4",
+      "ad": "Mete Gazoz · finalde son ok",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "BASKI ALTINDA SAKİN",
+      "maddeler": [
+        "NEFES AL, YAVAŞ VER",
+        "HER ZAMANKİ ATIŞINI YAP",
+        "SONUCU OK GİTTİKTEN SONRA DÜŞÜN"
+      ],
+      "ses": false,
+      "anlar": [
+        {
+          "t": 2.5,
+          "ad": "Son ok"
+        },
+        {
+          "t": 4,
+          "ad": "Hedef"
+        }
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e12-rakibe-sarilmak.mp4",
+      "ad": "Maçtan sonra · rakibe sarılmak",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "SPORCU GİBİ",
+      "maddeler": [
+        "KAZANINCA ALÇAKGÖNÜLLÜ",
+        "KAYBEDİNCE TEBRİK ET",
+        "RAKİP DE ARKADAŞIN"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e13-grande-onden-capa.mp4",
+      "ad": "Matias Grande · önden nişan",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPADA BEKLE",
+      "maddeler": [
+        "İP BURNA VE ÇENEYE DEĞER",
+        "GÖZ NİŞANGÂHTA",
+        "ACELE YOK, SONRA BIRAK"
+      ],
+      "ses": false,
+      "anlar": [
+        {
+          "t": 7,
+          "ad": "Çapa"
+        }
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e14-makarali-capa-yakin.mp4",
+      "ad": "Nico Wiener · makaralı çapa yakından",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "MAKARALIDA ÇAPA",
+      "maddeler": [
+        "EL YÜZE YASLANIR",
+        "İP BURNUN UCUNDA",
+        "GÖZ PEEP DELİĞİNDEN BAKAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e15-ok-yuzde-yakin.mp4",
+      "ad": "Okun yüzün yanında duruşu",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "OK YÜZÜN YANINDA",
+      "maddeler": [
+        "OK GÖZÜN ALTINDAN GİDER",
+        "ÇEKEN EL HEP AYNI YERDE",
+        "BAŞ DİK, EĞİLME"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e16-makarali-uzaktan.mp4",
+      "ad": "Mathias Fullerton · makaralı uzaktan",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "UZAKTAN BAK: DURUŞ",
+      "maddeler": [
+        "YAY KOLU DÜMDÜZ",
+        "OMUZLAR TEK ÇİZGİDE",
+        "AĞIRLIK İKİ AYAKTA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e17-haney-onden-nisan.mp4",
+      "ad": "Emircan Haney · önden nişan",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NİŞANDA SABIR",
+      "maddeler": [
+        "YAY ELİ GEVŞEK",
+        "ÇEKEN DİRSEK ARKADA",
+        "NİŞANGÂH ORTADA DURSUN"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e18-yandan-capa-ok.mp4",
+      "ad": "Makaralı · yandan çapa ve ok",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "YANDAN ÇAPA",
+      "maddeler": [
+        "OK YERE PARALEL",
+        "EL ÇENE ALTINDA SABİT",
+        "BAŞ OKA DOĞRU EĞİLMEZ"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        2.8,
+        0.4
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e19-haney-uzaktan-atis.mp4",
+      "ad": "Emircan Haney · uzaktan atış",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "TAM VÜCUT",
+      "maddeler": [
+        "KOLLAR OMUZ HİZASINDA",
+        "GÖVDE KIPIRDAMAZ",
+        "BIRAKINCA DURUŞU BOZMA"
+      ],
+      "ses": false,
+      "yavas": [
+        0,
+        4,
+        0.5
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e20-genc-mete-tam-cekis.mp4",
+      "ad": "Genç Mete · tam çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇALIŞARAK GELDİ",
+      "maddeler": [
+        "O DA SENİN GİBİ BAŞLADI",
+        "ZOR YILLARDA BIRAKMADI",
+        "HER GÜN AYNI ÇEKİŞ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e21-gunde-sekiz-saat.mp4",
+      "ad": "Mete Gazoz · günde 8 saat",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "ÇALIŞMAK",
+      "maddeler": [
+        "ŞAMPİYONLAR ÇOK ÇALIŞIR",
+        "HER OK BİR ADIM",
+        "BUGÜN SEN DE BİR ADIM AT"
+      ],
+      "ses": false
     },
     {
       "grup": "Eğitim Animasyonları",

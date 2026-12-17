@@ -7130,3 +7130,11 @@ Kullanıcı: "Ninja parkur oyunu çok güzel oldu, burada seviye ve amaç koymak
 - **Üst kutu**: eski "kapı" sayısının yerine `#pk-sev`: takılı kuşak, "Seviye N · Amaç: X kuşak", "a / b kapı" + ilerleme çubuğu, son kapıda "Son kapı!". YENİ rozeti Hız'dan buraya taşındı.
 - **3B**: seviyenin son kapısı altın çerçeve + kuşak renginde şerit; kırılınca büyük "<KUŞAK> KUŞAK!" + "SEVİYE N!", bütün ninjalar yeni kuşağı takar (`ninja(r, kus)`). Sade görünümde aynı yazı. `okUygula` olaya `ev.sev` ekler.
 - Nasıl oynanır kartına seviye satırı. Script `?v=4`. Test 227'ye seviye kuralı + kuşak kapısı eklendi.
+
+## v569 — Videoda tekrar + önemli anlar, havuza 14 yeni klip (2026-12-17)
+Kullanıcı: "videolar döndürürken bana bazı önemli yerleri tekrar oynatmama izin ver · havuz videolarını genişlet, sana attığım videolar çoğalsın."
+- **⏪ Tekrar** (`dagsk-video-ders.js`, `tekrarOyna/tekrarSon`, tuş R): son 4 sn'yi 0,4× yavaş oynatır, sonra kalınan yerden sürer. Senaryoya geçici adım olarak eklenir (`tekrar:true`, çiplerde görünmez); molada döndürme tekrar bitene kadar bekler. Normal kontrol satırında ve tam ekran çubuğunda.
+- **📌 İşaretle** (tuş M): o anı bu cihazda video başına saklar (`localStorage dag_vd_anlar`, en çok 12). İşaretler çip olur (normal + tam ekran); dokununca o anın 2,5 sn öncesinden 2 sn sonrasına yavaş tekrar; ✕ siler.
+- **⭐ Hazır önemli anlar**: havuz.json'da `anlar:[{t,ad}]` (e01–e06 bırakış/nişan, yeni kliplerde de). Sunucu havuzunda kayıtlı videonun meta'sı her açılışta havuz.json'dan tazelenir (video yeniden inmez), bu yüzden `surum` artırılmadı.
+- **Havuz**: `_videolar/egıtım-yenı` içindeki 4 yayından 14 yeni kesit e08–e21 ("Şampiyonlardan Teknik"): Mete bir atış üç açıdan, uzaktan tam vücut, ok grubu grafiği, finalde son ok, rakibe sarılmak, Grande önden nişan, Wiener makaralı çapa, ok yüzün yanında, Fullerton uzaktan, Emircan Haney önden + uzaktan, yandan çapa, genç Mete tam çekiş, günde 8 saat. Sessiz, 1280 px, crf 27. Yalnız ders-havuzu (oturumla). Toplam 77 video.
+- Test 177'ye tekrar + işaret + hazır an + sil eklendi; video-ders `?v=12`.
