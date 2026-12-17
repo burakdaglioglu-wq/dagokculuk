@@ -1,0 +1,52 @@
+// ☕ Mola ekranı (2026-12-17, v566). Kullanıcı: "kulüpte kaç ok atılmış, kaç kişi sarı vurmuş, kaç seri; büyük buton; en iyiler ya da
+// sınıf sınıf atış skalası; mola saniyesi; videoları döndür; bugün / şu ana kadar filtre; teknik ve antrenman videoları".
+// Sayılar: bellekte geçici bir sporcu (bugün 2 seri: X,10,9 · 8,M,9) eklenince toplamlar tam o kadar artar; sayaç, dönem, slaytlar, video
+// (yalnız seçilen gruplar + üstte sayaç şeridi), Esc; telefonda yatay taşma yok. Geçici sporcu kaydedilmez, sonda silinir.
+import { sayfaAc, uygulamaAc, karisikSinifArac, dogrula, esit, yataydaTasmaYok } from '../yardimci.mjs';
+
+export default async function ({ log }) {
+  for (const [w, h] of [[390, 844], [1280, 720]]) {
+    const { ctx, p, hatalar } = await sayfaAc({ genislik: w, yukseklik: h });
+    try {
+      await uygulamaAc(p);
+      await karisikSinifArac(p, 'skor');
+      await p.evaluate(() => kmGeri()); await p.waitForTimeout(500);
+      dogrula(await p.isVisible('#km-sinif-karti .kg-mola'), 'ana ekranda MOLA düğmesi');
+      await p.click('.kg-mola'); await p.waitForSelector('#ml .ml-sahne', { timeout: 15000 });
+      // sayılar: geçici sporcu ile fark
+      const f = await p.evaluate(() => {
+        const once = mlVeri('bugun'), hepsiOnce = mlVeri('hepsi');
+        turnuvaDB.minikler['__MOLA_TEST__'] = { seriler: [{ oklar: ['X', '10', '9'], tarih: bugunISO(), t: 1 }, { oklar: ['8', 'M', '9'], tarih: bugunISO(), t: 2 }, { oklar: ['10', '10', '10'], tarih: bugunISO(), t: 3, iptal: true }], kartGecmisi: [{ tarih: '2020-01-01', seriler: [{ oklar: ['5'], tarih: '2020-01-01' }] }] };
+        const sonra = mlVeri('bugun'), hepsiSonra = mlVeri('hepsi');
+        delete turnuvaDB.minikler['__MOLA_TEST__'];
+        return { ok: sonra.ok - once.ok, sari: sonra.sari - once.sari, x: sonra.x - once.x, seri: sonra.seri - once.seri, kisi: sonra.kisi - once.kisi, sariKisi: sonra.sariKisi - once.sariKisi, hepsiOk: hepsiSonra.ok - hepsiOnce.ok };
+      });
+      esit(JSON.stringify(f), JSON.stringify({ ok: 6, sari: 4, x: 1, seri: 2, kisi: 1, sariKisi: 1, hepsiOk: 7 }), 'mola sayıları (iptal hariç, sarı = X/10/9)');
+      // dönem + slaytlar
+      await p.click('#ml [data-donem="hepsi"]');
+      dogrula(/Şu ana kadar/.test(await p.textContent('#ml .ml-sb h2')) && /ok atıldı/.test(await p.textContent('#ml .ml-sahne')), 'şu ana kadar sayılar');
+      const n = await p.locator('#ml .ml-nok i').count(); dogrula(n >= 3, 'slayt sayısı: ' + n);
+      await p.click('#ml [data-git="1"]'); dogrula(/En iyiler/.test(await p.textContent('#ml .ml-sb h2')), 'En iyiler slaytı');
+      await p.click('#ml [data-git="1"]'); dogrula(await p.locator('#ml .ml-sat').count() >= 1, 'sınıf slaytında sporcu satırları');
+      dogrula(await p.evaluate(() => { const s = document.querySelector('#ml .ml-sahne'); return [...s.querySelectorAll('.ml-sat')].every((r) => r.getBoundingClientRect().bottom <= s.getBoundingClientRect().bottom + 1); }), 'satırlar ekrana sığmalı');
+      // sayaç
+      await p.evaluate(() => document.querySelector('#ml [data-dk="3"]').click());
+      esit(await p.textContent('#ml .ml-sure b'), '3:00', '3 dk');
+      await p.click('#ml .ml-sure'); await p.waitForTimeout(1300); dogrula(/^2:5\d$/.test(await p.textContent('#ml .ml-sure b')), 'sayaç işliyor: ' + await p.textContent('#ml .ml-sure b'));
+      await p.evaluate(() => document.querySelector('#ml [data-ek]').click()); dogrula(/^3:5\d$/.test(await p.textContent('#ml .ml-sure b')), '+1 dk');
+      dogrula(await yataydaTasmaYok(p), 'yatay taşma');
+      // video: teknik gruplar + sayaç şeridi
+      await p.click('#ml [data-vid="teknik"]');
+      await p.waitForFunction(() => /Şampiyonlardan Teknik|Profesyoneller|Eğitim Animasyonları/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
+      dogrula(await p.isVisible('#ml-serit') && /☕ \d:\d\d/.test(await p.textContent('#ml-serit b')), 'video açıkken mola şeridi');
+      await p.click('#ml-serit button'); await p.waitForTimeout(800);
+      dogrula(!(await p.isVisible('#vd-kok')) && !(await p.isVisible('#ml-serit')) && await p.isVisible('#ml'), 'Molaya dön');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200); dogrula(!(await p.isVisible('#ml')), 'Esc kapatır');
+      esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
+    } finally {
+      await p.evaluate(() => { try { delete turnuvaDB.minikler['__MOLA_TEST__']; mlKapat(); localStorage.removeItem('dag_km_mola_dk'); localStorage.removeItem('dag_km_mola_donem'); } catch (e) {} }).catch(() => {});
+      await ctx.close();
+    }
+  }
+  log('☕ Mola: büyük düğme, kulüp sayıları (iptal hariç, sarı X/10/9), dönem, en iyiler + sınıf slaytları, sayaç 3 dk / +1, teknik videolar + şerit, Molaya dön, Esc; 390/1280 ✓');
+}

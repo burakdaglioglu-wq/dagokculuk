@@ -410,11 +410,13 @@
         // önce kulübün hazır havuzu (sunucudan, oturumla; ilk açılışta bir kez iner, sonra cihazdan), sonra bu cihazda eklenenler
         (async () => {
             let basladi = false, sn = (sec.havuz || []).length;
+            // v566 mola: sec.gruplar verilirse yalnız o gruplardaki videolar (Teknik / Antrenman videoları)
+            const grupUygun = (k) => !sec.gruplar || sec.gruplar.indexOf((k.meta && k.meta.grup) || '') >= 0;
             const basla = () => { if (!basladi && S && S.havuz.length) { basladi = true; kaynakAc(0); } };
             if (sn) basla();
             const cihaz = (await dbHepsi()).filter((r) => r.blob && !/^sv_/.test(r.id)).sort((a, b) => (a.t || 0) - (b.t || 0) || (a.sira == null ? 9999 : a.sira) - (b.sira == null ? 9999 : b.sira) || a.ad.localeCompare(b.ad, 'tr', { numeric: true }));
-            if (sec.sunucuHavuz !== false) await sunucuHavuz((k) => { if (!S) return; S.havuz.splice(sn, 0, k); if (basladi && S.i >= sn) S.i++; sn++; basla(); }, (i, n, ad) => { if (S && !basladi) yukleniyor('📥 Kulübün video havuzu iniyor', (i + 1) + ' / ' + n + ' · ' + ad + ' — yalnız ilk açılışta', i / n); });
-            if (!S) return; cihaz.forEach((r) => S.havuz.push(kayittanKaynak(r))); basla();
+            if (sec.sunucuHavuz !== false) await sunucuHavuz((k) => { if (!S || !grupUygun(k)) return; S.havuz.splice(sn, 0, k); if (basladi && S.i >= sn) S.i++; sn++; basla(); }, (i, n, ad) => { if (S && !basladi) yukleniyor('📥 Kulübün video havuzu iniyor', (i + 1) + ' / ' + n + ' · ' + ad + ' — yalnız ilk açılışta', i / n); });
+            if (!S) return; cihaz.forEach((r) => { const k = kayittanKaynak(r); if (grupUygun(k)) S.havuz.push(k); }); basla();
             if (!S.havuz.length) yukleniyor('Havuz boş', '📁 Klasör ekle ile video klasörünü seç (havuz.json varsa başlıklar oradan gelir), 📂 tek video yükle ya da 📹 Çek ile şimdi çek.', null);
         })();
     }

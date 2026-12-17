@@ -320,6 +320,134 @@
       "ses": false
     },
     {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e01-mete-yandan-tam-atis.mp4",
+      "ad": "Mete Gazoz · tam atış yandan",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "KALDIR · ÇEK · ÇAPA · BIRAK",
+      "maddeler": [
+        "YAY KOLU OMUZ HİZASINDA KALKAR",
+        "SIRTLA ÇEK, İP ÇENEYE GELSİN",
+        "BIRAKINCA EL GERİYE KAYAR"
+      ],
+      "ses": false,
+      "yavas": [
+        9.5,
+        11.5,
+        0.4
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e03-mete-onden-atis.mp4",
+      "ad": "Mete Gazoz · önden atış",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DİK DURUŞ, DÜZ OMUZ",
+      "maddeler": [
+        "OMUZLAR AŞAĞIDA, GÖVDE DİK",
+        "BAŞ HEDEFE DÖNÜK, KIPIRDAMAZ",
+        "YAY KOLU DÜMDÜZ"
+      ],
+      "ses": false,
+      "yavas": [
+        5.5,
+        7.5,
+        0.4
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e04-parmak-birakis-yakin.mp4",
+      "ad": "Çapa ve parmaklar yakından",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPA: PARMAK, İP, ÇENE",
+      "maddeler": [
+        "İŞARET PARMAĞI ÇENENİN ALTINDA",
+        "İP ÇENEYE VE DUDAĞA DEĞER",
+        "PARMAKLAR GEVŞER, İP KAYIP GİDER"
+      ],
+      "ses": false,
+      "yavas": [
+        0.8,
+        3.2,
+        0.6
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e02-mete-capa-yakin.mp4",
+      "ad": "Mete Gazoz · nişan anı",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NİŞAN: GÖZ VE İP",
+      "maddeler": [
+        "İP HER ATIŞTA AYNI YERDE",
+        "GÖZ NİŞANGAHTA, SAKİN",
+        "NEFES TUT, BEKLE"
+      ],
+      "ses": false,
+      "yavas": [
+        2,
+        5,
+        0.6
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e05-mete-arkadan-son-tasima.mp4",
+      "ad": "Mete Gazoz · son taşıma ve bırakış",
+      "tur": "izle",
+      "faz": "takip",
+      "baslik": "SON TAŞIMA VE BIRAKIŞ",
+      "maddeler": [
+        "SIRT KASLARI ÇEKMEYE DEVAM EDER",
+        "DİRSEK GERİYE AKAR, BIRAKIŞ KENDİLİĞİNDEN",
+        "BIRAKTIKTAN SONRA YAY KOLU HEDEFTE"
+      ],
+      "ses": false,
+      "yavas": [
+        5.5,
+        8.5,
+        0.4
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e06-wiener-makarali.mp4",
+      "ad": "Nico Wiener · makaralı nişan ve bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "MAKARALI: NİŞAN VE BIRAKIŞ",
+      "maddeler": [
+        "PEEP'TEN BAK, NİŞANGAH ORTADA",
+        "TETİĞE BASMA, SIRTLA SIK",
+        "BIRAKINCA KIPIRDAMA, HEDEFE BAK"
+      ],
+      "ses": false,
+      "yavas": [
+        8.5,
+        10.5,
+        0.5
+      ]
+    },
+    {
+      "grup": "Şampiyonlardan Teknik",
+      "dosya": "e07-mete-sampiyon-sozu.mp4",
+      "ad": "Mete Gazoz · \"Her atışımda ben şampiyonum\"",
+      "tur": "izle",
+      "faz": "moti",
+      "baslik": "ŞAMPİYON ANI",
+      "maddeler": [
+        "ÇALIŞ",
+        "SABRET",
+        "ODAKLAN"
+      ],
+      "ses": true
+    },
+    {
       "grup": "Eğitim Animasyonları",
       "dosya": "a01-rod-neden-var.mp4",
       "ad": "Rod neden var? (stabilizatör)",

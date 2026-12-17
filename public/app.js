@@ -13201,7 +13201,7 @@
         function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=16').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🏅 v554 Madalya Onur Köşesi (molada madalya alanlar + skor kartları döner) — dagsk-onur-kosesi.js
         function onurKosesiYukle(sec) { dagskEkYukle('dagsk-onur-kosesi.js?v=3').then(function() { window.onurKosesiAc(sec || {}); }).catch(function() { showToast('Onur Köşesi yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
-        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=10').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=11').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }
         function kmEkCalistir(dosya, fnAd) {
@@ -13487,6 +13487,16 @@
         function kmIsinmaAnahtar() { return 'dag_km_isinma_' + (_kmAktifKonum || 'varsayilan'); }
         function kmIsinmaBitti() { try { return localStorage.getItem(kmIsinmaAnahtar()) === bugunISO(); } catch(e) { return false; } }
         function kmIsinmaDegis() { try { if(kmIsinmaBitti()) localStorage.removeItem(kmIsinmaAnahtar()); else localStorage.setItem(kmIsinmaAnahtar(), bugunISO()); } catch(e) {} kmSinifKartiCiz(); }
+        // ☕ MOLA (v566, dagsk-km-mola.js): skorlar, kulüp sayıları, en iyiler, sınıf sınıf skala, mola sayacı, videolar. Düğmede bugünün özeti.
+        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=1').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        let _kmMolaOzet = { t: 0, y: '' };
+        function kmMolaOzet() {
+            if(Date.now() - _kmMolaOzet.t < 60000) return _kmMolaOzet.y;
+            let ok = 0, sari = 0, b = bugunISO();
+            try { ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach(function(g) { Object.keys(turnuvaDB[g] || {}).forEach(function(ad) { (typeof istSeriler === 'function' ? istSeriler(turnuvaDB[g][ad]) : []).forEach(function(s) { if(s.tarih !== b) return; s.oklar.forEach(function(o) { ok++; if(o === 'X' || o === '10' || o === '9') sari++; }); }); }); }); } catch(e) {} // mola ekranıyla aynı sayım (arşivlenen kartlar dahil)
+            _kmMolaOzet = { t: Date.now(), y: ok ? 'Bugün ' + ok.toLocaleString('tr-TR') + ' ok · ' + sari.toLocaleString('tr-TR') + ' sarı' : 'Skorlar · sayılar · videolar' };
+            return _kmMolaOzet.y;
+        }
         function kmGeceAnaHTML(say, n, konumAd, ikon) {
             let slot = null; try { slot = typeof kmDersSlot === 'function' ? kmDersSlot() : null; } catch(e) {}
             let tik = '<span class="kg-nokta tamam">' + ikon('<path d="M4 12l5 5L20 6"/>', 14) + '</span>', bos = '<span class="kg-nokta"></span>';
@@ -13506,8 +13516,9 @@
                 + '<div class="kg-iki"><button type="button" data-ana="oyunlar" onclick="' + (sonTh ? 'kmAnaSonOyunAc()' : 'kmAracSec(\'oyunlar\')') + '">' + ikon(IK_OYUN, 24) + '<span><b>Oyun</b><small>' + esc(sonTh ? sonTh.ad : 'Sınıfça oyna') + '</small></span></button>'
                 + '<button type="button" data-ana="yarisma" onclick="kmAracSec(\'yarisma\')">' + ikon(IK_KUPA, 24) + '<span><b>Yarışma</b><small>' + esc(yAlt) + '</small></span></button></div></div>'
                 + '<button type="button" class="kg-adim kg-bitir" data-kg="bitir" onclick="kmDersiBitir()">' + bos + '<b>' + saat(slot && slot.bit) + 'Bitir</b><span>yoklama + özet</span></button>'
-                + '<div class="kg-alt"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar</button>'
-                + '<button type="button" class="kg-ekle" onclick="ksAc(\'yoklama\',\'ekle\')">' + ikon('<path d="M12 5v14M5 12h14"/>', 26) + 'Sporcu ekle</button></div>';
+                + '<div class="kg-alt"><button type="button" class="kg-mola" onclick="kmMolaAc()"><b>☕ MOLA</b><small>' + esc(kmMolaOzet()) + '</small></button>'
+                + '<button type="button" class="kg-ekle" onclick="ksAc(\'yoklama\',\'ekle\')">' + ikon('<path d="M12 5v14M5 12h14"/>', 26) + 'Sporcu ekle</button></div>'
+                + '<div class="kg-alt kg-kucuk"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar</button></div>';
         }
         function kmAracIzgaraCiz() {
             let izgara = document.getElementById('km-arac-izgara'); if(!izgara) return;

@@ -1,0 +1,223 @@
+// ☕ MOLA EKRANI — ml* (v566, 2026-12-17). Kullanıcı: "şu ana kadar kulüpte kaç ok atılmış, kaç kişi sarı vurmuş, kaç seri atılmış
+// bunları Karışık Sınıf içerisinde bekleme alanında göreyim; büyük yazıyla buton; en iyi atış yapanların ya da sınıf sınıf tüm
+// sporcuların atış skalasını gösteren bekleme/mola kısmı; mola saniyesi; videoları döndürme seçeneği; skorları göster; bugün / şu ana
+// kadar gibi filtreler; antrenman videoları, teknik videolar".
+// Açılış: Karışık Sınıf ana ekranı › MOLA (kmMolaAc, app.js). Tam ekran, TV'ye uygun büyük yazı. Slaytlar kendiliğinden döner:
+// Kulüp sayıları → En iyiler → Bu ders / lig lig bütün sporcular (ok ortalaması çubuğu). Mola sayacı (3/5/10 dk, +1 dk) üstte; video
+// açıkken (Video Ders, molaDongu + gruplar) sayaç videonun üstünde küçük şerit olarak kalır. Veri: istSeriler/istOzet (dagsk-istatistik.js),
+// iptal seriler hariç; sarı = X, 10, 9. Hiçbir şey kaydetmez (yalnız bu cihazda son süre ve dönem seçimi).
+(function () {
+    'use strict';
+    if (window.mlAc) return;
+    const DONEM = [['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['hepsi', 'Şu ana kadar']];
+    const LIG = [['buyukler', 'Büyükler'], ['yildizlar', 'Yıldızlar'], ['kucukler', 'Küçükler'], ['minikler', 'Minikler']];
+    const ESIK = { bugun: 6, hafta: 12, ay: 24, hepsi: 60 }; // "en iyiler" için en az ok
+    const SLAYT_SN = 10;
+    // bir slayta sığan satır: telefonda ~6, 720 px ekranda 7, TV'de 10
+    const sayfa = () => { const tel = innerWidth < 640; return Math.max(4, Math.min(10, Math.floor((innerHeight - (tel ? 420 : 300)) / (tel ? 66 : 58)))); };
+    const VID = { teknik: ['Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], antrenman: ['DAĞ Sporcuları'] };
+    let M = null;
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const sayi = (n) => Number(n || 0).toLocaleString('tr-TR');
+    const ort = (v) => v == null ? '—' : v.toFixed(1).replace('.', ',');
+    const oku = (k, v) => { try { return localStorage.getItem(k) || v; } catch (e) { return v; } };
+    const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+    const adKisa = (ad) => { const p = String(ad).trim().split(/\s+/); const s = p.length > 1 ? p[0] + ' ' + p[p.length - 1].charAt(0) + '.' : p[0]; return s === s.toLocaleUpperCase('tr-TR') ? s.toLocaleLowerCase('tr-TR').replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('tr-TR')) : s; };
+
+    function basTarih(d) {
+        const b = bugunISO(); if (d === 'bugun') return b;
+        if (d === 'hafta') { const t = new Date(); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return bugunISO(t); }
+        if (d === 'ay') return b.slice(0, 8) + '01';
+        return '0000-00-00';
+    }
+    // bütün kulüp (pasifler de: şu ana kadar atılanlar sayılır) — sporcu başına ok, ort, sarı, seri
+    function veri(donem) {
+        const bas = basTarih(donem), sp = []; const T = { ok: 0, sari: 0, x: 0, seri: 0, kisi: 0, sariKisi: 0 };
+        LIG.forEach(([g]) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => {
+            const s = turnuvaDB[g][ad]; if (!s) return;
+            const l = istSeriler(s).filter((z) => z.tarih >= bas); if (!l.length) return;
+            const o = istOzet(l), sy = (o.dag.X || 0) + (o.dag['10'] || 0) + (o.dag['9'] || 0);
+            T.ok += o.ok; T.sari += sy; T.x += o.dag.X || 0; T.seri += o.seri; T.kisi++; if (sy) T.sariKisi++;
+            sp.push({ g, ad, ok: o.ok, ort: o.okOrt, sari: sy, seri: o.seri });
+        }));
+        T.sp = sp; return T;
+    }
+    function slaytlar() {
+        const V = M.V, l = [{ tur: 'sayi' }];
+        const iyi = V.sp.filter((s) => s.ok >= ESIK[M.donem]).sort((a, b) => b.ort - a.ort).slice(0, sayfa());
+        if (iyi.length) l.push({ tur: 'iyi', liste: iyi });
+        const gruplar = [];
+        const ders = (typeof _kmListe !== 'undefined' ? _kmListe : []).map((k) => V.sp.find((s) => s.g === k.g && s.ad === k.ad)).filter(Boolean);
+        if (ders.length) gruplar.push(['Bu ders', ders]);
+        LIG.forEach(([g, ad]) => { const x = V.sp.filter((s) => s.g === g); if (x.length) gruplar.push([ad, x]); });
+        gruplar.forEach(([ad, x]) => {
+            x = x.slice().sort((a, b) => b.ort - a.ort);
+            for (let i = 0; i < x.length; i += sayfa()) l.push({ tur: 'sinif', ad, liste: x.slice(i, i + sayfa()), bas: i, n: x.length });
+        });
+        return l;
+    }
+
+    function css() {
+        if (document.getElementById('ml-css')) return;
+        const s = document.createElement('style'); s.id = 'ml-css';
+        s.textContent = `
+#ml{position:fixed;inset:0;z-index:31500;background:var(--ks-zemin,#0A0A0A);color:var(--ks-yazi,#F5F2EF);font-family:Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#ml *{box-sizing:border-box;min-width:0}
+#ml button{font:inherit;cursor:pointer;transform:none!important}
+.ml-ust{display:flex;align-items:center;gap:10px;padding:12px max(14px,2vw);flex-wrap:wrap}
+.ml-ad{font-family:var(--ks-baslik-font,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(26px,3.4vw,44px);line-height:1;margin-right:auto}
+.ml-sure{border:0;border-radius:18px;background:var(--ks-kart2,#1C1C1C);color:var(--ks-yazi);padding:6px 16px;display:flex;flex-direction:column;align-items:center;min-width:132px}
+.ml-sure b{font-family:var(--ks-baslik-font,'Barlow Condensed',sans-serif);font-size:clamp(34px,4.6vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.ml-sure small{font-size:12px;font-weight:800;color:var(--ks-soluk,#A8A29E);letter-spacing:.06em}
+.ml-sure.calisiyor b{color:var(--ks-vurgu,#FC5B01)}.ml-sure.bitti{background:var(--ks-vurgu,#FC5B01);color:var(--ks-vurgu-yazi,#160600)}.ml-sure.bitti small{color:inherit}
+.ml-cip{display:flex;gap:6px;flex-wrap:wrap}
+.ml-cip button,.ml-k{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ks-cizgi,#262626);background:transparent;color:var(--ks-yazi);font-weight:800;font-size:15px}
+.ml-cip button[aria-pressed=true]{background:var(--ks-vurgu,#FC5B01);border-color:transparent;color:var(--ks-vurgu-yazi,#160600)}
+.ml-kapat{width:48px;height:48px;border-radius:14px;border:1px solid var(--ks-cizgi);background:var(--ks-kart,#151515);color:var(--ks-yazi);font-size:22px;font-weight:900}
+.ml-sahne{flex:1;padding:4px max(14px,2vw) 8px;display:flex;flex-direction:column;overflow:hidden}
+.ml-sb{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 0 12px}
+.ml-sb h2{margin:0;font-family:var(--ks-baslik-font,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(28px,3.6vw,52px);line-height:1}
+.ml-sb span{font-size:clamp(14px,1.4vw,19px);color:var(--ks-soluk);font-weight:700}
+.ml-kpi{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:center}
+.ml-kpi div{background:var(--ks-kart,#151515);border-radius:22px;padding:clamp(14px,2vw,28px);display:flex;flex-direction:column;justify-content:center;gap:6px}
+.ml-kpi b{font-family:var(--ks-baslik-font,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(44px,7vw,120px);line-height:.95;font-variant-numeric:tabular-nums}
+.ml-kpi small{font-size:clamp(14px,1.5vw,22px);font-weight:800;color:var(--ks-soluk)}
+.ml-kpi .buyuk{grid-column:span 2}.ml-kpi .sari b{color:#FACC15}.ml-kpi .vurgu b{color:var(--ks-vurgu,#FC5B01)}
+.ml-lst{flex:1;display:flex;flex-direction:column;gap:clamp(4px,.8vh,10px);overflow:hidden}
+.ml-sat{display:grid;grid-template-columns:clamp(30px,3vw,52px) minmax(0,1.1fr) minmax(0,2fr) auto;align-items:center;gap:12px;background:var(--ks-kart,#151515);border-radius:14px;padding:clamp(6px,1vh,12px) 14px}
+.ml-sat .no{font-family:var(--ks-baslik-font,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(20px,2.2vw,34px);color:var(--ks-soluk);text-align:center}
+.ml-sat .no.m1{color:#FACC15}.ml-sat .no.m2{color:#D4D4D8}.ml-sat .no.m3{color:#F59E0B}
+.ml-sat .ad{font-weight:800;font-size:clamp(16px,1.8vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-sat .ad small{display:block;font-size:clamp(11px,1vw,15px);color:var(--ks-soluk);font-weight:700}
+.ml-cub{height:clamp(14px,1.8vh,24px);border-radius:99px;background:var(--ks-kart2,#1C1C1C);overflow:hidden}
+.ml-cub i{display:block;height:100%;border-radius:99px}
+.ml-sat .pu{font-family:var(--ks-baslik-font,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(22px,2.6vw,40px);font-variant-numeric:tabular-nums;text-align:right;min-width:2.6em}
+.ml-bos{flex:1;display:grid;place-items:center;text-align:center;color:var(--ks-soluk);font-size:clamp(18px,2vw,28px);font-weight:700}
+.ml-alt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(14px,2vw) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ks-cizgi)}
+.ml-nok{display:flex;gap:6px;margin-right:auto;align-items:center}.ml-nok i{width:9px;height:9px;border-radius:50%;background:var(--ks-cizgi)}.ml-nok i.a{background:var(--ks-vurgu,#FC5B01);width:22px;border-radius:9px}
+.ml-vid{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--ks-acik,#F5F2EF);color:var(--ks-acik-yazi,#0A0A0A);font-weight:800;font-size:16px}
+#ml-serit{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:33500;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.78);color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-family:Archivo,system-ui,sans-serif;font-weight:800}
+#ml-serit b{font-size:24px;font-variant-numeric:tabular-nums}#ml-serit.bitti{background:#FC5B01}
+#ml-serit button{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:#fff;color:#111;font:inherit;font-weight:800;cursor:pointer}
+.ml-nav,.ml-vids{display:flex;align-items:center;gap:8px}.ml-nav{flex:1}.ml-tel,.ml-ayrac{display:none}.ml-cip button{white-space:nowrap;flex:none}
+@media (max-width:640px){.ml-ust{flex-wrap:nowrap;padding-bottom:6px}.ml-ust .ml-cip{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}.ml-ust:first-child .ml-cip{display:none}.ml-tel{display:inline-block}.ml-ayrac{display:inline-block;width:1px;flex:none;align-self:stretch;background:var(--ks-cizgi);margin:4px 2px}.ml-alt{flex-direction:column;align-items:stretch;gap:8px}.ml-nav [data-tam]{display:none}.ml-vids .ml-vid{flex:1;min-height:48px;padding:0 8px;font-size:15px;white-space:nowrap}.ml-uzun{display:none}.ml-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-kpi .buyuk{grid-column:span 2}.ml-sat{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.ml-sat .ml-cub{grid-column:2/4;order:5}}
+@media (prefers-reduced-motion:reduce){#ml *{transition:none!important}}`;
+        document.head.appendChild(s);
+    }
+
+    // ---- sayaç
+    function sureYazi(sn) { sn = Math.max(0, Math.ceil(sn)); return Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0'); }
+    function kalan() { return M.calisiyor ? (M.bitis - Date.now()) / 1000 : M.kalan; }
+    function sureSec(dk) { M.sure = dk * 60; M.kalan = M.sure; M.calisiyor = false; M.bittiGoster = false; yaz('dag_km_mola_dk', String(dk)); ciz(); }
+    function basDur() {
+        if (M.calisiyor) { M.kalan = kalan(); M.calisiyor = false; }
+        else { if (M.kalan <= 0) M.kalan = M.sure; M.bitis = Date.now() + M.kalan * 1000; M.calisiyor = true; M.bittiGoster = false; }
+        ciz();
+    }
+    function ekle(sn) { if (M.calisiyor) M.bitis += sn * 1000; else M.kalan = Math.max(0, M.kalan) + sn; M.bittiGoster = false; ciz(); }
+    function bip() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach((t) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .22); }); } catch (e) { } try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { } }
+    function tik() {
+        if (!M) return;
+        if (M.calisiyor && kalan() <= 0) { M.calisiyor = false; M.kalan = 0; M.bittiGoster = true; bip(); }
+        const k = kalan(), y = M.bittiGoster ? 'BİTTİ' : sureYazi(k);
+        const b = document.querySelector('#ml .ml-sure'); if (b) { b.querySelector('b').textContent = y; b.className = 'ml-sure' + (M.bittiGoster ? ' bitti' : M.calisiyor ? ' calisiyor' : ''); b.querySelector('small').textContent = M.bittiGoster ? 'MOLA BİTTİ · DOKUN' : M.calisiyor ? 'MOLA · DOKUN: DURDUR' : 'DOKUN: BAŞLAT'; }
+        const s = document.getElementById('ml-serit');
+        if (s) { s.classList.toggle('bitti', !!M.bittiGoster); s.querySelector('b').textContent = M.bittiGoster ? 'MOLA BİTTİ' : '☕ ' + y; }
+        if (document.getElementById('vd-kok')) M.vidGordu = true; else if (s && M.vidGordu) { s.remove(); M.vidGordu = false; } // video kapanınca şerit gider
+        // slayt dönüşü (video açıkken durur)
+        if (M.oto && !document.getElementById('vd-kok') && Date.now() - M.slaytT > SLAYT_SN * 1000) { M.slayt = (M.slayt + 1) % M.S.length; M.slaytT = Date.now(); sahneCiz(); }
+        if (Date.now() - M.veriT > 60000) { M.V = veri(M.donem); M.S = slaytlar(); M.veriT = Date.now(); if (M.slayt >= M.S.length) M.slayt = 0; sahneCiz(); }
+    }
+
+    // ---- çizim
+    function renk(v) { return v == null ? '#71717a' : v >= 9 ? '#FACC15' : v >= 7 ? '#EF4444' : v >= 5 ? '#3B82F6' : v >= 3 ? '#E5E7EB' : '#71717a'; }
+    function satir(s, i, enIyiMi) {
+        const n = i + 1, yuz = s.ort == null ? 0 : Math.max(2, s.ort / 10 * 100);
+        return '<div class="ml-sat"><span class="no' + (enIyiMi && n <= 3 ? ' m' + n : '') + '">' + n + '</span>'
+            + '<span class="ad">' + esc(adKisa(s.ad)) + '<small>' + sayi(s.ok) + ' ok · ' + sayi(s.sari) + ' sarı</small></span>'
+            + '<span class="ml-cub" aria-hidden="true"><i style="width:' + yuz.toFixed(1) + '%;background:' + renk(s.ort) + '"></i></span>'
+            + '<span class="pu">' + ort(s.ort) + '</span></div>';
+    }
+    function sahneCiz() {
+        const el = document.querySelector('#ml .ml-sahne'); if (!el) return;
+        const V = M.V, sl = M.S[M.slayt] || M.S[0], dAd = DONEM.find((d) => d[0] === M.donem)[1];
+        let h = '';
+        if (sl.tur === 'sayi') {
+            h = '<div class="ml-sb"><h2>Kulübümüz · ' + esc(dAd) + '</h2><span>' + sayi(V.kisi) + ' sporcu atış yaptı</span></div>'
+                + (V.ok ? '<div class="ml-kpi"><div class="buyuk vurgu"><b>' + sayi(V.ok) + '</b><small>ok atıldı</small></div>'
+                    + '<div class="sari"><b>' + sayi(V.sari) + '</b><small>ok sarıya · %' + Math.round(V.sari / V.ok * 100) + '</small></div>'
+                    + '<div><b>' + sayi(V.seri) + '</b><small>seri</small></div>'
+                    + '<div class="sari"><b>' + sayi(V.sariKisi) + '</b><small>sporcu sarıyı vurdu</small></div>'
+                    + '<div><b>' + sayi(V.x) + '</b><small>tam merkez (X)</small></div></div>'
+                    : '<div class="ml-bos">' + esc(dAd) + ' henüz skor girilmedi.<br>Başka bir dönem seç.</div>');
+        } else if (sl.tur === 'iyi') {
+            h = '<div class="ml-sb"><h2>En iyiler · ' + esc(dAd) + '</h2><span>ok ortalaması · en az ' + ESIK[M.donem] + ' ok</span></div><div class="ml-lst">' + sl.liste.map((s, i) => satir(s, i, true)).join('') + '</div>';
+        } else {
+            h = '<div class="ml-sb"><h2>' + esc(sl.ad) + '</h2><span>' + esc(dAd) + ' · ok ortalaması' + (sl.n > sayfa() ? ' · ' + (sl.bas + 1) + '–' + Math.min(sl.n, sl.bas + sayfa()) + ' / ' + sl.n : '') + '</span></div>'
+                + '<div class="ml-lst">' + sl.liste.map((s, i) => satir(s, sl.bas + i, false)).join('') + '</div>';
+        }
+        el.innerHTML = h;
+        const n = document.querySelector('#ml .ml-nok'); if (n) n.innerHTML = M.S.map((x, i) => '<i class="' + (i === M.slayt ? 'a' : '') + '"></i>').join('');
+    }
+    function ciz() {
+        const k = document.getElementById('ml'); if (!k) return;
+        const dk = M.sure / 60;
+        k.innerHTML = '<div class="ml-ust"><span class="ml-ad">☕ MOLA</span>'
+            + '<div class="ml-cip" role="group" aria-label="Mola süresi">' + [3, 5, 10].map((d) => '<button type="button" data-dk="' + d + '" aria-pressed="' + (dk === d) + '">' + d + ' dk</button>').join('') + '<button type="button" data-ek="60">+1 dk</button></div>'
+            + '<button type="button" class="ml-sure"><b></b><small></small></button>'
+            + '<button type="button" class="ml-kapat" aria-label="Moladan çık" title="Moladan çık">✕</button></div>'
+            + '<div class="ml-ust ml-ikinci"><div class="ml-cip" role="group" aria-label="Dönem">' + DONEM.map(([id, ad]) => '<button type="button" data-donem="' + id + '" aria-pressed="' + (M.donem === id) + '">' + ad + '</button>').join('')
+            + '<span class="ml-ayrac"></span>' + [3, 5, 10].map((d) => '<button type="button" class="ml-tel" data-dk="' + d + '" aria-pressed="' + (dk === d) + '">' + d + ' dk</button>').join('') + '<button type="button" class="ml-tel" data-ek="60">+1 dk</button></div></div>'
+            + '<div class="ml-sahne"></div>'
+            + '<div class="ml-alt"><div class="ml-nav"><div class="ml-nok" aria-hidden="true"></div>'
+            + '<button type="button" class="ml-k" data-git="-1" aria-label="Önceki">◀</button><button type="button" class="ml-k" data-oto>' + (M.oto ? '⏸ Dur' : '▶ Döndür') + '</button><button type="button" class="ml-k" data-git="1" aria-label="Sonraki">▶</button>'
+            + '<button type="button" class="ml-k" data-tam>⛶ Tam ekran</button></div>'
+            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span></button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
+        sahneCiz(); tik();
+    }
+    function tikla(e) {
+        const b = e.target.closest('button'); if (!b || !M) return;
+        if (b.classList.contains('ml-kapat')) return mlKapat();
+        if (b.classList.contains('ml-sure')) { if (M.bittiGoster) { M.bittiGoster = false; M.kalan = M.sure; ciz(); return; } return basDur(); }
+        if (b.dataset.dk) return sureSec(+b.dataset.dk);
+        if (b.dataset.ek) return ekle(+b.dataset.ek);
+        if (b.dataset.donem) { M.donem = b.dataset.donem; yaz('dag_km_mola_donem', M.donem); M.V = veri(M.donem); M.S = slaytlar(); M.veriT = Date.now(); M.slayt = 0; M.slaytT = Date.now(); return ciz(); }
+        if (b.dataset.git) { M.slayt = (M.slayt + +b.dataset.git + M.S.length) % M.S.length; M.slaytT = Date.now(); return sahneCiz(); }
+        if (b.hasAttribute('data-oto')) { M.oto = !M.oto; M.slaytT = Date.now(); b.textContent = M.oto ? '⏸ Dur' : '▶ Döndür'; return; }
+        if (b.hasAttribute('data-tam')) { const k = document.getElementById('ml'); try { if (document.fullscreenElement) document.exitFullscreen(); else k.requestFullscreen(); } catch (x) { } return; }
+        if (b.dataset.vid) return videoAc(b.dataset.vid);
+    }
+    function videoAc(tur) {
+        if (typeof videoDersAc !== 'function') return showToast('Video Ders açılamadı.', 'error');
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+        videoDersAc({ ust: 'DAĞ S.K. · MOLA · ' + (tur === 'teknik' ? 'TEKNİK VİDEOLAR' : tur === 'antrenman' ? 'ANTRENMAN VİDEOLARI' : 'VİDEOLAR'), molaDongu: true, gruplar: VID[tur] || null });
+        let s = document.getElementById('ml-serit'); if (s) s.remove();
+        M.vidGordu = false; s = document.createElement('div'); s.id = 'ml-serit'; s.innerHTML = '<b></b><button type="button">Molaya dön</button>';
+        s.querySelector('button').onclick = () => { try { vdKapat(); } catch (e) { } s.remove(); };
+        document.body.appendChild(s); tik();
+    }
+
+    function mlAc() {
+        css(); mlKapat();
+        const dk = parseInt(oku('dag_km_mola_dk', '5'), 10) || 5;
+        M = { donem: oku('dag_km_mola_donem', 'bugun'), sure: dk * 60, kalan: dk * 60, calisiyor: false, bitis: 0, bittiGoster: false, slayt: 0, slaytT: Date.now(), oto: true, veriT: Date.now() };
+        if (!DONEM.some((d) => d[0] === M.donem)) M.donem = 'bugun';
+        M.V = veri(M.donem); M.S = slaytlar();
+        // bugün hiç skor yoksa "Şu ana kadar"dan başla (boş ekran görünmesin)
+        if (!M.V.ok && M.donem === 'bugun') { M.donem = 'hepsi'; M.V = veri(M.donem); M.S = slaytlar(); }
+        const k = document.createElement('div'); k.id = 'ml'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Mola');
+        k.addEventListener('click', tikla); document.body.appendChild(k);
+        ciz(); M.zam = setInterval(tik, 500);
+        M.boy = () => { if (!M) return; M.S = slaytlar(); if (M.slayt >= M.S.length) M.slayt = 0; sahneCiz(); }; addEventListener('resize', M.boy);
+        M.tus = (e) => { if (!M || document.getElementById('vd-kok')) return; if (e.key === 'Escape') mlKapat(); else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { M.slayt = (M.slayt + (e.key === 'ArrowRight' ? 1 : -1) + M.S.length) % M.S.length; M.slaytT = Date.now(); sahneCiz(); } };
+        document.addEventListener('keydown', M.tus);
+    }
+    function mlKapat() {
+        const k = document.getElementById('ml'); if (k) k.remove();
+        const s = document.getElementById('ml-serit'); if (s) s.remove();
+        if (M) { clearInterval(M.zam); document.removeEventListener('keydown', M.tus); removeEventListener('resize', M.boy); }
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+        M = null;
+    }
+    window.mlAc = mlAc; window.mlKapat = mlKapat; window.mlVeri = veri;
+})();

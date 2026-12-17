@@ -3031,3 +3031,18 @@
         .kr-not { margin: 12px 2px 0; font-size: 13px; color: var(--ks-soluk); }
         /* v565: varsayılan siyah temada Atış kartı gri (kahverengi değil); renk seçeneklerinde vurgu tonlu kalır */
         body:not([class*="km-renk-"]) .kg-atis { background: var(--ks-kart2); border: 1px solid var(--ks-cizgi); }
+        /* v566 ☕ MOLA düğmesi (Gece ana ekranı): Sporcu ekle ile yan yana büyük; TV ve Tüm araçlar altta küçük */
+        .kg-alt .kg-mola { flex: 1.4; min-height: 74px; border-radius: 24px; background: var(--ks-vurgu); color: var(--ks-vurgu-yazi); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 16px; text-align: left; gap: 2px; }
+        .kg-mola b { font-family: var(--ks-baslik-font); font-size: 28px; line-height: 1; font-weight: 800; }
+        .kg-mola small { font-size: 12.5px; font-weight: 800; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .kg-alt.kg-kucuk { margin-top: 0; }
+        .kg-alt.kg-kucuk button { min-height: 46px; font-size: 14px; background: transparent; border: 1px solid var(--ks-cizgi); }
+        .kg-skor { min-height: 108px; }
+        .kg-adim { min-height: 50px; } /* v566: MOLA satırı eklenince 360×740'ta da kaydırmadan sığsın */
+        /* v566 geniş ekran (bilgisayar, TV): adımlar solda, Atış kartı sağda — 1280×720'de kaydırmadan sığar */
+        @media (min-width: 900px) {
+            #km-sinif-karti.ks-ust:has(.kg-atis) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 16px; align-items: start; }
+            #km-sinif-karti .kg-bas, #km-sinif-karti #ks-ders-saati { grid-column: 1 / -1; }
+            #km-sinif-karti .kg-atis { grid-column: 2; grid-row: 3 / span 5; }
+            #km-sinif-karti [data-kg="yoklama"], #km-sinif-karti [data-kg="isinma"], #km-sinif-karti [data-kg="bitir"], #km-sinif-karti .kg-alt { grid-column: 1; }
+        }
