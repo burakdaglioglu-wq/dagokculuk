@@ -7152,3 +7152,11 @@ Kullanıcı (ekran fotoğrafı): "çok karışık bir arayüz ve çirkin" → 3 
 - ⋯ Daha paneli `yzTvDahaHTML` (`_yz.tvDaha`, Esc / arka plan kapatır; bir işe basınca kapanır): TUR (Sporcular, Önceki seri, Seri ekle, Turu bitir, Tur menüsü) · ARA (Kişisel hedefler, Video/ayna) · SÜRE (süre, Büyük sayaç) · SIRALAMA VE GRUPLAR (`yzGorunumKontrolHTML`) · EKRAN (5 TV görünümü, açık/koyu, TV'yi kapat).
 - Tablo (`yzTabloHTML` `sec.tvB`): HEDEF sütunu yerine isim yanında küçük "hedef 1A"; TEMPO yalnız kişisel hedef puan varsa; yeni ORT (ok başı ortalama) — World Archery canlı sonuçlarında ortalama sütunu var, eşitlikte 10+X sonra X (ikisi de duruyor).
 - `dagsk-tv-serit.js` (?v=15) şeridi tablonun ebeveynine ekler. Test 234 yeni; 21, 109, 146, 147, 169, 223 Daha paneline göre güncellendi.
+
+## v572 — Sıralama Turu TV genişletme (2026-12-17)
+Kullanıcı: "daha da genişletelim" → seçtikleri: yeni bilgiler, diğer TV görünümleri, tablo daha büyük.
+- **Bütün TV görünümleri** (İki perde, Hedef hatları, Sahne, Işıklı kartlar): `yzTvKontrolHTML` tur sürerken yalnız Oyun (karma) · Başlat/Sıfırla · Skor gir (n) · sonraki seri / 🏁 Bitir · Mola · ⋯ Daha. Görünümlerin kendi görünüm değiştirme düğmeleri ve Kartlar'daki sıralama modu çipleri kaldırıldı (Daha › Ekran / Sıralama). Hatlar 🎨 renk ve Sahne 🔎 Filtre kaldı. Eleme aşaması değişmedi.
+- **Daha paneli her görünümde**: `yzTvCiz` sarmalandı → `yzTvDahaYenile()` paneli `#yz-tv`'nin son çocuğu olarak ekler (z 60/61). Açık/koyu tema düğmesi yalnız Tablo'da.
+- **Yeni bilgiler** (Tablo): FARK sütunu (lidere fark, liderde "lider"); sağ sütunda "Bu serinin en iyisi" + "En çok 10+X" kartı (`yzTvOneHTML`).
+- **Tablo daha büyük**: sağ sütun clamp(210px,17vw,310px), B düzeninde satır üst sınırı 110 px (`yzTvSigdirIc` MAX).
+- Script sürümleri: perde ?v=3, hatlar ?v=6, sahne ?v=8, kartlar ?v=6. Test 234 genişledi (FARK, kart, 4 görünüm + Daha).

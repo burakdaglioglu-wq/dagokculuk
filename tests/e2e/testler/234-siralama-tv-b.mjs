@@ -37,6 +37,20 @@ export default async function ({ log }) {
     esit(b.eskiKontrol, 0, 'eski kontrol satırı yok'); esit(b.hedefSut, false, 'HEDEF sütunu yok'); dogrula(b.ort, 'ORT sütunu var'); dogrula(b.hdf > 0, 'hedef isim yanında'); dogrula(b.sigdi, '1366×768 sütun sığıyor'); dogrula(b.kapat, 'kapat düğmesi');
     await p.screenshot({ path: O + '1-b-1366.png' });
     { const t0 = await p.evaluate(() => yzTvTema()); await p.evaluate(() => { if (yzTvTema() === 'kagit') yzTvTemaDegis(); }); await p.waitForTimeout(500); await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(300); await p.screenshot({ path: O + '1-b-koyu.png' }); await p.evaluate((t0) => { if (yzTvTema() !== t0) yzTvTemaDegis(); }, t0); await p.waitForTimeout(300); }
+    // v572 yeni bilgiler: FARK sütunu + öne çıkanlar kartı
+    const yb = await p.evaluate(() => ({ fark: [...document.querySelectorAll('#yz-tv .yz-tablo thead th')].some((x) => x.textContent === 'FARK'), lider: !!document.querySelector('#yz-tv .yz-tablo .fark .lid'), one: (document.querySelector('#yz-tv .yzb-one') || {}).textContent || '' }));
+    dogrula(yb.fark && yb.lider, 'FARK sütunu ve lider'); dogrula(/BU SERİNİN EN İYİSİ/.test(yb.one) && /54/.test(yb.one) && /EN ÇOK 10\+X/.test(yb.one), 'öne çıkanlar kartı: ' + yb.one);
+    // v572 diğer TV görünümleri de sade: kontrol çubuğunda en çok 6 düğme + Daha paneli açılır
+    for (const g of ['perde', 'hatlar', 'sahne', 'kartlar']) {
+      await p.evaluate((g) => yzTvGorunumSec(g, false), g); await p.waitForTimeout(2500);
+      const r = await p.evaluate(() => { const k = document.querySelector('#yzp-kontrol, #yzh-kontrol, #yzs-kontrol, .yzik-alt'); return k ? { n: k.querySelectorAll('button').length, daha: !!k.querySelector('.yzb-daha-btn'), yazi: [...k.querySelectorAll('button')].map((b) => b.textContent.trim()).join(' | ') } : null; });
+      dogrula(r && r.daha && r.n <= 7, g + ' sade kontrol: ' + JSON.stringify(r));
+      await p.evaluate(() => document.querySelector('.yzb-daha-btn').click()); await p.waitForTimeout(400);
+      dogrula(await p.evaluate(() => !!document.querySelector('#yz-tv > .yzb-daha')), g + ': Daha paneli açıldı');
+      await p.screenshot({ path: O + 'g-' + g + '.png' });
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    }
+    await p.evaluate(() => yzTvGorunumSec('tablo', false)); await p.waitForTimeout(800);
     // Daha paneli
     await p.locator('#yz-tv .yzb-daha-btn').click(); await p.waitForSelector('#yz-tv .yzb-daha', { timeout: 5000 });
     const dh = await p.evaluate(() => ({ bol: [...document.querySelectorAll('#yz-tv .yzb-daha section > small')].map((x) => x.textContent), dug: [...document.querySelectorAll('#yz-tv .yzb-daha .yz-tv-k')].map((x) => x.textContent.trim()) }));

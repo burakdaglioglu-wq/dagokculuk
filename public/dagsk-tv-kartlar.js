@@ -308,8 +308,7 @@
             if (yeni[r.k] && yeni[r.k].ilk) { c.classList.remove('zipla'); void c.offsetWidth; c.classList.add('zipla'); } else c.classList.remove('zipla');
             c.style.transform = 'translate(' + ((i % sut) * (kw + gap)) + 'px,' + (Math.floor(i / sut) * (kh + gap)) + 'px)';
         });
-        kok.querySelector('.yzik-alt').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o) + yzSiraModuHTML(d, true)
-            + '<span class="yz-tv-kontrol"><button class="yz-tv-k" onclick="yzTvGorunumSec(\'hatlar\')">🎯 Hatlar</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'sahne\')">🎭 Sahne</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'tablo\')">📋 Tablo</button></span>'
+        kok.querySelector('.yzik-alt').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o)
             + '<span class="yzik-not">' + (mod === 'ilk4' ? '🏅 İlk 4 kürsüde · diğerleri sürekli yer değiştirir' : mod === 'karisik' ? '🔀 Herkes sürekli yer değiştirir' : '📊 Gerçek sıralama') + '</span>';
         Object.keys(yeni).forEach(function (k) { yeni[k].ilk = false; });
         // balonlar bitince parlamayı söndür

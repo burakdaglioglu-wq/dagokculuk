@@ -148,8 +148,7 @@ function yzPerdeCiz(el, o) {
     let tv = el.querySelector('#yzp-tv'), imza = html.replace(' gir"', '"');
     if (imza !== _yzp.imza) { _yzp.imza = imza; tv.innerHTML = html; tv._olcek = null; }
     yzpOlcekle(el);
-    el.querySelector('#yzp-kontrol').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o)
-        + '<button class="yz-tv-k" onclick="yzTvGorunumSec(\'hatlar\')" title="Her hedef bir sütun">🎯 Hatlar</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'sahne\')" title="Son skoru gireni büyük gösterir">🎭 Sahne</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'tablo\')" title="Eski tablo görünümü">📋 Tablo</button>';
+    el.querySelector('#yzp-kontrol').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o);
 }
 function yzpCss() {
     if (document.getElementById('yzp-css')) return;

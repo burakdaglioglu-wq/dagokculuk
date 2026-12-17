@@ -227,7 +227,7 @@ function yzSahneCiz(el, o) {
         });
     });
     // yönetim düğmeleri
-    el.querySelector('#yzs-kontrol').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o) + '<button class="yz-tv-k' + (yzsFiltreYazi(o) ? ' ana' : '') + '" onclick="yzsFiltreMenu()" title="Yaş grubu, klasik / makaralı yay, ayrı sıralama">🔎 Filtre</button>' +'<button class="yz-tv-k" onclick="yzTvGorunumSec(\'kartlar\')" title="Işıklı Kartlar">✨ Kartlar</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'hatlar\')" title="Her hedef bir sütun, fotoğraflı">🎯 Hatlar</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'tablo\')" title="Eski tablo görünümü">📋 Tablo</button>';
+    el.querySelector('#yzs-kontrol').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o) + '<button class="yz-tv-k' + (yzsFiltreYazi(o) ? ' ana' : '') + '" onclick="yzsFiltreMenu()" title="Yaş grubu, klasik / makaralı yay, ayrı sıralama">🔎 Filtre</button>' ;
 }
 function yzsCss() {
     if (document.getElementById('yzs-css')) return;

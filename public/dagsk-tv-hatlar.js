@@ -101,8 +101,7 @@ function yzHatlarCiz(el, o) {
     if (imza !== _yzh.imza) { _yzh.imza = imza; tv.setAttribute('data-renk', renk); tv.innerHTML = html; tv._olcek = null; }
     yzhOlcekle(el);
     el.querySelector('#yzh-kontrol').innerHTML = '<button class="yz-tv-k" onclick="yzTvKapat()">✕ Kapat</button>' + yzTvKontrolHTML(o)
-        + '<button class="yz-tv-k" onclick="yzhRenkDegis()" title="TV rengi: Kömür / Gece / Kestane">🎨 ' + YZH_RENKLER.find(function (x) { return x.id === renk; }).ad + '</button>'
-        + '<button class="yz-tv-k" onclick="yzTvGorunumSec(\'kartlar\')" title="Işıklı Kartlar">✨ Kartlar</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'sahne\')" title="Son skoru gireni büyük gösterir">🎭 Sahne</button><button class="yz-tv-k" onclick="yzTvGorunumSec(\'tablo\')" title="Eski tablo görünümü">📋 Tablo</button>';
+        + '<button class="yz-tv-k" onclick="yzhRenkDegis()" title="TV rengi: Kömür / Gece / Kestane">🎨 ' + YZH_RENKLER.find(function (x) { return x.id === renk; }).ad + '</button>';
 }
 function yzhHedefIkon() { return '<svg viewBox="-1 -1 2 2" class="yzh-ikon" aria-hidden="true"><circle r="1" fill="#f1f1ec"/><circle r=".8" fill="#25262b"/><circle r=".6" fill="#2ea5de"/><circle r=".4" fill="#e8463b"/><circle r=".2" fill="#f7d23e"/></svg>'; }
 function yzhCss() {
