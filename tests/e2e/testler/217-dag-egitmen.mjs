@@ -120,9 +120,11 @@ export default async function ({ log }) {
     const s3 = await sayfaAc({ genislik: 1280, yukseklik: 900 });
     try {
       await uygulamaAc(s3.p); await yoneticiAc(s3.p, 'egitmensaat');
-      await s3.p.waitForSelector('#yonetici-liste .meg-tablo', { timeout: 15000 });
-      dogrula((await s3.p.locator('#yonetici-liste .meg-tablo').innerText()).includes(AD), 'yönetici puantaj tablosunda eğitmen');
-      dogrula((await s3.p.locator('#yonetici-liste').innerText()).includes('Onay bekleyen izin'), 'bekleyen izin kartı');
+      // v573: tek Eğitmenler ekranı (eski 'egitmensaat' adı da buraya gelir): eğitmen kartları + ONAY BEKLİYOR + Ayı onayla
+      await s3.p.waitForSelector('#yonetici-liste .dgy-kart', { timeout: 15000 });
+      dogrula((await s3.p.locator('#yonetici-liste .dgy-kartlar').innerText()).includes(AD), 'Eğitmenler ekranında eğitmen kartı');
+      dogrula((await s3.p.locator('#yonetici-liste').innerText()).includes('ONAY BEKLİYOR'), 'bekleyen izin kutusu');
+      esit(await s3.p.evaluate(() => yoneticiSekmeAktif), 'egitmenler', 'eski egitmensaat → egitmenler');
       dogrula(await s3.p.locator('#yonetici-liste button:has-text("Ayı onayla")').count() >= 1, 'Ayı onayla düğmesi');
       await s3.p.screenshot({ path: O + 'yonetici.png', fullPage: true });
       esit(s3.hatalar.length, 0, 'sayfa hatası (yönetici): ' + s3.hatalar.join(' | '));

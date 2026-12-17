@@ -10,7 +10,7 @@ export default async function ({ log }) {
     const bas = async (s) => { for (const c of s) await p.locator('.akl-tus', { hasText: new RegExp('^' + c + '$') }).click(); };
     await bas('12345678');
     const o = await p.evaluate(() => { let n = document.getElementById('akl-noktalar'), r = n.getBoundingClientRect(), s = document.getElementById('yon-serit'), sb = [...s.children].map((x) => x.getBoundingClientRect()); let t = document.querySelector('.akl-tus.tamam').getBoundingClientRect(), alt = document.getElementById('yon-bottom-nav').getBoundingClientRect(); return { dolu: n.querySelectorAll('.dolu').length, tas: n.scrollWidth > n.clientWidth + 1, tus: Math.min(...[...document.querySelectorAll('.akl-tus')].map((x) => Math.min(x.getBoundingClientRect().height, x.getBoundingClientRect().width))), serit: sb.length, seritTas: Math.max(...sb.map((x) => x.right)) > innerWidth, gorunur: t.bottom <= alt.top }; });
-    esit(o.dolu, 8, '8 nokta'); dogrula(!o.tas && o.tus >= 48, 'noktalar kesilmez, tuşlar büyük ' + JSON.stringify(o)); dogrula(o.serit === 4 && !o.seritTas, 'sayı şeridi kesilmez'); dogrula(o.gorunur, 'tuşlar kaydırmadan görünür');
+    esit(o.dolu, 8, '8 nokta'); dogrula(!o.tas && o.tus >= 48, 'noktalar kesilmez, tuşlar büyük ' + JSON.stringify(o)); dogrula(o.serit === 0, 'v573 sade: sayı şeridi yok (' + o.serit + ')'); dogrula(o.gorunur, 'tuşlar kaydırmadan görünür');
     await p.evaluate(() => egitmenRenderAidat()); esit(await p.evaluate(() => _aklBuf), '12345678', 'yenileme PIN\'i silmemeli');
     if (process.env.E2E_EKRAN) await p.screenshot({ path: process.env.E2E_EKRAN + '-k1.png' });
     await p.locator('.akl-tus.yan').click(); await p.locator('.akl-tus.tamam').click();

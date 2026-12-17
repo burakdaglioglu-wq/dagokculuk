@@ -14,7 +14,7 @@ MEG.cfg = {
 function degAlan() {
     let g = document.getElementById('deg-govde'); if (g) return g;
     let ym = document.getElementById('yonetici-modal');
-    if (typeof yoneticiSekmeAktif !== 'undefined' && yoneticiSekmeAktif === 'egitmensaat' && ym && ym.style.display !== 'none') return document.getElementById('yonetici-liste');
+    if (typeof yoneticiSekmeAktif !== 'undefined' && (yoneticiSekmeAktif === 'egitmensaat' || yoneticiSekmeAktif === 'egitmenler') && ym && ym.style.display !== 'none') return document.getElementById('yonetici-liste');
     return null;
 }
 
@@ -128,25 +128,119 @@ function degAc() {
 function degKapat() { let e = document.getElementById('deg-ekran'); if (e) e.remove(); document.removeEventListener('keydown', degTus); degSeritGuncelle(); }
 function degTus(ev) { if (ev.key === 'Escape') { let m = document.getElementById('onay-modal'); if (m && m.style.display === 'flex') return; degKapat(); } }
 
-// ---------------------------------------------------------------- 5) yönetici menüsü: VELİ & KULÜP › ⏱ Eğitmen Saatleri
+// ---------------------------------------------------------------- 5) yönetici: 🧑‍🏫 EĞİTMENLER (v573 tek ekran)
+// Kullanıcı: "yönetim kısmını sadeleştirelim ve kolay kullanıma getirelim, özellikle aidat ve eğitmen kısmı" → taslak → "yap".
+// Eskiden iki menü: 🪪 Eğitmen & Misafir (dagsk-personel.js) + ⏱ Eğitmen Saatleri (egitmen-saat.js). Şimdi ana menüde tek "Eğitmenler":
+// onay bekleyen izin/başvuru · eğitmen kartları (bugün durumu, gün, saat, belge) · tek dokunuş "Ayı onayla" · kayıtlar ve izinler katlanır.
+// Kadro/misafir/ödemeler "Tüm araçlar › Kadro & misafir"de kalır. 'egitmensaat' eski adı da buraya gelir. Milo'nun ortak ekranı (megCiz) değişmedi.
 (function () {
     try {
         let b = YONETICI_BOLUMLER.find(x => x[0] === 'VELİ & KULÜP');
-        if (b && !b[1].some(x => x[0] === 'egitmensaat')) { let i = b[1].findIndex(x => x[0] === 'kisiler'); b[1].splice(i < 0 ? b[1].length : i + 1, 0, ['egitmensaat', '⏱', 'Eğitmen Saatleri']); }
+        if (b && !b[1].some(x => x[0] === 'egitmenler')) { let i = b[1].findIndex(x => x[0] === 'kisiler'); b[1].splice(i < 0 ? b[1].length : i, 0, ['egitmenler', '🧑‍🏫', 'Eğitmenler']); }
+        let k = b && b[1].find(x => x[0] === 'kisiler'); if (k) k[2] = 'Kadro & misafir';
+        if (typeof YON_IKON !== 'undefined' && !YON_IKON.egitmenler) YON_IKON.egitmenler = YON_IKON.kisiler || YON_IKON.personel || '';
     } catch (e) {}
     if (typeof yoneticiSekme !== 'function') return;
     let orj = yoneticiSekme;
     yoneticiSekme = function (k) {
-        if (k !== 'egitmensaat') return orj.apply(this, arguments);
+        if (k === 'egitmensaat') k = 'egitmenler';
+        if (k !== 'egitmenler') return orj.apply(this, arguments);
         _aidatKilitAcikMi = false;
         yoneticiSekmeAktif = k; _yonDigerAcik = false; yoneticiNavCiz();
         ['yonetici-arama', 'yon-lig-bar'].forEach(id => { let x = document.getElementById(id); if (x) x.style.display = 'none'; });
         let la = document.getElementById('yonetici-liste'); if (!la) return;
         la.classList.remove('sade-yok');
-        if (!MEG.veri) la.innerHTML = '<div class="meg-bos">Yükleniyor…</div>'; else megCiz();
+        degEgitmenlerCiz();
         megSaatYukle(true);
+        if (typeof psCek !== 'function' && typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-personel.js?v=3').then(() => { try { if (typeof psCek === 'function') psCek(); } catch (e) {} setTimeout(() => { if (degEgitmenlerAktif()) degEgitmenlerCiz(); }, 600); }).catch(() => {});
     };
+    // ortak saat ekranı (megCiz) yüklenince Dağ yöneticisinde yeni ekran çizilir
+    let orjCiz = megCiz;
+    megCiz = function () { if (degEgitmenlerAktif()) return degEgitmenlerCiz(); return orjCiz.apply(this, arguments); };
 })();
+const DEG = { filtre: null };
+function degEgitmenlerAktif() { let ym = document.getElementById('yonetici-modal'); return typeof yoneticiSekmeAktif !== 'undefined' && yoneticiSekmeAktif === 'egitmenler' && !!document.getElementById('yonetici-liste') && !(ym && ym.style.display === 'none'); }
+function degNorm(s) { return String(s || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+function degPersonel(ad) { try { return typeof psListe === 'function' ? psListe().find(p => degNorm(p.ad) === degNorm(ad)) || null : null; } catch (e) { return null; } }
+function degProfil(ad) {
+    yoneticiSekme('kisiler');
+    setTimeout(() => { let p = degPersonel(ad); if (p && typeof psProfilAc === 'function') psProfilAc(p.id); else if (typeof showToast === 'function') showToast(ad + ' kadroda kayıtlı değil: “+ Eğitmen ekle” ile kadroya ekleyebilirsin.', 'info'); }, 700);
+}
+function degKayitGoster(id) { DEG.filtre = DEG.filtre === id ? null : id; degEgitmenlerCiz(); let d = document.getElementById('dgy-kayit'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+function degAyHepsiOnayla() {
+    let v = MEG.veri; if (!v) return;
+    let ozet = megOzet(v.kayitlar || []), l = Object.keys(ozet).map(k => ozet[k]).filter(o => !o.acik && (o.dk || Object.keys(o.gun).length) && !megOnayBul(o.id));
+    if (!l.length) return megToast('Onaylanacak eğitmen yok.', 'info');
+    let ayY = MEG_AY[+v.ay.slice(5) - 1] + ' ' + v.ay.slice(0, 4);
+    megOnay('<b>' + ayY + '</b> · ' + l.length + ' eğitmenin saatleri onaylansın mı?<div class="meg-alt" style="margin-top:6px">' + l.map(o => megEsc(o.ad)).join(', ') + '<br>Onaydan sonra eğitmenler bu ayı değiştiremez; sen değiştirebilir, onayı kaldırabilirsin.</div>', async () => {
+        let n = 0; for (const o of l) { try { await megApi('/egitmen-saat-onay', { method: 'POST', body: JSON.stringify({ ay: v.ay, kullaniciId: o.id, onay: true }) }); n++; } catch (e) {} }
+        megToast(n === l.length ? '✅ ' + n + ' eğitmenin ayı onaylandı' : n + ' / ' + l.length + ' onaylandı — bağlantıyı kontrol et', n === l.length ? 'success' : 'warning'); megSaatYukle(true);
+    }, '✅ Ayı onayla', 'Vazgeç');
+}
+function degEgitmenlerCiz() {
+    let alan = document.getElementById('yonetici-liste'); if (!alan) return;
+    degCssB();
+    let v = MEG.veri;
+    if (!v) { alan.innerHTML = '<div class="dgy"><div class="dgy-ust"><h2>Eğitmenler</h2></div><div class="meg-bos">Yükleniyor…</div></div>'; return; }
+    let ay = v.ay, kay = v.kayitlar || [], ozet = megOzet(kay), salon = v.salonda || [], izinli = v.bugunIzinli || [];
+    let kisiler = (v.egitmenler || []).map(k => ozet[k.id] || { id: k.id, ad: k.ad, dk: 0, gun: {}, acik: 0 });
+    Object.keys(ozet).forEach(k => { if (!kisiler.some(x => x.id === +k)) kisiler.push(ozet[k]); });
+    let ayAd = MEG_AY[+ay.slice(5) - 1] + ' ' + ay.slice(0, 4), buAy = ay >= v.bugun.slice(0, 7);
+    let a = megAcikBugun(), hesap = megHesapVar();
+    let ust = '<div class="dgy-ust"><h2>Eğitmenler</h2><span class="dgy-ay"><button class="meg-btn" aria-label="Önceki ay" onclick="megAyKaydir(-1)">‹</button><b>' + ayAd + '</b><button class="meg-btn" aria-label="Sonraki ay" onclick="megAyKaydir(1)"' + (buAy ? ' disabled' : '') + '>›</button></span>'
+        + '<span class="dgy-sag">' + (hesap ? '<button class="meg-btn' + (a ? '' : ' ana') + '" onclick="megSaatHizli()" title="Kendi giriş-çıkışın">' + (a ? '🚪 Çıkış yap' : '✅ Giriş yap') + '</button>' : '')
+        + '<button class="meg-btn" onclick="yoneticiSekme(\'kisiler\'); setTimeout(function(){ if (typeof psEkle === \'function\') psEkle(\'egitmen\'); }, 700)">＋ Eğitmen ekle</button>'
+        + '<details class="dgy-daha"><summary class="meg-btn">Puantaj indir ▾</summary><div><button class="meg-btn" onclick="megCsv()">⬇ Excel (CSV)</button><button class="meg-btn" onclick="megYazdir()">🖨 Yazdır / PDF</button></div></details></span></div>';
+    let bekIzin = megBekleyenIzin();
+    let onayKutu = (bekIzin.length || MEG.basvuru.length) ? '<div class="dgy-onay"><div class="dgy-et">ONAY BEKLİYOR</div>' + bekIzin.map(z => megIzinHTML(z, true)).join('') + (MEG.basvuru.length ? megBasvuruHTML() : '') + '</div>' : '';
+    let es = megAcikEski(), uyari = es.length ? '<div class="meg-uyari">⚠️ Çıkışı yazılmamış: ' + es.map(r => '<b>' + megTarih(r.tarih) + '</b> (' + megEsc(r.giris) + ') <button class="meg-btn" onclick="megDuzenle(' + r.id + ')">Çıkışı yaz</button>').join(' · ') + '</div>' : '';
+    let kart = o => {
+        let s = salon.find(x => x.ad === o.ad), iz = izinli.find(x => x.ad === o.ad), on = megOnayBul(o.id), gunN = Object.keys(o.gun).length;
+        let durum = s ? ['iyi', '🟢 Salonda · ' + megEsc(s.giris) + ' giriş'] : iz ? ['uyari', ((MEG_IZ[iz.tur] || ['📝'])[0]) + ' Bugün izinli'] : ['soluk', 'Bugün gelmedi'];
+        if (!buAy) durum = on ? ['iyi', '✅ Ay onaylı'] : ['soluk', ayAd];
+        let p = degPersonel(o.ad), bel = p && typeof psBelgeOzet === 'function' ? psBelgeOzet(p.id) : null;
+        return '<article class="dgy-kart"><div class="dgy-kbas"><span class="dgy-av">' + megEsc(String(o.ad || '?').split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toLocaleUpperCase('tr-TR')) + '</span><span class="dgy-kad"><b>' + megEsc(o.ad) + '</b><small class="' + durum[0] + '">' + durum[1] + '</small></span>' + (on && buAy ? '<span class="meg-durum tamam" title="' + megEsc(on.onaylayan || '') + '">✅ Onaylı</span>' : '') + '</div>'
+            + '<div class="dgy-say"><div><b>' + gunN + '</b><small>gün</small></div><div><b>' + megSureYazi(o.dk) + '</b><small>toplam</small></div><div><b>' + (o.acik ? '<span style="color:#f59e0b">' + o.acik + '</span>' : '0') + '</b><small>çıkışsız</small></div></div>'
+            + (bel ? '<div class="dgy-belge ' + bel.cls + '">Belge: ' + megEsc(bel.metin) + '</div>' : '')
+            + '<div class="dgy-dug"><button class="meg-btn" onclick="degKayitGoster(' + o.id + ')">' + (DEG.filtre === o.id ? 'Herkesin kayıtları' : 'Kayıtları') + '</button><button class="meg-btn" onclick="degProfil(' + JSON.stringify(String(o.ad)).replace(/"/g, '&quot;') + ')">Profil</button>'
+            + (on ? '<button class="meg-btn" onclick="megAyOnayla(' + o.id + ', false)" title="Onayı kaldır">Onayı kaldır</button>' : (!o.acik && (o.dk || gunN) ? '<button class="meg-btn" onclick="megAyOnayla(' + o.id + ', true)">Ayı onayla</button>' : '')) + '</div></article>';
+    };
+    let kartlar = kisiler.length ? '<div class="dgy-kartlar">' + kisiler.sort((x, y) => y.dk - x.dk || String(x.ad).localeCompare(String(y.ad), 'tr')).map(kart).join('') + '</div>' : '<div class="meg-bos">Henüz eğitmen hesabı yok. Eğitmenler giriş ekranında “Kendini kaydet” ile başvurur; başvuru burada onaya düşer.</div>';
+    let bekleyenOnay = kisiler.filter(o => !o.acik && (o.dk || Object.keys(o.gun).length) && !megOnayBul(o.id)).length, topGun = kisiler.reduce((t, o) => t + Object.keys(o.gun).length, 0), cikissiz = kisiler.reduce((t, o) => t + o.acik, 0);
+    let ayBar = kisiler.length ? '<div class="dgy-ayb"><span><b>' + ayAd + ' puantajı</b> · ' + kisiler.length + ' eğitmen · ' + topGun + ' gün' + (cikissiz ? ' · <b style="color:#f59e0b">' + cikissiz + ' çıkışsız</b>' : '') + (bekleyenOnay ? '' : ' · ✅ onaylanacak kimse yok') + '</span>'
+        + (bekleyenOnay ? '<button class="meg-btn ana buyuk" onclick="degAyHepsiOnayla()">Ayı onayla (' + bekleyenOnay + ')</button>' : '') + '</div>' : '';
+    // puantaj tablosu (kartların özeti) ve kayıtlar katlanır
+    let tablo = '<table class="meg-tablo"><thead><tr><th>Eğitmen</th><th>Gün</th><th>Toplam</th><th>Durum</th></tr></thead><tbody>' + (kisiler.length ? kisiler.map(o => { let on = megOnayBul(o.id); return '<tr><td><b>' + megEsc(o.ad) + '</b></td><td>' + Object.keys(o.gun).length + '</td><td>' + megSureYazi(o.dk) + '</td><td>' + (o.acik ? '<span class="meg-rozet">' + o.acik + ' çıkışsız</span> ' : '') + (on ? '✅ Onaylı' : (o.acik ? '' : '<button class="meg-btn kucuk ana" onclick="megAyOnayla(' + o.id + ', true)">Ayı onayla</button>')) + '</td></tr>'; }).join('') : '<tr><td colspan="4" class="meg-alt">Bu ay kayıt yok.</td></tr>') + '</tbody></table>';
+    let kf = DEG.filtre ? kay.filter(r => r.kullanici_id === DEG.filtre) : kay;
+    let satirlar = kf.map(r => '<div class="meg-sat' + (r.cikis ? '' : ' acik') + '"><span class="meg-gun"><b>' + megTarih(r.tarih) + '</b><small>' + megGunAd(r.tarih) + '</small></span><span class="meg-icerik"><b>' + megEsc(r.ad) + '</b> · ' + megEsc(r.giris) + ' – ' + (r.cikis ? megEsc(r.cikis) : '<i>çıkış yok</i>') + (r.cikis ? ' <small>(' + megSureYazi(megSure(r)) + ')</small>' : '') + (r.not_metin ? ' <small class="meg-not">' + megEsc(r.not_metin) + '</small>' : '') + '</span><button class="meg-btn" onclick="megDuzenle(' + r.id + ')" aria-label="Düzenle">Düzenle</button></div>').join('');
+    let digerIzin = (v.izinler || []).filter(z => z.durum !== 'bekliyor');
+    let alt = '<details class="dgy-kat" id="dgy-kayit"' + (DEG.filtre ? ' open' : '') + '><summary>Kayıtlar (' + kf.length + ')' + (DEG.filtre ? ' · ' + megEsc((kisiler.find(o => o.id === DEG.filtre) || {}).ad || '') : '') + ' · elle ekle, düzelt</summary><div class="dgy-kat-ic"><div class="meg-bas meg-bas-sat">' + (DEG.filtre ? '<button class="meg-btn" onclick="DEG.filtre=null; degEgitmenlerCiz()">Herkesi göster</button>' : '<span></span>') + '<button class="meg-btn" onclick="megDuzenle(null)">＋ Elle ekle</button></div>' + (satirlar || '<div class="meg-alt">Bu ay kayıt yok.</div>') + '</div></details>'
+        + '<details class="dgy-kat"><summary>Puantaj tablosu</summary><div class="dgy-kat-ic meg-tablo-kap">' + tablo + '</div></details>'
+        + (digerIzin.length ? '<details class="dgy-kat"><summary>İzinler (' + digerIzin.length + ')</summary><div class="dgy-kat-ic">' + digerIzin.map(z => megIzinHTML(z, true)).join('') + '</div></details>' : '')
+        + '<div class="dgy-link"><button class="meg-btn" onclick="yoneticiSekme(\'kisiler\')">Kadro, misafirler ve belgeler ›</button><button class="meg-btn" onclick="if (typeof PS !== \'undefined\') PS.sekme=\'para\'; else window._psIlkSekme=\'para\'; yoneticiSekme(\'kisiler\')">Ödemeler ve bordro (aidat PIN) ›</button></div>';
+    alan.innerHTML = '<div class="dgy meg">' + ust + uyari + onayKutu + kartlar + ayBar + alt + '</div>';
+}
+function degCssB() {
+    if (document.getElementById('dgy-css')) return;
+    let st = document.createElement('style'); st.id = 'dgy-css';
+    st.textContent = [
+        '.dgy{display:flex;flex-direction:column;gap:14px;max-width:1200px}',
+        '.dgy-ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dgy-ust h2{margin:0;font-size:24px;font-weight:800}.dgy-ay{display:flex;align-items:center;gap:6px}.dgy-ay b{min-width:110px;text-align:center;font-size:16px}.dgy-sag{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+        '.dgy-daha{position:relative}.dgy-daha>summary{list-style:none;cursor:pointer}.dgy-daha>summary::-webkit-details-marker{display:none}.dgy-daha>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:6px;min-width:200px;padding:10px;border-radius:12px;background:var(--eg-card);border:1px solid var(--eg-line);box-shadow:0 12px 30px rgba(0,0,0,.35)}',
+        '.dgy-onay{border:1px solid #b45309;background:color-mix(in srgb,#f59e0b 10%,var(--eg-card));border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.dgy-et{font-size:12px;font-weight:800;letter-spacing:.1em;color:#f59e0b}.dgy-onay .meg-kart{margin:0;background:transparent;border:0;padding:0}',
+        '.dgy-kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}',
+        '.dgy-kart{background:var(--eg-card);border:1px solid var(--eg-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}',
+        '.dgy-kbas{display:flex;align-items:center;gap:12px}.dgy-av{width:44px;height:44px;border-radius:50%;background:var(--eg-raised);display:grid;place-items:center;font-weight:800;flex:none}.dgy-kad{flex:1;min-width:0}.dgy-kad b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgy-kad small{font-size:12.5px;font-weight:700}.dgy-kad small.iyi{color:#22c55e}.dgy-kad small.uyari{color:#f59e0b}.dgy-kad small.soluk{color:var(--eg-dim)}',
+        '.dgy-say{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.dgy-say div{background:var(--eg-raised);border-radius:10px;padding:8px 4px}.dgy-say b{display:block;font-size:17px}.dgy-say small{font-size:11.5px;color:var(--eg-dim)}',
+        '.dgy-belge{font-size:12.5px;color:var(--eg-dim)}.dgy-belge.k{color:#ef4444}.dgy-belge.u{color:#f59e0b}',
+        '.dgy-dug{display:flex;gap:8px;flex-wrap:wrap}.dgy-dug .meg-btn{flex:1}',
+        '.dgy-ayb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--eg-card);border:1px solid var(--eg-line)}.dgy-ayb>span{flex:1;min-width:200px}',
+        '.dgy-kat{border:1px solid var(--eg-line);border-radius:14px;background:var(--eg-card)}.dgy-kat>summary{cursor:pointer;padding:12px 16px;font-weight:700}.dgy-kat-ic{padding:0 14px 14px}',
+        '.dgy-link{display:flex;gap:8px;flex-wrap:wrap}',
+        '@media (max-width:640px){.dgy-sag{margin-left:0;width:100%}.dgy-kartlar{grid-template-columns:1fr}}'
+    ].join('\n');
+    document.head.appendChild(st);
+}
 
 (function () {
     let st = document.createElement('style'); st.id = 'deg-css';

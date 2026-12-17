@@ -69,6 +69,7 @@ export default async function ({ log }) {
       await p.evaluate(() => { AP.acik = null; });
       await p.locator('#ap-ara').fill(''); await p.waitForTimeout(300);
       await p.evaluate((y) => { AP.liste = 'olabilir'; AP.sec = {}; AP.sec[y.g + '|' + y.l[1]] = true; apTabloCiz(); window.confirm = () => true; }, yedek);
+      if (!(await p.locator('#ap-toplu').count())) { await p.evaluate(() => { AP.toplu = true; apTabloCiz(); }); await p.waitForTimeout(200); } // v573 sade: Daha › Toplu işaretle
       await p.locator('#ap-toplu').click(); await p.waitForTimeout(300);
       dogrula(await p.evaluate(({ y, ay }) => !!(aidatDB[y.l[1]][ay] && aidatDB[y.l[1]][ay].odendi), { y: yedek, ay }), 'toplu ödendi kaydetmedi');
       // v356: özet kutusuna dokun → altında detay açılır, içinden ödeme düzeltilir / girilir
@@ -82,6 +83,7 @@ export default async function ({ log }) {
       const dz = await p.evaluate(({ y, ay }) => ({ r: aidatDB[y.l[0]][ay], acik: AP.kpi, detay: !!document.querySelector('#ap-kpi-detay.ap-kd') }), { y: yedek, ay });
       dogrula(dz.r.odendi && dz.r.tutar === 1600 && dz.r.notMetin === 'Havale, dekont alındı', 'düzeltme kaydı yanlış: ' + JSON.stringify(dz.r));
       dogrula(dz.acik === 'toplanan' && dz.detay, 'kaydettikten sonra detay açık kalmalı');
+      if (await p.evaluate(() => !!(AP.a && AP.a.sade))) { await p.evaluate(() => { AP.kpiHepsi = true; apYenile(); }); await p.waitForTimeout(300); } // v573 sade: Tüm özet
       for (const k of ['oran', 'bekleyen', 'kacan', 'tahmin']) {
         await p.locator(`#tmp-aidat .ap-kpi > button[data-k="${k}"]`).click();
         dogrula(await p.evaluate((k) => AP.kpi === k && !!document.querySelector('#ap-kpi-detay h3') && document.querySelector(`.ap-kpi > button[data-k="${k}"]`).getAttribute('aria-pressed') === 'true', k), k + ' detayı açılmadı');

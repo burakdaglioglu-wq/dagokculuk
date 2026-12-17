@@ -4230,7 +4230,8 @@
             if(!_aidatAyarSenk) { _aidatAyarSenk = true; aidatVarsayilanSenkron(false).then(degisti => { if(degisti && egitmenAltSekme === 'aidat') egitmenRenderAidat(); }); }
 
             let sekmeBtn = (val, etiket) => `<button onclick="_aidatAltSekme='${val}'; egitmenRenderAidat();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${_aidatAltSekme===val?'var(--gold)':'var(--border-color)'}; background:${_aidatAltSekme===val?'rgba(234,179,8,0.15)':'var(--bg-panel)'}; color:var(--text-main);">${etiket}</button>`;
-            let sekmeler = `<div style="display:flex; gap:8px; margin-bottom:10px;">${sekmeBtn('panel','📊 Panel')}${sekmeBtn('gelir','👥 Sporcu kartları')}${sekmeBtn('gider','📤 Gider')}</div>`;
+            // v573 sade: Panel'de sekme çubuğu yok (Giderler ve Sporcu kartları panelin üstünde); diğerlerinde tek "← Aidat" dönüşü
+            let sekmeler = _aidatAltSekme === 'panel' ? '' : `<div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;"><button onclick="_aidatAltSekme='panel'; egitmenRenderAidat();" style="padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid var(--border-color); background:var(--bg-panel); color:var(--text-main);">← Aidat</button><b style="font-size:15px;">${_aidatAltSekme === 'gider' ? 'Giderler' : 'Sporcu kartları'}</b></div>`;
             // 📊 Panel (2026-10-21, "bir sürü isim düşünce kasıyor → basit bir site dashboard'u"): yonetim-panel.js, sayfalı liste.
             // Arka plan yenilemesinde kabı koru → açık "Ödendi" formu / arama kaybolmasın (apCiz kendisi korur).
             if(_aidatAltSekme === 'panel') {
@@ -4273,6 +4274,8 @@
         function aidatPanelAdaptor() {
             let yok = {}, aylikMemo = {}, ilk = null, son = null;
             return {
+                sade: true, // v573 sade aidat (yonetim-panel.js)
+                kartlarGit() { _aidatAltSekme = 'gelir'; egitmenRenderAidat(); },
                 hazirla(ay) {
                     yok = {}; aylikMemo = {}; ilk = null; son = null;
                     Object.keys(otomatikYoklamaDB || {}).forEach(iso => { if(iso.slice(0, 7) !== ay) return; let gun = otomatikYoklamaDB[iso] || {}; Object.keys(gun).forEach(ad => { let r = gun[ad]; if(r && r.geldi !== false) (yok[ad] = yok[ad] || {})[iso] = 1; }); });
@@ -4350,7 +4353,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=23';
+        const YN_DOSYA = 'yonetim-panel.js?v=24';
         let _ynGelisOnbellek = null;
         function dagYonetimAdaptor() {
             return {
@@ -8798,7 +8801,7 @@
         // taşan buton kaydırılarak görülüyor, sabit sütun sayısı yok.
         // v449: işe göre gruplar (telefon menüsü ve masaüstü kenar menüsü aynı listeden)
         const YONETICI_BOLUMLER = [
-            ['DERS', [['panel','📊','Genel Bakış'],['yoklama','✅','Yoklama'],['yokcikti','🖨️','Yoklama Çıktısı'],['program','📅','Antrenman Programı'],['bugunskor','🎯','Skor Girenler'],['defter','📒','Öğrenci Defteri'],['gunluk','📝','Ders Günlüğü']]],
+            ['DERS', [['panel','📊','Genel Bakış'],['__canli','📡','Canlı Takip'],['yoklama','✅','Yoklama'],['yokcikti','🖨️','Yoklama Çıktısı'],['program','📅','Antrenman Programı'],['bugunskor','🎯','Skor Girenler'],['defter','📒','Öğrenci Defteri'],['gunluk','📝','Ders Günlüğü']]],
             ['SPORCULAR', [['kullanicilar','👥','Sporcular & Skor'],['girisler','🔑','Sporcu Girişleri'],['hizliduzenle','📝','Hızlı Düzenle'],['belge','📋','Belge Takibi'],['deneme','🌱','Deneme Dersleri']]],
             ['VELİ & KULÜP', [['velilink','💌','Velilere Gönder'],['aidat','💳','Aidat'],['rapor','📄','Aile Raporu'],['duyuru','📢','Duyuru Gönder'],['ihtiyac','💬','Öneri, Övgü & Şikayet'],['kisiler','🪪','Eğitmen & Misafir'],['vitrin','📺','Tanıtım Ekranı']]],
             ['BAKIM', [['ciftkayit','🧹','Çift Kayıt'],['silinenler','🗑️','Silinenler'],['yedek','💾','Yedek'],['guvenlik','🔐','Güvenlik']]]
@@ -8818,7 +8821,7 @@
         // (tüm ligler, tüm sporcular — zaten var olan tek doğruluk kaynağı, burada tekrar üretilmiyor).
         // Az kullanılan 7 bölüm (Silinenler, Eğitmen Panosu, Bugün Skor Girenler, Yoklama, Aile Raporu,
         // Aidat, Personel, Yedek) "⋯ Diğer" sayfasına toplanır.
-        const YON_ALT_NAV = [ ['panel','🏠','Ana Sayfa'], ['kullanicilar','🎯','Skorlar'], ['__canli','📡','Canlı'], ['__diger','⋯','Menü'] ];
+        const YON_ALT_NAV = [ ['panel','🏠','Bugün'], ['aidat','💳','Aidat'], ['egitmenler','🪪','Eğitmenler'], ['__diger','⋯','Menü'] ]; // v573 sade (Skorlar ve Canlı Menü'de)
         function yoneticiAltNavCiz() {
             let nav = document.getElementById('yon-bottom-nav'); if(!nav) return;
             nav.innerHTML = YON_ALT_NAV.map(([k, ikon, l]) => {
@@ -8860,7 +8863,7 @@
             ara: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>', kapat: '<path d="m6 6 12 12M18 6 6 18"/>'
         };
         function yonIkon(k) { return YON_IKON[k] ? '<svg class="yon-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + YON_IKON[k] + '</svg>' : ''; }
-        const YON_MENU_KART = ['yoklama', 'aidat', 'program', 'bugunskor'];
+        const YON_MENU_KART = ['yoklama', 'kullanicilar', 'program', 'bugunskor']; // v573: Aidat alt çubukta
         const YON_MENU_RENK = { DERS: 'iyi', SPORCULAR: 'mavi', 'VELİ & KULÜP': 'altin', BAKIM: 'gri' };
         const YON_MENU_KELIME = { yoklama: 'geldi gelmedi devam rapor', yokcikti: 'fiziksel yazdır kağıt liste pdf çizelge aylık çıktı al', aidat: 'ödeme para borç tahsilat kasa gider', program: 'ders saat takvim', bugunskor: 'bugün puan seri', velilink: 'veli link gönder whatsapp numara telefon aidat takip', girisler: 'kod pin şifre', hizliduzenle: 'telefon doğum tarihi toplu', fiziksel: 'boy kilo ölçüm', ciftkayit: 'birleştir aynı isim', silinenler: 'geri al', guvenlik: 'pin şifre kullanıcı', kisiler: 'personel maaş bordro antrenör', rapor: 'veli karne pdf', deneme: 'aday yeni kayıt', duyuru: 'bildirim mesaj', ihtiyac: 'istek', belge: 'evrak sağlık lisans', vitrin: 'tv salon', yedek: 'geri yükle', defter: 'telafi', gunluk: 'not' };
         const YON_MENU_AD = { program: 'Program', bugunskor: 'Skor Girenler', yoklama: 'Yoklama', aidat: 'Aidat' };
@@ -8923,20 +8926,31 @@
             try { sekmeAc('canlitakip'); } catch(e) {}
         }
         // MASAÜSTÜ SIDEBAR — ≥900px'te her zaman açık, tüm bölümler tek bakışta (hamburger'a gerek yok).
+        // v573 SADE MENÜ (kullanıcı: "yönetim kısmını sadeleştirelim"): 6 ana satır, gerisi "Tüm araçlar" altında (açık/kapalı cihazda kalır)
+        const YON_ANA = [['panel', 'Bugün'], ['yoklama', 'Yoklama'], ['kullanicilar', 'Sporcular'], ['aidat', 'Aidat'], ['egitmenler', 'Eğitmenler'], ['program', 'Ders programı']];
+        function yonTumAcik() { try { return localStorage.getItem('dag_yon_tum') === '1'; } catch(e) { return false; } }
+        function yonTumDegis() { try { localStorage.setItem('dag_yon_tum', yonTumAcik() ? '0' : '1'); } catch(e) {} yoneticiSidebarCiz(); }
         function yoneticiSidebarCiz() {
             let nav = document.getElementById('yon-sidebar-nav'); if(!nav) return;
-            let html = `<button onclick="yoneticiCanliyaGit()" class="yon-sidebar-btn" style="background:rgba(16,185,129,0.12); color:var(--neon-green); margin-bottom:10px;"><span class="yon-sb-icon">${yonIkon('__canli')}</span>Canlı Takip'i Aç</button>`;
-            YONETICI_BOLUMLER.forEach(([baslik, sekler]) => {
-                html += `<div class="yon-sidebar-group-title">${baslik}</div>`;
-                sekler.forEach(([k, ikon, l]) => {
+            let html = '';
+            let anaK = YON_ANA.map(x => x[0]), tumAcik = yonTumAcik() || !anaK.includes(yoneticiSekmeAktif);
+            let satir = (k, ikon, l) => {
                     let s = _yonSayilarSon, rozet = '';
                     if(s && k === 'kullanicilar') rozet = `<span class="yon-sb-rozet">${s.aktif}</span>`;
                     if(s && k === 'aidat' && s.aidat) rozet = `<span class="yon-sb-rozet kirmizi">${s.aidat}</span>`;
                     if(s && k === 'yoklama' && s.gelen) rozet = `<span class="yon-sb-rozet">${s.gelen}</span>`;
+                    if(k === 'egitmenler' && typeof megBekleyenIzin === 'function') { let n = megBekleyenIzin().length + ((typeof MEG !== 'undefined' && MEG.basvuru) ? MEG.basvuru.length : 0); if(n) rozet = `<span class="yon-sb-rozet turuncu">${n}</span>`; }
                     if(k === 'velilink') { let o = typeof vgOzet === 'function' ? vgOzet() : null; if(o && o.kalan) rozet = `<span class="yon-sb-rozet turuncu">${o.kalan}</span>`; }
                     if(k === 'deneme') { let n = denemeDikkatSayisi(); if(n) rozet = `<span class="yon-sb-rozet kirmizi">${n}</span>`; }
-                    html += `<button onclick="yoneticiSekme('${k}')" class="yon-sidebar-btn${k === 'velilink' ? ' one' : ''}${yoneticiSekmeAktif === k ? ' aktif' : ''}"${yoneticiSekmeAktif === k ? ' aria-current="page"' : ''}><span class="yon-sb-icon">${yonIkon(k) || ikon}</span>${l}${rozet}</button>`;
-                });
+                    return `<button onclick="${k === '__canli' ? 'yoneticiCanliyaGit()' : `yoneticiSekme('${k}')`}" class="yon-sidebar-btn${yoneticiSekmeAktif === k ? ' aktif' : ''}"${yoneticiSekmeAktif === k ? ' aria-current="page"' : ''}><span class="yon-sb-icon">${yonIkon(k) || ikon}</span>${l}${rozet}</button>`;
+            };
+            YON_ANA.forEach(([k, l]) => { let x = YONETICI_BOLUMLER.flatMap(b => b[1]).find(y => y[0] === k); html += satir(k, x ? x[1] : '•', l); });
+            html += `<button onclick="yonTumDegis()" class="yon-sidebar-btn yon-tum-btn" aria-expanded="${tumAcik}" style="margin-top:10px; color:var(--text-muted);"><span class="yon-sb-icon">${tumAcik ? '▾' : '›'}</span>Tüm araçlar</button>`;
+            if(!tumAcik) { nav.innerHTML = html; return; }
+            YONETICI_BOLUMLER.forEach(([baslik, sekler]) => {
+                let kalan = sekler.filter(x => !anaK.includes(x[0])); if(!kalan.length) return;
+                html += `<div class="yon-sidebar-group-title">${baslik}</div>`;
+                kalan.forEach(([k, ikon, l]) => { html += satir(k, ikon, l); });
             });
             nav.innerHTML = html;
         }
@@ -8993,6 +9007,7 @@
             document.head.appendChild(st); if(typeof sadeGeceEkle === 'function') sadeGeceEkle(st);
         }
         function yoneticiSekme(k) {
+            if(k === '__canli') { yoneticiCanliyaGit(); return; } // v573: menüde satır
             // 📺 Tanıtım Ekranı (2026-10-27): sekme değil — salondaki bilgisayar boştayken tam ekran oyun vitrini (dagsk-vitrin.js)
             if(k === 'vitrin') { vitrinAc(); return; }
             if(k === 'yokcikti') { yoklamaCiktiAc(); return; } // 🖨️ v461: sekme değil, pencere
@@ -9241,7 +9256,7 @@
         let _yonSayilarSon = null;
         function yoneticiSeritCiz(s) {
             let el = document.getElementById('yon-serit'); if(!el) return;
-            if(yoneticiSekmeAktif === 'panel' || yoneticiSekmeAktif === 'velilink') { el.innerHTML = ''; return; } // Genel Bakış'ta büyük kutular zaten var
+            el.innerHTML = ''; return; // v573 sade: sayı şeridi kaldırıldı (menü rozetleri + Bugün ekranı)
             s = s || _yonSayilarSon || yoneticiSayilar();
             let b = (r, deger, et, sekme, ac) => `<button class="yon-serit-btn${yoneticiSekmeAktif === sekme ? ' aktif' : ''}" style="--r:${r}" onclick="yoneticiSekme('${sekme}')" aria-label="${ac}"><b>${deger}</b>${et}</button>`;
             el.innerHTML = paraGizliMi() ? '' : b('var(--neon-red)', s.aidat == null ? '–' : s.aidat, 'aidatı geciken', 'aidat', 'Aidatı gecikenler: ' + (s.aidat == null ? 'bilinmiyor' : s.aidat))
