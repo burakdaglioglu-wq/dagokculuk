@@ -1403,8 +1403,8 @@
                     <button class="ap-btn iyi" onclick="ynKartKaydet()">✓ Ödendi kaydet</button>${apDondu(r) ? `<button class="ap-btn" onclick="ynKartTemizle()">Dondurmayı kaldır</button>` : r.odendi || r.notMetin ? `<button class="ap-btn" onclick="ynKartTemizle()">Ödenmedi yap</button>` : ''}${!r.odendi && !apDondu(r) && Y.aidatDondur ? `<button class="ap-btn" onclick="ynKartDondur(['${m}'])" title="Bu ay ödeme beklenmez, borç sayılmaz">❄️ Dondurulmuş</button>` : ''}${Y.kaydet && m !== basAy ? `<button class="ap-btn" onclick="ynKartBaslangic('${m}')" title="Katılma tarihi ${ayKisa(m)} ${m.slice(0, 4)} olur; öncesi borç sayılmaz">📌 Bu aydan başladı</button>` : ''}<button class="ap-btn" onclick="YN.kartAy=null; ynKartCiz()">Vazgeç</button></div>`;
             }
             // muaf + aidat başlangıcı (2026-10-23, kullanıcı: "sporcu kartının aidat bölümünde muaf olarak da işaretleyebileyim")
-            let basMetin = !basl ? 'henüz ödeme / ders yok' : ayKisa(basl.ay) + ' ' + basl.ay.slice(0, 4) + (basl.kaynak === 'katilma' ? ' · katılma tarihi' : basl.kaynak === 'odeme' ? ' · ilk ödemeden' : ' · ilk dersten');
-            let ayar = Y.kaydet ? `<div class="yn-aidat-ayar yn-pdf-gizle"><button class="ap-btn${k.muaf ? ' ana' : ''}" aria-pressed="${!!k.muaf}" onclick="ynKartMuaf(${k.muaf ? 'false' : 'true'})">🎗️ ${k.muaf ? 'Muaf ✓ (kaldır)' : 'Muaf yap'}</button>${borAylar.length && Y.aidatDondur ? `<button class="ap-btn" onclick="ynKartDondur(${esc(JSON.stringify(borAylar))})" title="Gelmediği / pasife almayı unuttuğun aylar: borç sayılmaz">❄️ Ödenmemiş ${borAylar.length} ayı dondur</button>` : ''}<span>Aidat başlangıcı: <b>${basMetin}</b><small>Yanlışsa başladığı aya dokun → 📌 Bu aydan başladı</small></span>${kartOdemeDuzeni(A, k)}</div>` : '';
+            let basMetin = !basl ? 'henüz ödeme / ders yok' : basl.kaynak === 'katilma' && k.katilma && k.katilma.slice(8, 10) !== '01' ? (+k.katilma.slice(8, 10)) + ' ' + ayKisa(basl.ay) + ' ' + basl.ay.slice(0, 4) + ' dersinden' : ayKisa(basl.ay) + ' ' + basl.ay.slice(0, 4) + (basl.kaynak === 'katilma' ? ' · katılma tarihi' : basl.kaynak === 'odeme' ? ' · ilk ödemeden' : ' · ilk dersten');
+            let ayar = Y.kaydet ? `<div class="yn-aidat-ayar yn-pdf-gizle"><button class="ap-btn${k.muaf ? ' ana' : ''}" aria-pressed="${!!k.muaf}" onclick="ynKartMuaf(${k.muaf ? 'false' : 'true'})">🎗️ ${k.muaf ? 'Muaf ✓ (kaldır)' : 'Muaf yap'}</button><button class="ap-btn" onclick="ynKartDeneme()" title="Deneme ya da başlangıç dersi ücretsiz; aidat bir sonraki dersten başlar">🎟️ Deneme / başlangıç dersi</button>${borAylar.length && Y.aidatDondur ? `<button class="ap-btn" onclick="ynKartDondur(${esc(JSON.stringify(borAylar))})" title="Gelmediği / pasife almayı unuttuğun aylar: borç sayılmaz">❄️ Ödenmemiş ${borAylar.length} ayı dondur</button>` : ''}<span>Aidat başlangıcı: <b>${basMetin}</b><small>Yanlışsa başladığı aya dokun → 📌 Bu aydan başladı</small></span>${kartOdemeDuzeni(A, k)}</div>` : '';
             aidat = ayar + `<div class="ap-alt yn-pdf-gizle" style="margin:0 0 8px"><span>Bir aya dokun → ödendi / ödenmedi / ❄️ dondurulmuş</span><span style="display:flex;gap:6px;align-items:center"><button class="ap-btn" onclick="YN.kartYil=String(+YN.kartYil-1); YN.kartAy=null; ynKartCiz()" aria-label="Önceki yıl">‹</button><b class="ap-num">${yil}</b><button class="ap-btn" onclick="YN.kartYil=String(+YN.kartYil+1); YN.kartAy=null; ynKartCiz()" aria-label="Sonraki yıl">›</button></span></div><div class="yn-aylar">${hucre}</div>${form}${Y.gitYer ? `<div class="ap-alt yn-pdf-gizle"><span></span><button class="ap-btn" onclick="ynYer('aidat')">💳 Aidat ekranında aç</button></div>` : ''}`;
         }
         // devam + geçmiş (yoklama, ödemeler, katılma — en yeni üstte)
@@ -1487,6 +1487,35 @@
         try { let id = await YN.Y.kaydet(k, { katilma: m + '-01' }); if (id) YN.kart = id; YN.kartAy = null; tost('📌 Aidat ' + ayKisa(m) + ' ' + m.slice(0, 4) + ' ayından başlıyor', 'success'); }
         catch (e) { tost('Kaydedilemedi: ' + (e && e.message ? e.message : 'bağlantıyı kontrol et'), 'error'); }
         sonra();
+    };
+    // 🎟️ v580 Deneme / başlangıç dersi (kullanıcı: "bir ders başlangıç ya da deneme dersi ise aidata ekle, bir sonraki dersi başlangıç olarak görmek gerekiyor").
+    // Seçilen gün ücretsiz; aidat başlangıcı (katılma tarihi) = o günden sonraki ilk geliş, yoksa ertesi gün. Öncesi borç sayılmaz.
+    window.ynKartDeneme = function () {
+        let k = ynKisi(); if (!k || !YN.Y.kaydet) return;
+        let G = (gelisVeri(k).gel || []).slice().sort(), b = bugun(), vars = G.filter(g => g <= b).pop() || b;
+        let eski = document.getElementById('yn-deneme'); if (eski) eski.remove();
+        let d = document.createElement('div'); d.id = 'yn-deneme';
+        d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+        d.innerHTML = '<div style="background:var(--ap-kart,#fff);color:var(--ap-yazi,#111);border-radius:16px;padding:18px;max-width:380px;width:100%;font-family:inherit">'
+            + '<b style="font-size:17px">🎟️ ' + esc(k.ad) + ' · deneme / başlangıç dersi</b>'
+            + '<div style="font-size:13px;opacity:.8;margin:6px 0 10px">Bu ders ücretsiz sayılır. Aidat <b>bir sonraki dersten</b> başlar; öncesi borç sayılmaz.</div>'
+            + '<label style="font-size:13px;font-weight:700">Deneme dersi hangi gün?</label>'
+            + '<input type="date" id="yn-deneme-t" max="' + b + '" value="' + vars + '" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #ccc;margin-top:4px">'
+            + '<div id="yn-deneme-s" style="font-size:13px;margin-top:8px"></div>'
+            + '<div style="display:flex;gap:8px;margin-top:14px"><button class="ap-btn" style="flex:1;min-height:44px" id="yn-deneme-v">Vazgeç</button><button class="ap-btn ana" style="flex:1;min-height:44px" id="yn-deneme-k">🎟️ Kaydet</button></div></div>';
+        document.body.appendChild(d);
+        let inp = d.querySelector('#yn-deneme-t'), sonraki = t => { let n = G.find(g => g > t); if (n) return n; let x = new Date(t + 'T12:00:00'); x.setDate(x.getDate() + 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        let tr = t => { let p = t.split('-'); return (+p[2]) + ' ' + ayKisa(p[0] + '-' + p[1]) + ' ' + p[0]; };
+        let goster = () => { let t = inp.value; d.querySelector('#yn-deneme-s').innerHTML = t ? 'Aidat başlangıcı: <b>' + tr(sonraki(t)) + '</b>' + (G.some(g => g > t) ? ' (sonraki dersi)' : ' (sonraki ders)') : ''; };
+        inp.addEventListener('input', goster); goster();
+        d.querySelector('#yn-deneme-v').onclick = () => d.remove();
+        d.addEventListener('click', e => { if (e.target === d) d.remove(); });
+        d.querySelector('#yn-deneme-k').onclick = async () => {
+            let t = inp.value; if (!t) return; let bas = sonraki(t); d.remove();
+            try { let id = await YN.Y.kaydet(k, { katilma: bas }); if (id) YN.kart = id; YN.kartAy = null; tost('🎟️ Deneme dersi ' + tr(t) + ' · aidat ' + tr(bas) + ' dersinden başlıyor', 'success'); }
+            catch (e) { tost('Kaydedilemedi: ' + (e && e.message ? e.message : 'bağlantıyı kontrol et'), 'error'); }
+            sonra();
+        };
     };
     window.ynKartDondur = async function (aylar) {
         let k = ynKisi(); if (!k || !YN.Y.aidatDondur || !aylar || !aylar.length) return;

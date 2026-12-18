@@ -7205,3 +7205,8 @@ Kullanıcı: "yoklama listesinde geldi/gelmedi/başka gün seçenekleri öğrenc
 - `milo-araclar.js` (?v=15): `.ma-kisi` iki sütun; `.ma-sec` alt satırda 4 eşit düğme (Geldi · Gelmedi · Hasta · Başka gün), dar ekranda yazı iki satıra iner (360 px kontrol edildi).
 - `maHasta`: o gün gelmedi + meta `yoklama_durum` {d:'hasta'} → Defter'deki 30 gün geçerli telafi hakkı; satırda "🤒 Hasta · telafi hakkı"; `maDurum` 'h' döndürür; "gelmedi" sayısına dahil.
 - Hata düzeltmesi: Başka gün / Hasta / Haber verdi işaretli birine sonra Geldi ya da Gelmedi verilince meta kaydı `sil:true` ile silinir (telafi işareti korunur).
+
+## v580 — 🎟️ Aidat: deneme / başlangıç dersi (2026-12-18)
+Kullanıcı: "bir ders başlangıç ya da deneme dersi ise aidat kısmına ekle, bir sonraki dersi başlangıç olarak görmek gerekiyor; hızlı, direkt yayınla".
+- Sporcu kartı › aidat ayarları: **🎟️ Deneme / başlangıç dersi** (`ynKartDeneme`, yonetim-panel.js ?v=26, Milo da 26). Pencerede deneme günü seçilir (varsayılan son geliş); aidat başlangıcı = o günden sonraki ilk geliş, yoksa ertesi gün → `katilma` olarak kaydedilir; öncesi borç sayılmaz. Kartta "Aidat başlangıcı: 20 Ara 2026 dersinden".
+- Test çalıştırılmadı (hızlı yayın isteği).
