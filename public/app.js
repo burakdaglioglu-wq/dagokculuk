@@ -16060,7 +16060,7 @@
 /* oyun seçimi: 6 büyük kart + Tüm oyunlar */
 #km-oyun-secici.yalin{ display:block; }
 .kmsc-devam{ width:100%; display:flex; align-items:center; gap:10px; min-height:52px; padding:0 18px; border:0; border-radius:14px; background:var(--accent,#ff8a3d); color:#1a0d05; font:inherit; font-size:17px; font-weight:800; cursor:pointer; text-align:left; }
-.kmsc-izgara{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:14px; }
+.kmsc-izgara{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:14px; }
 .kmsc-kart{ position:relative; display:flex; flex-direction:column; min-width:0; padding:0; border:1px solid var(--border-color,#2a3346); border-radius:16px; overflow:hidden; background:var(--bg-panel,#141a28); color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .kmsc-kart.aktif{ border-color:var(--accent,#ff8a3d); box-shadow:0 0 0 1px var(--accent,#ff8a3d); }
 .kmsc-resim{ display:grid; place-items:center; aspect-ratio:16/6.8; font-size:64px; background-size:cover; background-position:center; }
@@ -21360,12 +21360,13 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             el.textContent = _kmOyunTakimModu && row && row.style.display !== 'none' ? (_kmOyunCokluMu ? '🏁 Takım yarışı' : '🤝 Takım') : '';
         }
         // 6 sabit oyun — kulüp geneli (meta 'km_oyun_sabit' {l, t}, yeni t kazanır), yerel yedekli.
-        const KM_SEC_VARSAYILAN = ['canavar', 'blok', 'gizlikelime', 'motor', 'parkur', 'arena'], KM_SEC_EN_COK = 6;
+        // v583: ilk ekran 12 kart — yeni yapılanlar + son günlerde en çok açılanlar (km_ortak dag_km_temagecmisi_*)
+        const KM_SEC_VARSAYILAN = ['saha', 'kup', 'parkur', 'motor', 'resimavi', 'zombi', 'blok', 'dedektif', 'hayalet', 'canavar', 'arena', 'gizlikelime'], KM_SEC_EN_COK = 12, KM_SEC_YENILER = ['saha', 'kup'];
         const KM_SEC_EN_YENI = { id: 'saha', bitis: '2027-01-19' }; // YENİ rozeti yalnız burada; yeni oyun eklenince bunu değiştir
         const KM_SEC_DIGER = { // oyun motorunun dışında kendi ekranı olanlar
             kelime: { ikon: '🔤', ad: 'Kelime Hedefi' }, yuva: { ikon: '🥚', ad: 'Yumurta Yuvası' }, kurtarma: { ikon: '🔓', ad: 'Hayvan Kurtarma' }, parti: { ikon: '🎉', ad: 'Ok Partisi' }
         };
-        const KM_SEC_RESIM = { canavar: '/oyunlar/canavar.webp', blok: '/oyunlar/ilk-kasim.webp', arena: '/oyunlar/arena.webp', gizlikelime: '/oyunlar/gizlikelime.webp', motor: '/oyunlar/motor.webp', parkur: '/oyunlar/parkur.webp', zirve: '/oyunlar/zirve.webp', ninja: '/oyunlar/ninja.webp', yildiz: '/oyunlar/yildiz.webp', hapsirik: '/oyunlar/ilk-ekim.webp', hazine: '/vitrin/hazine.webp', balon: '/vitrin/balon.webp', sisharita: '/vitrin/sisharita.webp' };
+        const KM_SEC_RESIM = { canavar: '/oyunlar/canavar.webp', blok: '/oyunlar/ilk-kasim.webp', arena: '/oyunlar/arena.webp', gizlikelime: '/oyunlar/gizlikelime.webp', saha: '/oyunlar/saha.webp', kup: '/oyunlar/kup.webp', resimavi: '/oyunlar/resimavi.webp', zombi: '/oyunlar/zombi.webp', dedektif: '/oyunlar/dedektif.webp', hayalet: '/oyunlar/hayalet.webp', motor: '/oyunlar/motor.webp', parkur: '/oyunlar/parkur.webp', zirve: '/oyunlar/zirve.webp', ninja: '/oyunlar/ninja.webp', yildiz: '/oyunlar/yildiz.webp', hapsirik: '/oyunlar/ilk-ekim.webp', hazine: '/vitrin/hazine.webp', balon: '/vitrin/balon.webp', sisharita: '/vitrin/sisharita.webp' };
         const KM_SEC_GRUP = [
             ['Hep birlikte', 'bütün sınıf aynı tarafta', { canavar: 'Sınıfça dev canavarı yenin.', blok: 'Her çocuk bir süper kahraman, 8 dev canavar.', parkur: 'Her ok bir engel, sınıfça kapıları kırın.', kup: 'Kırmızı küpleri patlatın, kafesteki arkadaşları kurtarın.', motor: 'Her ok bir motor atlayışı.', kirma: 'Puan kadar katman kırılır.', kale: 'Goblinler gelmeden kaleyi koruyun.', hapsirik: 'Yaratığı gıdıklayın, hapşırsın.', akvaryum: 'Her ok bir deniz canlısı.', hayalet: 'Konaktaki hayaletleri kavanoza koyun.', yanardag: 'Ejder yumurtalarını lavdan kurtarın.', zombi: 'İyi atış bir arkadaşını kurtarır.', otobus: 'Zombilerden otobüsle kaçın.', siginak: 'Gürültü yapmadan malzeme toplayın.', kapinobeti: 'Doğru kapıyı zombilerden koruyun.', hazineharita: 'Yolu bekleyenler seçer, hazineyi bulun.', abordaj: 'Korsan gemisini parça parça durdurun.', bekcigozu: 'Fener dönünce bekleyenler heykel olur.', ejderkule: 'Muhafızları yenip kuleyi çıkın.', kacis: 'Korsanlar yetişmeden adaya varın.', topsavasi: 'Her ok bir gülle, korsanı batırın.', kule: 'Yıkmadan en yüksek kuleyi örün.', futboltakim: 'Sınıfça hedef gol sayısına ulaşın.', fener: 'Her ok fener yakar, bayrak yükselir.', kurtarma: 'Halkanın rengi kafesin kilidini açar.' }],
             ['Karşılıklı', 'yarışarak oynanır', { saha: '3B sahada gerçek yarışma: çim ya da salon, 10–70 metre.', arena: '1’e 1, 2’ye 2 ya da canavara karşı düello.', halat: 'İki takım halat çeker.', il: 'Takımlar haritada il kapar.', parti: 'Parti tahtası, her tur bir mini oyun.' }],
@@ -21374,10 +21375,10 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             ['Kendi hedefin', 'herkes kendisiyle yarışır', { yuva: 'Rekorunu geç, yumurtan çatlasın.', hedef: 'Hedef tahtan ok ok dolar.', futbol: 'Her seri bir şut.', yukselis: 'Yetişkinler için puan grafiği.' }]
         ];
         function kmSecOge(id) { let t = KM_SEC_DIGER[id] || (KM_OYUN_TEMALAR[id] && kmOyunGorunurMu(id) ? KM_OYUN_TEMALAR[id] : null); if(!t) return null; let k = ''; KM_SEC_GRUP.forEach(function(g) { if(g[2][id]) k = g[2][id]; }); return { id: id, ikon: t.ikon, ad: t.ad, kisa: k || t.aciklama || '', renkler: t.renkler || ['#ff8a3d', '#7c5cff'] }; }
-        function kmSecSabitHam() { try { let v = JSON.parse(localStorage.getItem('dag_km_oyun_sabit') || 'null'); if(v && Array.isArray(v.l)) return v; } catch(e) {} return { l: KM_SEC_VARSAYILAN.slice(), t: 0 }; }
+        function kmSecSabitHam() { try { let v = JSON.parse(localStorage.getItem('dag_km_oyun_sabit') || 'null'); if(v && Array.isArray(v.l)) { if(!v.s12) v = { l: KM_SEC_YENILER.concat(v.l, KM_SEC_VARSAYILAN).filter(function(x, i, a) { return a.indexOf(x) === i; }).slice(0, KM_SEC_EN_COK), t: v.t || 0 }; return v; } } catch(e) {} return { l: KM_SEC_VARSAYILAN.slice(), t: 0 }; }
         function kmSecSabit() { return kmSecSabitHam().l.filter(function(id, i, a) { return kmSecOge(id) && a.indexOf(id) === i; }).slice(0, KM_SEC_EN_COK); }
         function kmSecSabitYaz(l) {
-            let v = JSON.stringify({ l: l, t: Date.now() }); try { localStorage.setItem('dag_km_oyun_sabit', v); } catch(e) {}
+            let v = JSON.stringify({ l: l, t: Date.now(), s12: 1 }); try { localStorage.setItem('dag_km_oyun_sabit', v); } catch(e) {}
             try { fetch('/api/meta/km_oyun_sabit', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ value: v }) }).catch(function() {}); } catch(e) {}
             kmOyunSeciciCiz();
         }
@@ -21410,7 +21411,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 let o = kmSecOge(id), r = KM_SEC_RESIM[id];
                 return '<button type="button" class="kmsc-kart' + (id === _kmOyunAktifTema ? ' aktif' : '') + '" data-oyun="' + id + '" onclick="kmSecAc(\'' + id + '\')"><span class="kmsc-resim" style="background-image:' + (r ? 'url(' + r + ')' : 'linear-gradient(135deg,' + o.renkler[0] + ',' + (o.renkler[3] || o.renkler[1]) + ')') + '">' + (r ? '' : o.ikon) + '</span><span class="kmsc-yazi"><b>' + esc(o.ad) + kmSecRozet(id) + '</b><small>' + esc(o.kisa) + '</small></span></button>';
             }).join('');
-            for(let i = sabit.length; i < KM_SEC_EN_COK; i++) kart += '<button type="button" class="kmsc-kart kmsc-bos" onclick="if(!_kmSecTumAcik) kmSecTumDegis()">＋ Oyun seç</button>';
+            if(sabit.length < KM_SEC_EN_COK) kart += '<button type="button" class="kmsc-kart kmsc-bos" onclick="if(!_kmSecTumAcik) kmSecTumDegis()">＋ Oyun seç</button>';
             let satir = function(id) {
                 let o = kmSecOge(id); if(!o || kondu[id]) return ''; kondu[id] = 1; toplam++;
                 let p = sabit.indexOf(id) >= 0;
@@ -21421,7 +21422,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             return (akt ? '<button type="button" class="kmsc-devam" onclick="kmOyunSeciciKapat()">▶ Devam et: ' + akt.ikon + ' ' + esc(akt.ad) + '</button>' : '')
                 + '<div class="kmsc-izgara">' + kart + '</div>'
                 + '<button type="button" class="kmsc-tum-btn" id="kmsc-tum-btn" aria-expanded="' + _kmSecTumAcik + '" onclick="kmSecTumDegis()">' + (_kmSecTumAcik ? 'Tüm oyunları kapat' : 'Tüm oyunlar (' + toplam + ')') + '</button>'
-                + '<div class="kmsc-tum" id="kmsc-tum"' + (_kmSecTumAcik ? '' : ' hidden') + '><p class="kmsc-not">📌 işaretli 6 oyun ilk ekranda durur. Başka bir 📌 işaretine dokununca hangisinin yerine geleceğini sorar.</p>' + gruplar + '</div>';
+                + '<div class="kmsc-tum" id="kmsc-tum"' + (_kmSecTumAcik ? '' : ' hidden') + '><p class="kmsc-not">📌 işaretli 12 oyun ilk ekranda durur. Başka bir 📌 işaretine dokununca hangisinin yerine geleceğini sorar.</p>' + gruplar + '</div>';
         }
         function kmOyunSeciciCiz() { let s = document.getElementById('km-oyun-secici'); if(!s || s.style.display === 'none') return; s.innerHTML = kmOyunSeciciKartlari(); }
         function kmOyunSeciciKartlariEski() {
