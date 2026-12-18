@@ -1492,14 +1492,14 @@
     // Seçilen gün ücretsiz; aidat başlangıcı (katılma tarihi) = o günden sonraki ilk geliş, yoksa ertesi gün. Öncesi borç sayılmaz.
     window.ynKartDeneme = function () {
         let k = ynKisi(); if (!k || !YN.Y.kaydet) return;
-        let G = (gelisVeri(k).gel || []).slice().sort(), b = bugun(), vars = G.filter(g => g <= b).pop() || b;
+        let G = (gelisVeri(k).gel || []).slice().sort(), b = bugun(), vars = G.find(g => g <= b) || b; // v581: deneme = İLK yazılı ders (kullanıcı: "deneme dersi tek ders, ilk geldiği ilk yazılı ders")
         let eski = document.getElementById('yn-deneme'); if (eski) eski.remove();
         let d = document.createElement('div'); d.id = 'yn-deneme';
         d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
         d.innerHTML = '<div style="background:var(--ap-kart,#fff);color:var(--ap-yazi,#111);border-radius:16px;padding:18px;max-width:380px;width:100%;font-family:inherit">'
             + '<b style="font-size:17px">🎟️ ' + esc(k.ad) + ' · deneme / başlangıç dersi</b>'
             + '<div style="font-size:13px;opacity:.8;margin:6px 0 10px">Bu ders ücretsiz sayılır. Aidat <b>bir sonraki dersten</b> başlar; öncesi borç sayılmaz.</div>'
-            + '<label style="font-size:13px;font-weight:700">Deneme dersi hangi gün?</label>'
+            + '<label style="font-size:13px;font-weight:700">Deneme dersi (tek ders) · ' + (G.length ? 'ilk yazılı dersi seçili' : 'yazılı dersi yok') + '</label>'
             + '<input type="date" id="yn-deneme-t" max="' + b + '" value="' + vars + '" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #ccc;margin-top:4px">'
             + '<div id="yn-deneme-s" style="font-size:13px;margin-top:8px"></div>'
             + '<div style="display:flex;gap:8px;margin-top:14px"><button class="ap-btn" style="flex:1;min-height:44px" id="yn-deneme-v">Vazgeç</button><button class="ap-btn ana" style="flex:1;min-height:44px" id="yn-deneme-k">🎟️ Kaydet</button></div></div>';

@@ -7210,3 +7210,6 @@ Kullanıcı: "yoklama listesinde geldi/gelmedi/başka gün seçenekleri öğrenc
 Kullanıcı: "bir ders başlangıç ya da deneme dersi ise aidat kısmına ekle, bir sonraki dersi başlangıç olarak görmek gerekiyor; hızlı, direkt yayınla".
 - Sporcu kartı › aidat ayarları: **🎟️ Deneme / başlangıç dersi** (`ynKartDeneme`, yonetim-panel.js ?v=26, Milo da 26). Pencerede deneme günü seçilir (varsayılan son geliş); aidat başlangıcı = o günden sonraki ilk geliş, yoksa ertesi gün → `katilma` olarak kaydedilir; öncesi borç sayılmaz. Kartta "Aidat başlangıcı: 20 Ara 2026 dersinden".
 - Test çalıştırılmadı (hızlı yayın isteği).
+
+## v581 — 🎟️ Deneme dersi = ilk yazılı ders (2026-12-18)
+Kullanıcı: deneme dersi tek ders, sporcunun ilk yazılı dersi olmalı. `ynKartDeneme` varsayılanı son geliş yerine **ilk geliş** (?v=27); etiket "Deneme dersi (tek ders) · ilk yazılı dersi seçili". Bir sporcunun yanlış girilen aidat başlangıcı kullanıcı isteğiyle prod D1'de elle düzeltildi (lastModified yenilendi; sunucu yalnız daha yenisini kabul eder). Not: `wrangler d1 execute --remote` yazmada onay sorar.
