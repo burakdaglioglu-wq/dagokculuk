@@ -7199,3 +7199,9 @@ Kullanıcı: "ham çekimlerden DAĞ sporcularının kliplerini de kes".
 
 ## v578 — 📞 Ödemeyenler PDF'inde ayrı "Veli telefonu" sütunu (2026-12-18)
 Kullanıcı: "aidatları geciktirenlerin veli numaraları dahil bir PDF çıktısı". `apOdemeyenIndir('pdf')` (yonetim-panel.js ?v=25; Milo da 25'e alındı): telefon artık adın altında küçük değil, kalın ayrı sütun; yoksa "yok". Excel'de zaten "Veli telefonu" sütunu vardı.
+
+## v579 — Milo yoklama: düğmeler ismin altında + 🤒 Hasta (2026-12-18)
+Kullanıcı: "yoklama listesinde geldi/gelmedi/başka gün seçenekleri öğrencinin isminin üzerine geliyor (site + telefon); başka gün'e ayrıca hasta seçeneği ekle". Taslak https://claude.ai/artifact/ATUSAWR7FAxtzjAhtXWCzS → A (4 düğme) → "yayınla".
+- `milo-araclar.js` (?v=15): `.ma-kisi` iki sütun; `.ma-sec` alt satırda 4 eşit düğme (Geldi · Gelmedi · Hasta · Başka gün), dar ekranda yazı iki satıra iner (360 px kontrol edildi).
+- `maHasta`: o gün gelmedi + meta `yoklama_durum` {d:'hasta'} → Defter'deki 30 gün geçerli telafi hakkı; satırda "🤒 Hasta · telafi hakkı"; `maDurum` 'h' döndürür; "gelmedi" sayısına dahil.
+- Hata düzeltmesi: Başka gün / Hasta / Haber verdi işaretli birine sonra Geldi ya da Gelmedi verilince meta kaydı `sil:true` ile silinir (telafi işareti korunur).

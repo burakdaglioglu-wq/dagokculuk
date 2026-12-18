@@ -53,7 +53,7 @@ function maAktifler() { return MA.uyeler.filter(u => !u.pasif); }
 function maSlotUyeler(s, iso) { return (typeof miloSlotKat === 'function' ? miloSlotKat(s, iso) : (s.katilimcilar || [])).map(k => maUye(k.grup, k.ad)).filter(u => u && !u.pasif && (typeof mdnBeklenir === 'function' ? (iso ? mdnBeklenir(u, iso) : !mdnArada(u)) : !(iso && u.katilmaTarihi && iso < u.katilmaTarihi))); } // v498: yoklama dönemi (milo-donem.js) — başlangıçtan önce / ara verirken listede yok
 function maTur(u) { let t = MA.tur[u.grup + '|' + u.ad]; return t && t.tur === 'misafir' ? 'misafir' : 'sporcu'; }
 // 'k' = o gün gelmedi ama BAŞKA GÜN geldi (2026-10-16, kullanıcı: "bazen ders günü saatinde gelmeyip diğer grubun dersine gelebiliyor")
-function maDurum(u, iso) { let r = (MA.att[iso] || {})[u.ad]; if (!r) return null; if (r.grup && r.grup !== u.grup && MA.uyeler.some(x => x.grup === r.grup && x.ad === u.ad)) return null; if (r.geldi) return 'g'; let e = (MA.durum || {})[iso + '|' + u.ad]; return e && !e.sil && e.d === 'baska' ? 'k' : 'y'; }
+function maDurum(u, iso) { let r = (MA.att[iso] || {})[u.ad]; if (!r) return null; if (r.grup && r.grup !== u.grup && MA.uyeler.some(x => x.grup === r.grup && x.ad === u.ad)) return null; if (r.geldi) return 'g'; let e = (MA.durum || {})[iso + '|' + u.ad]; return e && !e.sil && e.d === 'baska' ? 'k' : e && !e.sil && e.d === 'hasta' ? 'h' : 'y'; }
 function maSonGelis(u) { let t = Object.keys(MA.att).filter(i => maDurum(u, i) === 'g').sort(); return t[t.length - 1] || null; }
 async function maMeta(key) { try { let r = await miloApi('/meta/' + key); return r && r.value ? JSON.parse(r.value) : {}; } catch (e) { return {}; } }
 // meta: kayıt başına son yazan kazanır (t); PUT öncesi sunucudakiyle birleştir
@@ -93,7 +93,7 @@ function maSadeCss() {
         '.ma .ma-kisi{background:#FAFBFB;border:1px solid #EEF2F0}.ma .ma-kisi.g{box-shadow:inset 3px 0 0 #138A80;background:#F2FAF8}.ma .ma-kisi.y{box-shadow:inset 3px 0 0 #B4372F;background:#FFF7F6}',
         '.ma .ma-av{background:#E3F4F1;color:#0F6F67}',
         '.ma .ma-sec button,.ma .ma-btn{border:1px solid #D7DFDC;border-radius:10px;font-weight:700}.ma .ma-sec button.g.aktif{background:#E3F4F1;border-color:#138A80;color:#0F6F67}.ma .ma-sec button.y.aktif{background:#FDEBEA;border-color:#B4372F;color:#B4372F}',
-        '.ma .ma-sec button.k.aktif{background:#E3F4F1;border-color:#138A80;color:#0F6F67;border-style:dashed}.ma .ma-kisi.k{box-shadow:inset 3px 0 0 #138A80;background:#F2FAF8}',
+        '.ma .ma-sec button.k.aktif{background:#E3F4F1;border-color:#138A80;color:#0F6F67;border-style:dashed}.ma .ma-sec button.h.aktif{background:#EEE8FB;border-color:#7C5CC4;color:#5B3FA8}.ma .ma-kisi.h{box-shadow:inset 3px 0 0 #7C5CC4;background:#F7F4FD}.ma .ma-kisi.k{box-shadow:inset 3px 0 0 #138A80;background:#F2FAF8}',
         '.ma .ma-btn.ana{background:#138A80;border-color:#138A80;color:#fff}.ma .ma-eg{background:#FAFBFB;border:1px solid #EEF2F0}.ma .ma-eg button.on{background:#EEE8FB;border-color:#6D4BB8;color:#6D4BB8}',
         '.ma .ma-satir{background:#fff;border-bottom:1px solid #EEF2F0;border-radius:0}.ma .ma-cip{background:#F3F6F5;border:0}',
         '.ma .ma-sayi{background:#fff;border:1px solid #E4E9E7}.ma .ma-sayi b{font-weight:800;letter-spacing:-.02em}',
@@ -133,7 +133,7 @@ function maCss() {
 .ma-dad { font-weight:900; font-size:16px; flex:1; min-width:0; }
 .ma-say { font-size:12px; color:var(--milo-ink-dim); font-weight:700; } .ma-say b { font-size:18px; color:var(--milo-teal); }
 .ma-kisiler { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:6px; }
-.ma-kisi { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:9px; align-items:center; padding:7px 8px 7px 10px; border-radius:12px; background:var(--milo-card-raised); }
+.ma-kisi { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 9px; align-items:center; padding:7px 8px 7px 10px; border-radius:12px; background:var(--milo-card-raised); }
 .ma-kisi.g { box-shadow:inset 3px 0 0 var(--milo-teal); } .ma-kisi.y { box-shadow:inset 3px 0 0 var(--milo-coral); }
 .ma-av { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; color:#fff; background:var(--milo-grape); flex-shrink:0; }
 .ma-kisi b { display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -142,8 +142,10 @@ function maCss() {
 .ma-sec button, .ma-btn { min-height:36px; padding:0 11px; border-radius:10px; border:1.5px solid var(--milo-line); background:var(--milo-card); color:var(--milo-ink); font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; font-family:inherit; }
 .ma-sec button.g.aktif { background:var(--milo-teal); border-color:var(--milo-teal); color:#fff; }
 .ma-sec button.y.aktif { background:var(--milo-coral); border-color:var(--milo-coral); color:#fff; }
-.ma-sec button.k.aktif { background:var(--milo-teal); border-color:var(--milo-teal); color:#fff; } .ma-kisi.k { box-shadow: inset 3px 0 0 var(--milo-teal); } .ma-sec { flex-wrap: wrap; }
-@media (max-width:640px) { .ma-kisi .ma-sec { grid-column: 1 / -1; justify-content: flex-start; } .ma-sec button { flex: 1; } }
+.ma-sec button.k.aktif { background:var(--milo-teal); border-color:var(--milo-teal); color:#fff; } .ma-kisi.k { box-shadow: inset 3px 0 0 var(--milo-teal); }
+.ma-sec button.h.aktif { background:#7C5CC4; border-color:#7C5CC4; color:#fff; } .ma-kisi.h { box-shadow: inset 3px 0 0 #7C5CC4; }
+.ma-kisi .ma-sec { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px; } .ma-kisi .ma-sec button { padding:2px 3px; min-height:40px; white-space:normal; line-height:1.1; }
+
 .ma-btn.ana { background:var(--milo-teal); border-color:var(--milo-teal); color:#fff; } .ma-btn.coral { background:var(--milo-coral); border-color:var(--milo-coral); color:#fff; }
 .ma-eg { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 10px; border-radius:12px; background:var(--milo-card-raised); }
 .ma-eg span { font-size:11.5px; font-weight:800; color:var(--milo-ink-dim); }
@@ -219,7 +221,7 @@ function maDerslerHTML() {
     let kartlar = dersler.map(s => {
         let uy = maSlotUyeler(s, iso); kayitliTum.push(...uy);
         let iptal = maIptal(s, iso), simdi = iso === bugun && dk >= maDk(s.baslangicSaat) && dk < maDk(s.bitisSaat), alinir = !iptal && iso <= bugun;
-        let gel = uy.filter(u => maDurum(u, iso) === 'g').length, yok = uy.filter(u => maDurum(u, iso) === 'y').length;
+        let gel = uy.filter(u => maDurum(u, iso) === 'g').length, yok = uy.filter(u => { let d = maDurum(u, iso); return d === 'y' || d === 'h'; }).length;
         if (alinir && !(iso === bugun && dk < maDk(s.baslangicSaat))) uy.forEach(u => { let d = maDurum(u, iso); if (d !== 'g' && d !== 'k' && !gelmeyen.some(x => x.u === u)) gelmeyen.push({ u, s }); });
         let isaretsiz = uy.filter(u => !maDurum(u, iso));
         return `<div class="ma-kart${simdi ? ' simdi' : ''}">
@@ -243,8 +245,8 @@ function maAlanHTML(uy, iso) {
 }
 function maKisiHTML(u, iso, alinir) {
     let st = maDurum(u, iso), r = (MA.att[iso] || {})[u.ad], k = maKey(u.grup, u.ad), mis = maTur(u) === 'misafir';
-    return `<div class="ma-kisi ${st || ''}"><span class="ma-av">${miloEsc(maIlk(u.ad))}</span><span style="min-width:0"><b>${miloEsc(u.ad)}</b><small>${miloEsc(u.grup)}${mis ? ' · 🎟️ Misafir' : ''}${st === 'g' && r && r.saat ? ' · ' + miloEsc(r.saat) : ''}${st === 'k' ? ' · ↪ ' + maBaskaGunYazi(u, iso) : ''}</small></span>
-        ${alinir ? `<span class="ma-sec"><button class="g${st === 'g' ? ' aktif' : ''}" onclick="maYoklama('${k}', '${iso}', true)">✅ Geldi</button><button class="y${st === 'y' ? ' aktif' : ''}" onclick="maYoklama('${k}', '${iso}', false)">❌ Gelmedi</button><button class="k${st === 'k' ? ' aktif' : ''}" onclick="maBaskaGun('${k}', '${iso}')" title="Bu derse gelmedi ama başka gün (ör. diğer grubun dersine) geldi">↪ Başka gün</button></span>` : ''}</div>`;
+    return `<div class="ma-kisi ${st || ''}"><span class="ma-av">${miloEsc(maIlk(u.ad))}</span><span style="min-width:0"><b>${miloEsc(u.ad)}</b><small>${miloEsc(u.grup)}${mis ? ' · 🎟️ Misafir' : ''}${st === 'g' && r && r.saat ? ' · ' + miloEsc(r.saat) : ''}${st === 'k' ? ' · ↪ ' + maBaskaGunYazi(u, iso) : ''}${st === 'h' ? ' · 🤒 Hasta · telafi hakkı' : ''}</small></span>
+        ${alinir ? `<span class="ma-sec"><button class="g${st === 'g' ? ' aktif' : ''}" onclick="maYoklama('${k}', '${iso}', true)">✅ Geldi</button><button class="y${st === 'y' ? ' aktif' : ''}" onclick="maYoklama('${k}', '${iso}', false)">❌ Gelmedi</button><button class="h${st === 'h' ? ' aktif' : ''}" onclick="maHasta('${k}', '${iso}')" title="Hasta: gelmedi sayılır, 30 gün geçerli 1 telafi hakkı doğar">🤒 Hasta</button><button class="k${st === 'k' ? ' aktif' : ''}" onclick="maBaskaGun('${k}', '${iso}')" title="Bu derse gelmedi ama başka gün (ör. diğer grubun dersine) geldi">↪ Başka gün</button></span>` : ''}</div>`;
 }
 async function maYoklama(key, iso, geldi) {
     let k = maCoz(key), u = maUye(k.g, k.ad); if (!u) return;
@@ -253,6 +255,8 @@ async function maYoklama(key, iso, geldi) {
     try {
         await miloApi('/attendance/auto', { method: 'POST', body: JSON.stringify({ tarih: iso, ad: u.ad, grup: u.grup, saat, elle: true, geldi }) });
         (MA.att[iso] = MA.att[iso] || {})[u.ad] = { geldi, saat, grup: u.grup, giren: (typeof miloOturum !== 'undefined' && miloOturum && miloOturum.ad) || null };
+        let es = (MA.durum || {})[iso + '|' + u.ad]; // v579: Başka gün / Hasta sonra Geldi-Gelmedi'ye basılınca eski işaret silinir (telafi kalır)
+        if (es && !es.sil && (es.d === 'baska' || es.d === 'hasta' || es.d === 'haber')) { let kayit = {}; kayit[iso + '|' + u.ad] = { d: null, sil: true, t: Date.now() }; MA.durum = await maMetaYaz('yoklama_durum', kayit); try { if (typeof MD !== 'undefined') MD.yuklendi = false; } catch (e) {} }
         maCiz();
     } catch (e) { showToast('Kaydedilemedi — bağlantıyı kontrol et.', 'error'); }
 }
@@ -277,6 +281,20 @@ async function maBaskaGunKaydet(u, iso, t) {
         (MA.att[t] = MA.att[t] || {})[u.ad] = { geldi: true, saat: saatT, grup: u.grup };
         try { if (typeof MD !== 'undefined') MD.yuklendi = false; } catch (e) {}
         maCiz(); showToast('↪ ' + u.ad + ': ' + maTarih(t) + ' günü geldi olarak kaydedildi', 'success');
+    } catch (e) { showToast('Kaydedilemedi — bağlantıyı kontrol et.', 'error'); }
+}
+// 🤒 v579 Hasta (kullanıcı: "başka gün seçeneğine ayrıca hasta seçeneğini de ekle"): o gün gelmedi + meta 'hasta' → Defter 30 gün geçerli 1 telafi hakkı
+async function maHasta(key, iso) {
+    let k = maCoz(key), u = maUye(k.g, k.ad); if (!u) return;
+    if (iso > maBugun()) return showToast('İleri bir tarihin yoklaması alınamaz.', 'error');
+    let saat = ((MA.att[iso] || {})[u.ad] || {}).saat || (iso === maBugun() ? new Date().toTimeString().slice(0, 5) : '12:00');
+    try {
+        await miloApi('/attendance/auto', { method: 'POST', body: JSON.stringify({ tarih: iso, ad: u.ad, grup: u.grup, saat, elle: true, geldi: false }) });
+        let kayit = {}; kayit[iso + '|' + u.ad] = { d: 'hasta', t: Date.now() };
+        MA.durum = await maMetaYaz('yoklama_durum', kayit);
+        (MA.att[iso] = MA.att[iso] || {})[u.ad] = { geldi: false, saat, grup: u.grup, giren: (typeof miloOturum !== 'undefined' && miloOturum && miloOturum.ad) || null };
+        try { if (typeof MD !== 'undefined') MD.yuklendi = false; } catch (e) {}
+        maCiz(); showToast('🤒 ' + u.ad + ': hasta — telafi hakkı doğdu', 'success');
     } catch (e) { showToast('Kaydedilemedi — bağlantıyı kontrol et.', 'error'); }
 }
 async function maKalanlarGeldi(slotId, iso) {
