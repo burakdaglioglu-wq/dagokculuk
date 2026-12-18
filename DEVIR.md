@@ -7196,3 +7196,6 @@ Kullanıcı: "ham çekimlerden DAĞ sporcularının kliplerini de kes".
 - Yeni grup **DAĞ Kondisyon k01–k13** (fonksiyonel/özel ders): halat, karın tekerleği, sağlık topu, koordinasyon merdiveni, oturarak top, hamle + top, plank, denge diskleri, askıda karın, denge topunda zıplama, askıda çekiş, tek ayak denge, omuz ağırlık.
 - Hepsi `izle`, sessiz; dikey 540×960 / yatay 1280, 30 fps, crf 24. Betik: `_reklam/video-ders/dag-klipler-2.mjs` (kesim + havuz.json, sürüm artmaz). Havuz 89 → 127.
 - Mola › Antrenman videoları = DAĞ Sporcuları + DAĞ Kondisyon + Antrenman Bilgisi (`dagsk-km-mola.js?v=3`).
+
+## v578 — 📞 Ödemeyenler PDF'inde ayrı "Veli telefonu" sütunu (2026-12-18)
+Kullanıcı: "aidatları geciktirenlerin veli numaraları dahil bir PDF çıktısı". `apOdemeyenIndir('pdf')` (yonetim-panel.js ?v=25; Milo da 25'e alındı): telefon artık adın altında küçük değil, kalın ayrı sütun; yoksa "yok". Excel'de zaten "Veli telefonu" sütunu vardı.
