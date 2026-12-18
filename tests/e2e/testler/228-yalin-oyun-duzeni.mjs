@@ -25,11 +25,12 @@ export default async function ({ log }) {
     // seçim ekranı
     await p.click('#km-oyun-degistir');
     esit(await p.locator('.kmsc-kart:visible').count(), 6, '6 büyük kart');
-    esit(await p.locator('#km-oyun-secici .dag-yeni:visible').count(), 1, 'tek YENİ rozeti');
+    dogrula((await p.locator('#km-oyun-secici .dag-yeni:visible').count()) <= 1, 'en çok bir YENİ rozeti'); // v574: en yeni oyun 6 sabitte olmayabilir
     dogrula(!(await p.isVisible('#kmsc-tum')), 'Tüm oyunlar kapalı başlar');
     const resim = await p.evaluate(async () => Promise.all(Object.values(KM_SEC_RESIM).map(async (u) => (await fetch(u)).headers.get('content-type'))));
     dogrula(resim.every((x) => /image/.test(x)), 'kart resimleri var: ' + resim);
     await p.click('#kmsc-tum-btn');
+    esit(await p.locator('.kmsc-satir .dag-yeni:visible').count(), 1, 'Tüm oyunlarda tek YENİ rozeti');
     const eksik = await p.evaluate(() => { const v = [...document.querySelectorAll('.kmsc-satir')].map((x) => x.dataset.oyun), h = Object.keys(KM_OYUN_TEMALAR).filter(kmOyunGorunurMu).concat(Object.keys(KM_SEC_DIGER)); return { n: v.length, tek: new Set(v).size, yok: h.filter((x) => !v.includes(x)), diger: /<h4>Diğer/.test(kmOyunSeciciKartlari()) }; });
     esit(eksik.yok.length, 0, 'listede olmayan oyun: ' + eksik.yok); esit(eksik.n, eksik.tek, 'aynı oyun iki kez'); esit(eksik.diger, false, 'gruplanmamış oyun');
     // 📌 dolu listede yerini sorar
