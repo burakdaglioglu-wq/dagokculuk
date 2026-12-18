@@ -13503,7 +13503,7 @@
         function kmIsinmaBitti() { try { return localStorage.getItem(kmIsinmaAnahtar()) === bugunISO(); } catch(e) { return false; } }
         function kmIsinmaDegis() { try { if(kmIsinmaBitti()) localStorage.removeItem(kmIsinmaAnahtar()); else localStorage.setItem(kmIsinmaAnahtar(), bugunISO()); } catch(e) {} kmSinifKartiCiz(); }
         // ☕ MOLA (v566, dagsk-km-mola.js): skorlar, kulüp sayıları, en iyiler, sınıf sınıf skala, mola sayacı, videolar. Düğmede bugünün özeti.
-        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=2').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=3').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         let _kmMolaOzet = { t: 0, y: '' };
         function kmMolaOzet() {
             if(Date.now() - _kmMolaOzet.t < 60000) return _kmMolaOzet.y;

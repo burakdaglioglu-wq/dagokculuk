@@ -320,6 +320,538 @@
       "ses": false
     },
     {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d22-onden-tam-cekis.mp4",
+      "ad": "Önden tam çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEK, ÇAPAYA GEL",
+      "maddeler": [
+        "YAY KOLU HEDEFE UZANIR",
+        "İP YÜZE KADAR GELİR",
+        "OMUZLAR AŞAĞIDA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d23-yay-eli-cekis-yakin.mp4",
+      "ad": "Yay eli ve çekiş yakından",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "YAYI SIKMA",
+      "maddeler": [
+        "BASKI BAŞPARMAK DİBİNDE",
+        "PARMAKLAR GEVŞEK",
+        "BİLEK RAHAT"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d24-iki-sporcu-cekis.mp4",
+      "ad": "İki sporcu birlikte",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "AYNI RİTİMDE ÇEK",
+      "maddeler": [
+        "ÇİZGİNİN İKİ YANINDA DUR",
+        "YAN YANA, KENDİ HIZINDA",
+        "GÖZ HEP HEDEFTE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d25-skoru-tablete-gir.mp4",
+      "ad": "Skoru tablete gir",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "SKORU HEMEN GİR",
+      "maddeler": [
+        "OKUN DÜŞTÜĞÜ YERE DOKUN",
+        "BÜYÜKTEN KÜÇÜĞE",
+        "SONRA OKLARI TOPLA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d26-arkadan-capa.mp4",
+      "ad": "Arkadan çapa",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPADA DİRSEK GERİDE",
+      "maddeler": [
+        "ÇEKEN DİRSEK OK HATTINDA",
+        "OMUZLAR AŞAĞIDA",
+        "BAŞ DİK, KIPIRDAMAZ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d27-antrenor-durus-duzeltiyor.mp4",
+      "ad": "Antrenör duruşu düzeltiyor",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "ANTRENÖRÜ DİNLE",
+      "maddeler": [
+        "AYAKLAR OMUZ GENİŞLİĞİNDE",
+        "GÖVDE DİK",
+        "DÜZELTMEYİ HEMEN DENE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d28-acik-alanda-atis.mp4",
+      "ad": "Açık alanda atış",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "DIŞARIDA DA AYNI TEKNİK",
+      "maddeler": [
+        "RÜZGÂRI HİSSET",
+        "ÇAPA HEP AYNI YER",
+        "ATIŞ SONRASI YAY KOLU HEDEFTE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d29-sirada-hep-birlikte.mp4",
+      "ad": "Sırada hep birlikte",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "HEP BİRLİKTE ÇEK",
+      "maddeler": [
+        "ÇİZGİDE YAN YANA",
+        "DÜDÜKLE BAŞLA",
+        "KİMSE ÖNE GEÇMEZ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d30-yukaridan-sira-cekis.mp4",
+      "ad": "Yukarıdan: sıra halinde çekiş",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "OK ÇİZGİSİ HEDEFE",
+      "maddeler": [
+        "AYAKLAR ÇİZGİNİN İKİ YANINDA",
+        "OMUZLAR HEDEF HATTINDA",
+        "HERKES AYNI YÖNE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d31-denge-tahtasinda-cekis.mp4",
+      "ad": "Denge tahtasında çekiş",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DENGEDE ÇEK",
+      "maddeler": [
+        "AĞIRLIK İKİ AYAĞA EŞİT",
+        "KARIN SIKI",
+        "TAHTA SALLANMASIN"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d32-aynada-cekis.mp4",
+      "ad": "Ayna karşısında çekiş",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "KENDİNİ AYNADA GÖR",
+      "maddeler": [
+        "DİRSEK OK HATTINDA MI?",
+        "OMUZ KALKIYOR MU?",
+        "ÇAPA HEP AYNI YER"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d33-makarali-atis-bastan-sona.mp4",
+      "ad": "Makaralı yay: baştan sona atış",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "MAKARALI: SIRAYLA AT",
+      "maddeler": [
+        "RELEASE TAK, KABZA GEVŞEK",
+        "DUVARA KADAR ÇEK",
+        "TETİĞE VURMA, SÜRPRİZ ATIŞ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d34-onden-durus-cekis.mp4",
+      "ad": "Duruş ve çekiş (tam boy)",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "GÖVDE DİK, OMUZ AŞAĞI",
+      "maddeler": [
+        "AYAKLAR OMUZ GENİŞLİĞİNDE",
+        "YAYI GÖZ HİZASINA KALDIR",
+        "ÇEKERKEN GÖVDE EĞİLMEZ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d35-onden-atis-kiz.mp4",
+      "ad": "Atış (tam boy)",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAK, YAY KOLU KALSIN",
+      "maddeler": [
+        "PARMAKLAR GEVŞER",
+        "EL GERİ KAYAR",
+        "YAY KOLU HEDEFTE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d36-arkadan-cekis-yakin.mp4",
+      "ad": "Arkadan çekiş (yakın)",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "SIRTLA ÇEK",
+      "maddeler": [
+        "KÜREK KEMİKLERİ YAKLAŞIR",
+        "DİRSEK GERİYE",
+        "OMUZ KULAĞA KALKMAZ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d37-yarismada-atis-arkadan.mp4",
+      "ad": "Yarışmada atış (arkadan)",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "YARIŞMADA DA RUTİN",
+      "maddeler": [
+        "HER OK AYNI SIRA",
+        "ACELE YOK",
+        "BİR OK, BİR ATIŞ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d38-yarismada-capa.mp4",
+      "ad": "Makaralı yay: yarışmada çapa",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "MAKARALI: ÇAPADA SAKİN",
+      "maddeler": [
+        "RELEASE ELİ ÇENEDE",
+        "PEEP İÇİNDE SCOPE",
+        "SIRTLA ÇEK, SÜRPRİZ ATIŞ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d39-yarismada-capa-arkadan.mp4",
+      "ad": "Yarışmada çapa (arkadan)",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "DİRSEK OK HATTINDA",
+      "maddeler": [
+        "ARKADAN BAK: TEK ÇİZGİ",
+        "OMUZLAR HEDEFE",
+        "BAŞ DİK"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d40-yetiskin-tam-atis.mp4",
+      "ad": "Yetişkin: tam atış",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "YAVAŞ VE KONTROLLÜ",
+      "maddeler": [
+        "KALDIR, ÇEK, ÇAPA",
+        "TUT, NİŞAN AL",
+        "BIRAK, TAKİPTE KAL"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d41-yetiskin-onden-atis.mp4",
+      "ad": "Yetişkin: atış (yandan)",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "HER ATIŞ AYNI",
+      "maddeler": [
+        "AYNI DURUŞ",
+        "AYNI ÇAPA",
+        "AYNI BIRAKIŞ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d42-yetiskin-onden-atis-2.mp4",
+      "ad": "Yetişkin: atış 2 (yandan)",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DURUŞ HİÇ DEĞİŞMEZ",
+      "maddeler": [
+        "AYAKLAR SABİT",
+        "GÖVDE DİK",
+        "YAY KOLU HEDEFE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d43-hedefte-puan-sayma.mp4",
+      "ad": "Hedefte puan sayma",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "PUANI SÖYLE, SONRA ÇEK",
+      "maddeler": [
+        "BÜYÜKTEN KÜÇÜĞE",
+        "ÇİZGİYE DEĞERSE YÜKSEK",
+        "YAZILMADAN OKA DOKUNMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d44-hedefe-yurume.mp4",
+      "ad": "Hedefe yürüme",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "YÜRÜ, KOŞMA",
+      "maddeler": [
+        "ÜÇ DÜDÜKTEN SONRA",
+        "YERDEKİ OKLARA BAK",
+        "HEDEFE YAKLAŞINCA YAVAŞLA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d45-minikler-sirada.mp4",
+      "ad": "Minikler sırada",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "ÇİZGİDE YERİNİ AL",
+      "maddeler": [
+        "YAY ELİNDE, OK AŞAĞI",
+        "SIRANI BEKLE",
+        "DÜDÜĞÜ DİNLE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Sporcuları",
+      "dosya": "d46-oku-takma-yakin.mp4",
+      "ad": "Oku takma (yakından)",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "TIK SESİNİ DUY",
+      "maddeler": [
+        "OK RAFIN ÜSTÜNDE",
+        "RENKLİ TÜY DIŞARI",
+        "NOK İPE OTURUR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k01-halat.mp4",
+      "ad": "Kondisyon · halat",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "HALAT: OMUZ VE KOL GÜCÜ",
+      "maddeler": [
+        "DİZLER HAFİF BÜKÜK",
+        "İKİ KOL SIRAYLA",
+        "20–30 SANİYE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k02-karin-tekerlegi.mp4",
+      "ad": "Kondisyon · karın tekerleği",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "MERKEZ GÜÇLÜ, DURUŞ SAĞLAM",
+      "maddeler": [
+        "DİZLER YERDE",
+        "BEL ÇÖKMEZ",
+        "YAVAŞ İLERİ, YAVAŞ GERİ"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k03-saglik-topu.mp4",
+      "ad": "Kondisyon · sağlık topu",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "TOPU YUKARI FIRLAT",
+      "maddeler": [
+        "BACAKTAN GÜÇ AL",
+        "KOLLAR YUKARI UZANIR",
+        "YAKALA, TEKRAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k04-koordinasyon-merdiveni.mp4",
+      "ad": "Kondisyon · koordinasyon merdiveni",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "HIZLI VE DÜZGÜN ADIM",
+      "maddeler": [
+        "HER KUTUYA BİR ADIM",
+        "ÇİZGİYE BASMA",
+        "GÖZ ÖNE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k05-oturarak-top.mp4",
+      "ad": "Kondisyon · oturarak top",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "KARIN SIKI, SIRT DÜZ",
+      "maddeler": [
+        "TOPU GÖĞÜSTE TUT",
+        "GERİ YASLAN, DÖN",
+        "NEFESİ TUTMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k06-hamle-top.mp4",
+      "ad": "Kondisyon · hamle + top",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "BACAK VE DENGE",
+      "maddeler": [
+        "ÖN DİZ AYAK ÜSTÜNDE",
+        "GÖVDE DİK",
+        "TOPU YUKARI KALDIR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k07-plank.mp4",
+      "ad": "Kondisyon · plank",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "PLANK: TEK ÇİZGİ",
+      "maddeler": [
+        "DİRSEKLER OMUZ ALTINDA",
+        "KALÇA DÜŞMEZ, KALKMAZ",
+        "20–40 SANİYE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k08-denge-diskleri.mp4",
+      "ad": "Kondisyon · denge diskleri",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "DİSKTEN DİSKE DENGE",
+      "maddeler": [
+        "YAVAŞ ADIM",
+        "KARIN SIKI",
+        "GÖZ ÖNE"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k09-trx-karin.mp4",
+      "ad": "Kondisyon · askıda karın",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "KARIN: DİZLERİ ÇEK",
+      "maddeler": [
+        "SIRT YERDE",
+        "YAVAŞ ÇEK, YAVAŞ AÇ",
+        "10 TEKRAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k10-bosu-atlama.mp4",
+      "ad": "Kondisyon · denge topunda zıplama",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "YUMUŞAK İNİŞ",
+      "maddeler": [
+        "DİZLER BÜKÜLÜR",
+        "AYAKLAR AÇIK",
+        "DENGEYİ BUL, TEKRAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k11-askida-cekis.mp4",
+      "ad": "Kondisyon · askıda çekiş",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "SIRTLA ÇEK",
+      "maddeler": [
+        "KÜREK KEMİKLERİNİ SIK",
+        "GÖVDE TEK ÇİZGİ",
+        "YAY ÇEKEN KASLAR BUNLAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k12-tek-ayak-denge.mp4",
+      "ad": "Kondisyon · denge minderi",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "MİNDERDE DENGE",
+      "maddeler": [
+        "DİZLER HAFİF BÜKÜK",
+        "GÖVDE DİK",
+        "KOLLARLA DENGEYİ BUL"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "DAĞ Kondisyon",
+      "dosya": "k13-omuz-agirlik.mp4",
+      "ad": "Kondisyon · omuz ağırlık",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "HAFİF AĞIRLIK, DOĞRU HAREKET",
+      "maddeler": [
+        "DİRSEK OMUZ HİZASINDA",
+        "YAVAŞ KALDIR, YAVAŞ İNDİR",
+        "OMUZ KULAĞA KALKMAZ"
+      ],
+      "ses": false
+    },
+    {
       "grup": "Antrenman Bilgisi",
       "dosya": "b01-isinma.mp4",
       "ad": "Atıştan önce ısınma (5 dk)",

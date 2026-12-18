@@ -7188,3 +7188,11 @@ Kullanıcı: "antrenman bilgi videolarını geliştir, daha fazla havuzda video 
 - Yeni grup **"Antrenman Bilgisi"** (havuz.json'da DAĞ Sporcuları'ndan sonra): b01 Isınma · b02 Alan kuralları + düdük (2 çizgiye gel / 1 başla / 3 topla / art arda DUR) · b03 Ok toplama · b04 Puan sayma (çizgi = yüksek) · b05 Duruş · b06 Kabza tutuşu · b07 İp tutuşu · b08 Ok takma · b09 Lastikle çalışma · b10 Atış rutini + nefes · b11 Ekipman bakımı · b12 Esneme. Kendi animasyonumuz (telif yok), sessiz, 1280×720, ~35–45 sn.
 - Üretim: `_reklam/video-ders/anim/dersler-antrenman.mjs` (+ `dersler.mjs` yardımcıları dışa açıldı), `node _reklam/video-ders/anim/uret.mjs b01 …`, sonra `node _reklam/video-ders/anim/havuza-ekle.mjs`. havuza-ekle artık **surum artırmıyor** (yeni dosya sürüm artmadan iner; artış bütün havuzu yeniden indirtir).
 - Mola › ▶ Antrenman videoları = DAĞ Sporcuları + Antrenman Bilgisi (`dagsk-km-mola.js?v=2`). Havuz 77 → 89 video.
+
+## v577 — 🎬 Ham çekimlerden 38 yeni DAĞ klibi (2026-12-18)
+Kullanıcı: "ham çekimlerden DAĞ sporcularının kliplerini de kes".
+- Kaynak: `_reklam/aralik-2026/` (08.12.2026, minikler-kucukler, ozel-ders-pt-fonksiyonelders, yarisma-icindenivideolar, yetiskin-atis) + `_reklam/yeni-cekim/ham`. d01–d21'in kaynakları, karanlık/bulanık klipler, görüntülü arama balonlu ekran kayıtları (08.12 IMG_0007–0014), yazı/efektli düzenlemeler ve IMG_8872 (el başın arkasında çekiş) alınmadı.
+- **DAĞ Sporcuları d22–d46** (25): önden/arkadan çekiş, aynada çekiş, denge tahtasında çekiş, açık alan, sıra halinde, yarışmada çapa/atış, yetişkin atışları, d33 makaralı yay baştan sona, hedefte puan sayma, hedefe yürüme, minikler sırada, ok takma yakından, skoru tablete gir.
+- Yeni grup **DAĞ Kondisyon k01–k13** (fonksiyonel/özel ders): halat, karın tekerleği, sağlık topu, koordinasyon merdiveni, oturarak top, hamle + top, plank, denge diskleri, askıda karın, denge topunda zıplama, askıda çekiş, tek ayak denge, omuz ağırlık.
+- Hepsi `izle`, sessiz; dikey 540×960 / yatay 1280, 30 fps, crf 24. Betik: `_reklam/video-ders/dag-klipler-2.mjs` (kesim + havuz.json, sürüm artmaz). Havuz 89 → 127.
+- Mola › Antrenman videoları = DAĞ Sporcuları + DAĞ Kondisyon + Antrenman Bilgisi (`dagsk-km-mola.js?v=3`).
