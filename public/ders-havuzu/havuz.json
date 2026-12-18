@@ -320,6 +320,174 @@
       "ses": false
     },
     {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b01-isinma.mp4",
+      "ad": "Atıştan önce ısınma (5 dk)",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "ÖNCE ISIN, SONRA AT",
+      "maddeler": [
+        "KOLLARI ÇEVİR",
+        "LASTİKLE OMUZ AÇ",
+        "HAFİF ÇEKİŞLERLE BAŞLA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b02-guvenlik-duduk.mp4",
+      "ad": "Atış alanı kuralları ve düdük",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "DÜDÜĞÜ DİNLE",
+      "maddeler": [
+        "2 DÜDÜK: ÇİZGİYE GEL",
+        "1 DÜDÜK: ATIŞ BAŞLA",
+        "3 DÜDÜK: OKLARI TOPLA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b03-ok-toplama.mp4",
+      "ad": "Okları güvenle toplamak",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OK TOPLARKEN DİKKAT",
+      "maddeler": [
+        "YÜRÜ, KOŞMA",
+        "OKUN ARKASINDA DURMA",
+        "BİR EL HEDEFTE, DÜZ ÇEK"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b04-puan-sayma.mp4",
+      "ad": "Puan nasıl sayılır?",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "ÇİZGİYE DEĞEN YÜKSEK PUAN",
+      "maddeler": [
+        "ORTADAN DIŞA 10 → 1",
+        "ÇİZGİYE DEĞERSE YÜKSEK OLAN",
+        "PUANLAR YAZILMADAN OKA DOKUNMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b05-durus-ayaklar.mp4",
+      "ad": "Duruş: ayaklar ve denge",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "AYAKLAR OMUZ GENİŞLİĞİNDE",
+      "maddeler": [
+        "ÇİZGİNİN İKİ YANINDA",
+        "AĞIRLIK İKİ AYAĞA EŞİT",
+        "GÖVDE DİK, OMUZ AŞAĞI"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b06-kabza-tutusu.mp4",
+      "ad": "Yayı tutmak: kabza",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "YAYI SIKMA, AVUÇTA YASLA",
+      "maddeler": [
+        "BASKI BAŞPARMAK DİBİNDE",
+        "PARMAKLAR GEVŞEK",
+        "PARMAK ASKISI YAYI TUTAR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b07-ip-tutusu.mp4",
+      "ad": "İpi tutmak: üç parmak",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "ÜÇ PARMAK, İLK BOĞUM",
+      "maddeler": [
+        "İŞARET ÜSTTE, İKİ PARMAK ALTTA",
+        "İP İLK BOĞUMDA",
+        "EL SIRTI DÜZ, BİLEK RAHAT"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b08-ok-takma.mp4",
+      "ad": "Oku doğru takmak",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "TIK SESİ, RENKLİ TÜY DIŞARI",
+      "maddeler": [
+        "OK RAFIN ÜSTÜNDE",
+        "RENKLİ TÜY YAYDAN DIŞARI",
+        "NOK İPE \"TIK\" DİYE OTURUR"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b09-lastikle-calisma.mp4",
+      "ad": "Lastikle güç çalışması (evde)",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "LASTİKLE TUT, SAY, BIRAK",
+      "maddeler": [
+        "TAM ÇEKİŞ DURUŞU",
+        "10 SN TUT, 10 TEKRAR",
+        "ÖNCE DOĞRU, SONRA ÇOK"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b10-atis-rutini-nefes.mp4",
+      "ad": "Atış rutini ve nefes",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "HER OK AYNI RUTİN",
+      "maddeler": [
+        "KALDIRIRKEN NEFES AL",
+        "ÇEKERKEN YARISINI VER",
+        "UZADIYSA İNDİR, BAŞTAN"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b11-ekipman-bakimi.mp4",
+      "ad": "Ok ve yay bakımı",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKUNU KONTROL ET",
+      "maddeler": [
+        "ÇATLAK OK ATILMAZ",
+        "NOK VE TÜY SAĞLAM MI?",
+        "YAYI SICAKTA BIRAKMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Antrenman Bilgisi",
+      "dosya": "b12-soguma-esneme.mp4",
+      "ad": "Antrenman sonu esneme",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "BİTİRİNCE ESNE",
+      "maddeler": [
+        "OMUZ ÇAPRAZ ESNEME",
+        "KOL ARKASI (TRİSEPS)",
+        "HER BİRİ 20–30 SANİYE"
+      ],
+      "ses": false
+    },
+    {
       "grup": "Şampiyonlardan Teknik",
       "dosya": "e01-mete-yandan-tam-atis.mp4",
       "ad": "Mete Gazoz · tam atış yandan",

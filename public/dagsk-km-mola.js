@@ -15,7 +15,7 @@
     const SLAYT_SN = 10;
     // bir slayta sığan satır: telefonda ~6, 720 px ekranda 7, TV'de 10
     const sayfa = () => { const tel = innerWidth < 640; return Math.max(4, Math.min(10, Math.floor((innerHeight - (tel ? 420 : 300)) / (tel ? 66 : 58)))); };
-    const VID = { teknik: ['Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], antrenman: ['DAĞ Sporcuları'] };
+    const VID = { teknik: ['Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], antrenman: ['DAĞ Sporcuları', 'Antrenman Bilgisi'] }; // v576: Antrenman Bilgisi b01–b12 (ısınma, düdük, ok toplama, puan, duruş, tutuş, ok takma, lastik, rutin, bakım, esneme)
     let M = null;
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sayi = (n) => Number(n || 0).toLocaleString('tr-TR');

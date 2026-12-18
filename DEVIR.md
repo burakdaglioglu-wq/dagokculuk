@@ -7182,3 +7182,9 @@ Kullanıcı 12-16'da kraloyun "Cubros" bağlantısını attı: "SONRA BU OYUNU y
 Kullanıcı: "ninjayı daha da geliştir" → seçenekler (yeni dünya / kuşak sınavı / kuşak töreni / bekleyenlere iş) → yalnız "Yeni engeller + 4. dünya" → taslak https://claude.ai/artifact/XDs6PEBEDCuV7HBpustUGv → "yayınla".
 - `dagsk-km-parkur.js` (`?v=5`): `TEMAD.orman` "Bambu ormanı", `ENGEL.orman` = `bambu` (sallanan sırıklar, tepeden tepeye `zip`, `bas` iner), `kutuk` (köprüde ±0,9 yuvarlanan kütükler, `kos` + `zip` h 2,4), `nilufer` (gölet, `kay:1` batan nilüferler). Gökyüzü/sis TEMA.orman (yeşil-turkuaz), uzak adalarda bambu. Kurallar aynı; kapıdan sonra bekleyenler 3 dünya arasından seçer.
 - Test 227: Bambu ormanı kontrolü eklendi. Uygulama içi testler çalıştırılamadı (test PIN'i yok); taslak sayfada ve tek başına çalıştırmada hata yok.
+
+## v576 — 🎓 Antrenman Bilgisi: 12 yeni animasyonlu ders (2026-12-18)
+Kullanıcı: "antrenman bilgi videolarını geliştir, daha fazla havuzda video olsun".
+- Yeni grup **"Antrenman Bilgisi"** (havuz.json'da DAĞ Sporcuları'ndan sonra): b01 Isınma · b02 Alan kuralları + düdük (2 çizgiye gel / 1 başla / 3 topla / art arda DUR) · b03 Ok toplama · b04 Puan sayma (çizgi = yüksek) · b05 Duruş · b06 Kabza tutuşu · b07 İp tutuşu · b08 Ok takma · b09 Lastikle çalışma · b10 Atış rutini + nefes · b11 Ekipman bakımı · b12 Esneme. Kendi animasyonumuz (telif yok), sessiz, 1280×720, ~35–45 sn.
+- Üretim: `_reklam/video-ders/anim/dersler-antrenman.mjs` (+ `dersler.mjs` yardımcıları dışa açıldı), `node _reklam/video-ders/anim/uret.mjs b01 …`, sonra `node _reklam/video-ders/anim/havuza-ekle.mjs`. havuza-ekle artık **surum artırmıyor** (yeni dosya sürüm artmadan iner; artış bütün havuzu yeniden indirtir).
+- Mola › ▶ Antrenman videoları = DAĞ Sporcuları + Antrenman Bilgisi (`dagsk-km-mola.js?v=2`). Havuz 77 → 89 video.

@@ -41,6 +41,10 @@ export default async function ({ log }) {
       dogrula(await p.isVisible('#ml-serit') && /☕ \d:\d\d/.test(await p.textContent('#ml-serit b')), 'video açıkken mola şeridi');
       await p.click('#ml-serit button'); await p.waitForTimeout(800);
       dogrula(!(await p.isVisible('#vd-kok')) && !(await p.isVisible('#ml-serit')) && await p.isVisible('#ml'), 'Molaya dön');
+      // v576: Antrenman videoları = DAĞ Sporcuları + Antrenman Bilgisi (b01–b12)
+      await p.click('#ml [data-vid="antrenman"]');
+      await p.waitForFunction(() => /DAĞ Sporcuları|Antrenman Bilgisi/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
+      await p.click('#ml-serit button'); await p.waitForTimeout(800);
       await p.keyboard.press('Escape'); await p.waitForTimeout(200); dogrula(!(await p.isVisible('#ml')), 'Esc kapatır');
       esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     } finally {
