@@ -7213,3 +7213,11 @@ Kullanıcı: "bir ders başlangıç ya da deneme dersi ise aidat kısmına ekle,
 
 ## v581 — 🎟️ Deneme dersi = ilk yazılı ders (2026-12-18)
 Kullanıcı: deneme dersi tek ders, sporcunun ilk yazılı dersi olmalı. `ynKartDeneme` varsayılanı son geliş yerine **ilk geliş** (?v=27); etiket "Deneme dersi (tek ders) · ilk yazılı dersi seçili". Bir sporcunun yanlış girilen aidat başlangıcı kullanıcı isteğiyle prod D1'de elle düzeltildi (lastModified yenilendi; sunucu yalnız daha yenisini kabul eder). Not: `wrangler d1 execute --remote` yazmada onay sorar.
+
+## v582 — 🏹 Yeni oyun: Yarışma Sahası (3B, tema `saha`) (2026-12-19)
+Kullanıcı: "bir yarışma oyunu… gerçek 3D'li sporcular, çim / kapalı alan, metrelerde belirlensin, oklar animasyonla ilerlesin, hızı belirleyelim" → oynanır taslak (artifact "3B yarışma sahası taslağı") → "güzel oyun, kasmasın ama yap". 6 sabit oyuna girmedi: Tüm oyunlar › Karşılıklı, YENİ rozeti bunda (`KM_SEC_EN_YENI = saha`, 2027-01-19).
+- `public/dagsk-km-saha.js` (`?v=1`, sh*), three r128 vendor. Kabuk Küp Baskını ile aynı (`KM_PX`): shSahneKur/shGuncelle/shSeri/shAnlik/shGeriYukle/shSporcu; geri al alanı `sh`; ↺ `sh-yeni-btn`.
+- **Kural:** puanlar toplanır (X 10, M 0); yarış 1/2/3/5 tur (varsayılan 2). Kazanan yalnız herkes bütün turlarını atınca ya da koç 🏁 Bitir deyince (v523 kuralı). Eşit toplam aynı sıra. Turunu bitirenin fazla serisi uçar, sayılmaz. Biten yarıştan sonra gelen seri yeni yarış başlatır.
+- **Durum:** `dag_km_saha_<konum>` {tur, seri, bitti} (12 saat kuralı); ayar kalıcı `dag_km_sh_ayar` {yer, m, hiz, tur}. Saha / mesafe / ok hızı yalnız görüntü: hedef yüzü 40–122 cm, ok yolu g = 9,81 ile gerçek yay.
+- **Akıcılık:** en çok 5 hat (sıradakinin grubu), gövdeler birleşik ağ, saplı oklar InstancedMesh: ~42 çizim. Boşta ~30 kare; yavaşlarsa çözünürlük → gölge + çimen iner. Test: 5 kat yavaş işlemcide 48 kare/sn. Tuzak: r128'de `setColorAt`, `count = 0`'dan ÖNCE çağrılmalı (yoksa renkler siyah).
+- 3 oklu seri ~5 sn (Normal). Hız (`dag_km_sh_hiz`) + ⏭ Geç. WebGL yoksa sade görünüm. Kural sesi (Gemini) henüz yok. Test 236. Çocuklarla DENENMEDİ.
