@@ -4,6 +4,7 @@
 //   node scripts/an-ses-gemini.mjs ad                → public/ses/ad/<slug>.mp3            (uzak D1: athletes pasif=0, YALNIZ İLK AD)
 //   node scripts/an-ses-gemini.mjs kural [tema...]   → public/ses/kural/<tema>.mp3         (kural-ses-gemini.mjs SPIKER)
 //   node scripts/an-ses-gemini.mjs yarisma           → public/ses/yarisma/<kat>-<j>.mp3   (dagsk-tv-kartlar.js YZ_YORUM; minikler yarışması TV yorumu)
+//   node scripts/an-ses-gemini.mjs saha              → public/ses/saha/<kat>-<j>.mp3      (dagsk-km-saha.js SH_SPIKER; Yarışma Sahası spikeri)
 //   node scripts/an-ses-gemini.mjs canavar           → public/ses/canavar/<id>.mp3, _vur-j, _yenildi-j (app.js KM_CNV_REPLIK; v508 canavar sesi:
 //                                                      tok, hırıltılı yönetmen notu + ffmpeg ile kalınlaştırma ve hafif yankı)
 // Seçenekler: --yeniden (var olanı da üret), --model=<ad> (yoksa GEMINI_TTS_MODEL, yoksa gemini-3.8-flash-tts), --parti=36
@@ -15,13 +16,14 @@ if (!ANAHTAR) { console.error('Anahtar yok: GEMINI_API_KEY ya da ~/.dagsk-gemini
 const FF = process.env.FFMPEG || 'ffmpeg';
 const arg = process.argv.slice(2), sec = Object.fromEntries(arg.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v == null ? true : v]; }));
 const [kip, ...temalar] = arg.filter((a) => !a.startsWith('--'));
-const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = Number(sec.parti || { cumle: 14, ad: 14, kural: 4, canavar: 6, yarisma: 6 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
+const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = Number(sec.parti || { cumle: 14, ad: 14, kural: 4, canavar: 6, yarisma: 6, saha: 5 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
 // v478: talimat "YÖNETMEN NOTU" + "#### METİN" yapısında. Eski uzun talimatı (içinde parantezli not vardı) 3.8 modelleri SESLİ OKUDU (20+ sn klip).
 const TARZ = 'YÖNETMEN NOTU (bunu okuma): Heyecanlı bir Türk maç spikeri, okçuluk sınıfındaki çocuklara sesleniyor. Enerjik, sıcak, doğal. Acele etmeden, net ve orta tempoda.';
 const TALIMAT = {
   cumle: TARZ + ' Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   ad: TARZ + ' Yalnızca METİN altındaki isimleri, sahneye çıkan sporcuyu anons eder gibi, her birini bir kez söyle; her isimden sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   yarisma: TARZ + ' Küçük çocukların okçuluk yarışmasını sunuyorsun; sıcak, gururlandıran bir tonla. Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
+  saha: TARZ + ' Büyük bir okçuluk yarışmasını salondan canlı sunuyorsun; ünlemlerde coş, üç noktada sesini kıs ve gerilim yarat. Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   canavar: 'YÖNETMEN NOTU (bunu okuma): Çocuk çizgi filmindeki komik ama heybetli bir CANAVAR konuşuyor. Çok derin, kalın, hırıltılı, ağır ve abartılı bir ses; korkutucu değil eğlenceli. Ünlemlerde kükrer gibi uzat. Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   kural: TARZ + ' Ünlemlerde coş, üç noktada kısa gerilim beklemesi yap. Yalnızca METİN altındaki paragrafları sırayla oku, her paragraftan sonra TAM ÜÇ SANİYE sus. Başka hiçbir şey söyleme.'
 };
@@ -60,6 +62,12 @@ function isler() {
     const s = fs.readFileSync(path.join(KOK, 'public/dagsk-tv-kartlar.js'), 'utf8');
     const C = JSON.parse(s.match(/\/\*YZ_YORUM\*\/const YZ_YORUM = ([\s\S]*?);\s*\/\*YZ_YORUM_SON\*\//)[1]), l = [];
     for (const [k, m] of Object.entries(C)) m.forEach((x, j) => l.push({ dosya: `public/ses/yarisma/${k}-${j}.mp3`, metin: x }));
+    return l;
+  }
+  if (kip === 'saha') {
+    const s = fs.readFileSync(path.join(KOK, 'public/dagsk-km-saha.js'), 'utf8');
+    const C = JSON.parse(s.match(/\/\*SH_SPIKER\*\/const SH_SPIKER = ([\s\S]*?);\s*\/\*SH_SPIKER_SON\*\//)[1]), l = [];
+    for (const [k, m] of Object.entries(C)) m.forEach((x, j) => l.push({ dosya: `public/ses/saha/${k}-${j}.mp3`, metin: x }));
     return l;
   }
   throw new Error('kip: cumle | ad | kural | canavar | yarisma');
