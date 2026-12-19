@@ -18,7 +18,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Küp Baskını', 'tema'); dogrula(kur.secici, 'seçicide (Tüm oyunlar)'); esit(kur.sabit, true, 'ilk ekranda (v583)'); esit(kur.yeni, 'saha', 'YENİ rozeti en yeni oyunda (v582 Yarışma Sahası)');
     dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'zindan 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=1'); const I = _kbIc;
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=2'); const I = _kbIc;
       const tip = [['X', 9], ['9', 9], ['8', 9], ['8', 7], ['5', 5], ['4', 5], ['M', 5]].map((a) => I.tipOf(a[0], a[1])).join(',');
       const can = [I.odaCan(7), I.devCan(7), I.odaCan(2), I.devCan(2), I.odaCan(30), I.devCan(30)].join();
       const K = I.yeniZindan(7), e1 = I.okUygula(K, 'X', 7), e2 = I.okUygula(K, '10', 7), e3 = I.okUygula(K, '1', 7);
@@ -30,7 +30,19 @@ export default async function ({ log }) {
     esit(saf.can, '8,17,6,12,20,40', 'can sınıf büyüklüğüne göre');
     esit(saf.e, '5,3,0,1', 'X 5, 10 üç küp; oda temizlenir; fazlası sonraki odaya geçmez'); esit(saf.k, '1,7,9', '2. oda, 7 küp kaldı, 9 altın'); esit(saf.teklif, 2, 'oda temizlenince 2 güç teklifi');
     esit(saf.uc, 'kart,1,,3,1', 'Üçlü ok: iyi ok 3 küp, zayıf ok yine 1'); esit(saf.doz, 'doz,3,4', 'Buldozer 3 küp ezer'); esit(saf.bos, null, 'teklif yokken güç seçilmez');
-    esit(saf.dev, '1,1,0,8,22,0', 'Dev Küp: yeni zindan, +20 altın, güçler sıfır');
+    esit(saf.dev, '1,1,0,9,22,0', 'Dev Küp: yeni zindan (biraz daha kalabalık), +20 altın, güçler sıfır');
+    // v584 seviyeler: oda = 1 seviye; altın / bomba / kalkan / lav; dev yarı canda kızar; her seviyede kayıt ile olay listesi tutarlı
+    const sv = await p.evaluate(() => { const I = _kbIc, Z = (zin, oda, can) => Object.assign(I.yeniZindan(7, zin), { oda, can, kal: can }), r = {};
+      r.no = [I.seviyeOf(Z(0, 0, 8)), I.seviyeOf(Z(0, 3, 17)), I.seviyeOf(Z(1, 0, 9)), I.seviyeOf(Z(4, 3, 20))].join();
+      let K = Z(0, 1, 8), e = I.okUygula(K, '10', 7); r.altin = [e.vur, K.altin].join(); // 3. küp altın: 3 + 5
+      K = Z(0, 2, 8); e = I.okUygula(K, '8', 7); r.bomba = [e.vur, e.l.filter((x) => x.z).length, K.kal].join(); // 2. küp bomba: 2 + 2
+      K = Z(1, 0, 9); e = I.okUygula(K, '3', 7); const e2 = I.okUygula(K, '3', 7); r.kalkan = [e.vur, e.kir, e2.vur, K.kal, K.kir].join();
+      K = Z(1, 0, 9); e = I.okUygula(K, 'X', 7); r.delen = [e.kir, e.vur].join();
+      K = Z(3, 0, 10); e = I.okUygula(K, '9', 7); r.lav = [e.vur, e.kir].join();
+      K = Z(0, 3, 16); K.kal = 9; e = I.okUygula(K, '8', 7); r.kiz = [e.kiz, I.okUygula(K, '8', 7).kiz].join();
+      let bozuk = 0, en = 0; for (const n of [2, 7, 13, 30]) { const Q = I.yeniZindan(n); for (let k = 0; k < 900; k++) { const a = Q.kal, o = I.seviyeOf(Q), x = I.okUygula(Q, ['X', '9', '7', '3', 'M'][(k * 7 + n) % 5], 7), bit = x.oda != null || x.dev; if (x.vur < 0 || Q.kal < 1 || (!bit && a - x.vur !== Q.kal) || (bit && x.vur !== a) || I.seviyeOf(Q) !== o + (bit ? 1 : 0)) bozuk++; } en = Math.max(en, I.seviyeOf(Q)); } r.bozuk = bozuk; r.en = en > 40; return r; });
+    esit(sv.no, '1,4,5,20', 'seviye numarası'); esit(sv.altin, '3,8', 'altın küp +5'); esit(sv.bomba, '4,2,4', 'bomba küp 2 küp daha patlatır'); esit(sv.kalkan, '0,1,1,8,0', 'kalkan önce kırılır, sonra küp patlar'); esit(sv.delen, '0,7', 'süper ok kalkanı deler (5 + bomba 2)');
+    esit(sv.lav, '5,1', 'lav küpü zincirleme (kalkanı da kırar)'); esit(sv.kiz, '1,', 'dev yarı canda bir kez kızar'); esit(sv.bozuk, 0, '3600 okta kayıt tutarlı, seviye birer birer artar'); dogrula(sv.en, '40. seviyeden sonra da sürer');
     const temizle = () => { const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_kup_' + kn, 'dag_km_kbk_' + kn, 'dag_km_kural_kup', 'dag_km_kb_hiz'].forEach((a) => localStorage.removeItem(a)); };
     await p.evaluate(temizle);
     await p.evaluate(() => {
@@ -48,9 +60,10 @@ export default async function ({ log }) {
     const seri = (oklar, hedef, hiz) => p.evaluate(async ([oklar, hedef, hiz]) => {
       if (typeof hedef === 'number') _kmOyunAktifIndex = hedef; _kbIc.hizSec(hiz || 1);
       const i = _kmOyunAktifIndex, s = _kmOyunRosterCache[i], sp = turnuvaDB[s.g][s.ad], once = (sp.seriler || []).length;
+      window.__sevKart = []; if (!window.__sevGoz) { window.__sevGoz = new MutationObserver((m) => m.forEach((x) => x.addedNodes.forEach((n) => { if (n.id === 'kb-sev') window.__sevKart.push(n.textContent); }))); window.__sevGoz.observe(document.body, { childList: true, subtree: true }); }
       _kmOyunSeriGirisleri = oklar.slice(); _kmOyunSeriKonumlari = []; kmOyunIlerlet();
       for (let k = 0, bos = 0; k < 900 && bos < 4; k++) { await new Promise((r) => setTimeout(r, 100)); const m = document.getElementById('onay-modal'); if (m && getComputedStyle(m).display !== 'none') { onayOnayla(); bos = 0; } else if (!_kmOyunKilit && !_kbIc.durum().kilit) bos++; else bos = 0; }
-      return { key: s.g + '|' + s.ad, once, sonra: (sp.seriler || []).length, gun: _kbIc.gun(), kal: _kbIc.kal(), d: _kbIc.durum(), sayi: document.getElementById('kb-sayi').textContent, altin: document.getElementById('kb-altin').textContent, kart: document.querySelectorAll('#kb-kart button').length };
+      return { key: s.g + '|' + s.ad, once, sonra: (sp.seriler || []).length, gun: _kbIc.gun(), kal: _kbIc.kal(), d: _kbIc.durum(), sayi: document.getElementById('kb-sayi').textContent, altin: document.getElementById('kb-altin').textContent, sev: document.getElementById('kb-sev-no').textContent, sevKart: window.__sevKart.slice(), kart: document.querySelectorAll('#kb-kart button').length };
     }, [oklar, hedef, hiz]);
     const idx = await p.evaluate(() => _kmOyunRosterCache.map((x, j) => (turnuvaDB[x.g] && turnuvaDB[x.g][x.ad]) ? j : -1).filter((j) => j >= 0));
     // 1) X 10 1 → 1. oda temiz (5+3), kafesten 3 arkadaş kurtulur, 2. odada 1 küp
@@ -58,7 +71,7 @@ export default async function ({ log }) {
     const r1 = await seri(['X', '10', '1'], idx[0]); cek = false; await ara;
     esit(r1.sonra, r1.once + 1, 'seri kayda yazıldı'); esit(r1.gun.atan[r1.key], 1, 'atan sayıldı'); esit([r1.kal.oda, r1.kal.kal, r1.kal.altin].join(), '1,7,9', 'oda + küp + altın');
     esit(r1.gun.ozgur.length, 4, 'atan + kafesten kurtulan 3 arkadaş'); esit(r1.gun.kup[r1.key], 9, 'sporcunun patlattığı küp');
-    esit(r1.d.kilit, false, 'kilit açık'); esit([r1.d.d.oi, r1.d.d.hp, r1.d.d.kup].join(), '1,7,7', 'sahne 2. odada, 7 küp'); esit(r1.sayi, '7', 'küp sayacı'); esit(r1.altin, '9', 'altın sayacı'); esit(r1.kart, 2, 'bekleyenlere 2 güç düğmesi');
+    esit(r1.d.kilit, false, 'kilit açık'); esit([r1.d.d.oi, r1.d.d.hp, r1.d.d.kup].join(), '1,7,7', 'sahne 2. odada, 7 küp'); esit(r1.sayi, '7', 'küp sayacı'); esit(r1.altin, '9', 'altın sayacı'); esit(r1.sev, '2', 'üstte SEVİYE 2'); esit(r1.sevKart.length, 1, 'seviye kartı bir kez çıktı'); dogrula(/SEVİYE ATLADINIZ.*12.*Altın küp/.test(r1.sevKart[0]), 'kartta 1 → 2 ve yenilik: ' + r1.sevKart[0]); esit(r1.kart, 2, 'bekleyenlere 2 güç düğmesi');
     dogrula(r1.d.d.ekip >= 4, 'ekipte kurtulanlar var (' + r1.d.d.ekip + ')');
     const ag = await p.evaluate(() => _kbIc.durum().d.ag); dogrula(ag < 160, 'sahnede ağ sayısı az (' + ag + ')');
     await p.screenshot({ path: O + '4-kart.png' });
@@ -84,15 +97,30 @@ export default async function ({ log }) {
     const sure = await p.evaluate(async () => { const s = _kmOyunRosterCache[0], o = {}, sifir = () => { const kn = _kmAktifKonum || 'varsayilan', K = _kbIc.kal(); K.kal = 20; K.can = 20; K.oda = 0; K.teklif = null; localStorage.setItem('dag_km_kbk_' + kn, JSON.stringify(K)); kbGuncelle(); };
       const kos = async (h) => { sifir(); _kbIc.hizSec(h); const t = performance.now(); await new Promise((ok) => kbSeri(s, 0, ['8', '8', '8'], ok)); return performance.now() - t; }; o.n = await kos(1); o.t = await kos(4);
       sifir(); const a = _kbIc.kal().kal, t = performance.now(), q = new Promise((ok) => kbSeri(s, 0, ['X', '7', '1'], ok)); await new Promise((r) => setTimeout(r, 400)); o.gor = getComputedStyle(document.querySelector('#kb-ust .kb-gec')).display; document.querySelector('#kb-ust .kb-gec').click(); await q; o.g = performance.now() - t;
-      const L = _kbIc.kal(), d = _kbIc.durum(); o.fark = a - L.kal; o.sahne = d.d.hp === L.kal && d.d.oi === L.oda && !d.kilit; return o; });
+      const L = _kbIc.kal(), d = _kbIc.durum(); o.fark = a - L.kal; o.sahne = d.d.hp === L.kal && d.d.oi === L.oda && !d.kilit;
+      sifir(); { const kn = _kmAktifKonum || 'varsayilan', K = _kbIc.kal(); K.kal = 2; localStorage.setItem('dag_km_kbk_' + kn, JSON.stringify(K)); kbGuncelle(); } const q2 = new Promise((ok) => kbSeri(s, 0, ['X'], ok)); await new Promise((r) => setTimeout(r, 300)); document.querySelector('#kb-ust .kb-gec').click(); await q2; o.gecKart = (document.getElementById('kb-sev') || {}).textContent || ''; return o; });
+    dogrula(/SEVİYE ATLADINIZ/.test(sure.gecKart), 'Geç ile de seviye atladığı görünür');
     dogrula(sure.t < sure.n * 0.5, 'Turbo hızlı: ' + JSON.stringify(sure)); esit(sure.gor, 'block', 'hareket sürerken Geç görünür'); dogrula(sure.g < 1500, 'Geç hemen bitirir'); dogrula(sure.fark >= 7, 'Geç sonucu değiştirmez (' + sure.fark + ')'); dogrula(sure.sahne, 'Geç sonrası sahne kayıtla aynı');
     log('seri süresi sn: normal ' + (sure.n / 1000).toFixed(1) + ' · turbo ' + (sure.t / 1000).toFixed(1));
     // 6) Dev Küp: yıkılınca Buz mağarası, ekip yeni zindanın başında
     const dv = await p.evaluate(async () => { const kn = _kmAktifKonum || 'varsayilan', K = _kbIc.kal(); K.oda = 3; K.kal = 4; K.can = 17; K.teklif = null; K.kart = { uc: 1, bomba: 0, mik: 0 }; localStorage.setItem('dag_km_kbk_' + kn, JSON.stringify(K)); kbSahneKur();
       for (let i = 0; i < 60 && !(_kbIc.durum().d && _kbIc.durum().d.ad !== undefined); i++) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 400)); const once = _kbIc.durum().d; _kbIc.hizSec(2);
-      const s = _kmOyunRosterCache[0], a0 = K.altin; await new Promise((ok) => kbSeri(s, 0, ['X'], ok)); const L = _kbIc.kal(), d = _kbIc.durum().d; return { once: [once.oi, once.hp].join(), k: [L.zin, L.oda, L.kal, L.kart.uc].join(), altin: L.altin - a0, sahne: [d.zin, d.oi, d.hp, d.tema].join(), cad: document.getElementById('kb-zad').textContent }; });
-    esit(dv.once, '3,4', 'Dev Küp odası kuruldu'); esit(dv.k, '1,0,8,0', 'yeni zindan, güçler sıfır'); esit(dv.altin, 4 * 1 + 20, 'Dev Küp +20 altın'); esit(dv.sahne, '1,0,8,Buz mağarası', 'sahne Buz mağarasında'); dogrula(/Buz mağarası 2/.test(dv.cad), 'üstte zindan adı: ' + dv.cad);
+      const s = _kmOyunRosterCache[0], a0 = K.altin; await new Promise((ok) => kbSeri(s, 0, ['X'], ok)); const L = _kbIc.kal(), d = _kbIc.durum().d; return { once: [once.oi, once.hp].join(), k: [L.zin, L.oda, L.kal, L.kart.uc].join(), altin: L.altin - a0, sahne: [d.zin, d.oi, d.hp, d.tema].join(), sev: [d.sev, d.kademe].join(), cad: document.getElementById('kb-zad').textContent }; });
+    esit(dv.once, '3,4', 'Dev Küp odası kuruldu'); esit(dv.k, '1,0,9,0', 'yeni zindan, güçler sıfır'); esit(dv.altin, 4 * 1 + 20, 'Dev Küp +20 altın'); esit(dv.sahne, '1,0,9,Buz mağarası', 'sahne Buz mağarasında'); esit(dv.sev, '5,1', 'seviye 5, ekip gümüş yay aldı'); dogrula(/Buz mağarası/.test(dv.cad), 'üstte zindan adı: ' + dv.cad);
     await p.waitForTimeout(1200); await p.screenshot({ path: O + '5-buz.png' });
+    // 6b) her dünyada, her odada: gerçek oklar; sahne kayıtla aynı kalır (bomba, kalkan, lav, uçan, zıpzıp, devler)
+    const gez = await p.evaluate(async () => { const kn = _kmAktifKonum || 'varsayilan', s = _kmOyunRosterCache[0], kotu = []; let enAg = 0, enCagri = 0; _kbIc.hizSec(4);
+      for (let zin = 0; zin < 6; zin++) for (let oda = 0; oda < 4; oda++) { const K = _kbIc.yeniZindan(7, zin); K.oda = oda; K.can = K.kal = oda === 3 ? 17 : 10; if (oda === 3) K.kal = 11; localStorage.setItem('dag_km_kbk_' + kn, JSON.stringify(K)); kbGuncelle();
+        const ok = await new Promise((r) => { setTimeout(() => r(0), 25000); kbSeri(s, 0, oda === 3 ? ['9', '3'] : ['3', '8', '3'], () => r(1)); }); const L = _kbIc.kal(), d = _kbIc.durum(); enAg = Math.max(enAg, d.d.ag); enCagri = Math.max(enCagri, d.d.cagri);
+        if (!ok || d.kilit || d.d.hp !== L.kal || d.d.oi !== L.oda || d.d.zin !== L.zin || (L.oda < 3 && d.d.kup !== L.kal)) kotu.push([zin, oda, ok, L.kal, d.d.hp, d.d.kup].join(':')); }
+      return { kotu, enAg, enCagri }; });
+    esit(gez.kotu.join(' '), '', '24 odada sahne = kayıt'); log('en çok ağ ' + gez.enAg + ' · çizim ' + gez.enCagri); dogrula(gez.enCagri < 190, 'çizim sayısı az (' + gez.enCagri + ')');
+    for (const [zin, oda, ad] of [[0, 2, 'bomba'], [1, 2, 'buz'], [2, 3, 'firavun'], [3, 0, 'lav'], [3, 3, 'lavdev'], [4, 0, 'uzay'], [4, 3, 'uzayli']]) {
+      await p.evaluate(([zin, oda]) => { const K = _kbIc.yeniZindan(7, zin, 120); K.oda = oda; K.can = K.kal = oda === 3 ? 20 : 12; localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); kbGuncelle(); }, [zin, oda]);
+      await p.waitForTimeout(1200); await p.screenshot({ path: O + '9-' + ad + '.png' });
+    }
+    for (const [sev, yd, ad] of [[5, true, 'dunya'], [8, false, 'dev'], [10, false, 'oda']]) { await p.evaluate(([a, b]) => _kbIc.sevGoster(a, b, 3), [sev, yd]); await p.waitForTimeout(1300); await p.screenshot({ path: O + 'kart-' + ad + '.png' }); await p.waitForTimeout(2000); esit(await p.locator('#kb-sev').count(), 0, 'seviye kartı kendiliğinden kalkar'); }
+    await p.evaluate(() => { const K = _kbIc.yeniZindan(7, 1, 40); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); kbGuncelle(); });
     // 7) yeniden kurunca kaldığı yer
     const yn = await p.evaluate(async () => { kbSahneKur(); for (let i = 0; i < 60 && !_kbIc.durum().d; i++) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 300)); const K = _kbIc.kal(), d = _kbIc.durum().d; return { ok: d.oi === K.oda && d.hp === K.kal && d.zin === K.zin, tuval: document.querySelectorAll('#km-oyun-panel-kup canvas').length }; });
     dogrula(yn.ok, 'yeniden açınca kaldığı yerden'); esit(yn.tuval, 1, 'tek tuval');
@@ -104,13 +132,13 @@ export default async function ({ log }) {
     const cakis = await p.evaluate(() => { const d = document.querySelector('#km-oyun-wrap .km-oyun-dok').getBoundingClientRect(); return [...document.querySelectorAll('#kb-ust .kb-kutu, #kb-ust .kb-dug')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && r.left < d.right - 2 && r.right > d.left + 2 && r.top < d.bottom - 2 && r.bottom > d.top + 2; }).length; });
     esit(cakis, 0, '1280×720: kutular Skor Gir panelinin altında değil');
     // 9) büyük ekran + telefon
-    await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(2500); await p.screenshot({ path: O + '7-tv.png' });
+    await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(2500); await p.screenshot({ path: O + '7-tv.png' }); await p.evaluate(() => _kbIc.sevGoster(9, true, 2.5)); await p.waitForTimeout(1200); await p.screenshot({ path: O + '7-tv-kart.png' }); await p.waitForTimeout(1500);
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(2500);
-    esit(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, '390 px yana taşma yok'); await p.screenshot({ path: O + '8-tel.png' });
+    esit(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, '390 px yana taşma yok'); await p.screenshot({ path: O + '8-tel.png' }); await p.evaluate(() => _kbIc.sevGoster(6, false, 2.5)); await p.waitForTimeout(1200); await p.screenshot({ path: O + '8-tel-kart.png' }); await p.waitForTimeout(1500);
     await p.setViewportSize({ width: 1280, height: 720 });
     // 10) WebGL yok → sade görünümde de seri işler
     const sd = await p.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };
-      try { const kod = await (await fetch('/dagsk-km-kup.js?v=1')).text(); (0, eval)(kod); kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
+      try { const kod = await (await fetch('/dagsk-km-kup.js?v=2')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
     esit(sd.sade, true, 'sade görünüm'); esit(sd.uc, false, '3B açılmadı'); esit(sd.bitti, true, 'sade görünümde seri biter'); dogrula(sd.fark >= 6, 'sade görünümde kurallar aynı (' + sd.fark + ' altın)');
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource/.test(h));
     esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));
