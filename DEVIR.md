@@ -7254,3 +7254,11 @@ Kullanıcı: "harika ama hep aynı gidiyor… alan değişsin, mekân değişsin
 - **Canavarlar** (`CANAVAR`): balçık, iskelet, örümcek, yeti, yarasa yalnız görüntü (mekânın halkı). Kurallı: `golem` / `ejder` zırh 2 (`ZIRH`; `K.kir` artık sayaç, süper ok ve buldozer deler), `alev` +1 zincir. `SEV`'e g / e / v eklendi. Devlere pençe ve diken.
 - **Top atma** (`saldir`): yanan / karlı / ay odasında iki seride bir, +1,5 sn, "HEP BİRLİKTE: EĞİL!", ceza yok, Turbo'da yok.
 - Test 235: 24 oda sahne = kayıt, 3600 ok, 20 seviyenin görüntüsü. Çizim ≤ 55. Çocuklarla DENENMEDİ: golemin 2 vuruş istemesi düşük puanlı çocuğu sıkıyor mu sorulmalı.
+
+## v588 — 🥷 Ninja Parkur: kıvrılan yol, 8 dünya, düşmanlar, bekçi devler (2026-12-20)
+Kullanıcı: "ninjayı da geliştir, o da sıkıcı ve düz". `dagsk-km-parkur.js?v=6`. Puan → hareket kuralı, halka, kapı, kuşak sayıları DEĞİŞMEDİ.
+- **Yol artık düz değil:** `egik(m)` köşe gölgelendiricisi dünyayı ninjanın önünde uzaklığın karesiyle yana / yukarı büker (`eg`, `KIV`; her engelde yönü değişir). Konum hesapları düz kalır, ninjanın yanında fark 0. Yeni malzeme eklenirse `egik`ten geçmeli.
+- **4 yeni dünya:** Buz dağı, Alev kalesi, Fırtına tepesi, Neon şehir. **7 yeni engel:** ejder (ejderhanın sırtı), ates, kizak, sarkit, simsek, lazer, cati. Her dünyada 4 engel, bölüme karışık 3'ü gelir. Bekleyenlere 3 dünya seçeneği (`secenek`).
+- **Düşman** (`dusman`, `vurus`): her engelin sonundaki taşta; iyi ok tekmeyle uçurur, zayıf okta kaçar.
+- **Bekçi kapısı** (`devKapi`: her 4. kapı, `devSavas`): dev yandan yükselir, sınıf bağırır, uçan tekme. +5 sn. HUD'da "👹 Bekçi!".
+- Kamera: `sirt`, `on`, `dev` açıları eklendi. Test 227 (8 dünya × 4 engel, sahne = kayıt); çizim ~81. Seri + kapı normal hızda ~18 sn. Çocuklarla DENENMEDİ.
