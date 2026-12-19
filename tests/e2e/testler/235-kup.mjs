@@ -18,7 +18,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Küp Baskını', 'tema'); dogrula(kur.secici, 'seçicide (Tüm oyunlar)'); esit(kur.sabit, true, 'ilk ekranda (v583)'); esit(kur.yeni, 'saha', 'YENİ rozeti en yeni oyunda (v582 Yarışma Sahası)');
     dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'zindan 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=2'); const I = _kbIc;
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=3'); const I = _kbIc;
       const tip = [['X', 9], ['9', 9], ['8', 9], ['8', 7], ['5', 5], ['4', 5], ['M', 5]].map((a) => I.tipOf(a[0], a[1])).join(',');
       const can = [I.odaCan(7), I.devCan(7), I.odaCan(2), I.devCan(2), I.odaCan(30), I.devCan(30)].join();
       const K = I.yeniZindan(7), e1 = I.okUygula(K, 'X', 7), e2 = I.okUygula(K, '10', 7), e3 = I.okUygula(K, '1', 7);
@@ -121,6 +121,24 @@ export default async function ({ log }) {
     }
     for (const [sev, yd, ad] of [[5, true, 'dunya'], [8, false, 'dev'], [10, false, 'oda']]) { await p.evaluate(([a, b]) => _kbIc.sevGoster(a, b, 3), [sev, yd]); await p.waitForTimeout(1300); await p.screenshot({ path: O + 'kart-' + ad + '.png' }); await p.waitForTimeout(2000); esit(await p.locator('#kb-sev').count(), 0, 'seviye kartı kendiliğinden kalkar'); }
     await p.evaluate(() => { const K = _kbIc.yeniZindan(7, 1, 40); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); kbGuncelle(); });
+    // 6c) v585 sandık + harita
+    const sd1 = await p.evaluate(() => { const I = _kbIc, K = I.yeniZindan(7, 0); const r = { yok: I.sandikAc(K) }; K.oda = 3; K.kal = 1; K.can = 17; const e = I.okUygula(K, '9', 7); r.dev = [e.sandik, K.sandik].join();
+      const tur = []; K.altin = 0; tur.push(I.ESYA[I.sandikAc(K)][0]); K.altin = 450; while (I.sandikVar(K)) tur.push(I.ESYA[I.sandikAc(K)][0]); r.dort = new Set(tur).size; r.altin = K.altin; K.altin = 5000; while (I.sandikAc(K)); r.hepsi = [K.esya.length, new Set(K.esya).size, K.altin].join(); return r; });
+    esit(sd1.yok, null, 'sandık yokken açılmaz'); esit(sd1.dev, '1,1', 'dev yenilince 1 sandık'); esit(sd1.dort, 4, 'ilk 4 sandık 4 ayrı tür'); esit(sd1.altin, 0, '150 altınla sandık'); esit(sd1.hepsi, '16,16,' + (5000 - 12 * 150), '16 eşya, tekrar yok, sonra altın harcanmaz');
+    const kurK = (o) => p.evaluate((o) => { const K = Object.assign(_kbIc.yeniZindan(7, o.zin || 0, o.altin || 0), { esya: [] }, o); if (o.oda) K.can = K.kal = 12; localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); _kbIc.hizSec(1); kbGuncelle(); }, o);
+    await kurK({ zin: 1, oda: 1, sandik: 1 }); await p.waitForTimeout(600); await p.screenshot({ path: O + 's1-hazir.png' }); await p.click('#kb-sandik button'); await p.waitForTimeout(1100); await p.screenshot({ path: O + 's2-sandik.png' });
+    await p.waitForSelector('#kb-sev em', { timeout: 9000 }); await p.waitForTimeout(700); await p.screenshot({ path: O + 's3-kart.png' });
+    await p.waitForFunction(() => !_kbIc.durum().kilit, null, { timeout: 9000 }); const s2 = await p.evaluate(() => { const K = _kbIc.kal(), d = _kbIc.durum().d; return { n: K.esya.length, sandik: K.sandik, kutu: document.querySelectorAll('#kb-sandik').length, giyili: !!(d.ek.replace('|', '') || d.evcil || d.iz) }; });
+    esit([s2.n, s2.sandik, s2.kutu, s2.giyili].join(), '1,0,0,true', 'sandık açıldı, eşya sahnede');
+    // Geç: eşya yine gelir, kart yine görünür; sandık sürerken seri gelirse takılmaz
+    await kurK({ zin: 1, oda: 1, sandik: 2 }); await p.click('#kb-sandik button'); await p.waitForTimeout(300); await p.click('#kb-ust .kb-gec'); esit(await p.evaluate(() => [_kbIc.kal().esya.length, _kbIc.durum().kilit, document.querySelectorAll('#kb-sev em').length].join()), '1,false,1', 'Geç ile sandık');
+    const ust = await p.evaluate(async () => { document.querySelector('#kb-sandik button').click(); await new Promise((r) => setTimeout(r, 300)); const ok = await new Promise((r) => { setTimeout(() => r(0), 20000); kbSeri(_kmOyunRosterCache[0], 0, ['8'], () => r(1)); }); const K = _kbIc.kal(), d = _kbIc.durum(); return [ok, K.esya.length, d.kilit, d.d.hp === K.kal].join(); }); esit(ust, '1,2,false,true', 'sandık sürerken gelen seri');
+    for (const [ad, es] of [['a', ['tac', 'pkirmizi', 'igok', 'kedi', 'kopek', 'ejder', 'tavsan']], ['b', ['sihir', 'prenk', 'iates', 'ejder']], ['c', ['kovboy', 'pmor', 'kedi']], ['d', ['parti', 'tavsan']], ['e', ['pervane', 'pkirmizi']]]) { await kurK({ zin: 'abcde'.indexOf(ad), oda: 1, esya: es }); await p.waitForTimeout(1300); await p.screenshot({ path: O + 'e-' + ad + '.png' }); }
+    await kurK({ zin: 1, oda: 2, esya: ['tac', 'kedi', 'igok'] }); await p.click('.kb-rozet'); await p.waitForTimeout(500); dogrula(/7\. seviye/.test(await p.textContent('#kb-nasil h3')), 'haritada 7. seviye'); esit(await p.locator('#kb-nasil .kb-dny i').count(), 20, 'haritada 20 seviye'); esit(await p.locator('#kb-nasil .kb-dny i.t').count(), 6, '6 seviye geçildi'); await p.screenshot({ path: O + 'h1.png' });
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(1200); await p.screenshot({ path: O + 'h2-tel.png' }); await p.click('#kb-nasil [data-k="kapat"]'); await p.setViewportSize({ width: 1280, height: 720 });
+    const oto = await p.evaluate(async () => { const a = 'dag_km_kup_' + (_kmAktifKonum || 'varsayilan'), g = _kbIc.gun(); delete g.harita; g.bas = 7; localStorage.setItem(a, JSON.stringify(g)); kbSahneKur(); const h = (document.querySelector('#kb-nasil h3') || {}).textContent; kbSahneKur(); return [h, document.querySelectorAll('#kb-nasil').length]; });
+    dogrula(/Geçen ders 7\. seviyede kaldınız/.test(oto[0]), 'ders başında harita kendiliğinden: ' + oto[0]); esit(oto[1], 0, 'günde bir kez');
+    await p.waitForFunction(() => !!_kbIc.durum().d, null, { timeout: 20000 }); await p.waitForTimeout(500);
     // 7) yeniden kurunca kaldığı yer
     const yn = await p.evaluate(async () => { kbSahneKur(); for (let i = 0; i < 60 && !_kbIc.durum().d; i++) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 300)); const K = _kbIc.kal(), d = _kbIc.durum().d; return { ok: d.oi === K.oda && d.hp === K.kal && d.zin === K.zin, tuval: document.querySelectorAll('#km-oyun-panel-kup canvas').length }; });
     dogrula(yn.ok, 'yeniden açınca kaldığı yerden'); esit(yn.tuval, 1, 'tek tuval');
@@ -138,7 +156,7 @@ export default async function ({ log }) {
     await p.setViewportSize({ width: 1280, height: 720 });
     // 10) WebGL yok → sade görünümde de seri işler
     const sd = await p.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };
-      try { const kod = await (await fetch('/dagsk-km-kup.js?v=2')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
+      try { const kod = await (await fetch('/dagsk-km-kup.js?v=3')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
     esit(sd.sade, true, 'sade görünüm'); esit(sd.uc, false, '3B açılmadı'); esit(sd.bitti, true, 'sade görünümde seri biter'); dogrula(sd.fark >= 6, 'sade görünümde kurallar aynı (' + sd.fark + ' altın)');
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource/.test(h));
     esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));
