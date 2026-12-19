@@ -18,7 +18,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Küp Baskını', 'tema'); dogrula(kur.secici, 'seçicide (Tüm oyunlar)'); esit(kur.sabit, true, 'ilk ekranda (v583)'); esit(kur.yeni, 'saha', 'YENİ rozeti en yeni oyunda (v582 Yarışma Sahası)');
     dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'zindan 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=3'); const I = _kbIc;
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=4'); const I = _kbIc;
       const tip = [['X', 9], ['9', 9], ['8', 9], ['8', 7], ['5', 5], ['4', 5], ['M', 5]].map((a) => I.tipOf(a[0], a[1])).join(',');
       const can = [I.odaCan(7), I.devCan(7), I.odaCan(2), I.devCan(2), I.odaCan(30), I.devCan(30)].join();
       const K = I.yeniZindan(7), e1 = I.okUygula(K, 'X', 7), e2 = I.okUygula(K, '10', 7), e3 = I.okUygula(K, '1', 7);
@@ -38,10 +38,13 @@ export default async function ({ log }) {
       K = Z(0, 2, 8); e = I.okUygula(K, '8', 7); r.bomba = [e.vur, e.l.filter((x) => x.z).length, K.kal].join(); // 2. küp bomba: 2 + 2
       K = Z(1, 0, 9); e = I.okUygula(K, '3', 7); const e2 = I.okUygula(K, '3', 7); r.kalkan = [e.vur, e.kir, e2.vur, K.kal, K.kir].join();
       K = Z(1, 0, 9); e = I.okUygula(K, 'X', 7); r.delen = [e.kir, e.vur].join();
+      K = Z(1, 1, 10); K.kal = 7; r.golem = ['3', '3', '3', 'X'].map((v) => { const q = I.okUygula(K, v, 7); return q.kir + ':' + q.vur + ':' + (K.kir || 0); }).join(' '); { const Q = Z(1, 1, 10); Q.kal = 7; r.golemX = I.okUygula(Q, 'X', 7).kir; }
+      r.mek = [I.MEKAD.length, new Set([0, 1, 2, 3, 4].flatMap((w) => [0, 1, 2].map((o) => I.mekNo(w, o)))).size, new Set([5, 6, 7, 8, 9].flatMap((w) => [0, 1, 2].map((o) => I.mekNo(w, o)))).size, [0, 1, 2, 3, 4].filter((w) => I.mekNo(w, 1) === I.mekNo(w + 5, 1)).length].join();
       K = Z(3, 0, 10); e = I.okUygula(K, '9', 7); r.lav = [e.vur, e.kir].join();
       K = Z(0, 3, 16); K.kal = 9; e = I.okUygula(K, '8', 7); r.kiz = [e.kiz, I.okUygula(K, '8', 7).kiz].join();
       let bozuk = 0, en = 0; for (const n of [2, 7, 13, 30]) { const Q = I.yeniZindan(n); for (let k = 0; k < 900; k++) { const a = Q.kal, o = I.seviyeOf(Q), x = I.okUygula(Q, ['X', '9', '7', '3', 'M'][(k * 7 + n) % 5], 7), bit = x.oda != null || x.dev; if (x.vur < 0 || Q.kal < 1 || (!bit && a - x.vur !== Q.kal) || (bit && x.vur !== a) || I.seviyeOf(Q) !== o + (bit ? 1 : 0)) bozuk++; } en = Math.max(en, I.seviyeOf(Q)); } r.bozuk = bozuk; r.en = en > 40; return r; });
-    esit(sv.no, '1,4,5,20', 'seviye numarası'); esit(sv.altin, '3,8', 'altın küp +5'); esit(sv.bomba, '4,2,4', 'bomba küp 2 küp daha patlatır'); esit(sv.kalkan, '0,1,1,8,0', 'kalkan önce kırılır, sonra küp patlar'); esit(sv.delen, '0,7', 'süper ok kalkanı deler (5 + bomba 2)');
+    esit(sv.no, '1,4,5,20', 'seviye numarası'); esit(sv.altin, '3,8', 'altın küp +5'); esit(sv.bomba, '5,3,3', 'bomba 2, alev canavarı 1 küp daha patlatır'); esit(sv.kalkan, '0,1,1,8,0', 'kalkan önce kırılır, sonra küp patlar'); esit(sv.delen, '0,7', 'süper ok kalkanı deler (5 + bomba 2)');
+    esit(sv.golem.split(' ').slice(0, 3).join(' '), '1:0:1 1:0:2 0:1:0', 'golem iki kez çatlar, üçüncüde patlar'); esit(sv.golemX, 0, 'süper ok golemi deler'); esit(sv.mek, '15,15,15,0', '15 ayrı mekân; ikinci turda sıra değişir');
     esit(sv.lav, '5,1', 'lav küpü zincirleme (kalkanı da kırar)'); esit(sv.kiz, '1,', 'dev yarı canda bir kez kızar'); esit(sv.bozuk, 0, '3600 okta kayıt tutarlı, seviye birer birer artar'); dogrula(sv.en, '40. seviyeden sonra da sürer');
     const temizle = () => { const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_kup_' + kn, 'dag_km_kbk_' + kn, 'dag_km_kural_kup', 'dag_km_kb_hiz'].forEach((a) => localStorage.removeItem(a)); };
     await p.evaluate(temizle);
@@ -115,11 +118,12 @@ export default async function ({ log }) {
         if (!ok || d.kilit || d.d.hp !== L.kal || d.d.oi !== L.oda || d.d.zin !== L.zin || (L.oda < 3 && d.d.kup !== L.kal)) kotu.push([zin, oda, ok, L.kal, d.d.hp, d.d.kup].join(':')); }
       return { kotu, enAg, enCagri }; });
     esit(gez.kotu.join(' '), '', '24 odada sahne = kayıt'); log('en çok ağ ' + gez.enAg + ' · çizim ' + gez.enCagri); dogrula(gez.enCagri < 190, 'çizim sayısı az (' + gez.enCagri + ')');
-    for (const [zin, oda, ad] of [[0, 2, 'bomba'], [1, 2, 'buz'], [2, 3, 'firavun'], [3, 0, 'lav'], [3, 3, 'lavdev'], [4, 0, 'uzay'], [4, 3, 'uzayli']]) {
+    for (const [zin, oda, ad] of [0, 1, 2, 3, 4].flatMap((w) => [0, 1, 2, 3].map((o) => [w, o, 'm' + (w * 4 + o + 1)]))) {
       await p.evaluate(([zin, oda]) => { const K = _kbIc.yeniZindan(7, zin, 120); K.oda = oda; K.can = K.kal = oda === 3 ? 20 : 12; localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); kbGuncelle(); }, [zin, oda]);
       await p.waitForTimeout(1200); await p.screenshot({ path: O + '9-' + ad + '.png' });
     }
     for (const [sev, yd, ad] of [[5, true, 'dunya'], [8, false, 'dev'], [10, false, 'oda']]) { await p.evaluate(([a, b]) => _kbIc.sevGoster(a, b, 3), [sev, yd]); await p.waitForTimeout(1300); await p.screenshot({ path: O + 'kart-' + ad + '.png' }); await p.waitForTimeout(2000); esit(await p.locator('#kb-sev').count(), 0, 'seviye kartı kendiliğinden kalkar'); }
+    { await p.evaluate(() => { const K = _kbIc.yeniZindan(7, 3, 9); K.oda = 1; K.can = K.kal = 14; localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); kbGuncelle(); _kbIc.hizSec(1); window.__sb = 0; kbSeri(_kmOyunRosterCache[0], 0, ['3'], () => { window.__sb = 1; }); }); for (let n = 0; n < 30 && !(await p.evaluate(() => window.__sb)); n++) { await p.waitForTimeout(60); await p.screenshot({ path: O + 't-' + String(n).padStart(2, '0') + '.png' }); } await p.waitForFunction(() => window.__sb, null, { timeout: 15000 }); }
     await p.evaluate(() => { const K = _kbIc.yeniZindan(7, 1, 40); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); kbGuncelle(); });
     // 6c) v585 sandık + harita
     const sd1 = await p.evaluate(() => { const I = _kbIc, K = I.yeniZindan(7, 0); const r = { yok: I.sandikAc(K) }; K.oda = 3; K.kal = 1; K.can = 17; const e = I.okUygula(K, '9', 7); r.dev = [e.sandik, K.sandik].join();
@@ -156,7 +160,7 @@ export default async function ({ log }) {
     await p.setViewportSize({ width: 1280, height: 720 });
     // 10) WebGL yok → sade görünümde de seri işler
     const sd = await p.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };
-      try { const kod = await (await fetch('/dagsk-km-kup.js?v=3')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
+      try { const kod = await (await fetch('/dagsk-km-kup.js?v=4')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem('dag_km_kbk_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
     esit(sd.sade, true, 'sade görünüm'); esit(sd.uc, false, '3B açılmadı'); esit(sd.bitti, true, 'sade görünümde seri biter'); dogrula(sd.fark >= 6, 'sade görünümde kurallar aynı (' + sd.fark + ' altın)');
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource/.test(h));
     esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));

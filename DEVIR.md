@@ -7247,3 +7247,10 @@ Kullanıcı: "attığı oklar doğru gitmiyor… daha heyecan verici, sanki ger�
 - **Spiker:** `SH_SPIKER` → `/ses/saha/*.mp3` (Gemini Fenrir, `an-ses-gemini.mjs saha --model=gemini-2.5-flash-preview-tts`; 3.8 talimatı da okudu). Kayıtta isim yok.
 - **Tuzak (r128):** setColorAt'lı ve setColorAt'sız InstancedMesh aynı malzemeyi paylaşırsa `isInterleavedBufferAttribute` hatası. Seyirci bu yüzden taraf başına birleşik ağ.
 - 📜 Kural düğmesi ⚙ Saha penceresine taşındı (yerine Süre geldi). Test 236. Çocuklarla ve salon TV'sinde DENENMEDİ.
+
+## v587 — 🗺️🔥 Küp Baskını: her seviye ayrı mekân + zorlu canavarlar (2026-12-20)
+Kullanıcı: "harika ama hep aynı gidiyor… alan değişsin, mekân değişsin, alev alan yerler, daha zorlu gözüken canavarlar". `dagsk-km-kup.js?v=4`. Okun küp sayısı değişmedi.
+- **15 mekân** (`MEKAD`, `TEMA[0..14]` = dünya × 3 + oda; `mekNo(zin, oda)`, 20. seviyeden sonra 2. ve 3. odalar dünyalar arasında kayar) + 5 dev arenası (`ARENA`, alev halkalı). Mekân alanları: `duv` kenar (kaya/sutun/cam/yanik/kristal/kemik), `zem` eksik zemin → altında lav, `es` eşya, `hava`, `halk` yerli canavar, `diz` diziliş (izgara/halka/ucgen), `ates` alevler (`alevKur`), `top` atılan top. Kamera odadan odaya yana kayar.
+- **Canavarlar** (`CANAVAR`): balçık, iskelet, örümcek, yeti, yarasa yalnız görüntü (mekânın halkı). Kurallı: `golem` / `ejder` zırh 2 (`ZIRH`; `K.kir` artık sayaç, süper ok ve buldozer deler), `alev` +1 zincir. `SEV`'e g / e / v eklendi. Devlere pençe ve diken.
+- **Top atma** (`saldir`): yanan / karlı / ay odasında iki seride bir, +1,5 sn, "HEP BİRLİKTE: EĞİL!", ceza yok, Turbo'da yok.
+- Test 235: 24 oda sahne = kayıt, 3600 ok, 20 seviyenin görüntüsü. Çizim ≤ 55. Çocuklarla DENENMEDİ: golemin 2 vuruş istemesi düşük puanlı çocuğu sıkıyor mu sorulmalı.
