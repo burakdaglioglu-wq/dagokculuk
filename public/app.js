@@ -21576,7 +21576,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncKup() { if(typeof kbGuncelle === 'function' && document.querySelector('#km-oyun-panel-kup .kb-sahne')) kbGuncelle(); else kmOyunSahneKurKup(); }
         function kmOyunAnimateKup(s, i, kaydedilecek, done) { kmOyunKupHazir().then(function() { kbSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🏹 Yarışma Sahası (v582, dagsk-km-saha.js) — aynı kabuk, 3B
-        function kmOyunSahaHazir() { return dagskEkYukle('dagsk-km-saha.js?v=5'); }
+        function kmOyunSahaHazir() { return dagskEkYukle('dagsk-km-saha.js?v=6'); }
         function kmOyunSahneKurSaha() { kmOyunSahaHazir().then(function() { if(_kmOyunAktifTema === 'saha' && document.getElementById('km-oyun-panel-saha')) shSahneKur(); }).catch(function() { showToast('Yarışma Sahası yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncSaha() { if(typeof shGuncelle === 'function' && document.querySelector('#km-oyun-panel-saha .sh-sahne')) shGuncelle(); else kmOyunSahneKurSaha(); }
         function kmOyunAnimateSaha(s, i, kaydedilecek, done) { kmOyunSahaHazir().then(function() { shSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
