@@ -7322,3 +7322,9 @@ Kullanıcı: "içerik özelliklerini biraz daha iyi yapalım" → sordum; dörd�
 - **Ödüller** (`dag_km_sh_odul` {kimlik: {ok, x, on, seri, kaz:{id:1}, hepsi}}): her seride `odulSay` (bütün türler, `shSeri` başında); galibiyet = puan yarışında birinci (2+ kişi, id `y`+gsd) ya da eleme şampiyonu (`e`+gün). `ODUL` 10 süs: altın tüy 5 X, altın yay 10 X, taç / altın iz 1 galibiyet, alev izi 20 seri, pelerin 50 seri, alev yay 30 on, gökkuşağı izi 25 X, tek boynuz 150 ok, gökkuşağı yay 3 galibiyet. Kilitli kutu 🔒, seçilince bant ilerlemeyi söyler; açılınca "🎁 YENİ ÖDÜL!" bildirimi (`.sh-odul`). Koç: "🔓 bu çocuğa hepsini aç". **Geri al** sayaçları da geri alır (`shAnlik.odul`).
 - Vitrin kamerası geniş ekranda okçuyu panelin sağına, yüze yakın alır.
 - `dagsk-km-saha.js?v=8`; yeni test **242** (sekmeler, seçimler, kilit, ödül + bildirim, geri al, koç, ifade, 390 px; üçgen ≈142 bin).
+
+## v596 — Yarışma Sahası: yeni sahalar + özel hedefler (2026-12-21)
+Kullanıcı 8 içerik taslağının "hepsini yap" dedi; üç sürüme bölündü (v596 sahalar + hedefler, v597 sevinç + maskot + seyirci, v598 rozet duvarı + turnuva yolu).
+- ⚙ Saha › **Alan**: 🌳 çim, 🏠 salon, ❄️ karlı dağ (yağan kar tek nokta bulutu `karP`, karlı çamlar, kardan adamlar), 🌅 çöl (gün batımı, kum, kaktüs, alçak tepeler), 🏰 kale avlusu (taş zemin, sur, 4 kule, sancak, meşale), 🚀 uzay (yıldızlı gök, halkalı gezegen, neon zemin, neon hedef halkaları). Hava yalnız çimde; rüzgâr uzay ve salon dışında (`ruzVar`).
+- ⚙ Saha › **Hedef** (`hd`): klasik, 🎈 balonlu (her ok bir balon patlatır, seri başında dolar; tek InstancedMesh), 🌀 dönen renkli çerçeve, 👾 canavar (yeşil halka + göz, boynuz, kol, diş; vurulunca "AH!"), 🍎 elmalı (X/10 elmayı ikiye ayırır), 🎲 karışık (hat hat). Yalnız görsel: puan yine girilen halka.
+- Test **243** (4 alan bütçe: çizim < 130, üçgen < 170 bin; karışık hedefte balon / elma / canavar; okHalka). `dagsk-km-saha.js?v=9`.
