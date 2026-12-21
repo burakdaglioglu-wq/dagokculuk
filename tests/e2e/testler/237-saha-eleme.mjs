@@ -13,7 +13,7 @@ export default async function ({ log }) {
     await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-saha.js?v=9'); const I = _shIc, M = (sa, sb, x) => Object.assign({ a: 'A', b: 'B', sa, sb }, x || {}), y = ['9', '9', '9'], d = ['1', '1', '1'], e = ['5', '5', '5'];
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-saha.js?v=10'); const I = _shIc, M = (sa, sb, x) => Object.assign({ a: 'A', b: 'B', sa, sb }, x || {}), y = ['9', '9', '9'], d = ['1', '1', '1'], e = ['5', '5', '5'];
       const r = [I.macDurum(M([y, d, y], [d, y, y])), I.macDurum(M([y, d, y, d, e, ['X']], [d, y, d, y, e, ['10']])), I.macDurum(M([y, d, y, d, e, ['9']], [d, y, d, y, e, ['9']])), I.macDurum(M([y, y, y], [d, d, d]))];
       const E = { kisi: ['1', '2', '3', '4', '5', '6'], tur: I.elemeKur(['1', '2', '3', '4', '5', '6']) };
       return { s: r.map((x) => x.pa + '-' + x.pb + ':' + (x.kaz || '') + (x.so ? 'so' : '')).join(' '), t: I.tohumSira(8).join(), e: E.tur[0].map((m) => m.a + 'v' + m.b).join(' ') }; });

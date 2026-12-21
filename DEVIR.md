@@ -7328,3 +7328,9 @@ Kullanıcı 8 içerik taslağının "hepsini yap" dedi; üç sürüme bölündü
 - ⚙ Saha › **Alan**: 🌳 çim, 🏠 salon, ❄️ karlı dağ (yağan kar tek nokta bulutu `karP`, karlı çamlar, kardan adamlar), 🌅 çöl (gün batımı, kum, kaktüs, alçak tepeler), 🏰 kale avlusu (taş zemin, sur, 4 kule, sancak, meşale), 🚀 uzay (yıldızlı gök, halkalı gezegen, neon zemin, neon hedef halkaları). Hava yalnız çimde; rüzgâr uzay ve salon dışında (`ruzVar`).
 - ⚙ Saha › **Hedef** (`hd`): klasik, 🎈 balonlu (her ok bir balon patlatır, seri başında dolar; tek InstancedMesh), 🌀 dönen renkli çerçeve, 👾 canavar (yeşil halka + göz, boynuz, kol, diş; vurulunca "AH!"), 🍎 elmalı (X/10 elmayı ikiye ayırır), 🎲 karışık (hat hat). Yalnız görsel: puan yine girilen halka.
 - Test **243** (4 alan bütçe: çizim < 130, üçgen < 170 bin; karışık hedefte balon / elma / canavar; okHalka). `dagsk-km-saha.js?v=9`.
+
+## v597 — Yarışma Sahası: sevinç hareketleri, maskot, yeni seyirciler (2026-12-22)
+- 🧢 panelde **🎉 Sevinç** sekmesi: *Kazanınca* (kollar havada, yayı kaldır, alkış, 💃 dans 🔒 10 seri, 🦘 zıpla 🔒 3 X; `sevEl`, dansta gövde sallanır, zıplamada kürsüde yüksek zıplar), *Maskot* (kedi, köpek, tavşan, 🦅 kartal 🔒 20 kez 10/X; `petG` önbellekli tek ağ + çizgi, `petPoz`: X/10'da zıplar, ıskada siner, kazanınca hep zıplar; kartal omuz hizasında uçar), *Maskot rengi*.
+- **Hata düzeltmesi:** kürsüye çıkan çocuklar varsayılan görünümle çıkıyordu (`kutlaAc` görünüm taşımıyordu) → `gr: grOf(x.k)`.
+- **Seyirciler** çizgi film: iri baş, nokta gözler, ten / saç sırayla değişir, her dördüncüsü kollar havada (`G_SEY`, `G_SEY_K`). Üçgen bütçesi korundu (236: ≈156 bin).
+- Test **244**; 242 beş sekme / 13 ödüle uyarlandı. `dagsk-km-saha.js?v=10`.

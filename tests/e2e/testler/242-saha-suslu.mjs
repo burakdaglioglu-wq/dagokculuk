@@ -24,7 +24,7 @@ export default async function ({ log }) {
 
     // 🧢 panel: 4 sekme
     await p.click('[data-sh="ayar"]'); await p.click('#sh-pen [data-sh="gor"]'); await p.waitForSelector('#sh-pen.yan');
-    esit(await p.locator('#sh-pen [data-sh="grt"]').count(), 4, '4 sekme');
+    esit(await p.locator('#sh-pen [data-sh="grt"]').count(), 5, '5 sekme');
     const key = await p.evaluate(() => document.querySelector('#sh-pen [data-sh="grk"][aria-pressed="true"]').dataset.k);
     const grs = async (a, v) => { await p.click('#sh-pen [data-sh="grs"][data-a="' + a + '"][data-v="' + v + '"]'); };
     const grk = async () => (await p.evaluate(() => _shIc.durum().d.grk[2]));
@@ -43,20 +43,20 @@ export default async function ({ log }) {
     // 🏆 sayaç → ödül + bildirim; geri al
     const an = await p.evaluate(() => shAnlik());
     await p.evaluate((k) => _shIc.odulSay(k, ['X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X']), key);
-    esit((await p.evaluate((k) => _shIc.odAcikL(k), key)).join(), 'tuy:altin,yay:altin', '10 X → altın tüy + altın yay');
+    esit((await p.evaluate((k) => _shIc.odAcikL(k), key)).join(), 'tuy:altin,yay:altin,sev:zipla', '10 X → altın tüy + altın yay + zıplama');
     await p.waitForSelector('.sh-odul', { timeout: 6000 }); const ts = await p.locator('.sh-odul').textContent(); dogrula(/YENİ ÖDÜL/.test(ts) && /Altın yay/.test(ts), 'bildirim: ' + ts); await p.screenshot({ path: O + '4-bildirim.png' });
     await p.evaluate((a) => shGeriYukle(a), an); esit((await p.evaluate((k) => _shIc.odSt(k).x, key)), 0, 'geri al sayacı sıfırladı');
     await p.evaluate((k) => _shIc.odulSay(k, Array(10).fill('X')), key);
     await p.click('[data-sh="ayar"]'); await p.click('#sh-pen [data-sh="gor"]'); await p.waitForSelector('#sh-pen.yan');
     await p.click('#sh-pen [data-sh="grt"][data-t="yay"]'); await grs('yay', 'altin'); await p.waitForTimeout(700); g = JSON.parse(await grk()); esit(g.yay, 'altin', 'açılan altın yay seçildi');
-    await p.click('#sh-pen [data-sh="grt"][data-t="odul"]'); esit(await p.locator('#sh-pen .sh-od').count(), 10, '10 ödül'); esit(await p.locator('#sh-pen .sh-od.ac').count(), 2, '2 ödül açık');
+    await p.click('#sh-pen [data-sh="grt"][data-t="odul"]'); esit(await p.locator('#sh-pen .sh-od').count(), 13, '13 ödül'); esit(await p.locator('#sh-pen .sh-od.ac').count(), 3, '3 ödül açık');
     await p.screenshot({ path: O + '5-oduller.png' });
-    await p.click('#sh-pen [data-sh="grh"]'); esit(await p.locator('#sh-pen .sh-od.ac').count(), 10, 'koç: hepsi açık');
+    await p.click('#sh-pen [data-sh="grh"]'); esit(await p.locator('#sh-pen .sh-od.ac').count(), 13, 'koç: hepsi açık');
     await p.click('#sh-pen [data-sh="grt"][data-t="giysi"]'); await grs('tak', 'pelerin'); await grs('sapka', 'yok'); await p.waitForTimeout(500);
     await p.click('#sh-pen [data-sh="grt"][data-t="yay"]'); await grs('iz', 'gokkusagi'); await p.waitForTimeout(500);
     g = JSON.parse(await grk()); esit([g.tak, g.iz].join(), 'pelerin,gokkusagi', 'kilitsiz pelerin + gökkuşağı iz');
     await p.screenshot({ path: O + '6-yakin.png' });
-    await p.click('#sh-pen [data-sh="grt"][data-t="odul"]'); await p.click('#sh-pen [data-sh="grh"]'); esit(await p.locator('#sh-pen .sh-od.ac').count(), 2, 'kilitler geri');
+    await p.click('#sh-pen [data-sh="grt"][data-t="odul"]'); await p.click('#sh-pen [data-sh="grh"]'); esit(await p.locator('#sh-pen .sh-od.ac').count(), 3, 'kilitler geri');
     await p.click('#sh-pen [data-sh="kapat"]'); await p.waitForTimeout(600);
 
     // 😊 / 😮 ifade: X → gülen, M → şaşkın (bu çocuğun hattında)
