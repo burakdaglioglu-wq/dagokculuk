@@ -13114,6 +13114,7 @@
         function kmPlatformGoster() {
             document.getElementById('karisik-platform').style.display = 'flex';
             try { if(typeof ozdKmBanner === 'function') ozdKmBanner(); } catch(e) {} // 💪 özel ders konumu şeridi
+            try { if(typeof kmeSerit === 'function') kmeSerit(); } catch(e) {} // ⏱ v601 eğitmen giriş / çıkış şeridi
             kmSekme('skor');
             // FAZ 7 — platform her açıldığında GÖRÜNÜR başlangıç durumu ızgara olsun (kmSekme('skor')
             // yine de çalışıyor — _kmAktifSekme ve #km-icerik'in İÇERİĞİ doğru kalsın diye, sadece
