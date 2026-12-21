@@ -7341,3 +7341,8 @@ Kullanıcı 8 içerik taslağının "hepsini yap" dedi; üç sürüme bölündü
 - **Turnuva yolu** (`YOL`): Köy (0) → İlçe (1) → Şehir (3) → Bölge / karlı dağ (6) → Türkiye / kale (10) → Dünya kupası / uzay (15 galibiyet). Panelde harita, "X burada", sonraki durak için kaç galibiyet kaldığı.
 - Yeni rozet / durak açılınca bildirim (`odulToast(k, süsler, rozetler, durak)`). Sayaçlar geri al ile geri alınır (shAnlik.odul).
 - Test **245**. `dagsk-km-saha.js?v=11`. Rozetler yalnız oyunun içinde; sporcu profilinde ve TV'de henüz yok.
+
+## v599 — Aidat: 🆕 Yeni eklenenler filtresi (2026-12-22)
+Kullanıcı (aidat ekranı ekran görüntüsüyle): "burada yeni eklenenler diye filtre koymanı da istiyorum".
+- `yonetim-panel.js` `hesapla`: `yeniEk` = bu ay ya da geçen ay başlayanlar (`baslangic`: katılma tarihi → ilk geliş → ilk ödeme; `s.basAy`). Sekmelerde Ödeyenler'in yanında **🆕 Yeni eklenenler** (YENİ rozeti 2027-01-05'e kadar; boşsa görünmez), liste en yeni başlayan önde, satırda "🆕 Aralık 2026 başladı".
+- Test **246**. `yonetim-panel.js?v=28`. Not: 187 (ödemeyen indir) bu değişiklikten önce de kırmızı (sade görünümde indir kutusu yok); 44 Milo girişi ister.
