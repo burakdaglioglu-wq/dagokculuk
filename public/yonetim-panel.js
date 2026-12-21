@@ -971,6 +971,8 @@
 .ap .yn-p-bant{padding:10px 14px;border-radius:10px;background:rgba(212,167,58,.12);border:1px solid rgba(212,167,58,.4);font-size:13px;line-height:1.45}
 .ap .yn-alanlar{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
 @media (max-width:600px){.ap .yn-alanlar{grid-template-columns:1fr}}
+.ap .yn-ders-gun{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--ap-cizgi,rgba(255,255,255,.08))}.ap .yn-ders-gun>small{font-weight:800;color:var(--ap-soluk,#9aa0a8);padding-top:10px}.ap .yn-ders-gun>div{display:flex;flex-wrap:wrap;gap:6px}
+.ap .yn-ders{min-height:44px;padding:5px 12px;border-radius:10px;border:1.5px solid var(--ap-cizgi,rgba(255,255,255,.14));background:transparent;color:inherit;display:grid;text-align:left;cursor:pointer;font:inherit}.ap .yn-ders b{font-size:14px}.ap .yn-ders span{font-size:11.5px;opacity:.7}.ap .yn-ders.on{border-color:#3fbf5f;background:rgba(63,191,95,.16)}.ap .yn-ders.on b{color:#3fbf5f}.ap .yn-ders:disabled{opacity:.5;cursor:wait}
 .ap .yn-alan{display:flex;flex-direction:column;gap:4px;min-width:0}.ap .yn-alan.tam{grid-column:1/-1}
 .ap .yn-alan label{font-size:11.5px;color:var(--ap-soluk);font-weight:600}
 .ap .yn-alan .deger{font-size:14px;padding:7px 0;border-bottom:1px dashed var(--ap-cizgi);min-height:34px;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -1430,7 +1432,7 @@
         a.innerHTML = `<div class="ap yn-profil" id="yn-kart-ic" role="dialog" aria-modal="true" aria-label="${esc(k.ad)} profili">
             <div class="yn-p-ust yn-pdf-gizle"><button class="ap-btn" onclick="ynKartKapat()" aria-label="Geri">← <span class="yn-uz">Geri</span></button><span class="yn-p-yol">${Y.gitYer ? `<button type="button" onclick="ynYer('grup')">${esc(k.grupAd || '')}</button>` : esc(k.grupAd || '')} › <b>${esc(k.ad)}</b></span>
                 <span class="yn-p-sag">${YN.duzen ? `<button class="ap-btn" onclick="YN.duzen=false; ynKartCiz()">Vazgeç</button><button class="ap-btn ana" onclick="ynKartBilgiKaydet()">💾 Kaydet</button>` : `${Y.kaydet ? '<button class="ap-btn ana" aria-label="Düzenle" onclick="YN.duzen=true; YN.alanDuz=null; ynKartCiz(); ynBolum(\'bilgi\')">✏️ <span class="yn-uz">Düzenle</span></button>' : ''}<button class="ap-btn" onclick="ynPdf(document.getElementById('yn-kart-ic'), 'sporcu-' + ${JSON.stringify(k.ad).replace(/"/g, '&quot;')})" aria-label="PDF">📄 <span class="yn-uz">PDF</span></button>`}</span>
-                ${YN.duzen ? '' : `<nav class="yn-p-atla" aria-label="Bölümler">${[['ozet', 'Özet'], ['gelis', '📅 Geliş'], ...(V.skorVar ? [['skor', '🎯 Skor']] : []), ...(oklar ? [['oklar', '🏹 Oklar']] : []), ['aidat', '💳 Aidat'], ['bilgi', '📝 Bilgiler'], ...(Y.ekPanel ? [['gelisim', '📈 Gelişim']] : []), ['islem', '⚙️ İşlemler']].map(x => `<button type="button" onclick="ynBolum('${x[0]}')">${x[1]}</button>`).join('')}</nav>`}</div>
+                ${YN.duzen ? '' : `<nav class="yn-p-atla" aria-label="Bölümler">${[['ozet', 'Özet'], ['aidat', '💳 Aidat'], ['gelis', '📅 Geliş'], ...(V.skorVar ? [['skor', '🎯 Skor']] : []), ...(oklar ? [['oklar', '🏹 Oklar']] : []), ['bilgi', '📝 Bilgiler'], ...(Y.ekPanel ? [['gelisim', '📈 Gelişim']] : []), ['islem', '⚙️ İşlemler']].map(x => `<button type="button" onclick="ynBolum('${x[0]}')">${x[1]}</button>`).join('')}</nav>`}</div>
             <div class="yn-p-izgara">
                 <aside class="yn-p-kimlik">
                     <div class="ap-panel yn-p-kart"><div class="yn-av"${k.fotoK ? ` data-foto-k="${esc(k.fotoK)}" data-foto-y="1"` : ""}${k.foto ? ` style="background:url('${esc(k.foto)}') center/cover;color:transparent"` : ""}>${esc(bas)}${Y.fotoDegistir ? `<button class="yn-av-foto yn-pdf-gizle" onclick="YN.Y.fotoDegistir(ynKisi())" aria-label="Fotoğrafı değiştir">📷</button>` : ""}</div><h2>${esc(k.ad)}</h2><div class="yn-p-alt">${alt}</div><div>${durum}</div></div>
@@ -1441,11 +1443,12 @@
                 </aside>
                 <main class="yn-p-icerik">
                     ${YN.duzen ? '<div class="yn-p-bant">✏️ Düzenleme modu — alanları değiştir, sonra üstten <b>💾 Kaydet</b>. İsim ya da kategori değişirse tüm geçmişi (skor, yoklama, aidat) taşınır.</div>' : ''}
-                    ${YN.duzen ? bilgiPanel : `<div class="ap-kpi yn-kutu" id="yn-b-ozet">${tiles}</div>${gelisHTML(k, V)}${skorHTML(k, V)}${oklar}`}
+                    ${YN.duzen ? bilgiPanel + (Y.dersPanel ? Y.dersPanel(k) : '') : `<div class="ap-kpi yn-kutu" id="yn-b-ozet">${tiles}</div>`}
                     <div class="ap-iki">
                         <div class="ap-panel" id="yn-b-aidat"><h3>Aidat · ${yil} <span>yeşil ödendi · kırmızı ödenmedi</span></h3>${aidat}</div>
                         <div class="ap-panel"><h3>Devam · son 6 ay <span>aya dokun → takvim</span></h3><div class="yn-devam">${devam}</div><h3 style="margin-top:14px">Geçmiş <span>satıra dokun → oraya git</span></h3><div class="yn-gecmis">${gecmis}</div></div>
                     </div>
+                    ${YN.duzen ? '' : gelisHTML(k, V) + skorHTML(k, V) + oklar}
                     ${YN.duzen ? '' : bilgiPanel + (Y.ekPanel ? `<div id="yn-b-gelisim" style="display:flex;flex-direction:column;gap:12px">${Y.ekPanel(k)}</div>` : '')}
                     <div id="yn-b-islem">${Y.islemPanel ? Y.islemPanel(k) : islemler ? `<div class="yn-tehlike yn-pdf-gizle"><h4>Kayıt işlemleri</h4>${islemler}</div>` : ''}</div>
                 </main>

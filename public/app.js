@@ -2381,7 +2381,13 @@
         let _aidatAcikAy = null;
         let _aidatBorcRaporuAcik = false;
         let _aidatBorcEsikAy = 1;
-        let _aidatKilitAcikMi = false; // her yönetici oturumunda/sekme değişiminde varsayılan kilitli
+        let _aidatKilitAcikMi = false; // varsayılan kilitli
+        // 🔓 v600 (kullanıcı: "şifreyi girdim, sayfadan çıkana kadar rahat gezebileyim ya da 15 dakika aidata tıklamazsam kilit sorsun"):
+        // PIN bir kez girilince sekmeler arasında gezmek kilidi kapatmaz; Aidat ekranında son dokunuştan 15 dk sonra kilitlenir. Çıkış / sayfa yenileme yine kilitler.
+        let _aidatSon = 0; const AIDAT_ACIK_SURE = 15 * 60 * 1000;
+        function aidatKilitSureBak() { if(_aidatKilitAcikMi && Date.now() - _aidatSon > AIDAT_ACIK_SURE) { _aidatKilitAcikMi = false; return true; } return false; }
+        setInterval(function() { if(aidatKilitSureBak() && yoneticiSekmeAktif === 'aidat' && document.body.classList.contains('yon-acik')) { try { yoneticiSekme('aidat'); } catch(e) {} } }, 30000);
+        ['pointerdown', 'keydown'].forEach(function(t) { document.addEventListener(t, function() { if(_aidatKilitAcikMi && yoneticiSekmeAktif === 'aidat' && document.body.classList.contains('yon-acik')) _aidatSon = Date.now(); }, true); });
         let _aidatSporcuEkleAcik = false;
         let _aidatEkleCinsiyet = 'K';
         let _aidatSporcuEkleBekleyenEkstra = null; // isim çakışması onayı beklenirken form verisini geçici tutar
@@ -2920,6 +2926,32 @@
         }
         // Bir sporcunun ZATEN kayıtlı olduğu, hedef slotla zaman çakışan diğer dersleri bulur —
         // "aynı sporcuyu yanlışlıkla üst üste iki derse eklemek" hatasını önlemek için.
+        // 📅 v600 (kullanıcı: "her sporcu kartına girdiğimde düzenle deyince onları derslere de atayabileyim"): sporcu kartı › ✏️ Düzenle › Dersleri.
+        // Dokununca hemen kaydedilir (ekle / çıkar, aynı API); aynı saatte başka derse kayıtlıysa sorar; dolu derste sorar.
+        let _ynDersYuk = false, _ynDersMesgul = {};
+        function ynDersPanelHTML(k) {
+            if(!_programSlotlar.length && !_ynDersYuk) { _ynDersYuk = true; fetch('/api/antrenman-programi').then(r => r.json()).then(d => { _programSlotlar = d.slots || []; try { if(typeof ynKartCiz === 'function') ynKartCiz(); } catch(e) {} }).catch(() => {}).finally(() => { _ynDersYuk = false; }); }
+            let kayitli = s => (s.katilimcilar || []).some(x => x.grup === k.grup && x.ad === k.ad), html = ''; const q = v => esc(String(v)).replace(/"/g, '&quot;');
+            for(let i = 0; i < 7; i++) { let gun = (i + 1) % 7, l = _programSlotlar.filter(s => (s.gunler && s.gunler.length ? s.gunler : [s.gun]).map(Number).includes(gun)).sort((a, b) => String(a.baslangicSaat).localeCompare(String(b.baslangicSaat)));
+                if(!l.length) continue; html += '<div class="yn-ders-gun"><small>' + GUN_KISA_TR[gun] + '</small><div>' + l.map(s => { let on = kayitli(s), n = (s.katilimcilar || []).length; return '<button type="button" class="yn-ders' + (on ? ' on' : '') + '" aria-pressed="' + on + '"' + (_ynDersMesgul[s.id] ? ' disabled' : '') + ' data-g="' + q(k.grup) + '" data-a="' + q(k.ad) + '" onclick="ynDersTik(' + s.id + ', this.dataset.g, this.dataset.a)"><b>' + (on ? '✓ ' : '') + esc(s.baslangicSaat) + '–' + esc(s.bitisSaat) + '</b><span>' + (s.grup ? esc(s.grup) + ' · ' : '') + n + (s.kapasite ? '/' + s.kapasite : '') + ' kişi</span></button>'; }).join('') + '</div></div>'; }
+            let say = _programSlotlar.filter(kayitli).length;
+            return '<div class="ap-panel" id="yn-b-ders"><h3>📅 Dersleri <span>' + (say ? say + ' derse kayıtlı · ' : '') + 'dokun → ekle / çıkar (hemen kaydedilir)</span></h3>' + (html || (_programSlotlar.length ? '<div class="yn-bos">Programda ders yok.</div>' : '<div class="yn-bos">Dersler yükleniyor…</div>')) + '</div>';
+        }
+        function ynDersTik(id, grup, ad) {
+            let s = _programSlotlar.find(x => x.id === id); if(!s || _ynDersMesgul[id]) return;
+            let on = (s.katilimcilar || []).some(x => x.grup === grup && x.ad === ad), yaz = () => { try { ynKartCiz(); } catch(e) {} };
+            let git = () => { _ynDersMesgul[id] = 1; yaz();
+                let istek = on ? fetch('/api/antrenman-programi/' + id + '/katilimci?grup=' + encodeURIComponent(grup) + '&ad=' + encodeURIComponent(ad) + '&deviceId=' + encodeURIComponent(_cihazId), { method: 'DELETE' }) : fetch('/api/antrenman-programi/' + id + '/katilimci', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grup: grup, ad: ad, deviceId: _cihazId }) });
+                istek.then(r => { if(!r.ok) throw new Error(r.status); if(!s.katilimcilar) s.katilimcilar = []; if(on) s.katilimcilar = s.katilimcilar.filter(x => !(x.grup === grup && x.ad === ad)); else if(!s.katilimcilar.some(x => x.grup === grup && x.ad === ad)) s.katilimcilar.push({ grup: grup, ad: ad });
+                    showToast((on ? '➖ ' + ad + ' dersten çıkarıldı: ' : '✅ ' + ad + ' derse eklendi: ') + _gunlerEtiketKisa(s.gunler && s.gunler.length ? s.gunler : [s.gun]) + ' ' + s.baslangicSaat, 'success'); try { programIzgaraCiz(); } catch(e) {} })
+                    .catch(() => showToast('Kaydedilemedi — bağlantıyı kontrol edip tekrar dene', 'error')).finally(() => { delete _ynDersMesgul[id]; yaz(); }); };
+            if(on) return git();
+            let cak = _dersCakismaBul(grup, ad, s), dolu = s.kapasite && (s.katilimcilar || []).length >= s.kapasite;
+            if(cak.length) return onayIste('⚠️ <b>' + esc(ad) + '</b> aynı saatte başka bir derse kayıtlı: ' + esc(cak.map(x => _gunlerEtiketKisa(x.gunler) + ' ' + x.baslangicSaat).join(', ')) + '. Yine de eklensin mi?', git, 'Yine de ekle');
+            if(dolu) return onayIste('Bu ders dolu (' + (s.katilimcilar || []).length + '/' + s.kapasite + '). Yine de <b>' + esc(ad) + '</b> eklensin mi?', git, 'Yine de ekle');
+            git();
+        }
+        window.ynDersTik = ynDersTik;
         function _dersCakismaBul(grup, ad, hedefSlot) {
             return _programSlotlar.filter(function(x) {
                 if(x.id === hedefSlot.id) return false;
@@ -3854,7 +3886,7 @@
         let _aklHata = '';
         async function aidatKilitAc(pin, sessiz) {
             let r = await girisApi('/aidat-dogrula', { pin: pin }).catch(function() { return { ok: false, status: 0, data: {} }; });
-            if(r.ok) { _aidatKilitAcikMi = true; paraGoster(true, true); return true; }
+            if(r.ok) { _aidatKilitAcikMi = true; _aidatSon = Date.now(); paraGoster(true, true); return true; }
             _aklHata = r.status === 401 && r.data.error === 'oturum-yok' ? 'Oturumun sona ermiş, yeniden giriş yap.' : girisHataMesaji(r);
             if(!sessiz) showToast(_aklHata, 'error');
             return false;
@@ -4353,7 +4385,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=28';
+        const YN_DOSYA = 'yonetim-panel.js?v=29';
         let _ynGelisOnbellek = null;
         function dagYonetimAdaptor() {
             return {
@@ -4491,6 +4523,7 @@
                     aidatDB = aidatMerge(aidatDB, h); aidatKaydet(); return 'ok';
                 },
                 girisIste() { ynKartKapat(); yoneticiGirisIste(); },
+                dersPanel(k) { return ynDersPanelHTML(k); }, // v600: ✏️ Düzenle içinde derslere ata
                 kartHazirla() { return kartModulleri().then(function() { _ynkTazele(); }); },
                 okPanel: k => typeof okhPanelHTML === 'function' ? okhPanelHTML(k.grup, k.ad) : '',
                 // profilden ilgili ekrana git (Yönetici kapalıysa önce açılır; yetki yoksa PIN ekranı gelir)
@@ -9013,7 +9046,7 @@
             if(k === 'yokcikti') { yoklamaCiktiAc(); return; } // 🖨️ v461: sekme değil, pencere
             // Eğitmen Panosu ve eski Personel (2026-10-21) → 🪪 Eğitmen & Misafir (dagsk-personel.js): kadro, profil, 💰 ödemeler & bordro
             if(k === 'egitmen' || k === 'personel') { if(k === 'personel' && typeof PS !== 'undefined') PS.sekme = 'para'; else window._psIlkSekme = k === 'personel' ? 'para' : 'egitmen'; k = 'kisiler'; }
-            if(k !== 'aidat' && !(k === 'kisiler' && yoneticiSekmeAktif === 'kisiler')) _aidatKilitAcikMi = false; // Aidat'tan çıkınca ek kilit yeniden devreye girsin (personel ekranı içinde yenilemede değil)
+            if(k === 'aidat') { if(!aidatKilitSureBak() && _aidatKilitAcikMi) { _aidatSon = Date.now(); paraGoster(true, true); } } // v600: gezinmek kilitlemez; 15 dk dokunulmadıysa kilit sorar
             yoneticiSekmeAktif = k; _yonDigerAcik = false; yoneticiNavCiz();
             try { let la = document.getElementById('yonetici-liste'); if(la) { if(k === 'yoklama') sadeYoklamaCss(); la.classList.toggle('sade-yok', k === 'yoklama'); } } catch(e) {}
             let arama = document.getElementById('yonetici-arama');

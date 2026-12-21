@@ -27,7 +27,7 @@ export default async function ({ log }) {
         let ad = Object.keys(turnuvaDB[g]).find((a) => !turnuvaDB[g][a].pasif && !turnuvaDB[g][a].donduruldu && yonKisiTuru(g, a) === 'sporcu');
         let y = { g, ad, kayit: JSON.stringify(aidatDB[ad] || null), kilit: _aidatKilitAcikMi };
         window.__putSay = 0; window.__eskiPut = _aidatDuesPut; _aidatDuesPut = function () { window.__putSay++; };
-        aidatDB[ad] = {}; _aidatKilitAcikMi = true; window.confirm = () => true;
+        aidatDB[ad] = {}; _aidatKilitAcikMi = true; _aidatSon = Date.now(); window.confirm = () => true;
         return y;
       }, { ay });
       // arama → sporcu kartı
@@ -81,10 +81,13 @@ export default async function ({ log }) {
       dogrula(await p.evaluate(() => [...document.querySelectorAll('#yonetici-liste .ky-btn')].some((b) => /Sil/.test(b.textContent))), 'Çift Kayıt satırında Sil yok');
       // isim → profil (Çift Kayıt satırındaki isim)
       await p.evaluate(() => document.querySelector('#yonetici-liste .ky-ad .yn-isim').click()); await p.waitForSelector('#yn-kart .yn-p-kart', { timeout: 10000 });
-      dogrula(await p.locator('#yn-kart #yn-kart-pin').count() === 1, 'sekme değişince aidat yeniden kilitlenmeli (profilde PIN istenmeli)');
+      dogrula(await p.locator('#yn-kart #yn-kart-pin').count() === 0, 'v600: PIN bir kez girilince sekme değişse de aidat açık kalır (profilde PIN istenmez)');
+      await p.evaluate(() => { ynKartKapat(); _aidatSon = Date.now() - 16 * 60000; yoneticiSekme('aidat'); yoneticiSekme('ciftkayit'); }); await p.waitForTimeout(400);
+      await p.evaluate(() => document.querySelector('#yonetici-liste .ky-ad .yn-isim').click()); await p.waitForSelector('#yn-kart .yn-p-kart', { timeout: 10000 });
+      dogrula(await p.locator('#yn-kart #yn-kart-pin').count() === 1, 'v600: 15 dk dokunulmayınca aidat yeniden kilitlenir (profilde PIN istenir)');
       await p.evaluate(() => ynKartKapat());
       // Sporcular & Skor listesinden de kart açılır
-      await p.evaluate((y) => { _aidatKilitAcikMi = true; yoneticiKartAc(y.g, y.ad); }, yedek); await p.waitForSelector('#yn-kart .yn-aylar button', { timeout: 10000 });
+      await p.evaluate((y) => { _aidatKilitAcikMi = true; _aidatSon = Date.now(); yoneticiKartAc(y.g, y.ad); }, yedek); await p.waitForSelector('#yn-kart .yn-aylar button', { timeout: 10000 });
       dogrula((await p.locator('#yn-kart h2').textContent()) === yedek.ad, 'listeden açılan kart yanlış sporcu');
       await p.evaluate(() => ynKartKapat());
       // aidat kutusu → aidat paneli ödemeyenler listesi

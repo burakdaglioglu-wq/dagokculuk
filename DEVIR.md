@@ -7346,3 +7346,9 @@ Kullanıcı 8 içerik taslağının "hepsini yap" dedi; üç sürüme bölündü
 Kullanıcı (aidat ekranı ekran görüntüsüyle): "burada yeni eklenenler diye filtre koymanı da istiyorum".
 - `yonetim-panel.js` `hesapla`: `yeniEk` = bu ay ya da geçen ay başlayanlar (`baslangic`: katılma tarihi → ilk geliş → ilk ödeme; `s.basAy`). Sekmelerde Ödeyenler'in yanında **🆕 Yeni eklenenler** (YENİ rozeti 2027-01-05'e kadar; boşsa görünmez), liste en yeni başlayan önde, satırda "🆕 Aralık 2026 başladı".
 - Test **246**. `yonetim-panel.js?v=28`. Not: 187 (ödemeyen indir) bu değişiklikten önce de kırmızı (sade görünümde indir kutusu yok); 44 Milo girişi ister.
+
+## v600 — Aidat kilidi 15 dk + sporcu kartı: aidat yukarıda, Düzenle'de derslere atama (2026-12-22)
+Kullanıcı: "şifreyi girdim, sayfadan çıkana kadar burayı rahat gezebileyim ya da 15 dakika aidata tıklamazsam kilit sorsun" · "sporcuların içine girdiğimde aidat kısmına hızlı ulaşabileyim, aşağı inene kadar canım çıkıyor" · "sporcu kartında düzenle deyince onları derslere de atayabileyim".
+- **Aidat kilidi** (`app.js`): `_aidatSon` + `AIDAT_ACIK_SURE` 15 dk. Sekme değiştirmek artık kilitlemez; Aidat ekranında her dokunuş / tuş süreyi yeniler; 15 dk dokunulmazsa Aidat'a dönüşte ya da ekranda dururken (30 sn'lik bakış) PIN sorar. Çıkış (`yoneticiPaneliKapat`) ve sayfa yenileme yine kilitler. Test **247**; 157 ve 45 yeni kurala uyarlandı (`_aidatSon`).
+- **Sporcu kartı** (`yonetim-panel.js` `ynKartCiz`): Aidat + Devam/Geçmiş bloğu özet kutularının hemen altında (geliş / skor / oklar aşağıda); atlama menüsünde 💳 Aidat 2. sırada.
+- **✏️ Düzenle › 📅 Dersleri** (`app.js` `ynDersPanelHTML`, `ynDersTik`; adaptör `dersPanel`): günlere göre bütün dersler, dokun → hemen ekle / çıkar (`/api/antrenman-programi/:id/katilimci` POST / DELETE), aynı saatte başka derse kayıtlıysa ya da ders doluysa sorar. Dikkat: app.js `esc()` tırnak kaçırmaz → öznitelikte `data-` + `&quot;`. Test **248**. `yonetim-panel.js?v=29`.

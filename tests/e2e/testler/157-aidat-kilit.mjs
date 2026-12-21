@@ -18,10 +18,10 @@ export default async function ({ log }) {
     if (process.env.E2E_EKRAN) { await p.waitForTimeout(500); await p.screenshot({ path: process.env.E2E_EKRAN + '-k2.png' }); }
     await bas('12345678'); await p.locator('.akl-tus.tamam').click(); await p.waitForFunction(() => _aidatKilitAcikMi && !document.getElementById('akl'), null, { timeout: 10000 });
     // harfli PIN + bu cihazda hatırlanır; klavye
-    await p.evaluate(() => { yoneticiSekme('panel'); yoneticiSekme('aidat'); }); await p.locator('.akl-mod').click(); await p.fill('#aidat-kilit-pin', 'Harfli9');
+    await p.evaluate(() => { _aidatSon = 0; yoneticiSekme('panel'); yoneticiSekme('aidat'); }); await p.locator('.akl-mod').click(); await p.fill('#aidat-kilit-pin', 'Harfli9');
     if (process.env.E2E_EKRAN) await p.screenshot({ path: process.env.E2E_EKRAN + '-k3.png' });
     await p.locator('.akl-ac').click(); await p.waitForFunction(() => _aidatKilitAcikMi && !document.getElementById('akl'));
-    await p.evaluate(() => { yoneticiSekme('panel'); yoneticiSekme('aidat'); }); dogrula(await p.locator('#aidat-kilit-pin').isVisible(), 'yazı seçimi hatırlanmalı'); await p.locator('.akl-mod').click();
+    await p.evaluate(() => { _aidatSon = 0; yoneticiSekme('panel'); yoneticiSekme('aidat'); }); dogrula(await p.locator('#aidat-kilit-pin').isVisible(), 'yazı seçimi hatırlanmalı'); await p.locator('.akl-mod').click();
     await p.setViewportSize({ width: 1366, height: 800 }); await p.evaluate(() => document.activeElement && document.activeElement.blur());
     await p.keyboard.type('12345678'); esit(await p.evaluate(() => _aklBuf), '12345678', 'klavye'); if (process.env.E2E_EKRAN) await p.screenshot({ path: process.env.E2E_EKRAN + '-k4.png' });
     await p.keyboard.press('Enter'); await p.waitForFunction(() => _aidatKilitAcikMi && !document.getElementById('akl'));
