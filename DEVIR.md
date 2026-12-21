@@ -7334,3 +7334,10 @@ Kullanıcı 8 içerik taslağının "hepsini yap" dedi; üç sürüme bölündü
 - **Hata düzeltmesi:** kürsüye çıkan çocuklar varsayılan görünümle çıkıyordu (`kutlaAc` görünüm taşımıyordu) → `gr: grOf(x.k)`.
 - **Seyirciler** çizgi film: iri baş, nokta gözler, ten / saç sırayla değişir, her dördüncüsü kollar havada (`G_SEY`, `G_SEY_K`). Üçgen bütçesi korundu (236: ≈156 bin).
 - Test **244**; 242 beş sekme / 13 ödüle uyarlandı. `dagsk-km-saha.js?v=10`.
+
+## v598 — Yarışma Sahası: rozet duvarı + turnuva yolu (2026-12-22)
+- 🧢 panel › **🏆 Ödül** sekmesi üç bölüm: 🏅 Rozetler, 🗺️ Turnuva yolu, 🎁 Süs ödülleri.
+- **12 rozet** (`ROZET`, hep sayaçtan; koç kilidi rozet açmaz): İlk X, Ateş serisi (bir seride X,X,X), Yüzlük (100 ok), Şampiyon (1 galibiyet), Rekor kıran (3 kişisel rekor, `odulRek` rekorYaz çağrılarında), Iskasız (10 seri ıskasız, ≥3 ok), Şimşek (50 kez 10/X), Seri ustası (50 seri), Gece okçusu (çim + gece havasında galibiyet, `gkaz`), Kral / Kraliçe (5), Maratoncu (500 ok), Dünya kupası (15 galibiyet).
+- **Turnuva yolu** (`YOL`): Köy (0) → İlçe (1) → Şehir (3) → Bölge / karlı dağ (6) → Türkiye / kale (10) → Dünya kupası / uzay (15 galibiyet). Panelde harita, "X burada", sonraki durak için kaç galibiyet kaldığı.
+- Yeni rozet / durak açılınca bildirim (`odulToast(k, süsler, rozetler, durak)`). Sayaçlar geri al ile geri alınır (shAnlik.odul).
+- Test **245**. `dagsk-km-saha.js?v=11`. Rozetler yalnız oyunun içinde; sporcu profilinde ve TV'de henüz yok.
