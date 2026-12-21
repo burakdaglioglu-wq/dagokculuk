@@ -8194,7 +8194,7 @@
             if(!_oturumToken) { girisOturumSatiriGuncelle(); return null; }
             try {
                 let r = await girisApi('/ben');
-                if(r.ok) { _oturum = r.data; } else if(r.status === 401) { oturumTemizle(); }
+                if(r.ok) { _oturum = r.data; if(r.data.pinDegistir) setTimeout(function() { pinBelirleAc(''); }, 1200); } else if(r.status === 401) { oturumTemizle(); }
             } catch(e) {}
             girisOturumSatiriGuncelle();
             return _oturum;
@@ -8360,6 +8360,7 @@
                 if(!r.ok) { girisHatali(girisHataMesaji(r)); return; }
                 try { localStorage.setItem('dag_son_kullanici_' + _girisHedef, String(_girisSecili.id)); } catch(e) {}
                 oturumKaydet(r.data, hatirla);
+                if(r.data.pinDegistir) setTimeout(function() { pinBelirleAc(pin); }, 700); // v602: yöneticinin verdiği geçici PIN
                 if(_girisHedef === 'yonetici' && r.data.rol !== 'yonetici') { showToast('Bu hesap yönetici değil — eğitmen olarak giriş yapıldı.', 'warning'); girisBasarili('egitmen'); return; }
                 girisBasarili(_girisHedef);
             } catch(e) { girisHatali('Sunucuya ulaşılamadı — bağlantıyı kontrol et.'); }
@@ -8479,12 +8480,20 @@
             m.addEventListener('click', function(ev) { if(ev.target === m) m.remove(); });
             document.body.appendChild(m);
         }
+        // 🔑 v602: yönetici hesabı açarken / PIN sıfırlarken verdiği PIN geçicidir → girişte 'kendi PIN'ini belirle' (mevcut PIN hazır doldurulur)
+        function pinBelirleAc(mevcut) {
+            if(!_oturum || !(_oturum.id > 0)) return; if(!document.getElementById('hesabim-modal')) hesabimAc();
+            let k = document.querySelector('#hesabim-modal .gs-modal-baslik'); if(!k || document.getElementById('hs-gecici')) return;
+            k.insertAdjacentHTML('afterend', '<div id="hs-gecici" class="gs-not" style="border:1.5px solid var(--aurora-gold,#d6a43a);border-radius:12px;padding:10px 12px;text-align:left">🔑 <b>Geçici PIN ile girdin.</b> Yöneticinin verdiği PIN&#39;i değiştir: aşağıya kendine ait yeni bir PIN yaz (6+ hane, sıralı ya da hep aynı rakam olmasın).</div>');
+            let m = document.getElementById('hs-mevcut'); if(m && mevcut) { m.value = mevcut; m.style.display = 'none'; }
+            let y = document.getElementById(mevcut ? 'hs-yeni1' : 'hs-mevcut'); if(y) setTimeout(function() { y.focus(); }, 50);
+        }
         async function pinimiDegistir() {
             let mevcut = (document.getElementById('hs-mevcut') || {}).value || '', y1 = (document.getElementById('hs-yeni1') || {}).value || '', y2 = (document.getElementById('hs-yeni2') || {}).value || '';
             if(y1 !== y2) return showToast('Yeni PIN\'ler aynı değil.', 'error');
             let r = await girisApi('/pin-degistir', { mevcutPin: mevcut, yeniPin: y1 });
             if(!r.ok) return showToast(girisHataMesaji(r), 'error');
-            showToast('🔑 PIN değişti — diğer cihazlardaki oturumların kapatıldı.', 'success');
+            showToast('🔑 PIN değişti — diğer cihazlardaki oturumların kapatıldı.', 'success'); if(_oturum) _oturum.pinDegistir = false;
             let hm = document.getElementById('hesabim-modal'); if(hm) hm.remove();
         }
         // ---- Yönetici paneli: hareketsizlik kilidi (10 dk) ----

@@ -10,7 +10,7 @@ import {
 // Giriş uç noktaları — okçuluk için /api/giris/*, Milo için /api/milo/giris/* (aynı kod, farklı veritabanı).
 // Bu yolların hepsi index.ts'teki genel yazma kontrolünün DIŞINDA (kendi kontrollerini burada yapıyorlar).
 
-interface KullaniciSatiri { id: number; ad: string; rol: "yonetici" | "egitmen"; pin_ozet: string; aktif: number; son_giris: number | null; olusturma: number }
+interface KullaniciSatiri { id: number; ad: string; rol: "yonetici" | "egitmen"; pin_ozet: string; aktif: number; son_giris: number | null; olusturma: number; durum?: string | null }
 
 function kilitCevap(ms: number): Response {
   return json({ error: "cok-deneme", kalanSn: Math.ceil(ms / 1000) }, { status: 429 });
@@ -65,7 +65,8 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
   router.get(yol("ben"), async (request, env) => {
     const o = await oturumBul(request, dbSec(env));
     if (!o) return unauthorized("oturum-yok");
-    return json({ id: o.kullaniciId, ad: o.ad, rol: o.rol, hatirla: o.hatirla, bitis: o.bitis, yetkiTaze: yetkiTazeMi(o), eskiPin: o.kullaniciId === 0 });
+    const dr = o.kullaniciId > 0 ? await dbSec(env).prepare("SELECT durum FROM kullanicilar WHERE id = ?").bind(o.kullaniciId).first<{ durum: string | null }>().catch(() => null) : null;
+    return json({ id: o.kullaniciId, ad: o.ad, rol: o.rol, hatirla: o.hatirla, bitis: o.bitis, yetkiTaze: yetkiTazeMi(o), eskiPin: o.kullaniciId === 0, pinDegistir: !!(dr && dr.durum === "pin-degistir") });
   });
 
   router.post(yol("giris"), async (request, env) => {
@@ -89,7 +90,7 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     const cihaz = cihazEtiketi(request, b.cihaz);
     const s = await oturumAc(db, k.id, !!b.hatirla, cihaz);
     await gunluk(db, { kullaniciId: k.id, ad: k.ad }, "giris", cihaz + (b.hatirla ? " · hatırla" : ""));
-    return json({ token: s.token, bitis: s.bitis, id: k.id, ad: k.ad, rol: k.rol, hatirla: !!b.hatirla });
+    return json({ token: s.token, bitis: s.bitis, id: k.id, ad: k.ad, rol: k.rol, hatirla: !!b.hatirla, pinDegistir: k.durum === "pin-degistir" }); // v602: yöneticinin verdiği geçici PIN → ilk girişte kendi PIN'ini belirlesin
   });
 
   // İlk kurulum: henüz hiç hesap yokken ESKİ yönetici PIN'i (sunucudaki eski SHA-256 özetle) doğrulanır ve
@@ -226,7 +227,7 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     const hata = pinKuraliHatasi(b.yeniPin);
     if (hata) return badRequest(hata);
     await basariliTemizle(db, anahtarlar);
-    await db.prepare("UPDATE kullanicilar SET pin_ozet = ? WHERE id = ?").bind(await pinOzetle(b.yeniPin), o.kullaniciId).run();
+    await db.prepare("UPDATE kullanicilar SET pin_ozet = ?, durum = CASE WHEN durum = 'pin-degistir' THEN NULL ELSE durum END WHERE id = ?").bind(await pinOzetle(b.yeniPin), o.kullaniciId).run();
     // PIN değişince (belki biri öğrendiği için) bu cihaz dışındaki oturumlar kapanır.
     await db.prepare("DELETE FROM oturumlar WHERE kullanici_id = ? AND token_ozet != ?").bind(o.kullaniciId, o.tokenOzet).run();
     await gunluk(db, { kullaniciId: o.kullaniciId, ad: o.ad }, "pin-degisti", "diğer cihazların oturumu kapatıldı");
@@ -260,7 +261,7 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     if (hata) return badRequest(hata);
     const ayni = await db.prepare("SELECT id FROM kullanicilar WHERE ad = ? AND aktif = 1").bind(ad).first();
     if (ayni) return badRequest("Bu adda aktif bir kullanıcı zaten var");
-    await db.prepare("INSERT INTO kullanicilar (ad, rol, pin_ozet, aktif, olusturma) VALUES (?, ?, ?, 1, ?)").bind(ad, b.rol, await pinOzetle(b.pin), Date.now()).run();
+    await db.prepare("INSERT INTO kullanicilar (ad, rol, pin_ozet, aktif, olusturma, durum) VALUES (?, ?, ?, 1, ?, 'pin-degistir')").bind(ad, b.rol, await pinOzetle(b.pin), Date.now()).run(); // yöneticinin verdiği PIN geçici
     await gunluk(db, { kullaniciId: o.kullaniciId, ad: o.ad }, "kullanici-ekle", ad + " (" + b.rol + ")");
     return json({ ok: true });
   });
@@ -282,13 +283,13 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     if (typeof b.pin === "string") {
       const hata = pinKuraliHatasi(b.pin);
       if (hata) return badRequest(hata);
-      await db.prepare("UPDATE kullanicilar SET pin_ozet = ? WHERE id = ?").bind(await pinOzetle(b.pin), id).run();
+      await db.prepare("UPDATE kullanicilar SET pin_ozet = ?, durum = CASE WHEN ? = id THEN durum ELSE 'pin-degistir' END WHERE id = ?").bind(await pinOzetle(b.pin), o.kullaniciId, id).run(); // başkasının PIN'ini sıfırlayan yönetici → geçici
       await db.prepare("DELETE FROM oturumlar WHERE kullanici_id = ? AND token_ozet != ?").bind(id, o.tokenOzet).run();
       degisen.push("PIN sıfırlandı");
     }
     if (typeof b.aktif === "boolean") {
       await db.prepare("UPDATE kullanicilar SET aktif = ? WHERE id = ?").bind(b.aktif ? 1 : 0, id).run();
-      if (b.aktif) await db.prepare("UPDATE kullanicilar SET durum = NULL WHERE id = ?").bind(id).run().catch(() => {}); // başvuru Güvenlik ekranından açılırsa
+      if (b.aktif) await db.prepare("UPDATE kullanicilar SET durum = NULL WHERE id = ? AND durum = 'bekliyor'").bind(id).run().catch(() => {}); // başvuru Güvenlik ekranından açılırsa
       if (!b.aktif) {
         await db.prepare("DELETE FROM oturumlar WHERE kullanici_id = ?").bind(id).run();
         await db.prepare("DELETE FROM passkeyler WHERE kullanici_id = ?").bind(id).run();

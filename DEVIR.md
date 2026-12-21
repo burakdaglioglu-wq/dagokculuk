@@ -7358,3 +7358,9 @@ Kullanıcı: "eğitmen giriş saatlerini de ayarlayabileceğim bir şey yap, Kar
 - Yeni dosya `public/dagsk-km-egitmen.js` (kme*): `kmPlatformGoster` → `kmeSerit()`; şerit `#km-sinif-karti` üstünde, yalnız KM ana ekranında (araç açıkken CSS ile gizli), 60 sn'de bir tazelenir. "🟢 Ali 16:02" içeridekiler, çıkanlar "Ayşe 16:00–18:00".
 - Dokununca pencere: her eğitmen için ▶ Girdim / ■ Çıktım (cihaz saati), ✏️ giriş / çıkış düzelt, 🗑 sil. Yönetici herkes için (`/api/egitmen-saat` islem `elle` + `PUT`), eğitmen yalnız kendi için (`giris` / `cikis`). Kayıtlar ⏱ Eğitmen Saatleri puantajına gider (aynı tablo `egitmen_saat`). Ortak hesapla (eski PIN) şerit görünmez.
 - Test **249** (yerel sunucuda gerçek API, açtığı kaydı siler). sw CORE_URLS'e eklendi.
+
+## v602 — Eğitmen hesapları: geçici PIN → ilk girişte kendi PIN (2026-12-22)
+Kullanıcı: "antrenör girişlerini açalım" → canlıda yalnız yönetici hesabı vardı (kadroda 5 eğitmen). Seçtiği: **ben (Claude) açayım, geçici PIN**.
+- `src/routes/giris.ts`: yöneticinin açtığı hesap (`POST yonetim/kullanici`) ve başkasının PIN'ini sıfırlaması (`PUT yonetim/kullanici/:id` pin) → `kullanicilar.durum = 'pin-degistir'`. `/giris` ve `/ben` cevabında `pinDegistir`; kişi `/pin-degistir` ile kendi PIN'ini koyunca işaret kalkar. Erişim açılınca `durum` yalnız 'bekliyor' ise temizlenir (eskiden her durumu siliyordu). Diğer kodlar yalnız `durum = 'bekliyor'`a bakar.
+- `app.js` `pinBelirleAc(mevcut)`: PIN'le girişten (ve açılışta /ben'den) sonra Hesabım penceresi "🔑 Geçici PIN ile girdin" bandıyla açılır, mevcut PIN hazır, yalnız yeni PIN istenir. Parmak izi girişinde sorulmaz.
+- Test **250**. Not: yerel `wrangler dev` uzun süre açık kalınca src değişikliklerini almayabiliyor → sunucu kodu değiştiyse dev'i yeniden başlat.
