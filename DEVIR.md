@@ -7306,3 +7306,11 @@ Kullanıcı: "küp oyunu güzel ama aynı ilerliyor… sınıf sınıf ilerlemes
   SEVİYE kutusunda sınıf adı; haritada **🏫 Sınıflar yarışı** (seviyeye göre sıralı; dokun → bu derste o sınıf, `R.sec` bugün + aynı liste için) ve "＋ Yeni sınıf (1. seviyeden)". Sınıf CİHAZDA tutulur (salon bilgisayarı).
 - **Heyecan** (`seriUygula`): 🎯 zayıf nokta (2. seviyeden; her seri 🟡/🔴/🔵, o renge giren ok +2 küp; `K.zn`), 🔗 kombo (art arda 3 iyi ok → 3. ok +2), ⏳ takviye (3. seviyeden; `sabOf` = ⌈can/5⌉ + 2 (12. seviyeden +1) seri; sayaç biterse oda +3 küp / dev +4 can, `K.sab/sabSv`), son okta ≤5 küp kaldıysa "SON OK: n KÜP KALDI!" + kalp sesi. Üstte 🎯 / ⏳ kutusu (son seride kırmızı yanıp söner). 3B'de zayıf / kombo yazısı için 0,6 sn bekleme.
 - Test **235** yeni anahtarlara uyarlandı, yeni test **241** (sınıf adı, zayıf nokta + kombo 17 küp, son ok, takviye, sınıflar yarışı, yeni sınıf, geri dönüş, 390 px). Çocuklarla DENENMEDİ: takviye sayacı sert mi, sınıf tanıma doğru mu sorulmalı.
+
+## v594 — Yarışma Sahası: çizgi film okçular + resimli görünüm (2026-12-21)
+Kullanıcı: "kişiselleştirmeler berbat ötesi, çizdiğin karakterler kötü, yeni tasarım yap" (yarışma için). 3 taslak gösterildi (A çizgi film / B gerçek sporcu / C oyuncak) → **A seçildi**.
+- `dagsk-km-saha.js` sporcu yeniden: büyük baş (yarıçap ≈0.29), iri gözler + parıltı, kaş, yanak, gülümseme; `MeshToonMaterial` (3 basamak) + kalın kenar çizgisi (ters yüz, normal yönünde şişirilmiş; `cizgi()`); gerçek gölge yerine yuvarlak gölge. Yüz parçaları gövdeyle tek ağda, sonda; çizgi geometrisi aynı tamponları `drawRange` ile yalnız gövde kısmında çizer.
+- Kollar: ipi çeken dirsek okun hizasında geride (`dR.lerp`), üst kol boyu esner (`kemikKoy(..., L)`). Yay çocuk boyunda (`YS` 0.85), çapa noktası çene yanı (`ANK`).
+- Görünüm (`dag_km_sh_gorunum`): forma 8 iki renkli takım (varsayılan `turuncu` = DAĞ turuncu-siyah), şapka (kep/balıkçı/vizör/bere/bant/yok), saç (kısa/at kuyruğu/topuz/uzun/kıvırcık/iki örgü), saç rengi (+mavi, pembe), ten, gözlük (yok/gözlük/güneş), kolluk. Parmaklık hep var, göğüslük kalktı. Panel: renk daireleri + ikonlu kutular, 🎲 Karışık (`grRast`).
+- Bütçe: test 236'da çizim 122, üçgen ≈155 bin (sınır 160 bin) — küçük küreler seyrek (`KB` 12×9, `KF` 8×6), eklemler `kapsul()`. Seyirciler eski basit figürler.
+- `dagsk-km-saha.js?v=7`; testler 236–240 geçti.
