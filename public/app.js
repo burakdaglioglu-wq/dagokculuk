@@ -21109,7 +21109,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 + '<button onclick="kmOyunGunOzetiAc()"><b>📜 Bugünün oyun özeti</b><small>kim attı, hangi oyunda ne oldu · WhatsApp</small></button></div>';
             let digerler = liste.filter(function(r) { return ozelK.indexOf(r[0]) < 0; }).map(function(r) { return satir.apply(null, r); }).join('');
             let acikIc = t ? kmOyunIcerikTema(t) : null, icerikler = Object.keys(KM_OYUN_ICERIK).filter(function(o) { return o !== acikIc; }).map(function(o) { return kmOyunIcerikHTML(o, true); }).join('');
-            return ust + araclar + kmCezaHTML() + (th ? '<div class="kmoa-ara-bas">Diğer oyunlar ve genel ayarlar</div>' : '') + digerler + '<div class="kmoa-ara-bas">Diğer oyunların içeriği</div>' + icerikler;
+            return ust + araclar + kmSesPaneliHTML() + kmCezaHTML() + (th ? '<div class="kmoa-ara-bas">Diğer oyunlar ve genel ayarlar</div>' : '') + digerler + '<div class="kmoa-ara-bas">Diğer oyunların içeriği</div>' + icerikler;
         }
         // 🧩 OYUN İÇERİĞİ AÇ/KAPAT (2026-11-01, kullanıcı: "her oyunun içeriğini aç/kapat"). Cihaz ayarı 'dag_km_oyun_icerik'
         // = { kale: { sapanci: false, … }, … } — yazılmayan her şey AÇIK. Oyun dosyaları window.kmOyunIcerik(oyun, ozellik) sorar.
@@ -21204,6 +21204,16 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 + '<div style="display:flex;gap:8px;margin-top:8px"><input id="kmc-yeni" maxlength="60" placeholder="Kendi görevin (ör. 3 tur salon yürüyüşü)" onkeydown="if(event.key===\'Enter\')kmCezaGorevEkle()" style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);padding:0 12px;font:inherit"><button onclick="kmCezaGorevEkle()" style="min-height:44px;border-radius:10px;padding:0 14px;font-weight:800;cursor:pointer">+ Ekle</button></div>'
                 + '<div class="kmoa-icerik-l" style="margin-top:8px">' + cip(!!h.ortak, '🔗', 'Oyunlar da bu listeyi kullansın', 'kmCezaDegis(\'ortak\')', h.ortak ? 'oyunlar görevi yukarıdaki listeden seçer' : 'kapalı: her oyun kendi eğlenceli görevini verir (timsah ağzı, heykel…)') + '</div>'
                 + '<div class="kmoa-bas" style="margin-top:10px"><b>Görev süresi</b><small>geri sayım</small></div><div class="kmoa-icerik-l">' + sureler + '</div></div>';
+        }
+        // 🔊 v603 Ses düzeyi (kullanıcı: "oyunların ses ayarlarını yapabileyim, çok ses geliyor, bazı sesler üst üste biniyor") — dagsk-ses.js
+        function kmSesPaneliHTML() {
+            if(!window.dagSes) return ''; let a = dagSes.ayar(), y = v => Math.round(v * 100);
+            let kay = (k, et, alt, deneme) => '<div class="kmses-sat"><label for="kmses-' + k + '"><b>' + et + '</b><small>' + alt + '</small></label><input type="range" id="kmses-' + k + '" min="0" max="100" step="5" value="' + y(a[k]) + '" style="--p:' + y(a[k]) + '%" oninput="dagSes.ayarla(\'' + k + '\', this.value / 100); this.style.setProperty(\'--p\', this.value + \'%\'); this.nextElementSibling.textContent = this.value + \'%\'" aria-label="' + et + ' ses düzeyi"><span class="kmses-y">' + y(a[k]) + '%</span>' + (deneme ? '<button type="button" class="kmses-dene" onclick="dagSes.dene(\'' + deneme + '\')" aria-label="' + et + ' dene">▶</button>' : '<span></span>') + '</div>';
+            let ac = (k, et, alt) => '<button type="button" class="kmses-ac' + (a[k] ? ' aktif' : '') + '" aria-pressed="' + !!a[k] + '" onclick="dagSes.ayarla(\'' + k + '\', ' + !a[k] + '); kmOyunAyarAc(\'gelismis\')"><b>' + (a[k] ? '✓ ' : '') + et + '</b><small>' + alt + '</small></button>';
+            return '<div class="kmses"><div class="kmoa-bas"><b>🔊 Ses düzeyi' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-05') : '') + '</b><small>bu cihazda · bütün oyunlar ve spiker</small></div>'
+                + kay('genel', 'Genel', 'hepsi birden', '') + kay('konusma', '🗣️ Konuşma', 'spiker, anlatıcı, isimler, kurallar', 'konusma') + kay('efekt', '🎵 Efekt ve müzik', 'ok, patlama, alkış, müzik', 'efekt')
+                + '<div class="kmses-ac-l">' + ac('sira', 'Konuşmalar sırayla', 'biri bitmeden öteki başlamaz · üst üste binmez') + ac('kis', 'Konuşurken efektleri kıs', 'spiker konuşunca müzik ve efektler alçalır') + '</div>'
+                + '<button type="button" class="kmses-sifir" onclick="dagSes.varsayilan(); kmOyunAyarAc(\'gelismis\')">↺ Varsayılana dön</button></div>';
         }
         // 🔊 Tek yerden ses: 'dag_km_oyun_sessiz' her oyunun kendi ses kontrolünden önce bakılır. Açınca oyunların kendi
         // kapalı tercihleri de açılır ("Ses açık" gerçekten açık olsun).
@@ -21337,6 +21347,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
 .kmoa-acik-bas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.kmoa-acik-bas b{font-size:16px}
 .kmoa-yeniden{min-height:42px;padding:0 16px;border-radius:12px;border:0;background:var(--accent,#ff8a3d);color:#1a0d05;font:inherit;font-weight:900;cursor:pointer}
 .kmoa-arac{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kmses{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--border-color);background:color-mix(in srgb,var(--card-bg) 80%,transparent);display:grid;gap:8px}.kmses-sat{display:grid;grid-template-columns:minmax(120px,190px) 1fr 46px 44px;gap:10px;align-items:center}.kmses-sat label{display:grid;gap:1px}.kmses-sat label b{font-size:14px}.kmses-sat label small{font-size:11.5px;color:var(--text-muted)}.kmses-sat input[type=range]{width:100%;height:8px;min-height:8px;padding:0;margin:12px 0;border:0;border-radius:4px;box-shadow:none;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#ff7a1a var(--p,50%),rgba(128,128,128,.35) var(--p,50%));cursor:pointer}.kmses-sat input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #ff7a1a;box-shadow:0 1px 4px rgba(0,0,0,.45)}.kmses-sat input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #ff7a1a}.kmses-y{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}.kmses-dene{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--border-color);background:transparent;color:inherit;cursor:pointer;font-size:15px}.kmses-ac-l{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kmses-ac{display:grid;gap:2px;text-align:left;padding:8px 10px;min-height:52px;border-radius:10px;border:1px solid var(--border-color);background:transparent;color:inherit;cursor:pointer}.kmses-ac.aktif{border-color:var(--neon-green,#3fbf5f);background:color-mix(in srgb,var(--neon-green,#3fbf5f) 12%,transparent)}.kmses-ac small{font-size:11.5px;color:var(--text-muted)}.kmses-sifir{justify-self:start;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border-color);background:transparent;color:inherit;cursor:pointer;font-size:13px}@media (max-width:520px){.kmses-sat{grid-template-columns:1fr 46px 44px}.kmses-sat label{grid-column:1/-1}.kmses-ac-l{grid-template-columns:1fr}}
 .kmoa-arac button{border:2px solid var(--border-color,#2a3346);background:transparent;color:inherit;border-radius:14px;padding:12px;cursor:pointer;text-align:left;font:inherit}
 .kmoa-arac button b{display:block;font-size:15px}.kmoa-arac button small{color:var(--text-muted,#9aa3b5);font-weight:700}
 .kmoa-arac button.aktif{border-color:color-mix(in srgb,var(--accent,#ff8a3d) 60%,transparent)}
@@ -23035,12 +23046,29 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             { no: 70, ad: 'Şövalye', src: '/yeni-karakterler/kahraman-sovalye.svg', oran: 320 / 400, grup: 'kahraman', yeni: 3 },
             { no: 71, ad: 'Büyücü', src: '/yeni-karakterler/kahraman-buyucu.svg', oran: 320 / 400, grup: 'kahraman', yeni: 3 },
             { no: 72, ad: 'Prenses Okçu', src: '/yeni-karakterler/kahraman-prenses.svg', oran: 320 / 400, grup: 'kahraman', yeni: 3 },
-            { no: 73, ad: 'İtfaiyeci', src: '/yeni-karakterler/kahraman-itfaiyeci.svg', oran: 320 / 400, grup: 'kahraman', yeni: 3 }
+            { no: 73, ad: 'İtfaiyeci', src: '/yeni-karakterler/kahraman-itfaiyeci.svg', oran: 320 / 400, grup: 'kahraman', yeni: 3 },
+            // 2026-12-22 v604 (kullanıcı: "yeni karakterler yükledim, oyunlara yerleştirebilirsin") — YENİ-HAYVAN-KAAKTER/ 4 sayfadan kesilen 16 hayvan (şeffaf, kırpık webp)
+            { no: 74, ad: 'Sinemacı Tilki', src: '/hayvankarakter/yeni2/sinemaci-tilki.webp', oran: 379 / 460, yeni: 4 },
+            { no: 75, ad: 'Neşeli Tilki', src: '/hayvankarakter/yeni2/neseli-tilki.webp', oran: 269 / 460, yeni: 4 },
+            { no: 76, ad: 'Havalı Dağ Sıçanı', src: '/hayvankarakter/yeni2/havali-dag-sicani.webp', oran: 266 / 460, yeni: 4 },
+            { no: 77, ad: 'Yıldız Ördek', src: '/hayvankarakter/yeni2/yildiz-ordek.webp', oran: 285 / 460, yeni: 4 },
+            { no: 78, ad: 'Kızgın Dağ Sıçanı', src: '/hayvankarakter/yeni2/kizgin-dag-sicani.webp', oran: 430 / 418, yeni: 4 },
+            { no: 79, ad: 'Goril', src: '/hayvankarakter/yeni2/goril.webp', oran: 355 / 349, yeni: 4 },
+            { no: 80, ad: 'Sihirbaz Goril', src: '/hayvankarakter/yeni2/sihirbaz-goril.webp', oran: 425 / 423, yeni: 4 },
+            { no: 81, ad: 'Şaşkın Kaplumbağa', src: '/hayvankarakter/yeni2/saskin-kaplumbaga.webp', oran: 209 / 460, yeni: 4 },
+            { no: 82, ad: 'Gözlüklü At', src: '/hayvankarakter/yeni2/gozluklu-at.webp', oran: 245 / 460, yeni: 4 },
+            { no: 83, ad: 'Yarasa', src: '/hayvankarakter/yeni2/yarasa.webp', oran: 460 / 361, yeni: 4 },
+            { no: 84, ad: 'Tavuk', src: '/hayvankarakter/yeni2/tavuk.webp', oran: 356 / 414, yeni: 4 },
+            { no: 85, ad: 'Kaplan', src: '/hayvankarakter/yeni2/kaplan.webp', oran: 460 / 297, yeni: 4 },
+            { no: 86, ad: 'Baykuş', src: '/hayvankarakter/yeni2/baykus.webp', oran: 460 / 206, yeni: 4 },
+            { no: 87, ad: 'Su Aygırı', src: '/hayvankarakter/yeni2/su-aygiri.webp', oran: 417 / 460, yeni: 4 },
+            { no: 88, ad: 'Kunduz', src: '/hayvankarakter/yeni2/kunduz.webp', oran: 460 / 435, yeni: 4 },
+            { no: 89, ad: 'Uykucu Tembel Hayvan', src: '/hayvankarakter/yeni2/uykucu-tembel.webp', oran: 460 / 271, yeni: 4 }
         ];
-        function kmOyunHayvanMi(no) { return no <= KM_OYUN_HAYVAN_SAYISI || (no >= 13 && no <= 26); }
+        function kmOyunHayvanMi(no) { return no <= KM_OYUN_HAYVAN_SAYISI || (no >= 13 && no <= 26) || (no >= 74 && no <= 89); }
         var KM_OYUN_KARAKTER_GRUPLAR = [['hayvan', '🐾 Hayvanlar'], ['okcu', '🏹 Okçular'], ['ninja', '🥷 Ninjalar'], ['korsan', '🏴‍☠️ Korsanlar'], ['macera', '⛰️ Maceracılar'], ['uzay', '🚀 Uzay'], ['dino', '🦖 Dinozorlar'], ['kahraman', '🦸 Kahramanlar']];
         function kmOyunKarakterGrup(k) { return k.grup || (k.no >= 10 && k.no <= 12 ? 'macera' : 'hayvan'); }
-        // Rastgele atama yalnız HAYVANLARDAN (1-9 ve 13-26) — İzci/Tırmanıcı figürleri sadece elle seçilir.
+        // Rastgele atama yalnız HAYVANLARDAN (1-9, 13-26 ve 74-89) — İzci/Tırmanıcı figürleri sadece elle seçilir.
         var KM_OYUN_RASTGELE_HAVUZ = KM_OYUN_KARAKTERLER.filter(function(k) { return kmOyunHayvanMi(k.no); }).map(function(k) { return k.no; });
         function kmOyunRastgeleKarakter() { return KM_OYUN_RASTGELE_HAVUZ[Math.floor(Math.random() * KM_OYUN_RASTGELE_HAVUZ.length)]; }
         var KM_OYUN_HAYVAN_ORAN = KM_OYUN_KARAKTERLER.map(function(k) { return k.oran; });
@@ -23108,7 +23136,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             m.innerHTML = `<div class="km-oyun-karakter-kutu km-kar-buyuk">
                 <div class="km-oyun-karakter-baslik"><span>🎭 ${esc(s.ad)} — karakter seç ${typeof yeniRozet === 'function' ? yeniRozet() : ''}</span><button onclick="kmOyunKarakterSecKapat()" title="Kapat">✕</button></div>
                 <div class="km-kar-vitrin"><img src="${mk.src}" alt=""><div><small>Şu an</small><b>${esc(mk.ad)}</b><span>Yeni karakterine dokun</span></div><button onclick="kmOyunKarakterSec(${i}, 0)">🎲 Rastgele</button></div>
-                ${KM_OYUN_KARAKTER_GRUPLAR.map(function(gr) { let l = KM_OYUN_KARAKTERLER.filter(function(k) { return kmOyunKarakterGrup(k) === gr[0]; }); return `<div class="km-oyun-karakter-grup">${gr[1]} <small>${l.length}</small>${l.some(function(k) { return k.yeni === 3; }) && typeof yeniRozet === 'function' ? yeniRozet() : ''}</div><div class="km-oyun-karakter-izgara">${l.map(function(k) { return `<button class="km-oyun-karakter-sec${k.no === mevcut ? ' secili' : ''}" onclick="kmOyunKarakterSec(${i}, ${k.no})"><img src="${k.src}" alt="" loading="lazy"><span>${esc(k.ad)}</span></button>`; }).join('')}</div>`; }).join('')}
+                ${KM_OYUN_KARAKTER_GRUPLAR.map(function(gr) { let l = KM_OYUN_KARAKTERLER.filter(function(k) { return kmOyunKarakterGrup(k) === gr[0]; }); return `<div class="km-oyun-karakter-grup">${gr[1]} <small>${l.length}</small>${typeof yeniRozet !== 'function' ? '' : l.some(function(k) { return k.yeni === 4; }) ? yeniRozet('2027-01-15') : l.some(function(k) { return k.yeni === 3; }) ? yeniRozet() : ''}</div><div class="km-oyun-karakter-izgara">${l.map(function(k) { return `<button class="km-oyun-karakter-sec${k.no === mevcut ? ' secili' : ''}" onclick="kmOyunKarakterSec(${i}, ${k.no})"><img src="${k.src}" alt="" loading="lazy"><span>${esc(k.ad)}</span></button>`; }).join('')}</div>`; }).join('')}
             </div>`;
             m.addEventListener('click', function(ev) { if(ev.target === m) kmOyunKarakterSecKapat(); });
             (document.getElementById('km-oyun-wrap') || document.body).appendChild(m);

@@ -20,7 +20,7 @@ export default async function ({ log }) {
         return { n: kart.length, resim: Math.round(kart[0].querySelector('img').getBoundingClientRect().width), vitrin: Math.round(document.querySelector('.km-kar-vitrin img').getBoundingClientRect().width),
           ikiSutun: Math.abs(r0.top - r1.top) < 2 && r2.top > r0.top + 10, tasma: k.scrollWidth > k.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth, rastgele: !!document.querySelector('.km-kar-vitrin button') };
       });
-      esit(o.n, 73, ad + ': 73 karakter');
+      esit(o.n, 89, ad + ': 89 karakter');
       dogrula(o.resim >= (ad === 'tv' ? 130 : 110), ad + ': karakter resmi büyük olmalı (' + o.resim + ' px)');
       dogrula(o.vitrin >= 90, ad + ': vitrin resmi büyük (' + o.vitrin + ' px)');
       if (ad === 'telefon') dogrula(o.ikiSutun, 'telefonda 2 sütun');
