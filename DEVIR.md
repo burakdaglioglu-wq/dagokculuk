@@ -7399,3 +7399,9 @@ Kullanıcı: "Gölge oyunu çok kolay oldu, ok atmadan bildiler" (siluetin şekl
 - Siluet artık görünmez: sahne karanlık, ortada soluk "?"; yalnız ışık daireleri renkli görünür. Işıklar küçüldü (Kolay .14 · Normal .11 · Zor .08 kutu genişliği; X ×1.4).
 - İlk ışık yanmadan şıklar kilitli ("🔒 İlk ışık yanınca tahmin açılır"); can 2 (şıkları sırayla denemek kazandırmasın). Başlangıç kartında ve koleksiyonda bulunmayanların şekli gösterilmez ("?").
 - `dagsk-km-resimavi.js?v=4`, kart resmi + klip yenilendi. Test 154 uyarlandı.
+
+## v609 — Gölge Avı: yakın çekim + benzer şıklar (2026-12-22)
+Kullanıcı: "Yine çok belli oluyor" → seçti: yakın çekim, şıklarda emoji yok, benzer hayvanlar şık.
+- Yakın çekim: resim Kolay ×1.7 · Normal ×2.3 · Zor ×3 büyük (`st.zs`), odak karakterin dolu yerlerinden, görünen alanı en dolu olanlardan rastgele (`odakEmin`, `st.odak`). Işıklar görünen kutuda (`gorunenHucre`), maske resim koordinatına çevrilir. Bilinince resim uzaklaşır (.9 sn geçiş). DİKKAT: app CSS `img{max-width:100%}` → `.gl-kar img{max-width:none}` şart.
+- Şıklar yalnız isim. Yanlış şıklar `BENZER` (renk resimlerden ölçüldü + tür) puanına göre: aynı renk +2, aynı tür +1.5, rastgele +0–0.9.
+- `?v=5`, kart resmi + klip yenilendi; test 154'e yakın çekim ve emoji kontrolü eklendi.

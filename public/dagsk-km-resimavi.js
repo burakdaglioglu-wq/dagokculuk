@@ -6,6 +6,8 @@
    ışığın düştüğü yer renklenir. Okun hedefte gittiği yön = gölgenin o tarafı (sarı ortayı aydınlatır); 10/X büyük ışık.
    Konum girilmediyse puana göre rastgele, karanlık kalan bir yer. Sınıf tahmin eder, koç büyük renkli şıkka dokunur:
    doğru → karakter tamamen görünür, dans eder, konfeti; yanlış → bir can. Canlar bitince gölge kaçar ama kim olduğu görünür.
+   v609 ("yine çok belli oluyor" → kullanıcı seçti): YAKIN ÇEKİM (Kolay ×1.7 · Normal ×2.3 · Zor ×3, karakterin rastgele dolu bir
+   yerine odaklı; bilinince uzaklaşır), şıklarda emoji yok, yanlış şıklar BENZER hayvanlardan (aynı renk / aynı tür).
    v608 (kullanıcı: "çok kolay oldu, ok atmadan bildiler"): gölgenin ŞEKLİ artık görünmez — sahne zifiri karanlık, yalnız ışık
    dairesi görünür; ışıklar küçüldü; ilk ışık yanmadan şıklar kilitli; can 2 (şıkları sırayla denemek işe yaramasın); koleksiyonda bulunmayan "?".
    Bulunan karakterler 🗂️ Gölge koleksiyonuna girer (kalıcı). Yıldız yok (STANDING: KM oyunlarında yıldız yok).
@@ -47,9 +49,9 @@
 
     /* ---------- VERİ ---------- */
     const DZ = {
-        kolay: { ad: '🐣 Kolay', d: '5+ ok ışık yakar · 3 şık · büyük ışık', esik: 5, sik: 3, r: .14, can: 2 },
-        normal: { ad: '🦊 Normal', d: '7+ ok ışık yakar · 4 şık', esik: 7, sik: 4, r: .11, can: 2 },
-        zor: { ad: '🧠 Zor', d: '8+ ok ışık yakar · 6 şık · küçük ışık', esik: 8, sik: 6, r: .08, can: 2 }
+        kolay: { ad: '🐣 Kolay', d: '5+ ok ışık yakar · 3 şık · büyük ışık', esik: 5, sik: 3, r: .14, can: 2, zs: 1.7 },
+        normal: { ad: '🦊 Normal', d: '7+ ok ışık yakar · 4 şık', esik: 7, sik: 4, r: .11, can: 2, zs: 2.3 },
+        zor: { ad: '🧠 Zor', d: '8+ ok ışık yakar · 6 şık · küçük ışık', esik: 8, sik: 6, r: .08, can: 2, zs: 3 }
     };
     const HK = '/hayvankarakter/';
     // [ad, emoji, resim] — kulübün karakter havuzundaki hayvanlar (her ad bir kez)
@@ -63,6 +65,15 @@
         ['Kirpi', '🦔', 'parcalar/hayvan-3.png'], ['Köpek', '🐶', 'parcalar/hayvan-4.png'], ['Ayı', '🐻', 'parcalar/hayvan-5.png'], ['Tembel Hayvan', '🦥', 'parcalar/hayvan-6.png'],
         ['Zürafa', '🦒', 'parcalar/hayvan-7.png'], ['Penguen', '🐧', 'parcalar/hayvan-9.png']
     ];
+    const BENZER = {
+        'Kaplan': ['turuncu', 'kedigil'], 'Kedi': ['turuncu', 'kedigil'], 'Tilki': ['turuncu', 'kopek'], 'Köpek': ['turuncu', 'kopek'], 'At': ['turuncu', 'buyuk'], 'Dağ Sıçanı': ['turuncu', 'kemirgen'],
+        'Kunduz': ['kahve', 'kemirgen'], 'Kirpi': ['kahve', 'kemirgen'], 'Ayı': ['kahve', 'buyuk'], 'Tembel Hayvan': ['kahve', 'maymun'], 'Baykuş': ['kahve', 'kus'],
+        'Yılan': ['yesil', 'surungen'], 'Bukalemun': ['yesil', 'surungen'], 'Timsah': ['yesil', 'surungen'], 'Kaplumbağa': ['yesil', 'surungen'], 'Kurbağa': ['yesil', 'surungen'],
+        'Arı': ['sari', 'bocek'], 'Balon Balığı': ['sari', 'deniz'], 'Ördek': ['sari', 'kus'], 'Zürafa': ['sari', 'buyuk'],
+        'Ahtapot': ['kirmizi', 'deniz'], 'Istakoz': ['kirmizi', 'deniz'], 'Salyangoz': ['kirmizi', 'bocek'],
+        'Zebra': ['gri', 'buyuk'], 'Su Aygırı': ['gri', 'buyuk'], 'Goril': ['gri', 'maymun'], 'Yarasa': ['gri', 'kus'], 'Penguen': ['gri', 'kus'], 'Yunus': ['gri', 'deniz'], 'Tavuk': ['gri', 'kus']
+    };
+    function benzerlik(a, b) { const x = BENZER[a] || [], y = BENZER[b] || []; return (x[0] && x[0] === y[0] ? 2 : 0) + (x[1] && x[1] === y[1] ? 1.5 : 0); }
     const SIK_RENK = ['#ffd23f', '#7dd3fc', '#ff9ec7', '#a8e6a1', '#c9a6ff', '#ffb36b'];
     function karBul(ad) { return KAR.find((k) => k[0] === ad) || KAR[0]; }
     function emojiOf(ad) { return karBul(ad)[1]; }
@@ -90,7 +101,8 @@
         let aday = KAR.filter((k) => !Kl.bulunan[k[0]] && k[0] !== once); if (!aday.length) aday = KAR.filter((k) => k[0] !== once);
         const k = sec(aday); st.ad = k[0]; st.no = (st.no || 0) + 1;
         st.esik = st.esikEl || Z.esik; st.can = Z.can || 2; st.canMax = st.can; st.elenen = []; st.isik = []; st.seri = 0; st.turAtan = []; st.son = []; st.sonuc = null;
-        st.secenek = karistir([k[0]].concat(karistir(KAR.filter((x) => x[0] !== k[0]).map((x) => x[0])).slice(0, Z.sik - 1)));
+        st.secenek = karistir([k[0]].concat(KAR.filter((x) => x[0] !== k[0]).map((x) => ({ a: x[0], p: benzerlik(k[0], x[0]) + Math.random() * .9 })).sort((a, b) => b.p - a.p).slice(0, Z.sik - 1).map((x) => x.a)));
+        st.zs = Z.zs || 1; st.odak = null;
     }
     function durum() {
         if (_stKonum !== konum()) { _st = null; _stHam = null; _stKonum = konum(); }
@@ -119,15 +131,25 @@
         };
         img.onerror = () => { delete _harita[ad]; }; img.src = HK + karBul(ad)[2]; return null;
     }
+    // yakın çekim: resim kutunun zs katı, odak noktası görünen kutunun ortasında. p (resim kutusu 0..1) → görünen kutu 0..1
+    function zs(st) { return st.zs || 1; }
+    function od(st) { return st.odak || { x: .5, y: .5 }; }
+    function gor(st, p) { const o = od(st), z = zs(st); return [.5 + (p[0] - o.x) * z, .5 + (p[1] - o.y) * z]; }
+    function odakEmin(st) {
+        if (st.odak || zs(st) <= 1) return; if (st.isik.length) { st.odak = { x: .5, y: .5 }; return; } const h = harita(st.ad); if (!h) return;
+        const aday = karistir(h).slice(0, 40).map((p) => { const o = { x: p[0], y: p[1] }, z = zs(st); let n = 0; h.forEach((q) => { const u = .5 + (q[0] - o.x) * z, v = .5 + (q[1] - o.y) * z; if (u > .05 && u < .95 && v > .05 && v < .95) n++; }); return { o, n }; }).sort((a, b) => b.n - a.n);
+        const iyi = aday.slice(0, Math.max(1, Math.ceil(aday.length * .3))); st.odak = sec(iyi).o; st.odak = { x: +st.odak.x.toFixed(3), y: +st.odak.y.toFixed(3) }; kaydet();
+    }
+    function gorunenHucre(st) { const h = harita(st.ad); if (!h) return null; return h.map((p) => gor(st, p)).filter((u) => u[0] > .02 && u[0] < .98 && u[1] > .02 && u[1] < .98); }
     // hücre ışıkta mı (kutu oranı hesaba katılır: r kutu GENİŞLİĞİNİN oranı)
     function aydinlik(st, p) { return st.isik.some((i) => Math.hypot((p[0] - i.x) * KW, (p[1] - i.y) * KH) <= i.r * KW * .92); }
-    function kaplama(st) { const h = harita(st.ad); if (!h) return Math.min(1, st.isik.reduce((a, i) => a + i.r * i.r * 3.6, 0)); return h.filter((p) => aydinlik(st, p)).length / h.length; }
+    function kaplama(st) { const h = gorunenHucre(st); if (!h || !h.length) return Math.min(1, st.isik.reduce((a, i) => a + i.r * i.r * 3.6, 0)); return h.filter((p) => aydinlik(st, p)).length / h.length; }
     // okun yönüne göre ışığın yeri: merkezden yön × (sarı .1, kırmızı .55, diğer 1) — en yakın KARANLIK dolu hücre
     function isikYeri(st, ok) {
         const rr = ok.p >= 9 ? .1 : ok.p >= 7 ? .55 : 1; let a;
         if (ok.x != null && ok.y != null && (ok.x || ok.y)) a = Math.atan2(ok.y, ok.x); else a = Math.random() * Math.PI * 2;
         const tx = .5 + Math.cos(a) * rr * .42, ty = .52 + Math.sin(a) * rr * .42;
-        const h = harita(st.ad) || (() => { const l = []; for (let y = 2; y < GY - 2; y++) for (let x = 3; x < GX - 3; x++) l.push([(x + .5) / GX, (y + .5) / GY]); return l; })();
+        odakEmin(st); const gh = gorunenHucre(st); const h = (gh && gh.length ? gh : null) || (() => { const l = []; for (let y = 2; y < GY - 2; y++) for (let x = 3; x < GX - 3; x++) l.push([(x + .5) / GX, (y + .5) / GY]); return l; })();
         let en = Infinity, sec2 = null;
         h.forEach((p) => { const d = Math.hypot((p[0] - tx) * KW, (p[1] - ty) * KH) / KW + (aydinlik(st, p) ? .45 : 0); if (d < en) { en = d; sec2 = p; } });
         return sec2 ? { x: +sec2[0].toFixed(3), y: +sec2[1].toFixed(3) } : { x: tx, y: ty };
@@ -177,7 +199,7 @@
         K.kim($('rsm-kim'), { goster: st.faz === 'oyun', zorla, tema: 'resimavi', alt: (s) => { const n = (st.katki || {})[s.g + '|' + s.ad] || 0; return n ? '💡 ' + n + ' ışık' : st.esik + '+ ışık yakar'; }, secAc: secAc, sonra: () => ciz() });
     }
     function maske(st, ek) {
-        const l = st.isik.map((i) => 'radial-gradient(circle ' + (i.r * KW).toFixed(2) + 'em at ' + (i.x * 100).toFixed(1) + '% ' + (i.y * 100).toFixed(1) + '%, #000 72%, transparent 100%)');
+        const z = zs(st), o = od(st), l = st.isik.map((i) => 'radial-gradient(circle ' + (i.r * KW).toFixed(2) + 'em at ' + ((o.x + (i.x - .5) / z) * 100).toFixed(2) + '% ' + ((o.y + (i.y - .5) / z) * 100).toFixed(2) + '%, #000 72%, transparent 100%)');
         if (ek) l.push(ek); return l.length ? l.join(',') : 'linear-gradient(transparent,transparent)';
     }
     function ciz(zorla) {
@@ -190,6 +212,9 @@
         const g = $('rsm-golge'), r = $('rsm-renk'), src = HK + k[2];
         if (_cizilenAd !== st.ad || zorla) { _cizilenAd = st.ad; g.src = src; r.src = src; harita(st.ad); }
         const kar = $('rsm-resim'); kar.classList.toggle('tam', acik); kar.classList.toggle('isikli', st.isik.length > 0); kar.classList.toggle('dans', st.faz === 'bildi');
+        odakEmin(st);
+        const z = acik ? 1 : zs(st), o = od(st);
+        [g, r].forEach((im) => { im.style.width = (z * 100) + '%'; im.style.height = (z * 100) + '%'; im.style.left = (acik ? 0 : (.5 - o.x * z) * 100) + '%'; im.style.top = (acik ? 0 : (.5 - o.y * z) * 100) + '%'; });
         const m = acik ? 'none' : maske(st); r.style.webkitMaskImage = m; r.style.maskImage = m;
         // ışık sayacı
         const n = st.isik.length;
@@ -202,7 +227,7 @@
         } else {
             sk.classList.toggle('alti', st.secenek.length > 4);
             sk.classList.toggle('kilitli', !st.isik.length);
-            sk.innerHTML = (st.isik.length ? '' : '<div class="gl-sik-not">🔒 İlk ışık yanınca tahmin açılır</div>') + st.secenek.map((s, i) => { const el = st.elenen.indexOf(s) !== -1; return '<button type="button" data-s="' + i + '" style="--r:' + SIK_RENK[i % SIK_RENK.length] + '" class="' + (el ? 'elendi' : '') + '"' + (el || st.faz !== 'oyun' || !st.isik.length ? ' disabled' : '') + '><span>' + (el ? '✗' : emojiOf(s)) + '</span>' + K.kacis(s) + '</button>'; }).join('');
+            sk.innerHTML = (st.isik.length ? '' : '<div class="gl-sik-not">🔒 İlk ışık yanınca tahmin açılır</div>') + st.secenek.map((s, i) => { const el = st.elenen.indexOf(s) !== -1; return '<button type="button" data-s="' + i + '" style="--r:' + SIK_RENK[i % SIK_RENK.length] + '" class="' + (el ? 'elendi' : '') + '"' + (el || st.faz !== 'oyun' || !st.isik.length ? ' disabled' : '') + '>' + (el ? '<span>✗</span>' : '') + K.kacis(s) + '</button>'; }).join('');
             sk.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => tahmin(st.secenek[+b.dataset.s]));
         }
         // isim afişi
@@ -373,7 +398,8 @@
 .gl-isikler span{display:inline-block;font-size:2.4em;background:rgba(255,210,63,.18);border:.08em solid rgba(255,210,63,.6);color:#ffe27a;border-radius:99px;padding:.15em .8em}
 .gl-isikler span.bos{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#d9c9ff;font-size:1.8em}
 .gl-kar{position:absolute;left:${MX - KW / 2}em;top:13em;width:${KW}em;height:${KH}em;z-index:2}
-.gl-kar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.gl-kar:not(.tam){overflow:hidden;border-radius:3em}
+.gl-kar img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;transition:width .9s ease,height .9s ease,left .9s ease,top .9s ease;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .gl-kar .golge{opacity:0;pointer-events:none}
 .gl-soru{position:absolute;inset:0;display:grid;place-items:center;font-family:${F};font-size:20em;color:rgba(190,140,255,.16);text-shadow:0 0 .2em rgba(160,100,255,.35);animation:glNefes 3.2s ease-in-out infinite;pointer-events:none;transition:opacity .6s}
 .gl-kar.isikli .gl-soru,.gl-kar.tam .gl-soru{opacity:0}

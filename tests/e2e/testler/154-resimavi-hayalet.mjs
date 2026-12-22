@@ -43,6 +43,9 @@ export default async function ({ log }) {
     dogrula(await p.evaluate(() => { const m = getComputedStyle(document.getElementById('rsm-renk')).webkitMaskImage || getComputedStyle(document.getElementById('rsm-renk')).maskImage; return (m.match(/radial-gradient/g) || []).length === 2; }), 'renk katmanında 2 ışık maskesi');
     esit(await p.evaluate(() => rsmSporcu(_kmOyunRosterCache[0].g, _kmOyunRosterCache[0].ad)), '💡1', 'ilerleme: ışık sayısı');
     await p.screenshot({ path: O + '1-isik.png' });
+    // v609 yakın çekim: resim kutudan büyük, şıklarda emoji yok
+    dogrula(await p.evaluate(() => document.getElementById('rsm-renk').getBoundingClientRect().width > document.getElementById('rsm-resim').getBoundingClientRect().width * 1.5), 'yakın çekim');
+    esit(await p.locator('#rsm-sik [data-s] span').count(), 0, 'şıklarda emoji yok');
     // ŞİMDİ ATIYOR kartı + yüz seçimi
     dogrula(await p.evaluate(() => !document.getElementById('rsm-kim').hidden), 'ŞİMDİ ATIYOR kartı');
     await p.click('#rsm-kim .kk-ana'); await p.waitForTimeout(300); esit(await p.locator('.kk-yuzler button').count(), 24, '24 yüz');
