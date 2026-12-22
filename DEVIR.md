@@ -7433,3 +7433,10 @@ Kullanıcı: "yönetici kısmında bizim hesaba, karışık sınıf ve yönetici
 Kullanıcı: "bu sporcuların girişleri olmasın, yönetici ve karışık sınıf için söylüyorum". Liste sporcu oturumu içermiyordu ama günlükte veli-giris kayıtları ve sporcu adlı aidat işlemleri (PUT /api/dues/<ad>) görünüyordu.
 - Kim nerede? günlüğü artık yalnız hesap olayları (giris, cikis, cihaz-cikar, giris-kilitlendi, pin-degisti); 'İşlemleri de göster' kalktı (o kayıtlar Güvenlik ekranında duruyor).
 - Yeni POST /api/giris/ekran {ekran: km|yonetici}: kmAc ve _yoneticiPaneliAcIc en çok 10 dk'da bir bildirir (knEkranBildir, localStorage dag_kn_ekran_*), hareket'e km/yonetim yazılır → kartta 🎮 Karışık Sınıf / 🛠️ Yönetici rozeti. Test 258 genişledi.
+
+## v614 — 🐉 Canavar: on dev (2026-12-23)
+Kullanıcı: "canavar oyunundaki canavarları geliştir, en az 7 tane daha yap, her defasında biraz daha zor gözüksün".
+- Yeni yedi dev, her biri ayrı yerde: Kaptan Ahtapot (Batık Gemi Koyu), Buz Mamutu (Buzul Vadisi), Kral Akrep (Kayıp Piramit), Köklü Dev (Fısıltılı Orman), Hurda Titan (Dev Fabrika), Üç Başlı Ejder (Fırtına Zirvesi), Gölge Kral (Karanlık Taht). Kristal 9 → 13 (`krSay(no)`), güç dev başına +%4, her tam turda +%10.
+- İlerleme derse taşınır: `dag_km_cnilerleme_<konum>` {no, bitti, dostlar}; Baştan siler. 🗺️ Devler n/10 düğmesi: liste, istenen deve geçiş (`devlerAc`, `devSec`, pencere skor panelinden kaçar: `penYer`).
+- Çizim: küçük parçalar gölge çizdirmez, birleştirme malzemeye göre; 16 çocukta en çok 129 çizim (bütçe 130), 103 bin üçgen. Salon bilgisayarında ve çocuklarla denenmedi.
+- Test 257 on devi, listeyi, ertesi günü kapsar. Ekran kartıyla çalıştır: E2E_CHROMIUM_ARGS='--enable-gpu|--ignore-gpu-blocklist|--use-angle=d3d11' (yazılım çiziminde 4 kare/sn, komut beklemesi zaman aşımına düşer).

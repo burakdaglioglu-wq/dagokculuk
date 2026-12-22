@@ -9,7 +9,7 @@
 (function () {
     const OYUNLAR = [
         { id: 'hapsirik', ik: '🤧', ad: 'Hapşırık!', kat: 'Takım ruhu', m: 'Her ok bir tüy olur. Halkanın rengi uyuyan yaratığın neresini gıdıklayacağını seçer. Gıdık dolunca… HAPŞUUU! Sonra hep birlikte: ÇOK YAŞA!' },
-        { id: 'canavarlar', ik: '🐉', ad: 'Canavar', kat: 'Birlikte başarmak', m: 'Üç dev kötü bir büyünün etkisinde. Sınıf birlikte mor kristalleri kırar, dev kurtulur ve dost olur. EĞİL! çıkınca herkes aynı anda eğilir.' },
+        { id: 'canavarlar', ik: '🐉', ad: 'Canavar', kat: 'Birlikte başarmak', m: 'On dev kötü bir büyünün etkisinde. Sınıf birlikte mor kristalleri kırar, dev kurtulur ve dost olur. EĞİL! çıkınca herkes aynı anda eğilir.' },
         { id: 'yildiz', ik: '🚀', ad: 'Roket Fırlatma', kat: 'Hedef koyma', m: 'Her iyi seri roketi bir katman yukarı taşır: bulutlar, stratosfer, uzay istasyonu, Ay… ve Mars.' },
         { id: 'zirve', ik: '🏔️', ad: 'Zirve Yolu', kat: 'Azim', m: 'Her puan bir metre. Kaya duvarını, buzul yarığını, çığ bölgesini geç; zirveye bayrağı dik.' },
         { id: 'ninja', ik: '🥷', ad: 'Ninja Oyunu', kat: 'Disiplin', m: 'Sisli bambu ormanında kapıdan kapıya koş. Hedef: dağdaki tapınak.' },
