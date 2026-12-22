@@ -15,7 +15,7 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.kup && KM_OYUN_TEMALAR.kup.ad, secici: kmOyunSeciciKartlari().includes('Küp Baskını'), sabit: kmSecSabit().includes('kup'), yeni: KM_SEC_EN_YENI.id,
       sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_kup_'), kalici: KM_OYUN_SIFIR_ONEK.some((x) => 'dag_km_kbk_x'.startsWith(x)), kabuk: kmOyun3BMi('kup') }));
-    esit(kur.ad, 'Küp Baskını', 'tema'); dogrula(kur.secici, 'seçicide (Tüm oyunlar)'); esit(kur.sabit, true, 'ilk ekranda (v583)'); esit(kur.yeni, 'dojo', 'YENİ rozeti en yeni oyunda (v610 Gölge Dojo)');
+    esit(kur.ad, 'Küp Baskını', 'tema'); dogrula(kur.secici, 'seçicide (Tüm oyunlar)'); esit(kur.sabit, true, 'ilk ekranda (v583)'); esit(kur.yeni, 'canavarlar', 'YENİ rozeti en yeni oyunda (v611 Canavar)');
     dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'zindan 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
     const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=5'); const I = _kbIc;

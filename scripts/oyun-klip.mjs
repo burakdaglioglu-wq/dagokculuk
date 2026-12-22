@@ -7,14 +7,14 @@ import fs from 'fs';
 import path from 'path';
 import { uygulamaAc } from '../tests/e2e/yardimci.mjs';
 
-const TUM = ['dojo', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'resimavi', 'zombi', 'blok', 'dedektif', 'hayalet', 'canavar', 'arena', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita'];
+const TUM = ['canavarlar', 'dojo', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'resimavi', 'zombi', 'blok', 'dedektif', 'hayalet', 'arena', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita'];
 const KODLA = process.argv[2] === '--kodla'; // yalnız son kaydı yeniden kırp/kodla
 const IDLER = !KODLA && process.argv[2] ? process.argv[2].split(',') : TUM;
 const CIKTI = 'public/oyunlar/klip', GECICI = 'tests/e2e/_cikti/klip';
 fs.mkdirSync(CIKTI, { recursive: true }); fs.mkdirSync(GECICI, { recursive: true });
 const W = 1280, H = 720;
 // oyun başına kırpma, sayfa pikseli (1280x720): [orta x, orta y, genişlik] — yükseklik = genişlik × 6.8/16 (kartın oranı)
-const KIRP = { dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [540, 600, 900], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
+const KIRP = { canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [540, 600, 900], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
 
 async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
@@ -50,6 +50,7 @@ for (const id of IDLER) {
     await p.waitForTimeout(600);
     // Gölge Avı: önceki dersten kalan açık gölge değil, karanlık yeni gölge
     if (id === 'resimavi') { await p.evaluate(() => { const k = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_resimavi_' + k); localStorage.removeItem('dag_km_rsmgolge_' + k); rsmGuncelle(true); }); await p.waitForTimeout(1500); }
+    if (id === 'canavarlar') { await p.evaluate(() => { localStorage.removeItem('dag_km_canavarlar_' + (_kmAktifKonum || 'varsayilan')); cnSahneKur(); }); await p.waitForTimeout(3500); }
     if (id === 'dojo') { await p.evaluate(() => { localStorage.removeItem('dag_km_dojo_' + (_kmAktifKonum || 'varsayilan')); localStorage.setItem('dag_km_dj_ayar', JSON.stringify({ kisi: 2, boy: 'orta' })); djSahneKur(); }); await p.waitForTimeout(1500); }
     if (id === 'gizlikelime') { await p.evaluate(() => { const k = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_gizlikelime_' + k); localStorage.removeItem('dag_km_gk_ayar_' + k); gkGuncelle(true); }); await p.waitForTimeout(1500); }
     if (id === 'arena') { const tb = p.locator('button:visible', { hasText: /TURU BAŞLAT/i }).first(); if (await tb.isVisible().catch(() => false)) { await tb.click(); await p.waitForTimeout(3000); } }

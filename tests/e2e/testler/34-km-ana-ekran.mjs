@@ -16,7 +16,7 @@ export default async function ({ log }) {
       await p.waitForSelector('#km-arac-ana .ks-yarisma', { timeout: 20000 });
       dogrula(await p.evaluate(() => document.getElementById('karisik-platform').classList.contains('ks-ana-acik')), 'sade zemin sınıfı yok');
       const yazi = (await p.locator('#karisik-platform').innerText()).toLocaleLowerCase('tr-TR'); // başlıklar büyük harfle görünür
-      for (const k of ['Yoklama', 'Kim ne yapıyor?', 'Yarışma', 'TV', 'Oyun', 'Ortak Canavar', 'Form Lab', 'Skor Gir', 'Yeni sınıf', 'Yeni sporcu', 'Diğer araçlar']) dogrula(yazi.includes(k.toLocaleLowerCase('tr-TR')), k + ' yok');
+      for (const k of ['Yoklama', 'Kim ne yapıyor?', 'Yarışma', 'TV', 'Oyun', 'Canavar', 'Form Lab', 'Skor Gir', 'Yeni sınıf', 'Yeni sporcu', 'Diğer araçlar']) dogrula(yazi.includes(k.toLocaleLowerCase('tr-TR')), k + ' yok');
       dogrula(/yeni yarışma|devam et/.test(yazi), 'Yarışma kartında Yeni yarışma / Devam et yok');
       dogrula(await yataydaTasmaYok(p), 'yatay taşma');
       // Diğer araçlar: kapalı başlar, dokununca gruplu ızgara açılır ve hatırlanır
@@ -30,8 +30,8 @@ export default async function ({ log }) {
       dogrula(await yataydaTasmaYok(p), 'yatay taşma (Diğer açık)');
       if (w > 1000) {
         await p.locator('.ks-karo', { hasText: 'Oyun' }).click(); await p.waitForTimeout(800);
-        esit(await p.evaluate(() => _kmOyunAktifTema), 'canavar', 'son oyun açılmadı');
-        dogrula(await p.locator('#km-oyun-panel-canavar').isVisible(), 'canavar sahnesi görünmüyor');
+        esit(await p.evaluate(() => _kmOyunAktifTema), 'canavarlar', 'son oyun açılmadı');
+        dogrula(await p.locator('#km-oyun-panel-canavarlar').isVisible(), 'canavar sahnesi görünmüyor');
         await p.locator('button:has-text("Karışık Sınıf")').first().click();
         dogrula(await p.evaluate(() => document.getElementById('karisik-platform').classList.contains('ks-ana-acik')), 'geri dönünce sade zemin yok');
         await p.locator('.ks-karo', { hasText: 'Form Lab' }).click(); await p.waitForTimeout(500);

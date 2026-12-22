@@ -7413,3 +7413,11 @@ Kullanıcı Shadow Fight 2 sayfasını gösterdi: "bunun gibi, daha iyisi; 6–1
 - Az kişili taraf ×(çok/az) vurur. Adil bitiş: herkes eşit seri atınca; en az hasar alan kazanır, eşitse berabere. Tek çocuk Usta Baykuş ile oynar.
 - Durum `dag_km_dojo_<konum>` (`hasar[t]` = t tarafının YEDİĞİ), ayar `dag_km_dj_ayar` {kisi, boy}, hayvan seçimi `dag_km_dj_hayvan`. Gelen/giden sporcu `uyarla` ile dağıtılır.
 - Seçicide ilk sırada, YENİ yalnız burada; Hayalet ilk 12'den çıktı ("Tüm oyunlar"da duruyor). Test 256.
+
+## v611 — 🐉 Canavar baştan (2026-12-22)
+Kullanıcı: "Canavar oyununu yeniden tasarla". 3 hareketli 3B taslaktan: "üçü de, bölüm bölüm" · "sade olsun" · "yenisi yerine geçsin".
+- `public/dagsk-km-canavarlar.js` (cn*, three r128), yeni tema kimliği `canavarlar`. Eski tema `canavar` KM_OYUN_GIZLI'de; kodu SİLİNMEZ (Düello Arena çizimleri + sporcu kartı koleksiyonu kullanır). Kayıtlı ilk ekran listesi ve "son oyun" canavar → canavarlar çevrilir.
+- Bölümler: Ponpon (Büyülü Bahçe) → Neon Dino (şehir) → Kaya Devi (lav kalesi), sonra yeni renklerle ve %10 daha güçlü baştan. Dost olan dev gülüp dans eder.
+- Kural: puan = güç kaybı; 9 kristal, 10/X hemen bir kristal kırar; her max(3, n/2) seride EĞİL/ZIPLA (ceza yok); son kristal herkes eşit sayıda atınca kırılır ("Beklemeden kır" düğmesi). Güç = kişi ortalamaları × ok × canavarSeri ayarı.
+- Durum `dag_km_canavarlar_<konum>` {no, can, max, kr, atan, hasar, dost}. Renkler doğrusala çevrilir (`renk()`); duran parçalar `birlestir` ile tek ağ. 18 çocukta ≤118 çizim / 100 bin üçgen; 4x yavaş işlemcide 60 kare/sn (RTX 4060; salon bilgisayarında ölçülmedi).
+- Ders özeti ve veli mesajına "N büyülü devi kurtardı"; site kartı + vitrin + film resmi yenilendi. Test 257; 34/228/235 uyarlandı. Çocuklarla denenmedi.

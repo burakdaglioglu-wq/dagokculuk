@@ -14,7 +14,7 @@
     const $ = (id) => document.getElementById(id);
     const FONT = '"Barlow Condensed","Archivo Narrow",Impact,sans-serif', FONT2 = '"Archivo","Manrope",system-ui,sans-serif';
     const TURUNCU = '#FF6A1A', ALTIN = '#FFD23F', BEYAZ = '#F4F6FA';
-    const FOTO = { salon: '/hero/salon-1600.webp', salon2: '/kulup/salon2-1600.webp', takim: '/galeri/okculuk-2.jpg', makarali: '/galeri/okculuk-1.jpg', kiz: '/galeri/okculuk-4.jpg', vitrin: '/galeri/okculuk-5.jpg', stadyum: '/galeri/okculuk-3.jpg', ikili: '/hero/salon-900.jpg', logo: '/tanitim-logo.png', zirve: '/vitrin/zirve.webp', canavar: '/vitrin/canavar.webp', hapsirik: '/vitrin/hapsirik.webp', ninja: '/vitrin/ninja.webp' };
+    const FOTO = { salon: '/hero/salon-1600.webp', salon2: '/kulup/salon2-1600.webp', takim: '/galeri/okculuk-2.jpg', makarali: '/galeri/okculuk-1.jpg', kiz: '/galeri/okculuk-4.jpg', vitrin: '/galeri/okculuk-5.jpg', stadyum: '/galeri/okculuk-3.jpg', ikili: '/hero/salon-900.jpg', logo: '/tanitim-logo.png', zirve: '/vitrin/zirve.webp', canavar: '/vitrin/canavarlar.webp', hapsirik: '/vitrin/hapsirik.webp', ninja: '/vitrin/ninja.webp' };
     const IMG = {};
     function yukle() { Object.keys(FOTO).forEach((k) => { if (IMG[k]) return; const i = new Image(); i.decoding = 'async'; i.src = FOTO[k]; IMG[k] = i; }); }
     const hazir = (k) => IMG[k] && IMG[k].complete && IMG[k].naturalWidth > 0;

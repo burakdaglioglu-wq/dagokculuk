@@ -125,6 +125,8 @@ function kmOzetCanavar() {
         return { hasarlar: h, mvp: mvp && mvp.hasar > 0 ? mvp.k : null, yenilenler: v.yenilenler || [], toplamHasar: v.toplamHasar || 0 };
     } catch (e) { return null; }
 }
+// 🐉 v611 yeni Canavar: bugün sınıfça kurtarılan dev sayısı (yalnız okunur)
+function kmOzetDev() { try { let v = JSON.parse(localStorage.getItem('dag_km_canavarlar_' + (_kmAktifKonum || 'varsayilan')) || 'null'); return v && v.tarih === bugunISO() ? v : null; } catch (e) { return null; } }
 function kmOzetVeri() {
     try { kmOyunDurumEmin(); kmOyunRosterYenile(); kmOyunBaslangicSkorEmin(); } catch (e) {}
     let tema = typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : null, th = (tema && KM_OYUN_TEMALAR[tema]) || null;
@@ -168,6 +170,7 @@ function kmOzetVeliMetni(s, D) {
         if (s.canavar.gorev) satir.push('📜 ' + s.canavar.gorev + ' canavar görevini tamamladı!');
         if (s.canavarMvp) satir.push('👑 Bugün canavara en çok hasar veren sporcu oldu!');
     }
+    let dev = kmOzetDev(); if (dev && dev.dost && (dev.hasar || {})[s.g + '|' + s.ad]) satir.push('🐉 Canavar oyununda sınıfıyla birlikte ' + dev.dost + ' büyülü devi kurtardı!');
     if (D.enCokGelisen && D.enCokGelisen.ad === s.ad) satir.push('⭐ Bugün sınıfın en çok gelişen sporcusu oldu!');
     satir.push('', kmOzetIlkAd(s.ad) + ' bugün de emek verdi — desteğiniz için teşekkür ederiz! 🧡');
     return satir.join('\n');
@@ -180,6 +183,7 @@ function kmOzetGrupMetni(D) {
     if (ilk3.length) { satir.push(D.olcu === 'hasar' ? '🐉 *Canavara en çok hasar:*' : D.olcu === 'ilerleme' ? '🏁 *Oyunda en önde:*' : '🏁 *Günün en yüksekleri:*'); ilk3.forEach(function (s, i) { satir.push(['🥇', '🥈', '🥉'][i] + ' ' + kmOzetIlkAd(s.ad) + ' — ' + kmOzetOlcuYazi(s, D)); }); satir.push(''); }
     if (D.rekorlar.length) satir.push('🏆 *Kişisel rekor kıranlar:* ' + D.rekorlar.map(function (s) { return kmOzetIlkAd(s.ad) + ' (' + s.enIyi + ')'; }).join(', '));
     if (D.enCokGelisen) satir.push('⭐ *En çok gelişen:* ' + kmOzetIlkAd(D.enCokGelisen.ad));
+    let dev = kmOzetDev(); if (dev && dev.dost) satir.push('🐉 *Canavar:* sınıf birlikte ' + dev.dost + ' büyülü devi kurtardı');
     if (D.canavar) {
         let y = D.canavar.yenilenler, mvp = D.satirlar.find(function (s) { return s.canavarMvp; });
         satir.push('', '🐉 *Ortak Canavar:* sınıf toplam ' + D.canavar.toplamHasar + ' hasar verdi' + (y.length ? ', ' + y.length + ' canavar yendi (' + y.map(function (c) { return c.ad; }).join(', ') + ')' : ''));
