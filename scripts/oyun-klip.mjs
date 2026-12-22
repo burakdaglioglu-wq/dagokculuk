@@ -14,7 +14,7 @@ const CIKTI = 'public/oyunlar/klip', GECICI = 'tests/e2e/_cikti/klip';
 fs.mkdirSync(CIKTI, { recursive: true }); fs.mkdirSync(GECICI, { recursive: true });
 const W = 1280, H = 720;
 // oyun başına kırpma, sayfa pikseli (1280x720): [orta x, orta y, genişlik] — yükseklik = genişlik × 6.8/16 (kartın oranı)
-const KIRP = { firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [540, 600, 900], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [480, 215, 700], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900] };
+const KIRP = { firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [540, 600, 900], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [480, 215, 700], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
 
 async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
@@ -48,6 +48,8 @@ for (const id of IDLER) {
     await p.waitForTimeout(9000);
     await p.evaluate(() => { document.querySelectorAll('.modal-overlay, .onay-modal').forEach((m) => { if (m.offsetParent) { const k = m.querySelector('button'); } }); const d = document.querySelector('#km-oyun-wrap .km-oyun-dok'); if (d) d.style.display = 'none'; try { if (typeof kmOyunDokOtomatikKapat === 'function') kmOyunDokOtomatikKapat(); } catch (e) {} });
     await p.waitForTimeout(600);
+    // Gölge Avı: önceki dersten kalan açık gölge değil, karanlık yeni gölge
+    if (id === 'resimavi') { await p.evaluate(() => { const k = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_resimavi_' + k); localStorage.removeItem('dag_km_rsmgolge_' + k); rsmGuncelle(true); }); await p.waitForTimeout(1500); }
     if (id === 'arena') { const tb = p.locator('button:visible', { hasText: /TURU BAŞLAT/i }).first(); if (await tb.isVisible().catch(() => false)) { await tb.click(); await p.waitForTimeout(3000); } }
     const kutu = await p.evaluate(() => { const w = document.getElementById('km-oyun-wrap'); let r = null; (w ? [...w.querySelectorAll('canvas')] : []).forEach((c) => { const q = c.getBoundingClientRect(); if (q.width * q.height > (r ? r.width * r.height : 20000)) r = q; }); if (!r && w) r = w.getBoundingClientRect(); if (!r || r.width < 50) r = { x: 0, y: 0, width: innerWidth, height: innerHeight }; return { x: r.x, y: r.y, w: r.width, h: r.height }; });
     const bas = (Date.now() - t0) / 1000;
