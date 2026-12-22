@@ -7450,3 +7450,11 @@ Kullanıcı: "Fırtına Kupası oyunun geliştir, çok sade". Fazladan dokunuş 
 - Sahne: başta iskele + ışıklı evler + seyirci, ortada kayalar (köpüklü), finişte rıhtım + seyirci + fenerler; finiş ve kazananda havai fişek, seyirci zıplar; rüzgâr çizgileri. Hepsi örnekli ağ / nokta bulutu: 12 tekneyle 112 çizim, 51 bin üçgen.
 - Düzeltmeler: deniz gölgelendiricisine zaman gerçekten gitmiyordu (`UniformsUtils.merge` kopyalar) → dalgalar artık GPU'da da hareket ediyor. Genel kamera en gerideki teknenin arkasında, ortanca tekneden en çok 125 geride (eskiden önde biri kaçınca geridekiler kameranın arkasında kalıyordu).
 - app.js `?v=2`, açıklama. Test **252** genişledi (hava kuralları, kapı, yunus, geçiş, tur kartı, fişek, 12 tekne bütçesi). Salon bilgisayarında ve çocuklarla denenmedi.
+
+## v616 — ⛵ Fırtına Kupası: 10 yeni tekne + seçim (2026-12-23)
+Kullanıcı: "tekneler çok kötü, tekneleri de özelleştir, çeşitli seçebilecekleri, görselliği ilgi çeken tekneler olsun".
+- Yeni `public/dagsk-km-firtina-tekne.js` (`frTekneKit`): korsan, ejder, kopek, jet, ordek, unicorn, ahtapot, hayalet, balina, uzay. Bütün parçalar köşe rengiyle tek ağda (1 çizim) + desenli yelken (1 çizim) + ad = tekne başına 3 çizim. Rengi 1'den büyük parça parlar. 'K' = çocuğun rengi. Renkler doğrusala çevrilir (eski solukluk bundandı).
+- **⛵ Tekneni seç** (üst çubuk; seri sürerken kapalı): sporcu → 10 tekne (3B önizleme, asıl çizicinin ayrı hedefine) → 10 renk → 10 amblem, 🎲 Şansına. Hemen uygulanır. Kalıcı ama YALNIZ BU CİHAZDA: `dag_km_fr_tekne` {grup|ad: {t,r,a}}. Seçmeyene sıradaki tekne verilir (`tekneOf`).
+- 1. turda Normal hızda kamera önce tekneyi önden tanıtır (`mod: 'tanit'`, ~2 sn). Her teknenin kendi renkli ışık izi (`IZ`). Kameranın arkasından yumuşak ışık.
+- Bütçe: 12 tekneyle 76 çizim, 108 bin üçgen. Kart resmi (`?v=2`) ve klip yenilendi (`KM_SEC_KLIP_SURUM` 6).
+- Yeni tekne eklemek: `TEKNELER` + `IZ` + `YAP.<id>`; bakmak için `node tests/e2e/_firtina-tekne.mjs` (oturum gerekmez). Test **252** seçimi, kalıcılığı, kilidi kapsar. Salon bilgisayarında ve çocuklarla denenmedi.
