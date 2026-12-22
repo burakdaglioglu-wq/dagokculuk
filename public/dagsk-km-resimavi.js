@@ -5,7 +5,9 @@
    OYUN: perdeli sahnede kulübün hayvan karakterlerinden birinin kapkara GÖLGESİ. Eşiği geçen her ok bir SPOT IŞIĞI yakar:
    ışığın düştüğü yer renklenir. Okun hedefte gittiği yön = gölgenin o tarafı (sarı ortayı aydınlatır); 10/X büyük ışık.
    Konum girilmediyse puana göre rastgele, karanlık kalan bir yer. Sınıf tahmin eder, koç büyük renkli şıkka dokunur:
-   doğru → gölge renklenir, karakter dans eder, konfeti; yanlış → bir can (3 can). 3 yanlışta gölge kaçar ama kim olduğu görünür.
+   doğru → karakter tamamen görünür, dans eder, konfeti; yanlış → bir can. Canlar bitince gölge kaçar ama kim olduğu görünür.
+   v608 (kullanıcı: "çok kolay oldu, ok atmadan bildiler"): gölgenin ŞEKLİ artık görünmez — sahne zifiri karanlık, yalnız ışık
+   dairesi görünür; ışıklar küçüldü; ilk ışık yanmadan şıklar kilitli; can 2 (şıkları sırayla denemek işe yaramasın); koleksiyonda bulunmayan "?".
    Bulunan karakterler 🗂️ Gölge koleksiyonuna girer (kalıcı). Yıldız yok (STANDING: KM oyunlarında yıldız yok).
    ZORLUK: Kolay 5+ · 3 şık · büyük ışık · Normal 7+ · 4 şık · Zor 8+ · 6 şık · küçük ışık.
    KABUK: rsmSahneKur · rsmGuncelle · rsmSeri · rsmAnlik · rsmGeriYukle · rsmSporcu (app.js değişmedi; skor girişi ortak dock)
@@ -45,9 +47,9 @@
 
     /* ---------- VERİ ---------- */
     const DZ = {
-        kolay: { ad: '🐣 Kolay', d: '5+ ok ışık yakar · 3 şık · büyük ışık', esik: 5, sik: 3, r: .2 },
-        normal: { ad: '🦊 Normal', d: '7+ ok ışık yakar · 4 şık', esik: 7, sik: 4, r: .15 },
-        zor: { ad: '🧠 Zor', d: '8+ ok ışık yakar · 6 şık · küçük ışık', esik: 8, sik: 6, r: .11 }
+        kolay: { ad: '🐣 Kolay', d: '5+ ok ışık yakar · 3 şık · büyük ışık', esik: 5, sik: 3, r: .14, can: 2 },
+        normal: { ad: '🦊 Normal', d: '7+ ok ışık yakar · 4 şık', esik: 7, sik: 4, r: .11, can: 2 },
+        zor: { ad: '🧠 Zor', d: '8+ ok ışık yakar · 6 şık · küçük ışık', esik: 8, sik: 6, r: .08, can: 2 }
     };
     const HK = '/hayvankarakter/';
     // [ad, emoji, resim] — kulübün karakter havuzundaki hayvanlar (her ad bir kez)
@@ -87,7 +89,7 @@
         const Kl = kal(), Z = DZ[st.zor] || DZ.normal, once = st.ad;
         let aday = KAR.filter((k) => !Kl.bulunan[k[0]] && k[0] !== once); if (!aday.length) aday = KAR.filter((k) => k[0] !== once);
         const k = sec(aday); st.ad = k[0]; st.no = (st.no || 0) + 1;
-        st.esik = st.esikEl || Z.esik; st.can = 3; st.elenen = []; st.isik = []; st.seri = 0; st.turAtan = []; st.son = []; st.sonuc = null;
+        st.esik = st.esikEl || Z.esik; st.can = Z.can || 2; st.canMax = st.can; st.elenen = []; st.isik = []; st.seri = 0; st.turAtan = []; st.son = []; st.sonuc = null;
         st.secenek = karistir([k[0]].concat(karistir(KAR.filter((x) => x[0] !== k[0]).map((x) => x[0])).slice(0, Z.sik - 1)));
     }
     function durum() {
@@ -147,7 +149,7 @@
             <div class="gl-kim" id="rsm-kim" hidden></div>
             <div class="gl-yer" id="rsm-yer"></div>
             <div class="gl-isikler" id="rsm-isikler"></div>
-            <div class="gl-kar" id="rsm-resim"><img class="golge" id="rsm-golge" alt=""><img class="renk" id="rsm-renk" alt=""><div class="gl-flas" id="rsm-flas"></div><div class="gl-ok" id="rsm-ok" hidden></div></div>
+            <div class="gl-kar" id="rsm-resim"><img class="golge" id="rsm-golge" alt=""><div class="gl-soru" id="rsm-soru">?</div><img class="renk" id="rsm-renk" alt=""><div class="gl-flas" id="rsm-flas"></div><div class="gl-ok" id="rsm-ok" hidden></div></div>
             <div class="gl-spot" id="rsm-spot"></div>
             <div class="gl-balon" id="rsm-balon" hidden></div>
             <div class="gl-ad" id="rsm-ad" hidden></div>
@@ -182,12 +184,12 @@
         const st = durum(), Z = DZ[st.zor] || DZ.normal, Kl = kal(), k = karBul(st.ad), acik = st.faz === 'bildi' || st.faz === 'kacti';
         const bul = Object.keys(Kl.bulunan).length;
         $('rsm-ust').innerHTML = '<b>🔦 Gölge Avı</b><small>' + (acik ? (st.faz === 'bildi' ? 'Buldunuz!' : 'Gölge kaçtı!') : 'Kim saklanıyor?') + ' · ' + st.no + '. gölge · 🗂️ ' + bul + '/' + KAR.length + '</small>'
-            + '<span class="gl-can">' + '❤️'.repeat(Math.max(0, st.can)) + '<i>' + '🤍'.repeat(3 - Math.max(0, st.can)) + '</i></span>';
+            + '<span class="gl-can">' + '❤️'.repeat(Math.max(0, st.can)) + '<i>' + '🤍'.repeat(Math.max(0, (st.canMax || 3) - Math.max(0, st.can))) + '</i></span>';
         $('rsm-ses-btn').textContent = sesAcik() ? '🔊' : '🔇';
         // gölge + renkli katman (ışıkların maskesi)
         const g = $('rsm-golge'), r = $('rsm-renk'), src = HK + k[2];
         if (_cizilenAd !== st.ad || zorla) { _cizilenAd = st.ad; g.src = src; r.src = src; harita(st.ad); }
-        const kar = $('rsm-resim'); kar.classList.toggle('tam', acik); kar.classList.toggle('dans', st.faz === 'bildi');
+        const kar = $('rsm-resim'); kar.classList.toggle('tam', acik); kar.classList.toggle('isikli', st.isik.length > 0); kar.classList.toggle('dans', st.faz === 'bildi');
         const m = acik ? 'none' : maske(st); r.style.webkitMaskImage = m; r.style.maskImage = m;
         // ışık sayacı
         const n = st.isik.length;
@@ -199,7 +201,8 @@
             $('rsm-dev').onclick = () => { const s = durum(); ileri(s); kaydet(); ses('sec'); rsmGuncelle(true); };
         } else {
             sk.classList.toggle('alti', st.secenek.length > 4);
-            sk.innerHTML = st.secenek.map((s, i) => { const el = st.elenen.indexOf(s) !== -1; return '<button type="button" data-s="' + i + '" style="--r:' + SIK_RENK[i % SIK_RENK.length] + '" class="' + (el ? 'elendi' : '') + '"' + (el || st.faz !== 'oyun' ? ' disabled' : '') + '><span>' + (el ? '✗' : emojiOf(s)) + '</span>' + K.kacis(s) + '</button>'; }).join('');
+            sk.classList.toggle('kilitli', !st.isik.length);
+            sk.innerHTML = (st.isik.length ? '' : '<div class="gl-sik-not">🔒 İlk ışık yanınca tahmin açılır</div>') + st.secenek.map((s, i) => { const el = st.elenen.indexOf(s) !== -1; return '<button type="button" data-s="' + i + '" style="--r:' + SIK_RENK[i % SIK_RENK.length] + '" class="' + (el ? 'elendi' : '') + '"' + (el || st.faz !== 'oyun' || !st.isik.length ? ' disabled' : '') + '><span>' + (el ? '✗' : emojiOf(s)) + '</span>' + K.kacis(s) + '</button>'; }).join('');
             sk.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => tahmin(st.secenek[+b.dataset.s]));
         }
         // isim afişi
@@ -246,7 +249,7 @@
     function perdeCiz(st) {
         _perdeFaz = st.faz;
         if (st.faz !== 'basla') { perdeKapat(); return; }
-        perde('<div class="gl-kart-golge"><img src="' + HK + karBul(st.ad)[2] + '" alt=""></div><h2>Sahnede bir gölge saklanıyor!' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-22') : '') + '</h2><p>İyi atılan her ok bir <b>spot ışığı</b> yakar, ışığın düştüğü yer renklenir. <b>Okun hedefte gittiği yön, gölgenin o tarafı!</b> Kim olduğunu bilen parmak kaldırsın, koç şıkka dokunsun. 3 yanlışta gölge kaçar.</p>'
+        perde('<div class="gl-kart-golge"><span>?</span></div><h2>Sahnede bir gölge saklanıyor!' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-22') : '') + '</h2><p>İyi atılan her ok bir <b>spot ışığı</b> yakar, ışığın düştüğü yer renklenir. <b>Okun hedefte gittiği yön, gölgenin o tarafı!</b> Karanlıkta kim saklanıyor? İlk ışık yanınca tahmin açılır; bilen parmak kaldırsın, koç şıkka dokunsun. 2 yanlışta gölge kaçar.</p>'
             + (st.no <= 1 ? zorSecHTML(st.zor) : '') + '<div class="gl-butonlar"><button class="gl-b" id="rsm-bas">🔦 Işıkları aç</button></div><p class="gl-not">İlk seri girilince kendiliğinden başlar.</p>', (p) => {
                 p.querySelector('#rsm-bas').onclick = () => { const s = durum(); s.faz = 'oyun'; kaydet(); ses('sec'); rsmGuncelle(); };
                 p.querySelectorAll('[data-z]').forEach((b) => b.onclick = () => zorAyarla(b.dataset.z));
@@ -264,12 +267,12 @@
         _perdeFaz = 'ayar';
     }
     function nasil() {
-        perde('<h2>🔦 Nasıl oynanır?</h2><p class="gl-sol">📣 <b>Koç söyler:</b> "Sahnede bir gölge var. Her iyi ok bir ışık yakar. Kim olduğunu bilen parmak kaldırsın!"<br>🏹 Eşiği geçen ok bir spot ışığı yakar: okun hedefte gittiği yön gölgenin o tarafı, sarı ortası. <b>10/X</b> kocaman bir ışık.<br>🤔 Sınıf tahmin eder, koç şıkka dokunur. Doğruysa gölge renklenir ve karakter dans eder. Yanlışsa bir can gider (3 can).<br>🗂️ Bulunan her karakter Gölge koleksiyonuna girer.</p><div class="gl-butonlar"><button class="gl-b" id="rsm-tamam">Tamam</button></div>', (p) => { p.querySelector('#rsm-tamam').onclick = () => { _perdeFaz = null; rsmGuncelle(); }; });
+        perde('<h2>🔦 Nasıl oynanır?</h2><p class="gl-sol">📣 <b>Koç söyler:</b> "Sahnede bir gölge var. Her iyi ok bir ışık yakar. Kim olduğunu bilen parmak kaldırsın!"<br>🏹 Eşiği geçen ok bir spot ışığı yakar: okun hedefte gittiği yön gölgenin o tarafı, sarı ortası. <b>10/X</b> kocaman bir ışık.<br>🤔 Sınıf tahmin eder, koç şıkka dokunur. Doğruysa gölge renklenir ve karakter dans eder. Yanlışsa bir can gider (2 can). İlk ışık yanmadan tahmin edilemez.<br>🗂️ Bulunan her karakter Gölge koleksiyonuna girer.</p><div class="gl-butonlar"><button class="gl-b" id="rsm-tamam">Tamam</button></div>', (p) => { p.querySelector('#rsm-tamam').onclick = () => { _perdeFaz = null; rsmGuncelle(); }; });
         _perdeFaz = 'nasil';
     }
     function koleksiyonAc() {
         const Kl = kal(), n = Object.keys(Kl.bulunan).length;
-        perde('<h2>🗂️ Gölge koleksiyonu · ' + n + '/' + KAR.length + '</h2><p>Bulduğunuz karakterler renkli, bulunmayanlar hâlâ gölge.</p><div class="gl-kol">' + KAR.map((k) => { const b = !!Kl.bulunan[k[0]]; return '<div class="' + (b ? 'b' : '') + '"><img src="' + HK + k[2] + '" alt="" loading="lazy"><b>' + (b ? K.kacis(k[0]) : '?') + '</b></div>'; }).join('') + '</div><div class="gl-butonlar"><button class="gl-b ikincil" id="rsm-kapat">Kapat</button></div>', (p) => {
+        perde('<h2>🗂️ Gölge koleksiyonu · ' + n + '/' + KAR.length + '</h2><p>Bulduğunuz karakterler burada; bulunmayanlar hâlâ karanlıkta.</p><div class="gl-kol">' + KAR.map((k) => { const b = !!Kl.bulunan[k[0]]; return '<div class="' + (b ? 'b' : '') + '">' + (b ? '<img src="' + HK + k[2] + '" alt="" loading="lazy">' : '<span>?</span>') + '<b>' + (b ? K.kacis(k[0]) : '???') + '</b></div>'; }).join('') + '</div><div class="gl-butonlar"><button class="gl-b ikincil" id="rsm-kapat">Kapat</button></div>', (p) => {
             p.querySelector('#rsm-kapat').onclick = () => { _perdeFaz = null; rsmGuncelle(); };
         });
         _perdeFaz = 'kol';
@@ -297,7 +300,7 @@
         kalKaydet();
     }
     function tahmin(s) {
-        const st = durum(); if (st.faz !== 'oyun') return;
+        const st = durum(); if (st.faz !== 'oyun' || !st.isik.length) return;
         if (s === st.ad) { bitir(st, true); kaydet(); ses('dogru'); ciz(true); konfeti(); }
         else {
             st.elenen.push(s); st.can--; ses('yanlis'); const r = $('rsm-resim'); if (r) { r.classList.remove('salla'); void r.offsetWidth; r.classList.add('salla'); }
@@ -323,7 +326,7 @@
                 const iyi = o.p >= S.esik, yer = iyi ? isikYeri(S, o) : null;
                 if (gorsel) { ses('cek'); await okUcur(yer); }
                 if (iyi) {
-                    const isik = { x: yer.x, y: yer.y, r: +(Z.r * (o.p === 10 ? 1.45 : 1)).toFixed(3) };
+                    const isik = { x: yer.x, y: yer.y, r: +(Z.r * (o.p === 10 ? 1.4 : 1)).toFixed(3) };
                     S.isik.push(isik); S.katki[key] = (S.katki[key] || 0) + 1;
                     if (gorsel) { ses('isik'); spotOyna(isik); balon(o.p === 10 ? '🎯 KOCAMAN IŞIK!' : '💡 Işık yandı!', 1300); }
                 } else if (gorsel) { ses('iska'); balon(o.p === 0 ? 'Iska! Gölge kıkırdıyor 🤭' : o.p + ' — ışık için ' + S.esik + '+ lazım', 1300); }
@@ -371,9 +374,10 @@
 .gl-isikler span.bos{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#d9c9ff;font-size:1.8em}
 .gl-kar{position:absolute;left:${MX - KW / 2}em;top:13em;width:${KW}em;height:${KH}em;z-index:2}
 .gl-kar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.gl-kar .golge{filter:brightness(0) drop-shadow(0 0 1.6em rgba(180,120,255,.55));transition:opacity .9s}
+.gl-kar .golge{opacity:0;pointer-events:none}
+.gl-soru{position:absolute;inset:0;display:grid;place-items:center;font-family:${F};font-size:20em;color:rgba(190,140,255,.16);text-shadow:0 0 .2em rgba(160,100,255,.35);animation:glNefes 3.2s ease-in-out infinite;pointer-events:none;transition:opacity .6s}
+.gl-kar.isikli .gl-soru,.gl-kar.tam .gl-soru{opacity:0}
 .gl-kar .renk{transition:transform .6s}
-.gl-kar:not(.tam) .golge{animation:glNefes 3.2s ease-in-out infinite}
 @keyframes glNefes{0%,100%{transform:scale(1)}50%{transform:scale(1.018) translateY(-.2em)}}
 .gl-kar.tam .golge{opacity:0}
 .gl-kar.dans .renk{animation:glDans 1s ease-in-out infinite;transform-origin:50% 100%}
@@ -397,6 +401,8 @@
 .gl-ad small{display:inline-block;margin-top:.4em;font-size:2em;font-weight:900;background:rgba(10,4,24,.7);padding:.2em .8em;border-radius:99px}
 .gl-sik{position:absolute;right:2.4em;top:13em;width:25em;display:flex;flex-direction:column;gap:1.1em;z-index:5}
 .gl-sik button{cursor:pointer;font-family:${F};font-size:2.6em;line-height:1;border:0;border-radius:.75em;padding:.55em .6em;text-align:left;color:#2a1600;background:var(--r,#fff);box-shadow:0 .22em 0 rgba(0,0,0,.35);display:flex;align-items:center;gap:.35em}
+.gl-sik-not{font-family:${F};font-size:2em;color:#d9c9ff;text-align:center}
+.gl-sik.kilitli button{opacity:.45;filter:grayscale(.5)}
 .gl-sik.alti{gap:.8em}.gl-sik.alti button{font-size:2.1em;padding:.45em .55em}
 .gl-sik button span{font-size:1.15em}
 .gl-sik button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-.08em)}.gl-sik button:disabled{cursor:default}
@@ -411,7 +417,7 @@
 .gl-kart{max-width:840px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(160deg,#2a1248,#170a2c);color:#f6eeff;border:2px solid #7a4ab8;border-radius:22px;padding:clamp(12px,2.6vw,26px);display:flex;flex-direction:column;gap:clamp(6px,1.2vw,12px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .gl-kart h2{margin:0;font-family:${F};font-weight:400;font-size:clamp(24px,3.6vw,42px);line-height:1.1;color:#ffe27a}
 .gl-kart p{margin:0 auto;max-width:62ch;font-size:clamp(15px,1.9vw,20px);line-height:1.4;color:#e4d8ff}.gl-kart .gl-sol{text-align:left}
-.gl-kart-golge{height:clamp(90px,16vw,170px);display:flex;justify-content:center}.gl-kart-golge img{height:100%;filter:brightness(0) drop-shadow(0 0 18px rgba(180,120,255,.7))}
+.gl-kart-golge{height:clamp(90px,16vw,170px);display:flex;justify-content:center;align-items:center}.gl-kart-golge span{font-family:${F};font-size:clamp(80px,14vw,150px);color:rgba(190,140,255,.5);text-shadow:0 0 30px rgba(160,100,255,.7)}
 .gl-not{font-size:13px!important;opacity:.7}
 .gl-butonlar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .gl-b{border:0;cursor:pointer;font-family:${F};font-size:clamp(18px,2.3vw,24px);padding:10px 24px;border-radius:14px;background:#ffd23f;color:#2a1600}
@@ -423,7 +429,7 @@
 .gl-esik{display:flex;gap:8px;justify-content:center}.gl-esik button{cursor:pointer;border-radius:12px;padding:8px 16px;font-weight:900;font-size:18px;background:#24123e;color:#fff;border:2px solid #4a2a7a}.gl-esik button.on{border-color:#ffd23f;background:#4a3a10}
 .gl-kol{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .gl-kol div{background:#1e0f34;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.gl-kol img{width:100%;height:64px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 6px rgba(180,120,255,.6))}.gl-kol .b img{filter:none}
+.gl-kol img{width:100%;height:64px;object-fit:contain}.gl-kol span{height:64px;display:grid;place-items:center;font-family:${F};font-size:40px;color:rgba(190,140,255,.45)}
 .gl-kol b{font-size:12px;color:#d9c9ff}.gl-kol .b b{color:#ffe27a}
 @media (max-width:600px){.gl-zorsec{grid-template-columns:1fr}.gl-zorsec .d{display:none}}
 @media (prefers-reduced-motion:reduce){.gl-isinlar i,.gl-kar .golge,.gl-kar.dans .renk,.gl-konf i,.gl-flas i{animation:none}}`;

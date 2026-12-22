@@ -7393,3 +7393,9 @@ Kullanıcı: "gizli kelime oyununu da geliştirelim". 3 taslak (tests/e2e/_cikti
 - Yeni `public/dagsk-km-gizlikelime.js` (gk*: gkSahneKur/Guncelle/Seri/Anlik/GeriYukle/Sporcu); tema kimliği hâlâ `gizlikelime`. app.js'teki eski Gizli Kelime kodu + CSS'i kaldırıldı (~120 KB), 74 okçuluk terimi bilgi/ikonlarıyla modüle taşındı; +58 çocuk kelimesi (hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk; emoji + ipucu + "Biliyor muydunuz?" bilgisi). Set: 🧒 Çocuk (varsayılan) / 🏹 Okçuluk / 🎲 Karışık + eşik, kalıcı `dag_km_gk_ayar_<konum>`.
 - Sahne: ampullü şov tabelası, dönen harf panoları (eşiği geçen ok 1, 10/X 2 pano), sunucu = sinemacı tilki karakteri + konuşma balonu, sahne ışıkları, seyirci, 🔔 BİLDİM! zili (şıkları parlatır), şıklar sağda alt alta (Skor Gir solda açılır). Doğru → bütün panolar altın, DOĞRU CEVAP, konfeti + alkış sesi, bilgi; ▶ Sıradaki kelime ya da yeni seri. Yanlış → şık çizilir. Kişisel puan/−10 kaldırıldı (sınıf oyunu).
 - app.js: tema adı/ikon/birim ('harf'), dok solda, anlık/geri al/ilerleme/güncelle kancaları, sıfırlama listesi, seçicide ilk kart + tek YENİ (Arena ilk 12'den "Tüm oyunlar"a indi), kart resmi + klip. Test **255**; 228/235 uyarlandı. Çocuklarla denenmedi.
+
+## v608 — Gölge Avı zorlaştı (2026-12-22)
+Kullanıcı: "Gölge oyunu çok kolay oldu, ok atmadan bildiler" (siluetin şekli hayvanı ele veriyordu, şıklar baştan açıktı).
+- Siluet artık görünmez: sahne karanlık, ortada soluk "?"; yalnız ışık daireleri renkli görünür. Işıklar küçüldü (Kolay .14 · Normal .11 · Zor .08 kutu genişliği; X ×1.4).
+- İlk ışık yanmadan şıklar kilitli ("🔒 İlk ışık yanınca tahmin açılır"); can 2 (şıkları sırayla denemek kazandırmasın). Başlangıç kartında ve koleksiyonda bulunmayanların şekli gösterilmez ("?").
+- `dagsk-km-resimavi.js?v=4`, kart resmi + klip yenilendi. Test 154 uyarlandı.

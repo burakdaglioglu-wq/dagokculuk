@@ -21,10 +21,13 @@ export default async function ({ log }) {
     const seri = (i, oklar, kon) => p.evaluate(async ([i, oklar, kon]) => { _kmOyunAktifIndex = i % _kmOyunRosterCache.length; _kmOyunSeriGirisleri = oklar.slice(); _kmOyunSeriKonumlari = kon || []; kmOyunIlerlet(); for (let k = 0; k < 100 && _kmOyunKilit; k++) await new Promise((r) => setTimeout(r, 100)); }, [i, oklar, kon]);
     const R = 'dag_km_resimavi_', RK = 'dag_km_rsmgolge_';
     await p.waitForFunction(() => !!document.getElementById('rsm-sahne') && !document.getElementById('rsm-perde').hidden, null, { timeout: 30000 });
-    let st = await oku(R); esit(st.faz, 'basla', 'başlangıç kartı'); esit(st.secenek.length, 4, 'Normal: 4 şık'); esit(st.can, 3, '3 can'); esit(st.isik.length, 0, 'karanlık');
+    let st = await oku(R); esit(st.faz, 'basla', 'başlangıç kartı'); esit(st.secenek.length, 4, 'Normal: 4 şık'); esit(st.can, 2, '2 can (v608)'); esit(st.isik.length, 0, 'karanlık');
     dogrula(st.secenek.includes(st.ad), 'doğru cevap şıklarda');
     await p.screenshot({ path: O + '0-kart.png' });
     await p.click('#rsm-bas'); await p.waitForTimeout(300);
+    // v608: karanlıkta şekil görünmez, ilk ışık yanmadan şıklar kilitli
+    dogrula(await p.evaluate(() => getComputedStyle(document.getElementById('rsm-golge')).opacity === '0'), 'gölgenin şekli görünmez');
+    esit(await p.locator('#rsm-sik [data-s]:disabled').count(), 4, 'ışık yokken şıklar kilitli');
     // gölge haritası yüklensin (resmin dolu yerleri)
     await p.waitForFunction(() => rsmKaplamaTest() === 0, null, { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(800);
@@ -48,7 +51,7 @@ export default async function ({ log }) {
     const cevap = await p.evaluate(() => rsmCevapTest());
     const yanlis = st.secenek.findIndex((x) => x !== cevap);
     await p.click('#rsm-sik [data-s="' + yanlis + '"]'); await p.waitForTimeout(400);
-    st = await oku(R); esit(st.can, 2, 'yanlış → bir can'); dogrula(await p.locator('#rsm-sik [data-s="' + yanlis + '"].elendi').count() === 1, 'yanlış şık çizildi');
+    st = await oku(R); esit(st.can, 1, 'yanlış → bir can'); dogrula(await p.locator('#rsm-sik [data-s="' + yanlis + '"].elendi').count() === 1, 'yanlış şık çizildi');
     await p.click('#rsm-sik [data-s="' + st.secenek.indexOf(cevap) + '"]'); await p.waitForTimeout(900);
     st = await oku(R); esit(st.faz, 'bildi', 'doğru → bildi');
     dogrula(await p.evaluate(() => document.getElementById('rsm-resim').classList.contains('dans') && !document.getElementById('rsm-ad').hidden), 'karakter dans eder + adı yazar');
@@ -59,8 +62,9 @@ export default async function ({ log }) {
     st = await oku(R); esit(st.faz, 'oyun', 'sıradaki gölge'); esit(st.isik.length, 0, 'yeni gölge karanlık'); dogrula(st.ad !== cevap, 'bulunan karakter tekrar gelmez'); esit(st.no, 2, '2. gölge');
     // 3 yanlış → kaçtı, kim olduğu görünür
     const c2 = await p.evaluate(() => rsmCevapTest());
-    for (let k = 0; k < 3; k++) { const s2 = await oku(R); const j = s2.secenek.findIndex((x) => x !== c2 && !s2.elenen.includes(x)); await p.click('#rsm-sik [data-s="' + j + '"]'); await p.waitForTimeout(350); }
-    st = await oku(R); esit(st.faz, 'kacti', '3 yanlış → kaçtı'); dogrula(await p.evaluate(() => document.getElementById('rsm-resim').classList.contains('tam')), 'kaçınca kim olduğu görünür');
+    await seri(2, ['9', '1', '1']); await p.waitForTimeout(500);
+    for (let k = 0; k < 3; k++) { const s2 = await oku(R); if (s2.faz !== 'oyun') break; const j = s2.secenek.findIndex((x) => x !== c2 && !s2.elenen.includes(x)); await p.click('#rsm-sik [data-s="' + j + '"]'); await p.waitForTimeout(350); }
+    st = await oku(R); esit(st.faz, 'kacti', '2 yanlış → kaçtı'); dogrula(await p.evaluate(() => document.getElementById('rsm-resim').classList.contains('tam')), 'kaçınca kim olduğu görünür');
     dogrula(!(await oku(RK)).bulunan[c2], 'kaçan koleksiyona girmez');
     // yeni seri → kendiliğinden sıradaki gölge
     await seri(2, ['9', '9', '9']); await p.waitForTimeout(600);
