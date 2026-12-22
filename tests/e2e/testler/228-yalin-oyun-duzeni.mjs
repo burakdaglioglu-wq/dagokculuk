@@ -26,7 +26,7 @@ export default async function ({ log }) {
     await p.click('#km-oyun-degistir');
     esit(await p.locator('.kmsc-kart:visible').count(), 12, '12 büyük kart (v583)'); await p.waitForTimeout(800); await p.screenshot({ path: 'tests/e2e/_cikti/228-ilk.png' });
     const eski6 = await p.evaluate(() => { localStorage.setItem('dag_km_oyun_sabit', JSON.stringify({ l: ['canavar', 'zirve', 'motor'], t: 5 })); const l = kmSecSabit(); localStorage.removeItem('dag_km_oyun_sabit'); return l.join(); });
-    dogrula(eski6.startsWith('gizlikelime,resimavi,firtina,saha,canavar,zirve,motor,') && eski6.split(',').length === 12, 'eski 6’lı seçim korunur, yeniler ve popülerler eklenir: ' + eski6);
+    dogrula(eski6.startsWith('dojo,gizlikelime,resimavi,firtina,saha,canavar,zirve,') && eski6.split(',').length === 12, 'eski 6’lı seçim korunur, yeniler ve popülerler eklenir: ' + eski6);
     dogrula((await p.locator('#km-oyun-secici .dag-yeni:visible').count()) <= 1, 'en çok bir YENİ rozeti'); // v574: en yeni oyun 6 sabitte olmayabilir
     dogrula(!(await p.isVisible('#kmsc-tum')), 'Tüm oyunlar kapalı başlar');
     const resim = await p.evaluate(async () => Promise.all(Object.values(KM_SEC_RESIM).map(async (u) => (await fetch(u)).headers.get('content-type'))));

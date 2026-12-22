@@ -7405,3 +7405,11 @@ Kullanıcı: "Yine çok belli oluyor" → seçti: yakın çekim, şıklarda emoj
 - Yakın çekim: resim Kolay ×1.7 · Normal ×2.3 · Zor ×3 büyük (`st.zs`), odak karakterin dolu yerlerinden, görünen alanı en dolu olanlardan rastgele (`odakEmin`, `st.odak`). Işıklar görünen kutuda (`gorunenHucre`), maske resim koordinatına çevrilir. Bilinince resim uzaklaşır (.9 sn geçiş). DİKKAT: app CSS `img{max-width:100%}` → `.gl-kar img{max-width:none}` şart.
 - Şıklar yalnız isim. Yanlış şıklar `BENZER` (renk resimlerden ölçüldü + tür) puanına göre: aynı renk +2, aynı tür +1.5, rastgele +0–0.9.
 - `?v=5`, kart resmi + klip yenilendi; test 154'e yakın çekim ve emoji kontrolü eklendi.
+
+## v610 — 🥋 Gölge Dojo (yeni oyun) (2026-12-22)
+Kullanıcı Shadow Fight 2 sayfasını gösterdi: "bunun gibi, daha iyisi; 6–10 yaş; oklarını skora girince hareket yapıp karşı tarafın gücünü azaltsın, şiddet olmasın; 1-1'den 4-4'e, takım ya da bireysel". 3 oynanabilir taslaktan seçti: B · Gölge Hayvanlar · her ok bir hamle · sınıf sığmazsa karşılaşmalar yan yana.
+- `public/dagsk-km-dojo.js` (dj*): tek 2B tuval, eklemli iskelet (`P` pozları, `HAR` hareket kareleri), 11 gölge hayvan, 4 mekân (karşılaşma no'suna göre), rüzgârda kuşak, ağır çekim, kamera. Kare 4x yavaş işlemcide ~3 ms.
+- Puan → hamle: 1–4 itiş (korunur), 5–6 hızlı el, 7–8 yan tekme, 9 dönen, 10 uçan, X ejder (12), M ayağı kayar (0). Iskasız seri kombo +3. Enerji (kişi başı 12 × ok) dolunca sonraki seri Birlikte Güç +8.
+- Az kişili taraf ×(çok/az) vurur. Adil bitiş: herkes eşit seri atınca; en az hasar alan kazanır, eşitse berabere. Tek çocuk Usta Baykuş ile oynar.
+- Durum `dag_km_dojo_<konum>` (`hasar[t]` = t tarafının YEDİĞİ), ayar `dag_km_dj_ayar` {kisi, boy}, hayvan seçimi `dag_km_dj_hayvan`. Gelen/giden sporcu `uyarla` ile dağıtılır.
+- Seçicide ilk sırada, YENİ yalnız burada; Hayalet ilk 12'den çıktı ("Tüm oyunlar"da duruyor). Test 256.
