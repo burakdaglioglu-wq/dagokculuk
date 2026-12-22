@@ -7440,3 +7440,13 @@ Kullanıcı: "canavar oyunundaki canavarları geliştir, en az 7 tane daha yap, 
 - İlerleme derse taşınır: `dag_km_cnilerleme_<konum>` {no, bitti, dostlar}; Baştan siler. 🗺️ Devler n/10 düğmesi: liste, istenen deve geçiş (`devlerAc`, `devSec`, pencere skor panelinden kaçar: `penYer`).
 - Çizim: küçük parçalar gölge çizdirmez, birleştirme malzemeye göre; 16 çocukta en çok 129 çizim (bütçe 130), 103 bin üçgen. Salon bilgisayarında ve çocuklarla denenmedi.
 - Test 257 on devi, listeyi, ertesi günü kapsar. Ekran kartıyla çalıştır: E2E_CHROMIUM_ARGS='--enable-gpu|--ignore-gpu-blocklist|--use-angle=d3d11' (yazılım çiziminde 4 kare/sn, komut beklemesi zaman aşımına düşer).
+
+## v615 — ⛵ Fırtına Kupası geliştirildi (2026-12-23)
+Kullanıcı: "Fırtına Kupası oyunun geliştir, çok sade". Fazladan dokunuş yok; hepsi kendiliğinden olur.
+- **Tur havası** (`havaOf(st, tur)`, yarışın `tohum`undan, kayıt gerekmez, art arda aynısı gelmez; 1. tur 🌙 sakin): 🌬️ Arka rüzgâr 7–9 +2 · 🌊 Dev dalgalar ıska −5 (dalgalar büyür) · ⚡ Şimşek turu X +20, 10 +15 (sık şimşek) · 🧭 Akıntı 1–6 +2. Üstte hava kutusu; yeni tur başlayınca ortada tur kartı (`turKart`). Seri, atanın kendi seri sayısının havasıyla oynar (adil).
+- **3 rüzgâr kapısı** (%25/%50/%75, `KAPI`): ilk geçişte +3 mil, kapı parlar, yeni bölüm: ⚓ Liman → 🪨 Kayalık Boğaz → 🗼 Fener Burnu → 🌪️ Fırtına Gözü (son bölümde sis koyulaşır, yağmur artar, şimşek sıklaşır). `st.kapi[key]`; sıralamada bölüm simgesi + çubukta kapı çizgileri.
+- **🐬 Yunus yardımı**: 2. turdan sonra en geride olan, öndekinden ≥ max(12, hedef×%15) gerideyse serinin başında +4 mil, yunuslar zıplar. Ara sıra boşta da yunus görünür.
+- **Geçiş anı**: ok bir tekneyi geçirirse "⛵ Ali geçildi!" (`e.gecti`). X'te "🌬️ Hep birlikte ÜFLEYİN!" (bekleyenlere görev).
+- Sahne: başta iskele + ışıklı evler + seyirci, ortada kayalar (köpüklü), finişte rıhtım + seyirci + fenerler; finiş ve kazananda havai fişek, seyirci zıplar; rüzgâr çizgileri. Hepsi örnekli ağ / nokta bulutu: 12 tekneyle 112 çizim, 51 bin üçgen.
+- Düzeltmeler: deniz gölgelendiricisine zaman gerçekten gitmiyordu (`UniformsUtils.merge` kopyalar) → dalgalar artık GPU'da da hareket ediyor. Genel kamera en gerideki teknenin arkasında, ortanca tekneden en çok 125 geride (eskiden önde biri kaçınca geridekiler kameranın arkasında kalıyordu).
+- app.js `?v=2`, açıklama. Test **252** genişledi (hava kuralları, kapı, yunus, geçiş, tur kartı, fişek, 12 tekne bütçesi). Salon bilgisayarında ve çocuklarla denenmedi.
