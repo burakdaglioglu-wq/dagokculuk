@@ -26,7 +26,7 @@ export default async function ({ log }) {
     await p.click('#km-oyun-degistir');
     esit(await p.locator('.kmsc-kart:visible').count(), 12, '12 büyük kart (v583)'); await p.waitForTimeout(800); await p.screenshot({ path: 'tests/e2e/_cikti/228-ilk.png' });
     const eski6 = await p.evaluate(() => { localStorage.setItem('dag_km_oyun_sabit', JSON.stringify({ l: ['canavar', 'zirve', 'motor'], t: 5 })); const l = kmSecSabit(); localStorage.removeItem('dag_km_oyun_sabit'); return l.join(); });
-    dogrula(eski6.startsWith('resimavi,firtina,saha,canavar,zirve,motor,') && eski6.split(',').length === 12, 'eski 6’lı seçim korunur, yeniler ve popülerler eklenir: ' + eski6);
+    dogrula(eski6.startsWith('gizlikelime,resimavi,firtina,saha,canavar,zirve,motor,') && eski6.split(',').length === 12, 'eski 6’lı seçim korunur, yeniler ve popülerler eklenir: ' + eski6);
     dogrula((await p.locator('#km-oyun-secici .dag-yeni:visible').count()) <= 1, 'en çok bir YENİ rozeti'); // v574: en yeni oyun 6 sabitte olmayabilir
     dogrula(!(await p.isVisible('#kmsc-tum')), 'Tüm oyunlar kapalı başlar');
     const resim = await p.evaluate(async () => Promise.all(Object.values(KM_SEC_RESIM).map(async (u) => (await fetch(u)).headers.get('content-type'))));
@@ -38,8 +38,8 @@ export default async function ({ log }) {
     // 📌 dolu listede yerini sorar
     await p.click('.kmsc-satir[data-oyun="zirve"] .kmsc-pin');
     esit(await p.locator('.kmsc-yer button:visible').count(), 12, 'hangisinin yerine?');
-    await p.locator('.kmsc-yer button', { hasText: 'Düello Arena' }).click();
-    const l = await p.evaluate(() => kmSecSabit()); dogrula(l.length === 12 && l[11] === 'zirve' && !l.includes('arena'), 'Arena yerine Zirve: ' + l);
+    await p.locator('.kmsc-yer button', { hasText: 'Ortak Canavar' }).click();
+    const l = await p.evaluate(() => kmSecSabit()); dogrula(l.length === 12 && l[11] === 'zirve' && !l.includes('canavar'), 'Canavar yerine Zirve (v607: Arena ilk 12 dışında): ' + l);
     esit(yazilan.length, 1, 'kulüp geneline yazıldı'); esit(yazilan[0].l.join(), l.join(), 'yazılan liste');
     await p.click('.kmsc-satir[data-oyun="zirve"] .kmsc-pin'); esit(await p.locator('.kmsc-bos').count(), 1, 'çıkarınca boş yer');
     // Zirve: takım seçimi menüde, menüyü kapatmaz, başlıkta görünür

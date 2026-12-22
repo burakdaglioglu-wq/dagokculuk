@@ -15908,60 +15908,8 @@
    sıralamanın ÜSTÜNE ek bir bilgi satırı, mevcut sıralama mantığına dokunmadan. */
 .km-kehanet-en-iyi-kahin{ font-family:var(--font-body); font-weight:700; font-size:10.5px; color:#ffd23f; background:rgba(255,210,63,0.1); border:1px solid rgba(255,210,63,0.3); border-radius:8px; padding:6px 8px; margin-bottom:8px; line-height:1.4; }
 
-/* ---- GİZLİ KELİME (Faz 16, Adım 1, 2026-09-18) — mekanik CSS'i. Kehanet Adım 1'deki AYNI kural:
-   görsel zenginlik (eski elyazması/taş dokusu, harf-çevirme animasyonu) Adım 2'nin işi — burada sadece
-   işlevsel/okunabilir bir iskelet var. .km-gk-govde ÜSTE yaslı (justify-content:flex-start) — Kehanet'te
-   öğrenilen dersle AYNI: paylaşılan skor dok'u (.km-oyun-dok) panelin alt %88'ine kadar büyüyebiliyor,
-   dikey ortalanmış içerik onun altında kalıp tıklanamaz hale gelirdi. */
-/* Atmosfer (Adım 2, 2026-09-18) — "eski elyazması/arşiv/müze, taş zemin, sıcak ışık" (kullanıcı
-   spesifikasyonu). Tek bir sıcak radial ışık kaynağı + hafif taş dokusu (tekrarlayan çok-alçak-kontrast
-   linear-gradient çizgileri, harici görsel YOK — Kehanet'in yıldız zemini gibi CSS/SVG-only). */
-.km-oyun-panel-gizlikelime{ background:radial-gradient(ellipse at 50% 20%, #3a2a1a 0%, #1a1310 55%, #100c0a 100%); overflow:hidden; }
-.km-gk-govde{ position:absolute; inset:0; display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:center; align-content:flex-start; gap:14px 22px; padding:12px 16px 0; }
-.km-gk-ust, .km-gk-taslar{ flex-basis:100%; }
-/* Kategori kurdelesi — büyütme (2026-09-20, "kelimeli oyunun boyutu küçük") */
-.km-gk-ust{ flex-wrap:wrap; justify-content:center; }
-.km-gk-ust{ display:flex; align-items:center; gap:10px; }
-.km-gk-kategori{ font-family:var(--font-body); font-weight:800; font-size:12px; letter-spacing:.1em; padding:6px 14px; border-radius:999px; text-transform:uppercase; color:var(--ink); background:rgba(232,185,106,0.16); border:1px solid rgba(232,185,106,0.4); border-radius:999px; padding:4px 10px; }
-.km-gk-ilerleme{ font-family:var(--font-body); font-weight:700; font-size:13px; color:var(--ink-faint); }
-.km-gk-taslar{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:880px; perspective:600px; }
-/* "Harfler taşa oyulmuş gibi dursun" — düz kutu yerine hafif iç gölge (oyulmuş hissi) + taş rengi
-   gradyanı, kapalı taşlar boş/koyu, açık taşlar sıcak altın ışıkla aydınlanmış. */
-.km-gk-tas{ width:58px; height:70px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:32px; border:1px solid rgba(255,255,255,0.08); background:linear-gradient(160deg, #2b241d, #1c1712); color:var(--ink); box-shadow:inset 0 2px 4px rgba(0,0,0,0.5), inset 0 -1px 0 rgba(255,255,255,0.04); }
-.km-gk-tas.km-gk-tas-acik{ border-color:rgba(232,185,106,0.55); background:linear-gradient(160deg, #4a3620, #2e2213); color:#ffe3ac; box-shadow:inset 0 2px 4px rgba(0,0,0,0.35), 0 0 10px 1px rgba(232,185,106,0.35); }
-/* Yeni açılan taş — "taş bloğu çevrilsin/toz kalksın" hissi: kısa bir dikey flip + parlama. */
-@keyframes kmGkTasAcilma{ 0%{ transform:rotateX(0deg) scale(1); filter:brightness(1); } 35%{ transform:rotateX(90deg) scale(.85); filter:brightness(2.2); } 36%{ transform:rotateX(-90deg) scale(.85); } 70%{ transform:rotateX(0deg) scale(1.08); filter:brightness(1.6); } 100%{ transform:rotateX(0deg) scale(1); filter:brightness(1); } }
-.km-gk-tas.km-gk-tas-yeni{ animation:kmGkTasAcilma .5s ease; }
-.km-gk-ipucu{ font-family:var(--font-body); font-weight:600; font-size:17px; color:var(--ink-dim); text-align:center; max-width:640px; line-height:1.4; }
-.km-gk-ipucu::before{ content:'İPUCU'; display:block; font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--a1); margin-bottom:4px; }
-.km-gk-tahmin-btn{ font-family:var(--font-display); font-weight:800; font-size:17px; letter-spacing:.02em; color:#1a1512; background:linear-gradient(120deg,#ffe3ac,#e8b96a); border:none; border-radius:14px; padding:14px 34px; cursor:pointer; box-shadow:0 8px 24px rgba(232,185,106,0.3); }
-.km-gk-tahmin-btn:hover{ filter:brightness(1.08); }
-.km-gk-taslar.km-gk-sars{ animation:kmGkSars .4s ease; }
-@keyframes kmGkSars{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
-/* z-index:8 — paylaşılan skor dok'unun (.km-oyun-dok, z-index:5) ÜSTÜNDE kalmalı: bu bir modal, açıkken
-   dok'un altında kalıp tıklanamaz hale gelmemeli (Kehanet'te aynı sınıftan bir çakışma vardı, orada
-   içerik dok'un büyüme alanından KAÇIRILMIŞTI; burada modal zaten kasıtlı bir engelleyici katman
-   olduğu için doğru çözüm dok'un ÜSTÜNE çıkmak — paylaşılan .km-oyun-dok'un kendisi hiç değişmedi). */
-.km-gk-modal{ position:absolute; inset:0; background:rgba(10,8,6,0.9); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; z-index:8; }
-.km-gk-modal-baslik{ font-family:var(--font-display); font-weight:800; font-size:22px; color:var(--ink); text-align:center; }
-.km-gk-secenekler{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:100%; max-width:560px; }
-.km-gk-secenek-btn{ font-family:var(--font-display); font-weight:800; font-size:19px; letter-spacing:.03em; color:var(--ink); background:rgba(255,255,255,0.06); border:2px solid var(--line); border-radius:14px; min-height:60px; padding:12px 16px; cursor:pointer; }
-.km-gk-secenek-btn:hover:not(:disabled){ border-color:#e8b96a; }
-.km-gk-secenek-btn:disabled{ opacity:.5; cursor:default; }
-.km-gk-modal-kapat{ font-family:var(--font-body); font-weight:600; font-size:12px; color:var(--ink-faint); background:none; border:1px solid var(--line); border-radius:8px; padding:6px 14px; cursor:pointer; }
-.km-gk-bilgi-karti{ background:rgba(255,255,255,0.05); border:1px solid rgba(232,185,106,0.4); border-radius:16px; padding:22px 24px; max-width:560px; text-align:center; }
-/* .km-oyun-panel svg{ position:absolute; inset:0; width:100%; height:100%; } paylaşılan kuralı burada da
-   Kehanet'teki AYNI şekilde devreye giriyor (bu ikon da .km-oyun-panel içinde) — açıkça geri alınıyor. */
-.km-gk-bilgi-ikon{ color:#e8b96a; display:flex; align-items:center; justify-content:center; margin-bottom:6px; }
-.km-oyun-panel .km-gk-bilgi-ikon svg{ position:static; inset:auto; width:30px; height:30px; display:block; overflow:visible; clip-path:none; }
-.km-gk-bilgi-kelime{ font-family:var(--font-display); font-weight:800; font-size:26px; letter-spacing:.04em; color:#e8b96a; margin-bottom:10px; }
-.km-gk-bilgi-metin{ font-family:var(--font-body); font-weight:500; font-size:16px; color:var(--ink); line-height:1.55; }
-.km-gk-bilgi-devam-btn{ font-family:var(--font-body); font-weight:700; font-size:13px; color:#1a1512; background:#e8b96a; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; margin-top:12px; }
-#km-oyun-wrap:fullscreen .km-gk-tas{ width:74px; height:90px; font-size:40px; }
-#km-oyun-wrap:fullscreen .km-gk-ipucu{ font-size:20px; max-width:760px; }
-#km-oyun-wrap:fullscreen .km-gk-kategori{ font-size:13px; }
-@media (max-width: 860px) { .km-gk-tas{ width:40px; height:50px; font-size:22px; } .km-gk-taslar{ gap:6px; } .km-gk-ipucu{ font-size:14px; } .km-gk-govde{ gap:10px 14px; padding-top:52px; } .km-gk-secenekler{ grid-template-columns:1fr; } .km-gk-secenek-btn{ font-size:16px; min-height:50px; } }
-@media (prefers-reduced-motion: reduce){ .km-gk-taslar.km-gk-sars{ animation:none; } .km-gk-tas.km-gk-tas-yeni{ animation:none; } }
+/* ---- 🎤 BİL BAKALIM (eski Gizli Kelime): görünüş dagsk-km-gizlikelime.js içinde (v607) */
+.km-oyun-panel-gizlikelime{ overflow:hidden; }
 
 /* ---- KULE (Faz 16, Adım 1, 3. oyun, 2026-09-18, gece görevi) — UI kromu. SVG'nin kendisi (taşlar,
    eğim, rekor çizgisi, sallanma) tamamen JS'te (kmOyunKuleCiz/kmOyunAnimateKule) çiziliyor; burada sadece
@@ -18309,7 +18257,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // ayrı bir localStorage anahtarında (_kmGizliKelime, bkz. "---- GİZLİ KELİME" bloğu). Her seri
             // toplamına göre harf açılır, herhangi bir an "Tahmin Et" ile çözülmeye çalışılır — kilitli pad
             // YOK (Kehanet'in aksine, buradaki sıra sorunu yok).
-            gizlikelime: { ad: 'Gizli Kelime', ikon: '📜', renkler: ['#e8b96a', '#c96a4d', '#7dd3fc', '#a78bfa', '#3ddc97'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — her seri gizli kelimenin harflerini açar, herhangi bir sporcu istediği an tahmin edebilir.', btn: '📜 Aç', finish: '', cp: '', birim: 'gizlikelime', bitis: '',
+            gizlikelime: { ad: 'Bil Bakalım!', ikon: '🎤', renkler: ['#ffd23f', '#7dd3fc', '#ff9ec7', '#a8e6a1', '#c9a6ff'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — televizyon yarışması gibi: tabelada gizli bir kelime, iyi atılan her ok bir panoyu çevirir (10/X iki). Sınıf tahmin eder, koç şıkka dokunur; bilinince seyirci alkışlar, kelimenin bilgisi okunur. Çocuk kelimeleri, okçuluk terimleri ya da karışık. (v607, eski adı Gizli Kelime)', btn: '🎤 Çevir', finish: '', cp: '', birim: 'harf', bitis: '',
                 surprizler: [] },
             // Faz 16, Adım 1, 3. oyun (2026-09-18, gece görevi) — Kule: frac/yol YOK, Gizli Kelime'nin
             // "sınıf çapında paylaşılan durum" emsaliyle AYNI kategori. Her seri kuleye bir taş ekliyor,
@@ -18424,7 +18372,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // (çok günlüktü), takım/çoklu takım ilerlemesi, Kale, Akvaryum, Fener, Halat, 81 İl, Hapşırık, Canavar seferi, Kurtarma,
         // Ok Partisi, Kelime, Kayıp Ada, kovalayıcı. Yumurta Yuvası (sp.oyun.yuva), gerçek skorlar, kuşak, karakter/amblem
         // seçimleri ve takım kurulumları DOKUNULMAZ. Damga her kayıtta (_skorKaydetCekirdek), kontrol ekran açılırken.
-        const KM_OYUN_SIFIR_ONEK = ['dag_km_motor_', 'dag_km_kirma_', 'dag_km_parkur_', 'dag_km_kup_', 'dag_km_saha_', 'dag_km_oyun_', 'dag_km_takim_', 'dag_km_cokludurum_', 'dag_km_akvaryum_', 'dag_km_fener_', 'dag_km_halat_', 'dag_km_dedektif_', 'dag_km_yanardag_', 'dag_km_resimavi_', 'dag_km_hayalet_', 'dag_km_hapsirik_', 'dag_km_blok_', 'dag_km_zombi_', 'dag_km_h3_filo_', 'dag_km_h3_kacis_', 'dag_km_h3_topsavasi_', 'dag_km_n3_catikosu_', 'dag_km_n3_ejderkule_', 'dag_km_z3_', 'dag_km_m3_', 'dag_km_tahta_', 'dag_km_timsah_', 'dag_km_bomba_', 'dag_km_il_', 'dag_km_kale_', 'dag_km_canavar_', 'dag_km_kurtarma_', 'dag_km_parti_', 'dag_km_kelime_', 'dag_km_zirve_gunluk_', 'dag_km_ninja_tapinak_', 'dag_km_dag_ip_', 'dag_km_gr_', 'dag_km_sisharita_gunluk_', 'dag_km_sisharita_kesif_'];
+        const KM_OYUN_SIFIR_ONEK = ['dag_km_motor_', 'dag_km_kirma_', 'dag_km_parkur_', 'dag_km_kup_', 'dag_km_saha_', 'dag_km_oyun_', 'dag_km_takim_', 'dag_km_cokludurum_', 'dag_km_akvaryum_', 'dag_km_fener_', 'dag_km_halat_', 'dag_km_dedektif_', 'dag_km_yanardag_', 'dag_km_resimavi_', 'dag_km_gizlikelime_', 'dag_km_hayalet_', 'dag_km_hapsirik_', 'dag_km_blok_', 'dag_km_zombi_', 'dag_km_h3_filo_', 'dag_km_h3_kacis_', 'dag_km_h3_topsavasi_', 'dag_km_n3_catikosu_', 'dag_km_n3_ejderkule_', 'dag_km_z3_', 'dag_km_m3_', 'dag_km_tahta_', 'dag_km_timsah_', 'dag_km_bomba_', 'dag_km_il_', 'dag_km_kale_', 'dag_km_canavar_', 'dag_km_kurtarma_', 'dag_km_parti_', 'dag_km_kelime_', 'dag_km_zirve_gunluk_', 'dag_km_ninja_tapinak_', 'dag_km_dag_ip_', 'dag_km_gr_', 'dag_km_sisharita_gunluk_', 'dag_km_sisharita_kesif_'];
         function kmOyunSonAnahtari() { return 'dag_km_oyun_son_' + (_kmAktifKonum || 'varsayilan'); }
         function kmOyunDamgala() { try { localStorage.setItem(kmOyunSonAnahtari(), String(Date.now())); } catch(e) {} }
         function kmOyunBayatSifirla() {
@@ -19467,7 +19415,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // tablosunun üstü — sıradaki sporcu zaten sağ kartta). Koç Canavar'dayken açıkça "Alt Orta"yı seçerse
         // (cihaza özel 'dokcnvorta' bayrağı) ya da Sağ/serbest konum kullanıyorsa ona dokunulmaz.
         // Kayıp Ada (2026-09-29): kamera sıradaki sporcuyu ortalıyor, ortadaki panel onu örtüyordu → varsayılan SAĞ.
-        const KM_OYUN_DOK_VARSAYILAN = { dedektif: 'sol', yanardag: 'sol', resimavi: 'sol', hayalet: 'sol', canavar: 'sol', hapsirik: 'sol', blok: 'sag', zombi: 'sag', tahta: 'sag', timsah: 'sag', bomba: 'sag', filo: 'sag', kacis: 'sag', topsavasi: 'sag', catikosu: 'sag', ejderkule: 'sag', otobus: 'sag', siginak: 'sag', kapinobeti: 'sag', hazineharita: 'sag', abordaj: 'sag', bekcigozu: 'sag', motor: 'sag', kirma: 'sag', parkur: 'sag', kup: 'sag', saha: 'sag', akvaryum: 'sol', kale: 'sol', fener: 'sol', il: 'sag', sisharita: 'sag' };
+        const KM_OYUN_DOK_VARSAYILAN = { gizlikelime: 'sol', dedektif: 'sol', yanardag: 'sol', resimavi: 'sol', hayalet: 'sol', canavar: 'sol', hapsirik: 'sol', blok: 'sag', zombi: 'sag', tahta: 'sag', timsah: 'sag', bomba: 'sag', filo: 'sag', kacis: 'sag', topsavasi: 'sag', catikosu: 'sag', ejderkule: 'sag', otobus: 'sag', siginak: 'sag', kapinobeti: 'sag', hazineharita: 'sag', abordaj: 'sag', bekcigozu: 'sag', motor: 'sag', kirma: 'sag', parkur: 'sag', kup: 'sag', saha: 'sag', akvaryum: 'sol', kale: 'sol', fener: 'sol', il: 'sag', sisharita: 'sag' };
         function kmOyunDokOrtaBayrak() { return kmOyunDokAyarAnahtari(_kmOyunAktifTema === 'canavar' ? 'cnvorta' : _kmOyunAktifTema + 'orta'); }
         function kmOyunDokEtkinKonum() {
             let v = KM_OYUN_DOK_VARSAYILAN[_kmOyunAktifTema];
@@ -19875,6 +19823,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             try { if(_kmOyunAktifTema === 'dedektif' && typeof ddkGuncelle === 'function') ddkGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'yanardag' && typeof yngGuncelle === 'function') yngGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'resimavi' && typeof rsmGuncelle === 'function') rsmGuncelle(); } catch(e) {}
+            try { if(_kmOyunAktifTema === 'gizlikelime' && typeof gkGuncelle === 'function') gkGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'hayalet' && typeof hylGuncelle === 'function') hylGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'il' && typeof ilGuncelle === 'function') ilGuncelle(); } catch(e) {}
             try { let s0 = _kmOyunRosterCache[_kmOyunAktifIndex]; if(s0) localStorage.setItem(kmOyunSiraHafizaAnahtari(), JSON.stringify({ gun: bugunISO(), tema: _kmOyunAktifTema, k: kmAdilKisi(s0) })); } catch(e) {}
@@ -20603,18 +20552,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // (eski elyazması/taş atmosferi Adım 2'nin işi) — sadece kategori etiketi, ilerleme satırı, harf
         // kutuları, ipucu ve "Tahmin Et" düğmesi. Tahmin/bilgi kartı modal'ı AYNI panel içinde, gösterme/
         // gizleme #km-gk-modal'ın display'iyle kontrol ediliyor (kmGizliKelimeTahminCiz).
-        if(tid === 'gizlikelime') return `<div class="km-oyun-panel km-oyun-panel-gizlikelime" id="km-oyun-panel-gizlikelime">
-            <div class="km-gk-govde">
-                <div class="km-gk-ust">
-                    <span class="km-gk-kategori" id="km-gk-kategori"></span>
-                    <span class="km-gk-ilerleme" id="km-gk-ilerleme"></span>
-                </div>
-                <div class="km-gk-taslar" id="km-gk-taslar"></div>
-                <div class="km-gk-ipucu" id="km-gk-ipucu"></div>
-                <button class="km-gk-tahmin-btn" id="km-gk-tahmin-btn" onclick="kmGizliKelimeTahminAc()">Tahmin Et</button>
-            </div>
-            <div class="km-gk-modal" id="km-gk-modal" style="display:none;"></div>
-        </div>`;
+        if(tid === 'gizlikelime') return '<div class="km-oyun-panel km-oyun-panel-gizlikelime" id="km-oyun-panel-gizlikelime"></div>';
         // Faz 16, Adım 1, 3. oyun (2026-09-18, gece görevi) — Kule paneli. SVG (diğer 9 arka-plan-SVG'li
         // temayla AYNI ".km-oyun-panel > svg" desenine uyuyor — doğrudan çocuk). Katkı paneli + durum
         // rozeti/rüzgâr göstergesi panel içinde, sağdaki paylaşılan Sıralama/Sporcu Seç rayına dokunmuyor.
@@ -21431,17 +21369,17 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         // 6 sabit oyun — kulüp geneli (meta 'km_oyun_sabit' {l, t}, yeni t kazanır), yerel yedekli.
         // v583: ilk ekran 12 kart — yeni yapılanlar + son günlerde en çok açılanlar (km_ortak dag_km_temagecmisi_*)
-        const KM_SEC_VARSAYILAN = ['resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi', 'blok', 'dedektif', 'hayalet', 'canavar', 'arena'], KM_SEC_EN_COK = 12, KM_SEC_YENILER = ['resimavi', 'firtina', 'saha'];
-        const KM_SEC_EN_YENI = { id: 'resimavi', bitis: '2027-01-22' }; // YENİ rozeti yalnız burada; yeni oyun eklenince bunu değiştir
+        const KM_SEC_VARSAYILAN = ['gizlikelime', 'resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi', 'blok', 'dedektif', 'hayalet', 'canavar'], KM_SEC_EN_COK = 12, KM_SEC_YENILER = ['gizlikelime', 'resimavi', 'firtina', 'saha'];
+        const KM_SEC_EN_YENI = { id: 'gizlikelime', bitis: '2027-01-22' }; // YENİ rozeti yalnız burada; yeni oyun eklenince bunu değiştir
         const KM_SEC_DIGER = { // oyun motorunun dışında kendi ekranı olanlar
             kelime: { ikon: '🔤', ad: 'Kelime Hedefi' }, yuva: { ikon: '🥚', ad: 'Yumurta Yuvası' }, kurtarma: { ikon: '🔓', ad: 'Hayvan Kurtarma' }, parti: { ikon: '🎉', ad: 'Ok Partisi' }
         };
-        const KM_SEC_RESIM = { firtina: '/oyunlar/firtina.webp', canavar: '/oyunlar/canavar.webp', blok: '/oyunlar/ilk-kasim.webp', arena: '/oyunlar/arena.webp', gizlikelime: '/oyunlar/gizlikelime.webp', saha: '/oyunlar/saha.webp', kup: '/oyunlar/kup.webp', resimavi: '/oyunlar/resimavi.webp?v=2', zombi: '/oyunlar/zombi.webp', dedektif: '/oyunlar/dedektif.webp', hayalet: '/oyunlar/hayalet.webp', motor: '/oyunlar/motor.webp', parkur: '/oyunlar/parkur.webp', zirve: '/oyunlar/zirve.webp', ninja: '/oyunlar/ninja.webp', yildiz: '/oyunlar/yildiz.webp', hapsirik: '/oyunlar/ilk-ekim.webp', hazine: '/vitrin/hazine.webp', balon: '/vitrin/balon.webp', sisharita: '/vitrin/sisharita.webp' };
+        const KM_SEC_RESIM = { firtina: '/oyunlar/firtina.webp', canavar: '/oyunlar/canavar.webp', blok: '/oyunlar/ilk-kasim.webp', arena: '/oyunlar/arena.webp', gizlikelime: '/oyunlar/gizlikelime.webp?v=2', saha: '/oyunlar/saha.webp', kup: '/oyunlar/kup.webp', resimavi: '/oyunlar/resimavi.webp?v=2', zombi: '/oyunlar/zombi.webp', dedektif: '/oyunlar/dedektif.webp', hayalet: '/oyunlar/hayalet.webp', motor: '/oyunlar/motor.webp', parkur: '/oyunlar/parkur.webp', zirve: '/oyunlar/zirve.webp', ninja: '/oyunlar/ninja.webp', yildiz: '/oyunlar/yildiz.webp', hapsirik: '/oyunlar/ilk-ekim.webp', hazine: '/vitrin/hazine.webp', balon: '/vitrin/balon.webp', sisharita: '/vitrin/sisharita.webp' };
         const KM_SEC_GRUP = [
             ['Hep birlikte', 'bütün sınıf aynı tarafta', { canavar: 'Sınıfça dev canavarı yenin.', blok: 'Her çocuk bir süper kahraman, 8 dev canavar.', parkur: 'Her ok bir engel, düşmanları uçurun, devi yenin.', kup: 'Küpleri patlatın, seviye atlayın, devleri yenin.', motor: 'Her ok bir motor atlayışı.', kirma: 'Puan kadar katman kırılır.', kale: 'Goblinler gelmeden kaleyi koruyun.', hapsirik: 'Yaratığı gıdıklayın, hapşırsın.', akvaryum: 'Her ok bir deniz canlısı.', hayalet: 'Konaktaki hayaletleri kavanoza koyun.', yanardag: 'Ejder yumurtalarını lavdan kurtarın.', zombi: 'İyi atış bir arkadaşını kurtarır.', otobus: 'Zombilerden otobüsle kaçın.', siginak: 'Gürültü yapmadan malzeme toplayın.', kapinobeti: 'Doğru kapıyı zombilerden koruyun.', hazineharita: 'Yolu bekleyenler seçer, hazineyi bulun.', abordaj: 'Korsan gemisini parça parça durdurun.', bekcigozu: 'Fener dönünce bekleyenler heykel olur.', ejderkule: 'Muhafızları yenip kuleyi çıkın.', kacis: 'Korsanlar yetişmeden adaya varın.', topsavasi: 'Her ok bir gülle, korsanı batırın.', kule: 'Yıkmadan en yüksek kuleyi örün.', futboltakim: 'Sınıfça hedef gol sayısına ulaşın.', fener: 'Her ok fener yakar, bayrak yükselir.', kurtarma: 'Halkanın rengi kafesin kilidini açar.' }],
             ['Karşılıklı', 'yarışarak oynanır', { saha: 'Gerçek yarışma: seyirci, spiker, süre, kürsü. 10–70 metre.', arena: '1’e 1, 2’ye 2 ya da canavara karşı düello.', halat: 'İki takım halat çeker.', il: 'Takımlar haritada il kapar.', parti: 'Parti tahtası, her tur bir mini oyun.' }],
             ['Yol yarışı', 'herkes kendi yolunda ilerler', { firtina: 'Fırtınada yelkenli yarışı: X rüzgâr hamlesi, ıska dalga.', zirve: 'Her seri zirveye bir adım.', yildiz: 'Roketin Dünya’dan Mars’a gider.', hazine: 'Teknen hazine adasına gider.', ninja: 'Çatıdan çatıya kaleye koş.', dag: 'Kayalıklardan tepeye tırman.', balon: 'Balonun bulutların üstüne çıkar.', pist: 'Arabana gaz ver, bayrağa var.', monopoly: 'Piyonun tahtada kare kare ilerler.', sisharita: 'Sis açılır, dinozorları ilk sen bul.', filo: 'Herkesin kendi gemisi var.', catikosu: 'Ninjan koşar, kuşağı yükselir.' }],
-            ['Kelime ve bulmaca', 'düşünerek oynanır', { gizlikelime: 'Her seri harf açar, kelimeyi bulun.', kelime: 'Skor harf kazandırır, kelimeyi tamamla.', dedektif: 'İpuçlarını açın, hırsızı bulun.', resimavi: 'Gölgede kim saklanıyor? Her iyi ok bir ışık yakar.', kehanet: 'Atmadan önce puanını tahmin et.' }],
+            ['Kelime ve bulmaca', 'düşünerek oynanır', { gizlikelime: 'Şov tabelasında gizli kelime: her iyi ok bir harf çevirir.', kelime: 'Skor harf kazandırır, kelimeyi tamamla.', dedektif: 'İpuçlarını açın, hırsızı bulun.', resimavi: 'Gölgede kim saklanıyor? Her iyi ok bir ışık yakar.', kehanet: 'Atmadan önce puanını tahmin et.' }],
             ['Kendi hedefin', 'herkes kendisiyle yarışır', { yuva: 'Rekorunu geç, yumurtan çatlasın.', hedef: 'Hedef tahtan ok ok dolar.', futbol: 'Her seri bir şut.', yukselis: 'Yetişkinler için puan grafiği.' }]
         ];
         function kmSecOge(id) { let t = KM_SEC_DIGER[id] || (KM_OYUN_TEMALAR[id] && kmOyunGorunurMu(id) ? KM_OYUN_TEMALAR[id] : null); if(!t) return null; let k = ''; KM_SEC_GRUP.forEach(function(g) { if(g[2][id]) k = g[2][id]; }); return { id: id, ikon: t.ikon, ad: t.ad, kisa: k || t.aciklama || '', renkler: t.renkler || ['#ff8a3d', '#7c5cff'] }; }
@@ -21475,7 +21413,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmSecTumDegis() { _kmSecTumAcik = !_kmSecTumAcik; kmOyunSeciciCiz(); if(_kmSecTumAcik) setTimeout(function() { let b = document.getElementById('kmsc-tum-btn'); if(b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); }
         function kmSecRozet(id) { return id === KM_SEC_EN_YENI.id && typeof yeniRozet === 'function' ? ' ' + yeniRozet(KM_SEC_EN_YENI.bitis) : ''; }
         // v605: kartın üstüne fare gelince oyundan 3 sn'lik sessiz klip (scripts/oyun-klip.mjs üretir; yalnız üstüne gelince yüklenir)
-        const KM_SEC_KLIP = ['resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi', 'blok', 'dedektif', 'hayalet', 'canavar', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita'], KM_SEC_KLIP_SURUM = 2;
+        const KM_SEC_KLIP = ['resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi', 'blok', 'dedektif', 'hayalet', 'canavar', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita'], KM_SEC_KLIP_SURUM = 3;
         function kmSecKlip(k, ac) {
             let r = k && k.querySelector('.kmsc-resim'); if(!r) return;
             let v = r.querySelector('video');
@@ -21871,6 +21809,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else if(_kmOyunAktifTema === 'dedektif') ilerlemeDeger = String(typeof ddkSporcu === 'function' ? ddkSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'yanardag') ilerlemeDeger = String(typeof yngSporcu === 'function' ? yngSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'resimavi') ilerlemeDeger = String(typeof rsmSporcu === 'function' ? rsmSporcu(s.g, s.ad) : '-');
+            else if(_kmOyunAktifTema === 'gizlikelime') ilerlemeDeger = String(typeof gkSporcu === 'function' ? gkSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'hayalet') ilerlemeDeger = String(typeof hylSporcu === 'function' ? hylSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'il') ilerlemeDeger = String(typeof ilSporcu === 'function' ? ilSporcu(s.g, s.ad) : 0);
             else if(!th.bitis) { ilerlemeLbl = 'Alkış'; ilerlemeDeger = String(d.alkis || 0); }
@@ -22052,6 +21991,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else if(_kmOyunAktifTema === 'dedektif') { try { if(typeof ddkGuncelle === 'function') ddkGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'yanardag') { try { if(typeof yngGuncelle === 'function') yngGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'resimavi') { try { if(typeof rsmGuncelle === 'function') rsmGuncelle(); } catch(e) {} }
+            else if(_kmOyunAktifTema === 'gizlikelime') { try { if(typeof gkGuncelle === 'function') gkGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'hayalet') { try { if(typeof hylGuncelle === 'function') hylGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'il') { try { if(typeof ilGuncelle === 'function') ilGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'pist') kmOyunResyncPist();
@@ -26428,315 +26368,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             });
         }
 
-        // ---- GİZLİ KELİME — Faz 16, Adım 1, 2. oyun (2026-09-18). frac/yol YOK, Kehanet'in "kendi
-        // mekaniği" emsaliyle AYNI kategori. Kelimenin kendisi (hangi kelime, hangi harfler açık, bu
-        // derste kaç kelime çözüldü) SINIF ÇAPINDA PAYLAŞILAN tek bir durum — kişiye özel d0 DEĞİL,
-        // Arena'nın karakter-atama haritasıyla (_kmOyunArenaKarakterMap) AYNI ilke: konum bazlı + tarih
-        // damgalı ayrı bir localStorage anahtarı (kullanıcı: "Faz 13'teki konum bazlı localStorage
-        // desenini ve tarih damgası kuralını kullan" — Kehanet'te kişiye-özel d0 mekanizması bu ihtiyacı
-        // zaten karşıladığı için gerekmemişti, burada GERÇEKTEN gerekiyor çünkü durum kişiye değil
-        // OTURUMA ait). Doğru/yanlış tahmin puanı ise KİŞİYE özel — o da Kehanet'teki AYNI d0 deseniyle
-        // (gizliKelime* alanları).
-        //
-        // Kaynaklar (kullanıcı onayı: "yunuslama yok o haric digerleri okey" — 24 terim onaylandı):
-        // İ. Uçar/okculuk.com/sipahiokculuk.com — tam liste ve kaynak notları DEVIR.md §28d'de.
-        const KM_GIZLIKELIME_LISTE = [
-            { kelime: 'GÖVDE', kategori: 'klasik', ipucu: `Yayın okçunun elinin dokunduğu, en sağlam ana parçası.`, bilgi: `Gövde, yayın orta ve en sağlam parçasıdır — okçu yayı buradan tutar. Kanatlar (yayın esneyen kolları) gövdeye takılır. Bazı antrenörler buna "kabza" da der, ikisi aynı şeydir.`, ikonSvg: `<rect x="9" y="3" width="6" height="18" rx="3"/>` },
-            { kelime: 'KANAT', kategori: 'klasik', ipucu: `Yayın gövdeye takılan, esneyen iki kolu.`, bilgi: `Kanatlar, yayın gövdesinin altına ve üstüne takılan esnek kollardır. Kiriş çekilince kanatlar bükülür ve enerji depolar. Ok bırakılınca bu enerji oka aktarılır.`, ikonSvg: `<path d="M3 19c5-11 13-15 18-16"/><path d="M3 19c3-7 8-11 13-13"/>` },
-            { kelime: 'NİŞANGAH', kategori: 'klasik', ipucu: `Yaya takılan, hedefe nişan almaya yarayan ayarlanabilir parça.`, bilgi: `Nişangah, mesafeye göre ayarlanabilen bir nişan alma cihazıdır. Okçu hedefe göre nişangahı yukarı ya da aşağı kaydırır. Nişangahsız atan okçulara "barebow" (yalın yay) denir.`, ikonSvg: `<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>` },
-            { kelime: 'STABİLİZATÖR', kategori: 'klasik', ipucu: `Yaya takılan, titremeyi azaltan uzun çubuk(lar).`, bilgi: `Stabilizatör, atış sonrası titreşimi ve istenmeyen sarsıntıyı azaltan çubuk ve ağırlıklardan oluşur. Yayı daha dengeli tutmaya yardım eder. Uzun, kısa ve yana açılan çeşitleri vardır.`, ikonSvg: `<path d="M2 12h14"/><circle cx="19" cy="12" r="3"/>` },
-            { kelime: 'KLİKER', kategori: 'klasik', ipucu: `Ok tam istenen uzunlukta çekilince ses çıkaran ince metal parça.`, bilgi: `Kliker (İngilizcesiyle "clicker"), klasik yaya takılan ince bir çubuktur. Ok doğru uzunlukta çekilince "klik" sesi çıkarır, okçu o sesi duyunca bırakır. Böylece her atış aynı uzunlukta olur, isabet artar.`, ikonSvg: `<path d="M6 3v14h13"/><circle cx="6" cy="3" r="1.6"/>` },
-            { kelime: 'BUTON', kategori: 'klasik', ipucu: `Ok çıkarken yana sapmasını önleyen küçük yaylı parça.`, bilgi: `Buton (tam adıyla "berger buton" ya da "basınç düğmesi"), okun fırlarken sağa sola sapmasını dengeleyen küçük, yaylı bir parçadır. Ok yatağının hemen yanına takılır. Sıkılığı ayarlanarak okun uçuşu inceltilebilir.`, ikonSvg: `<circle cx="9" cy="12" r="4.5"/><path d="M13.5 12h2l1.5-3 2 6 1.5-3h2"/>` },
-            { kelime: 'TAB', kategori: 'klasik', ipucu: `Parmakları kirişin baskısından koruyan, elde takılan koruyucu.`, bilgi: `Tab (Türkçesi "parmaklık"), kirişi çeken parmakları korur ve daha düzgün bir bırakış sağlar. Deri ya da sentetik malzemeden yapılır. Tab olmadan kiriş parmaklara zamanla zarar verebilir.`, ikonSvg: `<path d="M5 20c-3-7-1-15 7-17 5-1 9 2 10 6"/>` },
-            { kelime: 'GÖĞÜSLÜK', kategori: 'klasik', ipucu: `Kirişin kıyafete takılmasını önleyen göğüs koruyucusu.`, bilgi: `Göğüslük, kirişin fırlarken kıyafete takılıp okçuyu yaralamasını ya da atışı bozmasını önleyen bir koruyucudur. Özellikle bol kıyafetle atış yapanlar için önemlidir. Bir tarafı vücuda oturacak şekilde tasarlanır.`, ikonSvg: `<path d="M6 5l6 4 6-4"/><path d="M6 5v15h12V5"/>` },
-            { kelime: 'KAM', kategori: 'makarali', ipucu: `Makaralı yayın uçlarındaki, dönerek gücü ayarlayan gerçek parça.`, bilgi: `Kam, günlük dilde "makara" denen parçanın gerçek adıdır. Yayın uçlarında döner ve çekiş gücünün sonlara doğru azalmasını sağlar. Bu sayede okçu, tam çekilmiş yayı daha az güçle tutabilir.`, ikonSvg: `<ellipse cx="12" cy="13" rx="7" ry="6"/><circle cx="11" cy="9" r="1.4"/>` },
-            { kelime: 'KABLO', kategori: 'makarali', ipucu: `Kamları birbirine bağlayıp aynı anda döndüren ipler.`, bilgi: `Kablolar, makaralı yayda kamları senkronize (aynı anda hareket eder) tutan yardımcı iplerdir. Kiriş kadar göze çarpmasalar da makaralı yayın çalışması için gereklidirler. Zamanla gerilip ayarlarının kontrol edilmesi gerekir.`, ikonSvg: `<path d="M3 9c4.5 0 4.5 5 9 5s4.5-5 9-5"/><path d="M3 17c4.5 0 4.5-3 9-3s4.5 3 9 3"/>` },
-            { kelime: 'DUDAKLIK', kategori: 'makarali', ipucu: `Kiriş tam çekilince dudağa denk gelen küçük plastik parça.`, bilgi: `Dudaklık, makaralı yayın kirişine takılan küçük bir plastik parçadır. Yay tam çekilince tam dudağa denk gelir, böylece okçu her seferinde aynı noktadan çeker. Sahada bazen İngilizcesiyle "peep" olarak da anılır.`, ikonSvg: `<path d="M2 12h6M16 12h6"/><circle cx="12" cy="12" r="3.2"/>` },
-            { kelime: 'TETİK', kategori: 'makarali', ipucu: `Bileğe ya da ele takılan, kirişi bırakmaya yarayan araç.`, bilgi: `Tetik (İngilizcesiyle "release"), makaralı yayda kirişi çekmek ve bırakmak için kullanılan, bileğe takılan ya da elde tutulan bir araçtır. Parmaklarla değil, bu araçla kiriş bırakılır. Bu, her atışın daha tutarlı olmasını sağlar.`, ikonSvg: `<path d="M8 3v9a4 4 0 0 0 8 0"/><path d="M16 3v6"/>` },
-            { kelime: 'MERCEK', kategori: 'makarali', ipucu: `Nişangaha takılan, hedefi yakınlaştıran büyüteç.`, bilgi: `Mercek, makaralı yayın nişangahına takılan bir büyüteçtir, hedefi daha yakın ve net gösterir. Üzerinde küçük bir su terazisi de bulunur, bu da yayın sağa sola yatmasını önler. Klasik yaylarda mercek yerine küçük bir arpacık kullanılır.`, ikonSvg: `<circle cx="10" cy="10" r="6.2"/><path d="M14.6 14.6L21 21"/>` },
-            { kelime: 'DURUŞ', kategori: 'ortak', ipucu: `Atıştan önce ayakların ve vücudun aldığı pozisyon.`, bilgi: `Duruş, bir okçunun atıştan önce ayaklarını ve vücudunu nasıl yerleştirdiğidir. Sağlam bir duruş, dengeli ve tutarlı atışın ilk adımıdır. Çoğu okçu hedefe yan dönerek durur.`, ikonSvg: `<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.4v7.6M8 11l4-1 4 1M9 21l3-7 3 7"/>` },
-            { kelime: 'ÇEKİŞ', kategori: 'ortak', ipucu: `Kirişin geriye doğru çekilmesi.`, bilgi: `Çekiş, kirişin çene ya da yanağa kadar geriye çekilmesidir (bazı antrenörler buna "germe" de der). Her okçunun kendine göre bir çekiş boyu vardır. Çekiş ne kadar tutarlıysa atış da o kadar tutarlı olur.`, ikonSvg: `<path d="M7 3a15 15 0 0 0 0 18"/><path d="M7 6.5l12 5.5-12 5.5"/>` },
-            { kelime: 'KİRİŞ', kategori: 'ortak', ipucu: `Yayın iki ucu arasına gerilen, okun takıldığı ip.`, bilgi: `Kiriş, yayın iki ucu arasına gerilen esnek bağdır. Ok kirişe takılıp geriye çekilerek fırlatılır. Kirişi olmayan bir yay, sadece eğilmiş bir parçadır.`, ikonSvg: `<path d="M8 3a14 14 0 0 0 0 18"/><path d="M8 3v18"/>` },
-            { kelime: 'GEZ', kategori: 'ortak', ipucu: `Okun kirişe takıldığı ucundaki küçük çentik.`, bilgi: `Gez, okun arka ucundaki, kirişe tam oturan küçük bir çentiktir. Modern oklarda bu parçaya küçük plastik bir parça (arkalık) takılır. Gez sağlam olmazsa ok kirişten kayabilir.`, ikonSvg: `<path d="M3 12h13"/><path d="M16 9l4 3-4 3"/>` },
-            { kelime: 'TEMREN', kategori: 'ortak', ipucu: `Okun en ucundaki, hedefe ilk çarpan sivri parça.`, bilgi: `Temren, okun ucuna takılan sivri metal parçadır (bazı antrenörler buna kısaca "ok ucu" da der). Hedefe ilk çarpan kısım burasıdır. Farklı ağırlıkta temrenler okun uçuşunu değiştirir.`, ikonSvg: `<path d="M3 12h11"/><path d="M14 6l7 6-7 6z"/>` },
-            { kelime: 'YELEK', kategori: 'ortak', ipucu: `Okun havada düz gitmesini sağlayan tüyler.`, bilgi: `Yelek, okun arka ucuna takılan tüylerdir (plastikten yapılanlara "vane" da denir). Bu tüyler ok havadayken onu dengede tutar. Yeleksiz bir ok havada yalpalar, hedefi bulamaz.`, ikonSvg: `<path d="M12 3v18"/><path d="M12 6l-6 4 6 2z"/><path d="M12 6l6 4-6 2z"/>` },
-            { kelime: 'SADAK', kategori: 'ortak', ipucu: `Okların ve bazı aksesuarların taşındığı çanta.`, bilgi: `Sadak, okların, tetiğin ya da tab'ın taşındığı bir çanta gibi kullanılır. Okçular sadaklarını bellerine takarak taşırlar. Hem klasik hem makaralı yay okçuları sadak kullanır.`, ikonSvg: `<path d="M7 21V7a5 5 0 0 1 10 0v14"/><path d="M9 7V4M12 7V2M15 7V4"/>` },
-            { kelime: 'DENGE', kategori: 'ortak', ipucu: `Yayın ve okçunun duruşunda sağlanması gereken şey.`, bilgi: `Denge, hem yayın iki kanadı arasında hem de okçunun duruşunda sağlanması gereken şeydir. Dengesiz bir yay ya da dengesiz bir duruş, okun sapmasına yol açar. Stabilizatörler de dengeye yardımcı olur.`, ikonSvg: `<path d="M12 3v16"/><path d="M4 9h16"/><path d="M4 9l-2 5h6z"/><path d="M20 9l-2 5h6z"/>` },
-            { kelime: 'BIRAKIŞ', kategori: 'ortak', ipucu: `Kirişin parmaklardan ya da tetikten ayrıldığı an.`, bilgi: `Bırakış, kirişin parmaklardan (ya da tetikten) ayrılıp okun fırladığı andır (bazı antrenörler "salma" da der). İyi bir bırakış yumuşak ve ani olmalıdır. Çoğu hatalı atış, bozuk bir bırakıştan kaynaklanır.`, ikonSvg: `<path d="M5 12h10"/><path d="M13 8l6 4-6 4"/>` },
-            { kelime: 'AYAKLIK', kategori: 'ortak', ipucu: `Yayın yere değmeden dinlendiği küçük stand.`, bilgi: `Ayaklık, yayın atışlar arasında yere ya da toza değmeden dinlenmesini sağlayan küçük bir stanttır. Yayın kirlenmesini ve çizilmesini önler. Her iki yay türü için de kullanılır.`, ikonSvg: `<path d="M12 3v12"/><path d="M12 15l-6 6M12 15l6 6M12 15v6"/>` },
-            // ---- Arşiv genişletme (2026-09-20, "kelime olarak arşivi büyüt"): +47 terim, 3 yeni kategori
-            // (teknik / yarisma / tarih). Aynı yapı, aynı şık/harf mantığı; kategori adları KM_GK_KATEGORI_AD'da.
-            { kelime: 'ANKRAJ', kategori: 'teknik', ipucu: `Çekişin bittiği yerde elin yüzde sabitlendiği nokta.`, bilgi: `Ankraj (çapa noktası), çeken elin her atışta yüzde aynı yere — klasik yayda genellikle çene altına — oturmasıdır. Bu nokta değişirse ok da farklı yere gider. Tutarlı ankraj, tutarlı isabetin temelidir.`, ikonSvg: `<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.4v7.6M8 11l4-1 4 1M9 21l3-7 3 7"/>` },
-            { kelime: 'TAKİP', kategori: 'teknik', ipucu: `Ok gittikten sonra bile vücudun bozulmadan kalması.`, bilgi: `Takip (İngilizcesiyle "follow-through"), bırakıştan sonra vücudun ve kolların bir an daha aynı pozisyonda kalmasıdır. Ok kirişten çıkarken yapılan en küçük hareket bile onu saptırır. İyi okçular ok hedefe varana kadar "donmuş" gibi durur.`, ikonSvg: `<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.4v7.6M8 11l4-1 4 1M9 21l3-7 3 7"/>` },
-            { kelime: 'KAVRAMA', kategori: 'teknik', ipucu: `Yay elinin kabzayı tutuş biçimi.`, bilgi: `Kavrama, yay elinin kabzaya nasıl oturduğudur. Yay sıkılmaz; avuç içinin baş parmak tarafına gevşekçe yaslanır. Sıkı kavrama yayı burar ve oku sağa sola savurur.`, ikonSvg: `<path d="M5 20c-3-7-1-15 7-17 5-1 9 2 10 6"/>` },
-            { kelime: 'TORK', kategori: 'teknik', ipucu: `Yay elinin kabzayı istemeden burması.`, bilgi: `Tork, yay elinin kabzayı çevirmesiyle yaya binen burulma kuvvetidir. Çoğunlukla sıkı kavramadan kaynaklanır ve oku yana saptırır. Gevşek kavrama ve parmak askısı torku azaltır.`, ikonSvg: `<path d="M5 20c-3-7-1-15 7-17 5-1 9 2 10 6"/>` },
-            { kelime: 'SIRT', kategori: 'teknik', ipucu: `Çekişi parmaklar değil buradaki kaslar bitirmeli.`, bilgi: `İyi bir çekiş kolla değil sırt kaslarıyla (kürek kemiklerini birbirine yaklaştırarak) tamamlanır. Antrenörlerin "sırt gerilimi" dediği şey budur. Sırt kasları koldan çok daha güçlü ve dayanıklı olduğu için atış da daha tutarlı olur.`, ikonSvg: `<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.4v7.6M8 11l4-1 4 1M9 21l3-7 3 7"/>` },
-            { kelime: 'HİZALAMA', kategori: 'teknik', ipucu: `Omuz, dirsek ve okun aynı çizgiye gelmesi.`, bilgi: `Hizalama, tam çekişte yay omzu, çeken kolun dirseği ve okun neredeyse tek bir çizgide olmasıdır. Bu çizgi bozulursa kuvvet dağılır ve bırakış temiz olmaz. Antrenörler çoğu zaman sporcuyu arkadan izleyerek hizalamayı kontrol eder.`, ikonSvg: `<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>` },
-            { kelime: 'NEFES', kategori: 'teknik', ipucu: `Atış boyunca kontrol edilmesi gereken, herkesin yaptığı şey.`, bilgi: `Nefes kontrolü, atışın sakin ve tutarlı olmasını sağlar. Çoğu okçu çekişte nefes alır, nişan sırasında nefesini yarım tutar, bırakıştan sonra verir. Nişan alırken derin nefes almak göğsü hareket ettirip ankrajı bozar.`, ikonSvg: `<path d="M12 21V9"/><path d="M12 9c-4 0-7-3-7-6 4 0 7 2 7 6z"/><path d="M12 9c4 0 7-3 7-6-4 0-7 2-7 6z"/>` },
-            { kelime: 'GRUPMAN', kategori: 'teknik', ipucu: `Okların hedefte birbirine yakın toplanması.`, bilgi: `Grupman, bir serideki okların hedefte ne kadar bir arada durduğudur. Sıkı bir grupman, sarıda olmasa bile tekniğin tutarlı olduğunu gösterir. Tutarlı grupman yapan okçu, nişangah ayarıyla gruptaki tüm okları sarıya taşıyabilir.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'RİTİM', kategori: 'teknik', ipucu: `Her atışın aynı sürede, aynı akışla yapılması.`, bilgi: `Ritim, atışın adımlarının her seferinde aynı tempoda akmasıdır. Çok uzun nişan alan okçu yorulur ve titrer; çok hızlı atan ise kontrolü kaybeder. İyi bir ritim, baskı altında bile atışın bozulmamasını sağlar.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>` },
-            { kelime: 'DİRSEK', kategori: 'teknik', ipucu: `Çeken kolda okla aynı hizada olması gereken eklem.`, bilgi: `Çeken kolun dirseği tam çekişte okun uzantısında olmalıdır. Dirsek düşük ya da dışarıda kalırsa kuvvet sırta değil kola biner. Yay kolunun dirseği ise kirişin çarpmaması için hafif dışa döndürülür.`, ikonSvg: `<path d="M4 14c3 0 5-4 9-4h7"/><path d="M4 18c3 0 5-2 9-2h7"/>` },
-            { kelime: 'NİŞAN', kategori: 'teknik', ipucu: `Nişangahı hedefin ortasına getirme anı.`, bilgi: `Nişan, tam çekişte nişangah (ya da ok ucu) ile hedefin sarısını üst üste getirmektir. Nişangah asla tam sabit durmaz, hafifçe salınır; okçu bunu kabullenip bırakışa odaklanır. Uzun süre nişan almak isabeti artırmaz, yorgunluğu artırır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'SET', kategori: 'yarisma', ipucu: `Bireysel eleme maçlarında 3 oklu her bölümün adı.`, bilgi: `Klasik yayda eleme maçları set sistemiyle oynanır: her sette iki okçu 3'er ok atar. Seti kazanan 2, berabere kalanlar 1'er set puanı alır. 6 set puanına ilk ulaşan maçı kazanır.`, ikonSvg: `<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>` },
-            { kelime: 'BARAJ', kategori: 'yarisma', ipucu: `Maç berabere bitince tek okla yapılan ek atış.`, bilgi: `Set puanları 5-5 olursa maç tek oklu baraj atışıyla (İngilizcesi "shoot-off") çözülür. Her iki okçu birer ok atar; oku merkeze daha yakın olan kazanır. Bu yüzden barajda 10 atmak bile yetmeyebilir, mesafe ölçülür.`, ikonSvg: `<path d="M3 12h13"/><path d="M14 6l7 6-7 6"/>` },
-            { kelime: 'SIRALAMA', kategori: 'yarisma', ipucu: `Eleme maçlarından önce herkesin 72 ok attığı tur.`, bilgi: `Sıralama turunda tüm sporcular 72 ok (12 seri × 6 ok) atar ve toplam puana göre sıralanır. Bu sıralama eleme tablosundaki eşleşmeleri belirler: 1. ile 64., 2. ile 63. eşleşir. İyi bir sıralama, ilk turlarda daha kolay rakip demektir.`, ikonSvg: `<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>` },
-            { kelime: 'ELEME', kategori: 'yarisma', ipucu: `Sıralamadan sonra kaybedenin evine gittiği maçlar.`, bilgi: `Eleme turlarında sporcular ikili maçlar yapar, kaybeden turnuvadan çıkar. Tablo 1/32, 1/16, 1/8, çeyrek, yarı final ve final şeklinde ilerler. Sıralamada ilk sıralarda olmak, ilk turda güçlü rakiplerden kaçınmayı sağlar.`, ikonSvg: `<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>` },
-            { kelime: 'FİNAL', kategori: 'yarisma', ipucu: `Altın madalyanın belirlendiği son maç.`, bilgi: `Final, turnuvanın en son maçıdır; kazanan altın, kaybeden gümüş madalya alır. Bronz madalya ise yarı finalde kaybeden iki sporcu arasındaki ayrı bir maçla belirlenir. Büyük yarışmalarda finaller tek hedefte, seyirci önünde atılır.`, ikonSvg: `<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>` },
-            { kelime: 'MESAFE', kategori: 'yarisma', ipucu: `Klasik yayda 70, makaralı yayda 50 metre.`, bilgi: `Olimpik klasik yay yarışmalarında hedef 70 metrede, makaralı yayda 50 metrededir. Küçük yaş kategorilerinde mesafeler kısalır (örneğin 60, 40 ya da 30 m). Salon (indoor) yarışmaları ise 18 metrede yapılır.`, ikonSvg: `<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>` },
-            { kelime: 'HALKA', kategori: 'yarisma', ipucu: `Hedef yüzündeki iç içe geçmiş 10 puan bölgesi.`, bilgi: `Hedef yüzü 10 halkadan oluşur: en dışta beyaz (1-2), sonra siyah (3-4), mavi (5-6), kırmızı (7-8) ve ortada sarı (9-10). 70 metrede 122 cm'lik, makaralı yayda 50 metrede 80 cm'lik hedef kullanılır. Merkezdeki en küçük halka "X" olarak sayılır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'ÇİZGİ', kategori: 'yarisma', ipucu: `Ok buna değiyorsa yüksek puan sayılır.`, bilgi: `Ok iki halkayı ayıran çizgiye değiyorsa (çizgiyi kesiyorsa) yüksek olan puan yazılır. Bu yüzden oklar hedeften çekilmeden önce puanlar okunur; oka dokunmak yasaktır. Tartışmalı durumlarda hakem büyüteçle bakar.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'HAKEM', kategori: 'yarisma', ipucu: `Yarışmada kuralları uygulayan, tartışmalı okları değerlendiren görevli.`, bilgi: `Hakem, yarışmada süreyi, güvenliği ve puanlamayı denetler. Tartışmalı bir okun değeri sadece hakem tarafından belirlenir. Ekipman kontrolü de hakemlerin görevidir; kurala uymayan ekipmanla yarışılamaz.`, ikonSvg: `<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>` },
-            { kelime: 'DÜDÜK', kategori: 'yarisma', ipucu: `İki kere çalınca çizgiye gidilir, bir kere çalınca atış başlar.`, bilgi: `Yarışmada komutlar düdükle verilir: 2 düdük "atış çizgisine gel", 1 düdük "atışa başla", 3 düdük "okları toplamaya git". Çok sayıda kesintisiz düdük ise acil durum demektir; herkes atışı hemen bırakır.`, ikonSvg: `<circle cx="9" cy="14" r="5"/><path d="M13 12l8-4v6l-8-2"/>` },
-            { kelime: 'IŞIK', kategori: 'yarisma', ipucu: `Yeşil, sarı ve kırmızıyla atış süresini gösterir.`, bilgi: `Atış çizgisinin yanındaki ışıklar süreyi bildirir: yeşil "atış serbest", sarı "son 30 saniye", kırmızı "süre bitti, atış yasak". Kırmızıda atılan ok, o serideki en yüksek okun puanının silinmesine yol açar.`, ikonSvg: `<rect x="9" y="2" width="6" height="20" rx="3"/><circle cx="12" cy="6" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18" r="1.4"/>` },
-            { kelime: 'SÜRE', kategori: 'yarisma', ipucu: `3 ok için 2 dakika, 6 ok için 4 dakika.`, bilgi: `Sıralama turunda 3 oklu seride 2 dakika, 6 oklu seride 4 dakika süre vardır. Eleme maçlarında ise dönüşümlü atışta her ok için 20 saniye verilir. Süre bittikten sonra atılan ok cezalıdır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>` },
-            { kelime: 'TAKIM', kategori: 'yarisma', ipucu: `Üç sporcunun birlikte yarıştığı, her sette 6 ok atılan format.`, bilgi: `Takım yarışmasında 3 sporcu birlikte yarışır; her sette takım toplam 6 ok (her sporcu 2 ok) atar. Setler 4'er ok yerine 6 okla oynandığı için süre de 2 dakikadır. Sporcular sırayla çizgiye çıkar, aynı anda sadece bir kişi atar.`, ikonSvg: `<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.4v7.6M8 11l4-1 4 1M9 21l3-7 3 7"/>` },
-            { kelime: 'KARIŞIK', kategori: 'yarisma', ipucu: `Bir kadın ve bir erkek sporcunun oluşturduğu takım.`, bilgi: `Karışık takım, bir kadın ve bir erkek sporcudan oluşur; her sette toplam 4 ok atarlar. Bu format 2020 Tokyo'dan itibaren Olimpiyat programındadır. Türkiye bu formatta dünya ve Avrupa madalyaları kazanmıştır.`, ikonSvg: `<circle cx="12" cy="4.2" r="2.2"/><path d="M12 6.4v7.6M8 11l4-1 4 1M9 21l3-7 3 7"/>` },
-            { kelime: 'BEKLEME', kategori: 'yarisma', ipucu: `Atış sırası gelmeyen sporcunun arkasında durduğu çizgi.`, bilgi: `Bekleme çizgisi, atış çizgisinin birkaç metre gerisindedir. Sırası gelmeyen sporcular ve antrenörler bu çizginin arkasında durur. Böylece atan sporcunun dikkati dağılmaz ve güvenlik sağlanır.`, ikonSvg: `<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>` },
-            { kelime: 'YALIN', kategori: 'yarisma', ipucu: `Nişangahsız ve stabilizatörsüz atılan yay sınıfı.`, bilgi: `Yalın yay (İngilizcesiyle "barebow"), nişangah, kliker ve stabilizatör olmadan atılan klasik yay sınıfıdır. Okçu ok ucunu ya da kirişi referans alarak nişan alır. Dünya Okçuluk'ta ayrı bir kategori olarak yarışılır.`, ikonSvg: `<path d="M7 3a15 15 0 0 0 0 18"/><path d="M7 3v18"/>` },
-            { kelime: 'LİBRE', kategori: 'yarisma', ipucu: `Yayın çekiş gücünün ölçüldüğü birim.`, bilgi: `Yay gücü libre (pound, kısaltması "lb") ile ölçülür; 1 libre yaklaşık 0,45 kilogramdır. Çocuk yayları 10-18 libre, yetişkin yarışma yayları 35-50 libre civarındadır. Gücü fazla olan yay teknik hatalara yol açar, azı ise uzun mesafede yetersiz kalır.`, ikonSvg: `<path d="M12 3v16"/><path d="M4 9h16"/><path d="M4 9l-2 5h6z"/><path d="M20 9l-2 5h6z"/>` },
-            { kelime: 'KEMANKEŞ', kategori: 'tarih', ipucu: `Osmanlı'da usta okçuya verilen unvan.`, bilgi: `Kemankeş, "yay çeken" anlamına gelir; Osmanlı'da ustalığını kanıtlamış okçulara verilen unvandı. Kemankeş olmak için Okçular Tekkesi'nde uzun bir eğitimden geçmek ve belirli bir menzili aşmak gerekirdi. Kemankeş Mustafa Paşa gibi devlet adamları da bu unvanı taşımıştır.`, ikonSvg: `<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>` },
-            { kelime: 'ZİHGİR', kategori: 'tarih', ipucu: `Türk usulü çekişte baş parmağa takılan yüzük.`, bilgi: `Zihgir, kirişi baş parmakla çekerken parmağı koruyan yüzüktür; kemik, fildişi ya da metalden yapılırdı. Türk okçuluğunda kiriş üç parmakla değil baş parmakla çekilir. Bugün geleneksel okçuluk yarışmalarında hâlâ kullanılır.`, ikonSvg: `<circle cx="12" cy="13" r="6"/><circle cx="12" cy="13" r="2.5"/>` },
-            { kelime: 'TİRKEŞ', kategori: 'tarih', ipucu: `Osmanlı okçusunun oklarını taşıdığı kılıf.`, bilgi: `Tirkeş, okların taşındığı deri ya da kumaş kılıftır; bugünkü sadağın atasıdır. Bele takılır ve oklar temrenleri aşağı gelecek şekilde konurdu. Süslü tirkeşler Osmanlı sanatının önemli örneklerindendir.`, ikonSvg: `<rect x="3" y="7" width="18" height="12" rx="3"/><path d="M12 3v4"/>` },
-            { kelime: 'MENZİL', kategori: 'tarih', ipucu: `Osmanlı'da en uzağa ok atma yarışı.`, bilgi: `Menzil atışı, oku mümkün olan en uzağa atma yarışıdır; hedef değil mesafe önemlidir. Rekor kıranların adına Okmeydanı'na "menzil taşı" dikilirdi. Bazı rekorlar 800 metreyi aşmıştır ve günümüz yaylarıyla bile ulaşılması zordur.`, ikonSvg: `<path d="M8 21V6l4-3 4 3v15"/><path d="M8 21h8"/>` },
-            { kelime: 'PUTA', kategori: 'tarih', ipucu: `Osmanlı okçularının içi doldurulmuş deri hedefi.`, bilgi: `Puta, içi pamuk ya da talaşla doldurulmuş, armut biçimli deri hedeftir. Osmanlı okçuları hedef atışı talimini putaya yapardı. Günümüzde geleneksel Türk okçuluğu yarışmalarında puta atışı ayrı bir daldır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'OKMEYDANI', kategori: 'tarih', ipucu: `İstanbul'da yüzyıllarca ok atılan tarihi alan.`, bilgi: `Okmeydanı, Fatih Sultan Mehmet döneminden itibaren okçuların talim ve yarışma yaptığı İstanbul'daki geniş alandır. Menzil rekorlarının taşları burada dikilirdi. Bugün aynı yerde Okçular Tekkesi yeniden açılmış ve geleneksel okçuluk yaşatılmaktadır.`, ikonSvg: `<path d="M3 20h18"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/>` },
-            { kelime: 'TEKKE', kategori: 'tarih', ipucu: `Okçuların eğitim aldığı, kabul töreni yaptığı ocak.`, bilgi: `Okçular Tekkesi, Osmanlı'da okçuluğun öğretildiği ve yönetildiği kurumdu. Okçu adayları burada yıllarca eğitim görür, yeterli olunca törenle "kabza alır" yani ustalığa kabul edilirdi. Sadece bir spor okulu değil, ahlak ve edep de öğreten bir ocaktı.`, ikonSvg: `<path d="M3 20h18"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/>` },
-            { kelime: 'KEPAZE', kategori: 'tarih', ipucu: `Yeni başlayanların çalıştığı zayıf yay — bugün başka anlamda kullanılır.`, bilgi: `Kepaze, Osmanlı'da acemilerin kol kaslarını alıştırmak için kullandığı çok zayıf yaydı. Kolay çekildiği için zamanla "değersiz, ciddiye alınmayan" anlamı kazandı. Bugün günlük dilde kullandığımız "kepaze" sözü işte bu yaydan gelir.`, ikonSvg: `<path d="M7 3a15 15 0 0 0 0 18"/><path d="M7 3v18"/>` },
-            { kelime: 'SİPER', kategori: 'tarih', ipucu: `Menzil okçusunun kısa oku kabzanın gerisine çekmesini sağlayan alet.`, bilgi: `Siper, yay eline takılan oluklu bir parçadır; menzil atışında kullanılan kısa okların kabzanın gerisine kadar çekilmesini sağlar. Böylece ok daha uzun çekilir ve daha uzağa gider. Sipersiz böyle bir çekiş okçunun elini yaralar.`, ikonSvg: `<path d="M5 20c-3-7-1-15 7-17 5-1 9 2 10 6"/>` },
-            { kelime: 'ÇİLE', kategori: 'tarih', ipucu: `Osmanlı okçusunun kirişe verdiği ad.`, bilgi: `Çile, geleneksel Türk okçuluğunda yay kirişinin adıdır; ipek ya da bağırsaktan yapılırdı. "Çile çekmek" deyiminin bu kirişi çekmenin zorluğundan geldiği söylenir. Yayı kurmaya da "çileye koymak" denirdi.`, ikonSvg: `<path d="M7 3a15 15 0 0 0 0 18"/><path d="M7 3v18"/>` },
-            { kelime: 'TOZKOPARAN', kategori: 'tarih', ipucu: `Okmeydanı'nın en ünlü menzil rekortmeninin lakabı.`, bilgi: `Tozkoparan İskender, 16. yüzyılda Okmeydanı'nda birçok menzil rekoru kıran efsanevi okçudur. Attığı okun yerden toz kopardığı için bu lakabı aldığı anlatılır. Adına dikilen menzil taşları hâlâ ayaktadır.`, ikonSvg: `<path d="M8 21V6l4-3 4 3v15"/><path d="M8 21h8"/>` },
-            { kelime: 'KOLLUK', kategori: 'ortak', ipucu: `Kirişin yay koluna çarpmasını önleyen koruyucu.`, bilgi: `Kolluk, yay kolunun iç tarafına takılır ve kirişin kola çarpıp morartmasını önler. Ayrıca bol kıyafetin kirişe takılmasını engeller. Yeni başlayanların en sık ihtiyaç duyduğu koruyucudur.`, ikonSvg: `<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>` },
-            { kelime: 'ASKI', kategori: 'ortak', ipucu: `Gevşek tutulan yayın yere düşmesini önleyen ip.`, bilgi: `Askı (parmak ya da bilek askısı), yay elinin parmaklarına ya da bileğe takılır. Sayesinde okçu yayı sıkmadan, avucunda serbest bırakabilir; bırakıştan sonra yay öne düşer ama askı onu tutar. Tork'u azaltmanın en etkili yollarından biridir.`, ikonSvg: `<path d="M5 20c-3-7-1-15 7-17 5-1 9 2 10 6"/>` },
-            { kelime: 'YATAK', kategori: 'ortak', ipucu: `Okun yay üzerinde durduğu küçük parça.`, bilgi: `Ok yatağı, okun çekiş sırasında üzerinde durduğu küçük parçadır. Klasik yayda ince bir plastik ya da metal kol, makaralı yayda düşen ("drop-away") yataklar kullanılır. Yatak bozuksa okun uçuşu düzelmez.`, ikonSvg: `<path d="M3 12h13"/><path d="M14 6l7 6-7 6"/>` },
-            { kelime: 'ŞAFT', kategori: 'ortak', ipucu: `Okun temren ile gez arasındaki boru gövdesi.`, bilgi: `Şaft, okun ana gövdesidir; karbon, alüminyum ya da ikisinin karışımından yapılır. Şaftın sertliğine "spine", uzunluğuna ise "ok boyu" denir. Çatlamış bir şaft asla atılmaz, kırılıp ele saplanabilir.`, ikonSvg: `<path d="M3 12h13"/><path d="M14 6l7 6-7 6"/>` },
-            { kelime: 'KARBON', kategori: 'ortak', ipucu: `Modern okların çoğunun yapıldığı hafif ve sert malzeme.`, bilgi: `Karbon fiber, modern yarışma oklarının en yaygın malzemesidir; hafif, sert ve rüzgârdan az etkilenir. Alüminyum oklar daha ucuz ve dayanıklıdır, bu yüzden başlangıçta tercih edilir. En üst seviye oklar karbon-alüminyum karışımıdır.`, ikonSvg: `<path d="M3 12h13"/><path d="M14 6l7 6-7 6"/>` },
-            { kelime: 'ARPACIK', kategori: 'ortak', ipucu: `Nişangahın hedefe tutulan küçük ucu.`, bilgi: `Arpacık, klasik yay nişangahının üzerindeki küçük pim ya da halkadır; okçu bunu hedefin sarısına tutar. Adını eski tüfeklerdeki arpa tanesi biçimli nişan parçasından alır. Makaralı yayda arpacığın yerini mercek ve içindeki nokta alır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'SARGI', kategori: 'ortak', ipucu: `Kirişin gezin oturduğu bölgesindeki koruyucu iplik sarımı.`, bilgi: `Sargı (İngilizcesiyle "serving"), kirişin ortasına ve uçlarına sarılan koruyucu ipliktir. Gez tam bu sargının üzerine takılır; sargı olmazsa kiriş kısa sürede aşınır. Gezin kiriş üzerindeki yeri de sargı üzerine takılan küçük "gez noktası" ile işaretlenir.`, ikonSvg: `<path d="M3 12c3-6 6 6 9 0s6-6 9 0"/>` },
-            { kelime: 'MİNDER', kategori: 'ortak', ipucu: `Hedef kâğıdının takıldığı, okları tutan yastık.`, bilgi: `Minder (hedef yastığı), ok atılan hedefin arkasındaki kalın, okları durduran gövdedir. Sıkıştırılmış saman, köpük ya da sentetik malzemeden yapılır. Hedef kâğıdı bunun üzerine iğnelenir; eskiyen minder oku tutmaz, ok arkaya geçer.`, ikonSvg: `<rect x="3" y="7" width="18" height="12" rx="3"/><path d="M12 3v4"/>` },
-            { kelime: 'DÜRBÜN', kategori: 'ortak', ipucu: `Uzaktaki okların hedefte nereye gittiğini görmeye yarar.`, bilgi: `Dürbün (ya da tripod üstünde "spotting scope"), 70 metredeki okların yerini görmek için kullanılır. Okçu her okun nereye gittiğini görüp nişangahını ayarlar. Yarışmada dürbün bekleme çizgisinin önünde, atış çizgisinde durabilir.`, ikonSvg: `<circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><path d="M9 6h6l2 6H7z"/>` },
-            { kelime: 'İNÇ', kategori: 'ortak', ipucu: `Ok boyu ve çekiş boyunun ölçüldüğü küçük birim.`, bilgi: `Okçulukta uzunluklar inç ile ölçülür; 1 inç 2,54 santimetredir. Çekiş boyu, ok boyu ve kiriş yüksekliği hep inçle söylenir (örneğin "28 inç çekiş"). Yay boyu da inçtir: 66, 68 ve 70 inçlik yaylar en yaygın olanlardır.`, ikonSvg: `<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>` },
-            { kelime: 'HEDEF', kategori: 'ortak', ipucu: `Okun ulaşması istenen renkli yüz.`, bilgi: `Hedef, okçunun oklarını gönderdiği renkli halkalı yüzdür. Sarıya "merkez", en içteki küçük halkaya "X" denir. Bir hedefte genellikle 3 ya da 4 sporcu birlikte atar ve oklar hedefte kimin olduğu bilinsin diye numaralandırılır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
-            { kelime: 'SPİNE', kategori: 'ortak', ipucu: `Bir okun ne kadar eğilebilir olduğunu gösteren sayı.`, bilgi: `Spine, bir okun ne kadar esnek ya da sert olduğunu gösteren bir sayıdır. Her yaya göre doğru spine'da ok seçilmelidir. Yanlış spine'lı bir ok düzgün uçamaz.`, ikonSvg: `<path d="M3 12c3-6 6 6 9 0s6-6 9 0"/>` },
-        ];
-        const KM_GK_KATEGORI_AD = { klasik: 'Klasik Yay', makarali: 'Makaralı Yay', ortak: 'Ortak', teknik: 'Atış Tekniği', yarisma: 'Yarışma Kuralları', tarih: 'Türk Okçuluğu' };
-        let _kmGizliKelime = null; // { tarih, kelimeIndex, acikPozisyonlar:[bool], cozulenSayisi, kullanilanIndexler:[int] } — SINIF ÇAPINDA paylaşılan, kişiye özel DEĞİL
-        let _kmGizliKelimeYuklenenKonum = null;
-        let _kmGizliKelimeTahminAcik = false;
-        let _kmGizliKelimeBilgiKartiAcik = false;
-        let _kmGizliKelimeSecenekIndexleri = [];
-        let _kmGizliKelimeKilit = false; // tahmin şıkkına basıldıktan sonra 500ms'lik gerilim boyunca ikinci tıklamayı engeller
-        function kmGizliKelimeAnahtari() { return 'dag_km_gizlikelime_' + (_kmAktifKonum || 'varsayilan'); }
-        function kmGizliKelimeKaydet() { try { localStorage.setItem(kmGizliKelimeAnahtari(), JSON.stringify(_kmGizliKelime)); } catch(e) {} }
-        // Arena'nın karakter-atama haritasıyla (dag_km_arena_karakter_*) AYNI desen — konum bazlı +
-        // tarih damgalı: gün değişince (ya da konum değişince) kelime baştan seçilir, ders İÇİNDE tab
-        // değişse/sayfa yenilense bile kalır.
-        function kmGizliKelimeDurumEmin() {
-            if(_kmGizliKelime && _kmGizliKelimeYuklenenKonum === _kmAktifKonum && _kmGizliKelime.tarih === bugunISO()) return;
-            _kmGizliKelimeYuklenenKonum = _kmAktifKonum;
-            try {
-                let ham = localStorage.getItem(kmGizliKelimeAnahtari());
-                let veri = ham ? JSON.parse(ham) : null;
-                if(veri && veri.tarih === bugunISO() && KM_GIZLIKELIME_LISTE[veri.kelimeIndex]) { _kmGizliKelime = veri; return; }
-            } catch(e) {}
-            _kmGizliKelime = kmGizliKelimeYeniKelimeSec({ tarih: bugunISO(), cozulenSayisi: 0, kullanilanIndexler: [] });
-            kmGizliKelimeKaydet();
-        }
-        function kmGizliKelimeYeniKelimeSec(taban) {
-            let tumIndexler = KM_GIZLIKELIME_LISTE.map(function(_, idx) { return idx; });
-            let havuz = tumIndexler.filter(function(idx) { return taban.kullanilanIndexler.indexOf(idx) === -1; });
-            // Liste tükendiyse (bir derste 24 kelimenin hepsi çözüldüyse) havuz sıfırlanıp baştan başlar —
-            // "bir derste tekrar etmesin" isteği 24 kelimelik havuzla zaten fazlasıyla karşılanıyor.
-            if(!havuz.length) { taban.kullanilanIndexler = []; havuz = tumIndexler; }
-            let idx = havuz[Math.floor(Math.random() * havuz.length)];
-            let kelime = KM_GIZLIKELIME_LISTE[idx].kelime;
-            return { tarih: taban.tarih, kelimeIndex: idx, acikPozisyonlar: Array.from(kelime).map(function() { return false; }), cozulenSayisi: taban.cozulenSayisi, kullanilanIndexler: taban.kullanilanIndexler };
-        }
-        function kmOyunGizliKelimeHarfSayisi(toplam) {
-            if(toplam >= 27) return 4;
-            if(toplam >= 21) return 3;
-            if(toplam >= 15) return 2;
-            if(toplam >= 8) return 1;
-            return 0;
-        }
-        // Kapalı pozisyonlar arasından RASTGELE `adet` tanesini açar (sırayla soldan sağa değil —
-        // "harfler taşa oyulmuş gibi" hissi Adım 2'de gelecek ama hangi harfin ne zaman açılacağı
-        // ÖNGÖRÜLEMEZ olsun diye şimdiden rastgele). `adet` kapalı sayısından fazlaysa fazlası yok sayılır.
-        function kmGizliKelimeHarfAc(adet) {
-            let kapali = [];
-            _kmGizliKelime.acikPozisyonlar.forEach(function(v, idx) { if(!v) kapali.push(idx); });
-            for(let k = kapali.length - 1; k > 0; k--) { let j = Math.floor(Math.random() * (k + 1)); let t = kapali[k]; kapali[k] = kapali[j]; kapali[j] = t; }
-            let acilanlar = kapali.slice(0, adet);
-            acilanlar.forEach(function(idx) { _kmGizliKelime.acikPozisyonlar[idx] = true; });
-            kmGizliKelimeKaydet();
-            return acilanlar;
-        }
-        function kmOyunSahneKurGizliKelime() {
-            kmGizliKelimeDurumEmin();
-            _kmGizliKelimeTahminAcik = false;
-            _kmGizliKelimeBilgiKartiAcik = false;
-            _kmGizliKelimeKilit = false;
-            kmGizliKelimeTasCiz();
-            kmGizliKelimeModalCiz();
-        }
-        function kmGizliKelimeTasCiz() {
-            let taslarEl = document.getElementById('km-gk-taslar'); if(!taslarEl) return;
-            kmGizliKelimeDurumEmin();
-            let giris = KM_GIZLIKELIME_LISTE[_kmGizliKelime.kelimeIndex];
-            let harfler = Array.from(giris.kelime);
-            taslarEl.innerHTML = harfler.map(function(h, idx) {
-                let acikMi = _kmGizliKelime.acikPozisyonlar[idx];
-                return `<div class="km-gk-tas${acikMi ? ' km-gk-tas-acik' : ''}">${acikMi ? esc(h) : ''}</div>`;
-            }).join('');
-            let kategoriEl = document.getElementById('km-gk-kategori'); if(kategoriEl) kategoriEl.textContent = KM_GK_KATEGORI_AD[giris.kategori] || '';
-            let ilerlemeEl = document.getElementById('km-gk-ilerleme'); if(ilerlemeEl) ilerlemeEl.textContent = (_kmGizliKelime.cozulenSayisi + 1) + '. kelime · Bu derste çözülen: ' + _kmGizliKelime.cozulenSayisi;
-            let ipucuEl = document.getElementById('km-gk-ipucu'); if(ipucuEl) ipucuEl.textContent = giris.ipucu;
-        }
-        // Tahmin/bilgi kartı — AYNI #km-gk-modal içinde iki farklı içerik, hangisinin gösterileceği
-        // _kmGizliKelimeTahminAcik / _kmGizliKelimeBilgiKartiAcik bayraklarıyla belirleniyor (ikisi asla
-        // aynı anda açık olmuyor).
-        function kmGizliKelimeModalCiz() {
-            let modal = document.getElementById('km-gk-modal'); if(!modal) return;
-            if(_kmGizliKelimeBilgiKartiAcik) {
-                let giris = KM_GIZLIKELIME_LISTE[_kmGizliKelime.kelimeIndex];
-                modal.style.display = 'flex';
-                modal.innerHTML = `<div class="km-gk-bilgi-karti">
-                    <div class="km-gk-bilgi-ikon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${giris.ikonSvg}</svg></div>
-                    <div class="km-gk-bilgi-kelime">${esc(giris.kelime)}</div>
-                    <div class="km-gk-bilgi-metin">${esc(giris.bilgi)}</div>
-                    <button class="km-gk-bilgi-devam-btn" onclick="kmGizliKelimeBilgiKartiKapat()">Devam Et</button>
-                </div>`;
-            } else if(_kmGizliKelimeTahminAcik) {
-                modal.style.display = 'flex';
-                modal.innerHTML = `<div class="km-gk-modal-baslik">Kelime ne?</div>
-                    <div class="km-gk-secenekler">${_kmGizliKelimeSecenekIndexleri.map(function(idx) {
-                        return `<button class="km-gk-secenek-btn" ${_kmGizliKelimeKilit ? 'disabled' : ''} onclick="kmGizliKelimeTahminSec(${idx})">${esc(KM_GIZLIKELIME_LISTE[idx].kelime)}</button>`;
-                    }).join('')}</div>
-                    <button class="km-gk-modal-kapat" ${_kmGizliKelimeKilit ? 'disabled' : ''} onclick="kmGizliKelimeTahminKapat()">Vazgeç</button>`;
-            } else {
-                modal.style.display = 'none';
-                modal.innerHTML = '';
-            }
-        }
-        function kmGizliKelimeTahminAc() {
-            if(!_kmOyunRosterCache.length) return;
-            kmGizliKelimeDurumEmin();
-            let dogruIdx = _kmGizliKelime.kelimeIndex;
-            let digerleri = KM_GIZLIKELIME_LISTE.map(function(_, idx) { return idx; }).filter(function(idx) { return idx !== dogruIdx; });
-            for(let k = digerleri.length - 1; k > 0; k--) { let j = Math.floor(Math.random() * (k + 1)); let t = digerleri[k]; digerleri[k] = digerleri[j]; digerleri[j] = t; }
-            // Şıklar harf sayısına göre elenmesin (2026-09-20, 74 kelimelik arşivle fark edilir oldu):
-            // taş sayısı görünür olduğundan çeldiriciler önce AYNI uzunluktakilerden, sonra en yakın
-            // uzunluktakilerden seçiliyor (karıştırma korunuyor: eşit uzunluklar arasında sıra rastgele).
-            let dogruUz = Array.from(KM_GIZLIKELIME_LISTE[dogruIdx].kelime).length;
-            digerleri.sort(function(a, b) { return Math.abs(Array.from(KM_GIZLIKELIME_LISTE[a].kelime).length - dogruUz) - Math.abs(Array.from(KM_GIZLIKELIME_LISTE[b].kelime).length - dogruUz); });
-            let secenekler = [dogruIdx].concat(digerleri.slice(0, 3));
-            for(let k = secenekler.length - 1; k > 0; k--) { let j = Math.floor(Math.random() * (k + 1)); let t = secenekler[k]; secenekler[k] = secenekler[j]; secenekler[j] = t; }
-            _kmGizliKelimeSecenekIndexleri = secenekler;
-            _kmGizliKelimeTahminAcik = true;
-            _kmGizliKelimeKilit = false;
-            kmGizliKelimeModalCiz();
-        }
-        function kmGizliKelimeTahminKapat() {
-            if(_kmGizliKelimeKilit) return;
-            _kmGizliKelimeTahminAcik = false;
-            kmGizliKelimeModalCiz();
-        }
-        // "Şıklar seçilirken kısa bir gerilim olsun — seçtikten sonra hemen sonuç vermesin, yarım saniye
-        // beklesin" (kullanıcı spesifikasyonu) — bu yarım saniye boyunca şıklar kilitli (_kmGizliKelimeKilit).
-        function kmGizliKelimeTahminSec(idx) {
-            if(_kmGizliKelimeKilit) return;
-            _kmGizliKelimeKilit = true;
-            kmGizliKelimeModalCiz();
-            let dogruMu = idx === _kmGizliKelime.kelimeIndex;
-            setTimeout(function() { kmGizliKelimeSonucIsle(dogruMu); }, 500);
-        }
-        function kmGizliKelimeSonucIsle(dogruMu) {
-            let s = _kmOyunRosterCache[_kmOyunAktifIndex];
-            let kapali = (typeof ciddiModAcik !== 'undefined' && ciddiModAcik);
-            _kmGizliKelimeKilit = false;
-            _kmGizliKelimeTahminAcik = false;
-            if(!s) { kmGizliKelimeModalCiz(); return; }
-            let d0 = kmOyunDurumAl(s.g, s.ad);
-            if(dogruMu) {
-                // Puan, TAHMİN ANINDA kapalı kalan harf sayısına göre — "erken bilen çok kazanır"
-                // (kullanıcı spesifikasyonu): 20 + kapalı harf × 12.
-                let kapaliKalan = _kmGizliKelime.acikPozisyonlar.filter(function(v) { return !v; }).length;
-                let puan = 20 + kapaliKalan * 12;
-                d0.gizliKelimeToplamPuan = (d0.gizliKelimeToplamPuan || 0) + puan;
-                d0.gizliKelimeDogruSayisi = (d0.gizliKelimeDogruSayisi || 0) + 1;
-                kmOyunDurumKaydet();
-                _kmGizliKelime.acikPozisyonlar = _kmGizliKelime.acikPozisyonlar.map(function() { return true; });
-                _kmGizliKelime.cozulenSayisi = (_kmGizliKelime.cozulenSayisi || 0) + 1;
-                if(_kmGizliKelime.kullanilanIndexler.indexOf(_kmGizliKelime.kelimeIndex) === -1) _kmGizliKelime.kullanilanIndexler.push(_kmGizliKelime.kelimeIndex);
-                kmGizliKelimeKaydet();
-                kmGizliKelimeTasCiz();
-                if(!kapali) {
-                    try { sesCal(880, 0.12); setTimeout(function() { try { sesCal(1175, 0.18); } catch(e) {} }, 110); } catch(e) {}
-                    showToast('📜 ' + kmOyunIlkAd(s.ad) + ' doğru bildi! +' + puan + ' puan', 'success');
-                }
-                _kmGizliKelimeBilgiKartiAcik = true;
-                kmGizliKelimeModalCiz();
-            } else {
-                d0.gizliKelimeToplamPuan = Math.max(0, (d0.gizliKelimeToplamPuan || 0) - 10);
-                d0.gizliKelimeYanlisSayisi = (d0.gizliKelimeYanlisSayisi || 0) + 1;
-                kmOyunDurumKaydet();
-                if(!kapali) showToast(kmOyunIlkAd(s.ad) + ' yanlış bildi — sıra geçti (-10 puan)', 'error');
-                // "Yanlış bilirse ... sıra geçer" (kullanıcı spesifikasyonu) — diğer temalardaki normal
-                // seri-sonrası otomatik geçişle AYNI davranış, burada elle tetikleniyor çünkü tahmin
-                // kmOyunIlerlet akışının DIŞINDA, ayrı bir kullanıcı eylemi.
-                _kmOyunAktifIndex = (_kmOyunAktifIndex + 1) % _kmOyunRosterCache.length;
-                kmOyunChipleriCiz();
-                kmOyunKabukGuncelle();
-                kmGizliKelimeModalCiz();
-                let taslarEl = document.getElementById('km-gk-taslar');
-                if(taslarEl && !kmOyunKameraAzaltilmisHareketMi()) {
-                    taslarEl.classList.remove('km-gk-sars'); void taslarEl.offsetWidth;
-                    taslarEl.classList.add('km-gk-sars');
-                }
-            }
-        }
-        function kmGizliKelimeBilgiKartiKapat() {
-            _kmGizliKelimeBilgiKartiAcik = false;
-            _kmGizliKelime = kmGizliKelimeYeniKelimeSec({ tarih: _kmGizliKelime.tarih, cozulenSayisi: _kmGizliKelime.cozulenSayisi, kullanilanIndexler: _kmGizliKelime.kullanilanIndexler });
-            kmGizliKelimeKaydet();
-            kmGizliKelimeModalCiz();
-            kmGizliKelimeTasCiz();
-        }
-        // "Her harf ayrı ayrı açılsın, hepsi aynı anda değil, aralarında kısa gecikme olsun" (kullanıcı
-        // spesifikasyonu) — mevcut taş DOM elemanlarını TEK TEK, aralarında 260ms'lik gecikmeyle açar,
-        // her biri kendi "taş çevrilme" animasyonuyla (km-gk-tas-yeni, CSS). Reduced-motion'da hepsi
-        // ANINDA açılır (kmGizliKelimeTasCiz zaten final/doğru durumu çiziyor).
-        function kmGizliKelimeTaslariKademeliAc(acilanlar, bitince) {
-            let taslarEl = document.getElementById('km-gk-taslar');
-            if(!taslarEl || !acilanlar.length || kmOyunKameraAzaltilmisHareketMi()) { kmGizliKelimeTasCiz(); bitince(); return; }
-            let giris = KM_GIZLIKELIME_LISTE[_kmGizliKelime.kelimeIndex];
-            let harfler = Array.from(giris.kelime);
-            let kapali = (typeof ciddiModAcik !== 'undefined' && ciddiModAcik);
-            let k = 0;
-            function birAc() {
-                if(k >= acilanlar.length) { bitince(); return; }
-                let idx = acilanlar[k];
-                let tas = taslarEl.children[idx];
-                if(tas) {
-                    tas.textContent = harfler[idx];
-                    tas.classList.add('km-gk-tas-acik', 'km-gk-tas-yeni');
-                    if(!kapali) { try { sesCal(640 + k * 35, 0.06); } catch(e) {} }
-                    setTimeout(function() { tas.classList.remove('km-gk-tas-yeni'); }, 480);
-                }
-                k++;
-                setTimeout(birAc, 260);
-            }
-            birAc();
-        }
-        // Her seri toplamına göre harf açar — HANGİ sporcunun attığından bağımsız (paylaşılan/oturum
-        // durumu). Gerçek skora (kmOyunIlerlet'te YUKARIDA zaten koşulsuz yazıldı) hiç dokunmuyor.
-        function kmOyunAnimateGizliKelime(s, i, kaydedilecek, done) {
-            kmGizliKelimeDurumEmin();
-            let toplam = kaydedilecek.reduce(function(a, k) { return a + kmOyunDegerSayi(k.puan); }, 0);
-            let adet = kmOyunGizliKelimeHarfSayisi(toplam);
-            let acilanlar = adet > 0 ? kmGizliKelimeHarfAc(adet) : [];
-            if(!acilanlar.length) { setTimeout(done, 300); return; }
-            kmGizliKelimeTaslariKademeliAc(acilanlar, done);
-        }
+        // ---- 🎤 BİL BAKALIM! (v607, eski Gizli Kelime) — oyun dagsk-km-gizlikelime.js'te (gk*): şov tabelası, panolar,
+        // sunucu tilki, BİLDİM zili, çocuk + okçuluk kelime setleri (eski 74 terim bilgileriyle oraya taşındı).
+        function kmOyunGizliKelimeHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-gizlikelime.js?v=1'); }); }
+        function kmOyunSahneKurGizliKelime() { kmOyunGizliKelimeHazir().then(function() { if(_kmOyunAktifTema === 'gizlikelime' && document.getElementById('km-oyun-panel-gizlikelime')) gkSahneKur(); }).catch(function() { showToast('Bil Bakalım yüklenemedi — internet bağlantısını kontrol et', 'error'); }); }
+        function kmOyunAnimateGizliKelime(s, i, kaydedilecek, done) { kmOyunGizliKelimeHazir().then(function() { gkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
 
         // ---- KULE — Faz 16, Adım 1, 3. oyun (2026-09-18, gece görevi). frac/yol YOK, Gizli Kelime'nin
         // "sınıf çapında paylaşılan durum" emsaliyle AYNI kategori. Kule (yükseklik/eğim/taşlar/katkı)
@@ -30107,6 +29743,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 dedektif: (_kmOyunAktifTema === 'dedektif' && typeof ddkAnlik === 'function') ? ddkAnlik() : null,
                 yanardag: (_kmOyunAktifTema === 'yanardag' && typeof yngAnlik === 'function') ? yngAnlik() : null,
                 resimavi: (_kmOyunAktifTema === 'resimavi' && typeof rsmAnlik === 'function') ? rsmAnlik() : null,
+                gizlikelime: (_kmOyunAktifTema === 'gizlikelime' && typeof gkAnlik === 'function') ? gkAnlik() : null,
                 hayalet: (_kmOyunAktifTema === 'hayalet' && typeof hylAnlik === 'function') ? hylAnlik() : null,
                 il: (_kmOyunAktifTema === 'il' && typeof ilAnlik === 'function') ? ilAnlik() : null,
                 yukselis: (_kmOyunAktifTema === 'yukselis') ? { gun: JSON.parse(JSON.stringify(_kmYks)), kalici: JSON.parse(JSON.stringify(_kmYksKalici)) } : null,
@@ -30544,6 +30181,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 if(g.dedektif && typeof ddkGeriYukle === 'function') ddkGeriYukle(g.dedektif);
                 if(g.yanardag && typeof yngGeriYukle === 'function') yngGeriYukle(g.yanardag);
                 if(g.resimavi && typeof rsmGeriYukle === 'function') rsmGeriYukle(g.resimavi);
+                if(g.gizlikelime && typeof gkGeriYukle === 'function') gkGeriYukle(g.gizlikelime);
                 if(g.hayalet && typeof hylGeriYukle === 'function') hylGeriYukle(g.hayalet);
                 if(g.il && typeof ilGeriYukle === 'function') ilGeriYukle(g.il);
                 if(g.dagIp) kmDagIpGeriAl(g.dagIp, s);

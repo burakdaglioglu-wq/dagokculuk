@@ -150,7 +150,7 @@
         return false;
     }
     const ONBELLEK = ['_kmOyunYuklenenKonum', '_kmFutbolTakimYuklenenKonum', '_kmTakimYuklenenKonum', '_kmOyunCokluYuklenenKonum',
-        '_kmOyunHayvanKarakterYuklenenKonum', '_kmSisKesiflerYuklenenKonum', '_kmSisGunlukYuklenenKonum', '_kmGizliKelimeYuklenenKonum',
+        '_kmOyunHayvanKarakterYuklenenKonum', '_kmSisKesiflerYuklenenKonum', '_kmSisGunlukYuklenenKonum',
         '_kmKuleYuklenenKonum', '_kmKuleRekorYuklenenKonum', '_kmCanavarYuklenenKonum', '_kmCanavarRekorYuklenenKonum',
         '_kmOyunAmblemYuklenenKonum', '_kmYksYuklenenKonum', '_kmYksKaliciYuklenenKonum', '_kmRfxYuklenenKonum', '_kmKkGunlukYuklenenKonum'];
     function onbellekSifirla(degisen) {
