@@ -7428,3 +7428,8 @@ Kullanıcı: "yönetici kısmında bizim hesaba, karışık sınıf ve yönetici
 - index.ts: oturumlu her yazma `hareketTuru` ile türe çevrilip `hareketYaz` ile sayılır (skor, yoklama, sporcu, aidat, ders, personel, yedek, oyun, program, analiz, duyuru, ayar, silme, diğer; kilit/bildirim sayılmaz). Aynı tür 20 sn içinde tek iş (senkron yüzlerce istek atıyor).
 - Yeni uç: DELETE /api/giris/yonetim/cihazlar[?kullanici=id] (bu cihaz hariç toplu çıkış, günlüğe yazılır). /yonetim cihazlar artık rol, yer, ip, hareket, son_islem verir; günlük 200 satır.
 - Ekran: Yönetici menüsü 7. satır 🛡️ Kim nerede? (kn*): kişi kişi cihaz kartları (yeşil = son 15 dk kullanıldı), 📍 konum + IP, neler yaptı çipleri, 🚪 Çıkış yaptır / Hepsinden çıkar / Bu cihaz dışında hepsini çıkar; 1 haftadır kullanılmayanlar katlı; son girişler/çıkışlar ve işlemler; 30 sn'de bir yenilenir. Güvenlik ekranı aynen duruyor. Test 258; 156 (menü 7+1) uyarlandı.
+
+## v613 — Kim nerede? yalnız yönetici + Karışık Sınıf (2026-12-23)
+Kullanıcı: "bu sporcuların girişleri olmasın, yönetici ve karışık sınıf için söylüyorum". Liste sporcu oturumu içermiyordu ama günlükte veli-giris kayıtları ve sporcu adlı aidat işlemleri (PUT /api/dues/<ad>) görünüyordu.
+- Kim nerede? günlüğü artık yalnız hesap olayları (giris, cikis, cihaz-cikar, giris-kilitlendi, pin-degisti); 'İşlemleri de göster' kalktı (o kayıtlar Güvenlik ekranında duruyor).
+- Yeni POST /api/giris/ekran {ekran: km|yonetici}: kmAc ve _yoneticiPaneliAcIc en çok 10 dk'da bir bildirir (knEkranBildir, localStorage dag_kn_ekran_*), hareket'e km/yonetim yazılır → kartta 🎮 Karışık Sınıf / 🛠️ Yönetici rozeti. Test 258 genişledi.

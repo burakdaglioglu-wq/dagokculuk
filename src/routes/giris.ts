@@ -4,7 +4,7 @@ import { json, badRequest, unauthorized, readJson } from "../lib/json";
 import {
   oturumBul, oturumAc, pinOzetle, pinDogruMu, pinKuraliHatasi, kilitKalan, basarisizKaydet, basariliTemizle,
   istemciIp, cihazEtiketi, yerEtiketi, gunluk, sha256Hex, bytesB64u, rastgele, b64uBytes, clientDataKontrol,
-  passkeyImzaDogrula, authDataKontrol, YETKI_TAZE_SURE, type Oturum,
+  passkeyImzaDogrula, authDataKontrol, YETKI_TAZE_SURE, hareketYaz, type Oturum,
 } from "../lib/giris";
 
 // Giriş uç noktaları — okçuluk için /api/giris/*, Milo için /api/milo/giris/* (aynı kod, farklı veritabanı).
@@ -35,7 +35,7 @@ function adTemizle(ad: unknown): string | null {
 export const GIRIS_ACIK_YOLLAR = [
   "giris", "kurulum", "kurulum-tamamla", "cikis", "dogrula", "aidat-dogrula", "pin-degistir",
   "passkey/kayit-baslat", "passkey/kayit-bitir", "passkey/baslat", "passkey/bitir",
-  "yonetim/kullanici", "yonetim/kullanici/:id", "yonetim/cihaz/:id", "yonetim/cihazlar", "yonetim/passkey/:id", "yonetim/aidat-pin",
+  "yonetim/kullanici", "yonetim/kullanici/:id", "ekran", "yonetim/cihaz/:id", "yonetim/cihazlar", "yonetim/passkey/:id", "yonetim/aidat-pin",
 ];
 
 export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: Env) => D1Database): void {
@@ -307,6 +307,17 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     const c = await db.prepare("SELECT o.cihaz, k.ad FROM oturumlar o LEFT JOIN kullanicilar k ON k.id = o.kullanici_id WHERE o.token_ozet = ?").bind(params.id).first<{ cihaz: string; ad: string }>();
     await db.prepare("DELETE FROM oturumlar WHERE token_ozet = ?").bind(params.id).run();
     if (c) await gunluk(db, { kullaniciId: o.kullaniciId, ad: o.ad }, "cihaz-cikar", (c.ad || "?") + " · " + (c.cihaz || ""));
+    return json({ ok: true });
+  });
+
+  // v612b Kim nerede: cihaz hangi ekranda kullanılıyor (Karışık Sınıf / Yönetici paneli) — istemci girişte, en çok 10 dakikada bir bildirir
+  router.post(yol("ekran"), async (request, env) => {
+    const o = await oturumGerekli(request, env);
+    if (o instanceof Response) return o;
+    const b = await readJson<{ ekran: string }>(request).catch(() => null);
+    const e = b && b.ekran === "km" ? "km" : b && b.ekran === "yonetici" ? "yonetim" : null;
+    if (!e) return badRequest("ekran km ya da yonetici olmalı");
+    await hareketYaz(dbSec(env), o.tokenOzet, e);
     return json({ ok: true });
   });
 

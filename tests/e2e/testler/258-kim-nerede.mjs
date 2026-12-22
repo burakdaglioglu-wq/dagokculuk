@@ -11,7 +11,8 @@ export default async function ({ log }) {
   r = await api('/api/giris/yonetim'); const h = JSON.parse(r.d.cihazlar.find((c) => c.benim).hareket || '{}');
   dogrula(h.silme === once + 1 || (once === 0 && h.silme >= 1), 'art arda iki silme tek iş: ' + JSON.stringify(h)); esit(h._t, 'silme', 'son tür');
   r = await api('/api/giris/yonetim/cihazlar?kullanici=999999', { method: 'DELETE' }); esit(r.s, 200, 'toplu çıkış'); esit(r.d.n, 0, 'olmayan kişide 0 oturum');
-  r = await api('/api/giris/yonetim'); esit(r.s, 200, 'kendi oturumu açık kaldı');
+  r = await api('/api/giris/ekran', { method: 'POST', body: JSON.stringify({ ekran: 'km' }) }); esit(r.s, 200, 'ekran bildirimi'); esit((await api('/api/giris/ekran', { method: 'POST', body: JSON.stringify({ ekran: 'x' }) })).s, 400, 'geçersiz ekran');
+  r = await api('/api/giris/yonetim'); esit(r.s, 200, 'kendi oturumu açık kaldı'); dogrula(JSON.parse(r.d.cihazlar.find((c) => c.benim).hareket).km >= 1, 'karışık sınıf işaretlendi');
   dogrula(r.d.gunluk.some((g) => g.olay === 'cihaz-cikar' && /toplu/.test(g.detay || '')), 'toplu çıkış günlüğe yazıldı');
   r = await api('/api/giris/yonetim/cihazlar', { method: 'DELETE' }, true); esit(r.s, 401, 'oturumsuz toplu çıkış reddedilir');
   const { ctx, p, hatalar } = await sayfaAc({ genislik: 1366, yukseklik: 860 });
@@ -20,9 +21,11 @@ export default async function ({ log }) {
     dogrula(await p.locator('.yon-sidebar-btn', { hasText: 'Kim nerede?' }).isVisible(), 'menüde Kim nerede?');
     dogrula(await p.locator('.kn-kart.canli', { hasText: 'bu cihaz' }).count() >= 1, 'bu cihaz yeşil'); dogrula(/silme/.test(await p.locator('.kn-kart.canli').first().innerText()), 'neler yaptı sayacı');
     dogrula(!(await p.locator('#yon-lig-bar').isVisible().catch(() => false)), 'grup çubuğu gizli');
+    dogrula(await p.locator('.kn-kart.canli .gv-chip', { hasText: 'Karışık Sınıf' }).count() >= 1, 'Karışık Sınıf rozeti');
+    const metin = await p.locator('#kn-panel').innerText(); dogrula(!metin.includes('/api/') && !/veli/i.test(metin), 'sporcu/veli adlı kayıtlar görünmez');
     await p.screenshot({ path: 'tests/e2e/_cikti/258-kim-nerede.png' });
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600); dogrula(await yataydaTasmaYok(p), '390 px taşma'); await p.screenshot({ path: 'tests/e2e/_cikti/258-telefon.png' });
     esit(hatalar.filter((x) => !/favicon|Failed to load resource/.test(x)).length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
-    log('yeni alanlar · silme sayacı (art arda tek iş) · toplu çıkış + günlük · oturumsuz 401 · ekran + 390 px');
+    log('yeni alanlar · ekran bildirimi (Karışık Sınıf) · sporcu/veli kaydı yok · silme sayacı (art arda tek iş) · toplu çıkış + günlük · oturumsuz 401 · ekran + 390 px');
   } finally { await ctx.close(); }
 }

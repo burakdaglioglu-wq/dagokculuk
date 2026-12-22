@@ -8577,7 +8577,7 @@
         // ---- 🛡️ Kim nerede? (v612, 2026-12-23) — kullanıcı: "bizim hesaba, karışık sınıf ve yönetici hesabına kim nerede girmiş, ne yapmış, çıkış yapabileceğim bir sistem".
         // Sunucu: oturumlar.yer (Cloudflare şehir + ağ), ip, hareket (iş türüne göre yazma sayısı), son_islem. Veri /api/giris/yonetim'den (PIN tazeliği gerekir).
         let _knVeri = null, _knZaman = 0, _knTumu = false, _knEski = {};
-        const KN_TUR = { skor: ['🎯', 'skor'], yoklama: ['✅', 'yoklama'], sporcu: ['👤', 'sporcu kaydı'], aidat: ['💳', 'aidat/para'], ders: ['🎮', 'karışık sınıf/ders'], personel: ['🪪', 'personel'], yedek: ['💾', 'yedek'], oyun: ['⚔️', 'düello'], program: ['📅', 'program'], analiz: ['📹', 'analiz'], duyuru: ['📢', 'duyuru'], ayar: ['⚙️', 'ayar'], silme: ['🗑️', 'silme'], diger: ['•', 'diğer'] };
+        const KN_TUR = { km: ['🎮', 'Karışık Sınıf açtı'], yonetim: ['🛠️', 'Yönetici paneli açtı'], skor: ['🎯', 'skor'], yoklama: ['✅', 'yoklama'], sporcu: ['👤', 'sporcu listesi'], aidat: ['💳', 'aidat/para'], ders: ['📋', 'ders kaydı'], personel: ['🪪', 'personel'], yedek: ['💾', 'yedek'], oyun: ['⚔️', 'düello'], program: ['📅', 'program'], analiz: ['📹', 'analiz'], duyuru: ['📢', 'duyuru'], ayar: ['⚙️', 'ayar'], silme: ['🗑️', 'silme'], diger: ['•', 'diğer'] };
         function knCss() {
             if(document.getElementById('kn-css')) return; let st = document.createElement('style'); st.id = 'kn-css';
             st.textContent = '.kn-ust{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.kn-ust h3{margin:0;font-size:18px}.kn-ust small{display:block;color:var(--text-muted);font-weight:500;font-size:12.5px;margin-top:2px}'
@@ -8606,9 +8606,10 @@
             let canliSay = v.cihazlar.filter(canli).length, digerSay = v.cihazlar.filter(function(c) { return !c.benim; }).length;
             let kart = function(c) {
                 let h = {}; try { h = JSON.parse(c.hareket || '{}') || {}; } catch(e) {}
-                delete h._t; let isler = Object.keys(h).sort(function(a, b) { return h[b] - h[a]; }).map(function(t) { let x = KN_TUR[t] || ['•', t]; return '<span>' + x[0] + ' ' + x[1] + (h[t] > 1 ? ' · ' + h[t] + ' kez' : '') + '</span>'; }).join('');
+                delete h._t; let isler = Object.keys(h).filter(function(t) { return t !== 'km' && t !== 'yonetim'; }).sort(function(a, b) { return h[b] - h[a]; }).map(function(t) { let x = KN_TUR[t] || ['•', t]; return '<span>' + x[0] + ' ' + x[1] + (h[t] > 1 ? ' · ' + h[t] + ' kez' : '') + '</span>'; }).join('');
+                let yerler = (h.km ? '<span class="gv-chip" style="background:rgba(255,122,26,.18);color:#ff9a4a">🎮 Karışık Sınıf</span>' : '') + (h.yonetim ? '<span class="gv-chip yon">🛠️ Yönetici</span>' : '');
                 return '<div class="kn-kart' + (canli(c) ? ' canli' : '') + '"><i class="kn-nokta" title="' + (canli(c) ? 'şu an kullanılıyor' : 'boşta') + '"></i>'
-                    + '<div><div class="kn-ad">' + esc(c.cihaz || 'Cihaz') + (c.benim ? ' <span class="gv-chip ben">bu cihaz</span>' : '') + (canli(c) ? ' <span class="gv-chip" style="background:rgba(61,220,151,.2);color:#3ddc97">şu an açık</span>' : '') + '</div>'
+                    + '<div><div class="kn-ad">' + esc(c.cihaz || 'Cihaz') + ' ' + yerler + (c.benim ? ' <span class="gv-chip ben">bu cihaz</span>' : '') + (canli(c) ? ' <span class="gv-chip" style="background:rgba(61,220,151,.2);color:#3ddc97">şu an açık</span>' : '') + '</div>'
                     + '<div class="kn-alt">📍 ' + esc(c.yer || 'konum bilinmiyor (eski giriş)') + (c.ip ? ' · ' + esc(c.ip) : '') + '<br>Giriş: ' + guvenlikZaman(c.olusturma) + ' · son hareket: ' + guvenlikZaman(son(c)) + (c.hatirla ? ' · 30 gün hatırlanıyor' : '') + '</div></div>'
                     + (c.benim ? '<button class="kn-btn sade" onclick="knCikar(\'' + c.id + '\', true)">Çıkış yap</button>' : '<button class="kn-btn" onclick="knCikar(\'' + c.id + '\', false)">🚪 Çıkış yaptır</button>')
                     + '<div class="kn-is">' + (isler || '<span>henüz bir şey kaydetmedi</span>') + '</div></div>';
@@ -8617,15 +8618,16 @@
                 return '<div class="kn-kisi">👤 ' + esc(g.ad) + (g.rol ? ' <span class="gv-chip' + (g.rol === 'yonetici' ? ' yon' : '') + '">' + (g.rol === 'yonetici' ? 'yönetici' : 'eğitmen') + '</span>' : '') + ' <small style="color:var(--text-muted);font-weight:600">' + g.l.length + ' cihaz</small>'
                     + (diger > 1 ? '<button class="kn-btn sade" onclick="knHepsi(' + (+k) + ', \'' + esc(g.ad).replace(/'/g, "\\'") + '\')">Hepsinden çıkar</button>' : '') + '</div>' + (function() { let yeni = g.l.filter(function(c) { return c.benim || simdi - son(c) < 7 * 864e5; }), eski = g.l.filter(function(c) { return yeni.indexOf(c) < 0; }); return yeni.map(kart).join('') + (eski.length ? (_knEski[k] ? eski.map(kart).join('') : '') + '<button class="gs-ikincil" onclick="_knEski[' + (+k) + '] = !_knEski[' + (+k) + ']; knCiz();">' + (_knEski[k] ? 'Eski oturumları gizle' : '💤 1 haftadır kullanılmayan ' + eski.length + ' oturum daha') + '</button>' : ''); })(); }).join('') || '<div class="gs-ipucu">Açık oturum yok.</div>';
             let olay = { giris: '🔓 Giriş', cikis: '🔒 Çıkış', 'cihaz-cikar': '🚪 Çıkış yaptırıldı', 'giris-kilitlendi': '⚠️ Yanlış PIN, kilit', 'pin-degisti': '🔑 PIN değişti', islem: '✏️ İşlem', 'kullanici-guncelle': '👥 Kullanıcı', 'kullanici-ekle': '👥 Kullanıcı eklendi', 'passkey-ekle': '👆 Parmak izi', 'passkey-sil': '👆 Parmak izi silindi', 'aidat-pin': '💳 Aidat PIN' };
-            let gl = v.gunluk.filter(function(g) { return _knTumu || /^(giris|cikis|cihaz-cikar|giris-kilitlendi|pin-degisti)$/.test(g.olay); }), gs = gl.slice(0, _knTumu ? 200 : 25);
+            let gl = v.gunluk.filter(function(g) { return /^(giris|cikis|cihaz-cikar|giris-kilitlendi|pin-degisti)$/.test(g.olay); }), gs = gl.slice(0, _knTumu ? 200 : 25); // v612b: yalnız yönetici/eğitmen hesap olayları — veli girişi ve sporcu adlı işlemler gösterilmez
             let gunHtml = gs.map(function(g) { return '<div class="kn-gun"><span>' + guvenlikZaman(g.zaman) + '</span><span><b>' + esc(g.ad || '—') + '</b> · ' + esc(olay[g.olay] || g.olay) + '</span>' + (g.detay ? '<small>' + esc(g.detay) + '</small>' : '') + '</div>'; }).join('') || '<div class="gs-ipucu">Kayıt yok.</div>';
             kap.innerHTML = '<div class="kn-ust"><div><h3>🛡️ Kim nerede? ' + yeniRozet('2027-01-23') + '</h3><small>' + v.cihazlar.length + ' cihazda açık oturum · ' + canliSay + ' tanesi şu an kullanılıyor · ' + guvenlikZaman(_knZaman) + ' yenilendi</small></div>'
                 + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="kn-btn sade" onclick="knYukle()">↻ Yenile</button>' + (digerSay ? '<button class="kn-btn dolu" onclick="knHepsi(null)">🚪 Bu cihaz dışında hepsini çıkar (' + digerSay + ')</button>' : '') + '</div></div>'
                 + '<div class="gs-ipucu" style="margin-bottom:6px">Çıkış yaptırılan cihaz hemen PIN sormaya başlar; o cihazda kaydedilmemiş skor varsa PIN girilince gönderilir. Konum internetin geldiği yere göredir (mobil hatta başka şehir görünebilir).</div>'
                 + cihazHtml
-                + '<div style="margin-top:20px"><div class="kn-kisi">📜 ' + (_knTumu ? 'Bütün kayıtlar' : 'Son girişler ve çıkışlar') + ' <small style="color:var(--text-muted);font-weight:600">' + (_knTumu ? 'aidat, gider, personel ve silme işlemleri de' : 'kim, hangi cihazdan, nereden') + '</small></div>' + gunHtml
-                + '<button class="gs-ikincil" onclick="_knTumu = !_knTumu; knCiz();">' + (_knTumu ? 'Yalnız girişler' : 'İşlemleri de göster') + '</button></div>';
+                + '<div style="margin-top:20px"><div class="kn-kisi">📜 Son girişler ve çıkışlar <small style="color:var(--text-muted);font-weight:600">yönetici ve eğitmen hesapları · kim, hangi cihazdan, nereden</small></div>' + gunHtml
+                + (gl.length > 25 ? '<button class="gs-ikincil" onclick="_knTumu = !_knTumu; knCiz();">' + (_knTumu ? 'Daha az göster' : 'Daha eskiler (' + gl.length + ')') + '</button>' : '') + '</div>';
         }
+        function knEkranBildir(e) { try { if(!_oturum || !(_oturum.id > 0)) return; let a = 'dag_kn_ekran_' + e, t = +localStorage.getItem(a) || 0; if(Date.now() - t < 10 * 60 * 1000) return; localStorage.setItem(a, String(Date.now())); girisApi('/ekran', { ekran: e }).catch(function() {}); } catch(x) {} }
         async function knIstek(yol, basari) {
             let r = await girisApi(yol, undefined, 'DELETE');
             if(r.status === 403 && r.data.error === 'yetki-tazele') { pinDogrulaSonra(function() { yoneticiPaneliAc(); setTimeout(function() { yoneticiSekme('kimnerede'); }, 50); }); return; }
@@ -8839,6 +8841,7 @@
             _yoneticiPaneliAcIc();
         }
         function _yoneticiPaneliAcIc() {
+            knEkranBildir('yonetici');
             _yonSonHareket = Date.now();
             // DÜZELTME ("Çıkış farklı yere atıyor"): yönetici şifresiyle doğrudan girişte ana uygulamanın
             // sekme sistemi HİÇ çalışmaz — panel direkt açılır. Arkada hâlâ HTML'in ham varsayılanı
@@ -12927,6 +12930,7 @@
             try { return localStorage.getItem('dag_km_konum_ad') || ''; } catch(e) { return ''; }
         }
         function kmAc() {
+            knEkranBildir('km'); // 🛡️ v612b Kim nerede: bu cihaz Karışık Sınıf'ta
             try { if(typeof ozdKonumuBirak === 'function') ozdKonumuBirak(); } catch(e) {} // 💪 Karışık Sınıf = okçuluk: özel ders modundan çık (v346)
             // Bu cihazda ders yok ama başka cihazda açılmış ders var → ona katıl (birden çoksa seçtir).
             let btn = document.getElementById('km-giris-btn'), katil = btn && btn.dataset.katil, yerelAktif = false;
