@@ -7421,3 +7421,10 @@ Kullanıcı: "Canavar oyununu yeniden tasarla". 3 hareketli 3B taslaktan: "üç�
 - Kural: puan = güç kaybı; 9 kristal, 10/X hemen bir kristal kırar; her max(3, n/2) seride EĞİL/ZIPLA (ceza yok); son kristal herkes eşit sayıda atınca kırılır ("Beklemeden kır" düğmesi). Güç = kişi ortalamaları × ok × canavarSeri ayarı.
 - Durum `dag_km_canavarlar_<konum>` {no, can, max, kr, atan, hasar, dost}. Renkler doğrusala çevrilir (`renk()`); duran parçalar `birlestir` ile tek ağ. 18 çocukta ≤118 çizim / 100 bin üçgen; 4x yavaş işlemcide 60 kare/sn (RTX 4060; salon bilgisayarında ölçülmedi).
 - Ders özeti ve veli mesajına "N büyülü devi kurtardı"; site kartı + vitrin + film resmi yenilendi. Test 257; 34/228/235 uyarlandı. Çocuklarla denenmedi.
+
+## v612 — 🛡️ Kim nerede? (2026-12-23)
+Kullanıcı: "yönetici kısmında bizim hesaba, karışık sınıf ve yönetici hesabına kim nerede girmiş, ne yapmış, çıkış yapabileceğim bir sistem".
+- Göç 0053 (Milo 0015): oturumlar.yer (Cloudflare şehir, bölge + ağ adı), ip, hareket (JSON: iş türü → sayı, $._t son tür), son_islem. Giriş anında yazılır; oturum her 10 dakikalık tazelemede son konumu günceller. Eski oturumlarda konum boş ('eski giriş').
+- index.ts: oturumlu her yazma `hareketTuru` ile türe çevrilip `hareketYaz` ile sayılır (skor, yoklama, sporcu, aidat, ders, personel, yedek, oyun, program, analiz, duyuru, ayar, silme, diğer; kilit/bildirim sayılmaz). Aynı tür 20 sn içinde tek iş (senkron yüzlerce istek atıyor).
+- Yeni uç: DELETE /api/giris/yonetim/cihazlar[?kullanici=id] (bu cihaz hariç toplu çıkış, günlüğe yazılır). /yonetim cihazlar artık rol, yer, ip, hareket, son_islem verir; günlük 200 satır.
+- Ekran: Yönetici menüsü 7. satır 🛡️ Kim nerede? (kn*): kişi kişi cihaz kartları (yeşil = son 15 dk kullanıldı), 📍 konum + IP, neler yaptı çipleri, 🚪 Çıkış yaptır / Hepsinden çıkar / Bu cihaz dışında hepsini çıkar; 1 haftadır kullanılmayanlar katlı; son girişler/çıkışlar ve işlemler; 30 sn'de bir yenilenir. Güvenlik ekranı aynen duruyor. Test 258; 156 (menü 7+1) uyarlandı.

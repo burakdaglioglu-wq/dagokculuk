@@ -33,7 +33,7 @@ export default async function ({ log }) {
     if (process.env.E2E_EKRAN) { await p.evaluate(() => document.body.classList.add('light-theme')); await menuDugme.click(); await p.waitForTimeout(400); await p.screenshot({ path: process.env.E2E_EKRAN + '-m4.png' }); await p.evaluate(() => { document.body.classList.remove('light-theme'); yoneticiDigerSheetAcKapat(); }); }
     await p.setViewportSize({ width: 1366, height: 900 }); await p.evaluate(() => yoneticiSekme('panel')); await p.waitForTimeout(400);
     // v573 sade menü: 6 ana satır + Tüm araçlar; açınca hepsi (Canlı Takip artık menüde satır)
-    esit(await p.locator('#yon-sidebar-nav .yon-sidebar-btn').count(), 7, 'sade menü: 6 ana + Tüm araçlar');
+    esit(await p.locator('#yon-sidebar-nav .yon-sidebar-btn').count(), 8, 'sade menü: 7 ana (v612 Kim nerede?) + Tüm araçlar');
     await p.evaluate(() => { localStorage.setItem('dag_yon_tum', '1'); yoneticiSidebarCiz(); });
     dogrula(await p.locator('#yon-sidebar-nav .yon-sidebar-btn svg').count() >= o.say, 'Tüm araçlar açıkken bütün ekranlar ikonlu');
     await p.evaluate(() => { localStorage.removeItem('dag_yon_tum'); yoneticiSidebarCiz(); });

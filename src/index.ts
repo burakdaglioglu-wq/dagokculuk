@@ -1,7 +1,7 @@
 import type { Env } from "./env";
 import { Router } from "./router";
 import { yetkiliOturum } from "./auth";
-import { gunluk } from "./lib/giris";
+import { hareketTuru, hareketYaz, gunluk } from "./lib/giris";
 import { registerGirisRoutes, GIRIS_ACIK_YOLLAR } from "./routes/giris";
 import { unauthorized } from "./lib/json";
 import { registerAthleteRoutes } from "./routes/athletes";
@@ -258,6 +258,8 @@ export default {
           const oturum = await yetkiliOturum(request, env, milo);
           if (!oturum) return unauthorized("oturum-yok");
           match.params._oturumAd = oturum.ad || ""; // aidat ödemesinde "kim tahsil etti" (sunucu yazar, istemciye güvenilmez)
+          const tur = hareketTuru(request.method, url.pathname); // v612 Kim nerede: bu cihazdan ne yapıldı
+          if (tur && oturum.kullaniciId >= 0) ctx.waitUntil(hareketYaz(milo ? env.DB_MILO : env.DB, oturum.tokenOzet, tur).catch(() => {}));
           if (gunlugeYazilsinMi(request.method, match.path)) {
             ctx.waitUntil(gunluk(milo ? env.DB_MILO : env.DB, { kullaniciId: oturum.kullaniciId, ad: oturum.ad }, "islem", request.method + " " + url.pathname).catch(() => {}));
           }

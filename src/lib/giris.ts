@@ -128,6 +128,30 @@ export function istemciIp(request: Request): string {
   return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "yerel";
 }
 
+// v612 Kim nerede: Cloudflare'in verdiği şehir/bölge/ülke + internet sağlayıcısı (salon Wi-Fi'ı mı, mobil hat mı anlaşılsın)
+export function yerEtiketi(request: Request): string {
+  const cf = ((request as unknown as { cf?: Record<string, unknown> }).cf) || {};
+  const s = (x: unknown) => (typeof x === "string" && x.trim() ? x.trim() : "");
+  const sehir = s(cf.city), bolge = s(cf.region), ulke = s(cf.country), ag = s(cf.asOrganization);
+  const yer = [sehir, bolge && bolge !== sehir ? bolge : "", ulke && ulke !== "TR" ? ulke : ""].filter(Boolean).join(", ");
+  return [yer, ag].filter(Boolean).join(" · ").slice(0, 90);
+}
+// Yazma isteğinin hangi işe ait olduğu (Kim nerede ekranındaki "neler yaptı" sayaçları). null = sayılmaz (kilit, bildirim vb.)
+export function hareketTuru(method: string, path: string): string | null {
+  const p = path.replace(/^\/api\/milo\//, "/api/");
+  if (/^\/api\/(lock|push|yayin|reset-signal|giris|tanitim|veli-odeme|sporcu-giris)/.test(p)) return null;
+  if (method === "DELETE") return "silme";
+  const t: [RegExp, string][] = [[/^\/api\/(series|shot-log|canli-atis)/, "skor"], [/^\/api\/attendance/, "yoklama"], [/^\/api\/(athletes|athlete-moves|uyeler|members)/, "sporcu"],
+    [/^\/api\/(dues|gider|gelir|aidat|paket)/, "aidat"], [/^\/api\/(km-ortak|training-sessions)/, "ders"], [/^\/api\/personnel/, "personel"], [/^\/api\/backups/, "yedek"],
+    [/^\/api\/duello/, "oyun"], [/^\/api\/(antrenman-programi|custom-classes|teams|ders-programi)/, "program"], [/^\/api\/(ders-icerikleri|teknik-analiz|fiziksel)/, "analiz"], [/^\/api\/(duyuru|ihtiyac|veli-link)/, "duyuru"], [/^\/api\/meta/, "ayar"]];
+  for (const [r, a] of t) if (r.test(p)) return a;
+  return "diger";
+}
+export async function hareketYaz(db: D1Database, tokenOzet: string, tur: string): Promise<void> {
+  // Senkron aynı işi saniyede onlarca kez gönderebilir: aynı türden art arda gelen yazmalar 20 sn içinde tek iş sayılır ($._t = son tür).
+  await db.prepare("UPDATE oturumlar SET hareket = CASE WHEN json_extract(hareket, '$._t') = ?1 AND son_islem > ?2 - 20000 THEN hareket ELSE json_set(COALESCE(hareket, '{}'), '$.' || ?1, COALESCE(json_extract(hareket, '$.' || ?1), 0) + 1, '$._t', ?1) END, son_islem = ?2 WHERE token_ozet = ?3").bind(tur, Date.now(), tokenOzet).run();
+}
+
 // ---- oturum ----
 export function cihazEtiketi(request: Request, verilen?: string): string {
   if (verilen && typeof verilen === "string" && verilen.trim()) return verilen.trim().slice(0, 60);
@@ -136,13 +160,13 @@ export function cihazEtiketi(request: Request, verilen?: string): string {
   const tarayici = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
   return (sistem + (tarayici ? " · " + tarayici : "")).slice(0, 60);
 }
-export async function oturumAc(db: D1Database, kullaniciId: number, hatirla: boolean, cihaz: string, yetkiTaze = true): Promise<{ token: string; bitis: number }> {
+export async function oturumAc(db: D1Database, kullaniciId: number, hatirla: boolean, cihaz: string, yetkiTaze = true, request?: Request): Promise<{ token: string; bitis: number }> {
   const token = bytesB64u(rastgele(32));
   const now = Date.now();
   const bitis = now + (hatirla ? HATIRLA_SURE : KISA_SURE);
   await db
-    .prepare("INSERT INTO oturumlar (token_ozet, kullanici_id, cihaz, olusturma, son_kullanim, bitis, hatirla, yetki_zamani) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(await sha256Hex(token), kullaniciId, cihaz, now, now, bitis, hatirla ? 1 : 0, yetkiTaze ? now : 0)
+    .prepare("INSERT INTO oturumlar (token_ozet, kullanici_id, cihaz, olusturma, son_kullanim, bitis, hatirla, yetki_zamani, yer, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(await sha256Hex(token), kullaniciId, cihaz, now, now, bitis, hatirla ? 1 : 0, yetkiTaze ? now : 0, request ? yerEtiketi(request) : null, request ? istemciIp(request) : null)
     .run();
   if (kullaniciId > 0) await db.prepare("UPDATE kullanicilar SET son_giris = ? WHERE id = ?").bind(now, kullaniciId).run();
   // Süresi dolmuş oturum/challenge satırlarını ara sıra temizle.
@@ -185,7 +209,7 @@ export async function oturumBul(request: Request, db: D1Database): Promise<Oturu
   let bitis = r.bitis;
   if (now - r.son_kullanim > 10 * 60 * 1000) {
     if (r.hatirla) bitis = now + HATIRLA_SURE;
-    await db.prepare("UPDATE oturumlar SET son_kullanim = ?, bitis = ? WHERE token_ozet = ?").bind(now, bitis, tokenOzet).run();
+    await db.prepare("UPDATE oturumlar SET son_kullanim = ?, bitis = ?, yer = ?, ip = ? WHERE token_ozet = ?").bind(now, bitis, yerEtiketi(request), istemciIp(request), tokenOzet).run(); // v612 cihaz yer değiştirdiyse son konum
   }
   return {
     tokenOzet,

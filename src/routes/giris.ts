@@ -3,7 +3,7 @@ import type { Env } from "../env";
 import { json, badRequest, unauthorized, readJson } from "../lib/json";
 import {
   oturumBul, oturumAc, pinOzetle, pinDogruMu, pinKuraliHatasi, kilitKalan, basarisizKaydet, basariliTemizle,
-  istemciIp, cihazEtiketi, gunluk, sha256Hex, bytesB64u, rastgele, b64uBytes, clientDataKontrol,
+  istemciIp, cihazEtiketi, yerEtiketi, gunluk, sha256Hex, bytesB64u, rastgele, b64uBytes, clientDataKontrol,
   passkeyImzaDogrula, authDataKontrol, YETKI_TAZE_SURE, type Oturum,
 } from "../lib/giris";
 
@@ -35,7 +35,7 @@ function adTemizle(ad: unknown): string | null {
 export const GIRIS_ACIK_YOLLAR = [
   "giris", "kurulum", "kurulum-tamamla", "cikis", "dogrula", "aidat-dogrula", "pin-degistir",
   "passkey/kayit-baslat", "passkey/kayit-bitir", "passkey/baslat", "passkey/bitir",
-  "yonetim/kullanici", "yonetim/kullanici/:id", "yonetim/cihaz/:id", "yonetim/passkey/:id", "yonetim/aidat-pin",
+  "yonetim/kullanici", "yonetim/kullanici/:id", "yonetim/cihaz/:id", "yonetim/cihazlar", "yonetim/passkey/:id", "yonetim/aidat-pin",
 ];
 
 export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: Env) => D1Database): void {
@@ -88,8 +88,8 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     }
     await basariliTemizle(db, anahtarlar);
     const cihaz = cihazEtiketi(request, b.cihaz);
-    const s = await oturumAc(db, k.id, !!b.hatirla, cihaz);
-    await gunluk(db, { kullaniciId: k.id, ad: k.ad }, "giris", cihaz + (b.hatirla ? " · hatırla" : ""));
+    const s = await oturumAc(db, k.id, !!b.hatirla, cihaz, true, request);
+    await gunluk(db, { kullaniciId: k.id, ad: k.ad }, "giris", cihaz + " · " + (yerEtiketi(request) || "konum yok") + (b.hatirla ? " · hatırla" : ""));
     return json({ token: s.token, bitis: s.bitis, id: k.id, ad: k.ad, rol: k.rol, hatirla: !!b.hatirla, pinDegistir: k.durum === "pin-degistir" }); // v602: yöneticinin verdiği geçici PIN → ilk girişte kendi PIN'ini belirlesin
   });
 
@@ -109,14 +109,14 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     const cihaz = cihazEtiketi(request, b.cihaz);
     if (c && ozet === c.yonetici_hash) {
       await basariliTemizle(db, anahtarlar);
-      const s = await oturumAc(db, -1, false, cihaz);
+      const s = await oturumAc(db, -1, false, cihaz, true, request);
       // Kurulum anahtarı 15 dakika geçerli.
       await db.prepare("UPDATE oturumlar SET bitis = ? WHERE token_ozet = ?").bind(Date.now() + 15 * 60 * 1000, await sha256Hex(s.token)).run();
       return json({ kurulumToken: s.token });
     }
     if (c && ozet === c.egitmen_hash) {
       await basariliTemizle(db, anahtarlar);
-      const s = await oturumAc(db, 0, false, cihaz);
+      const s = await oturumAc(db, 0, false, cihaz, true, request);
       await gunluk(db, { kullaniciId: 0, ad: "Eski eğitmen PIN'i" }, "giris", cihaz + " · kurulum öncesi");
       return json({ token: s.token, bitis: s.bitis, id: 0, ad: "Eski eğitmen PIN'i", rol: "egitmen", eskiPin: true });
     }
@@ -148,7 +148,7 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     try { await db.prepare("UPDATE credentials SET aidat_hash = NULL WHERE id = 1").run(); } catch {}
     await db.prepare("DELETE FROM oturumlar WHERE kullanici_id <= 0").run();
     const cihaz = cihazEtiketi(request, b.cihaz);
-    const s = await oturumAc(db, id, !!b.hatirla, cihaz);
+    const s = await oturumAc(db, id, !!b.hatirla, cihaz, true, request);
     await gunluk(db, { kullaniciId: id, ad }, "kurulum", "yönetici hesabı oluşturuldu, eski PIN'ler kapatıldı");
     return json({ token: s.token, bitis: s.bitis, id, ad, rol: "yonetici", hatirla: !!b.hatirla });
   });
@@ -240,10 +240,10 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     const o = await oturumGerekli(request, env, true);
     if (o instanceof Response) return o;
     const kullanicilar = (await db.prepare("SELECT id, ad, rol, aktif, olusturma, son_giris FROM kullanicilar ORDER BY aktif DESC, rol DESC, ad").all()).results;
-    const cihazlar = (await db.prepare("SELECT o.token_ozet AS id, o.kullanici_id, k.ad, o.cihaz, o.olusturma, o.son_kullanim, o.bitis, o.hatirla FROM oturumlar o LEFT JOIN kullanicilar k ON k.id = o.kullanici_id WHERE o.bitis > ? AND o.kullanici_id >= 0 ORDER BY o.son_kullanim DESC").bind(Date.now()).all<Record<string, unknown>>()).results
+    const cihazlar = (await db.prepare("SELECT o.token_ozet AS id, o.kullanici_id, k.ad, k.rol, o.cihaz, o.olusturma, o.son_kullanim, o.bitis, o.hatirla, o.yer, o.ip, o.hareket, o.son_islem FROM oturumlar o LEFT JOIN kullanicilar k ON k.id = o.kullanici_id WHERE o.bitis > ? AND o.kullanici_id >= 0 ORDER BY o.son_kullanim DESC").bind(Date.now()).all<Record<string, unknown>>()).results
       .map((c) => ({ ...c, benim: c.id === o.tokenOzet }));
     const passkeyler = (await db.prepare("SELECT p.id, p.kullanici_id, k.ad, p.cihaz, p.olusturma, p.son_kullanim FROM passkeyler p LEFT JOIN kullanicilar k ON k.id = p.kullanici_id ORDER BY p.olusturma DESC").all()).results;
-    const kayitlar = (await db.prepare("SELECT zaman, ad, olay, detay FROM islem_gunlugu ORDER BY zaman DESC LIMIT 80").all()).results;
+    const kayitlar = (await db.prepare("SELECT zaman, ad, olay, detay FROM islem_gunlugu ORDER BY zaman DESC LIMIT 200").all()).results;
     const ayar = await db.prepare("SELECT deger FROM giris_ayarlar WHERE anahtar = 'aidat_pin'").first<{ deger: string | null }>();
     return json({ ben: o.kullaniciId, kullanicilar, cihazlar, passkeyler, gunluk: kayitlar, aidatPinAyarli: !!(ayar && ayar.deger) });
   });
@@ -308,6 +308,20 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     await db.prepare("DELETE FROM oturumlar WHERE token_ozet = ?").bind(params.id).run();
     if (c) await gunluk(db, { kullaniciId: o.kullaniciId, ad: o.ad }, "cihaz-cikar", (c.ad || "?") + " · " + (c.cihaz || ""));
     return json({ ok: true });
+  });
+
+  // v612 Kim nerede: bu cihaz dışındaki bütün oturumları kapat (yalnız bir kişinin: ?kullanici=<id>)
+  router.delete(yol("yonetim/cihazlar"), async (request, env) => {
+    const db = dbSec(env);
+    const o = await oturumGerekli(request, env, true);
+    if (o instanceof Response) return o;
+    const k = parseInt(new URL(request.url).searchParams.get("kullanici") || "", 10);
+    const r = Number.isFinite(k)
+      ? await db.prepare("DELETE FROM oturumlar WHERE token_ozet != ? AND kullanici_id = ?").bind(o.tokenOzet, k).run()
+      : await db.prepare("DELETE FROM oturumlar WHERE token_ozet != ? AND kullanici_id >= 0").bind(o.tokenOzet).run();
+    const n = (r.meta && r.meta.changes) || 0;
+    await gunluk(db, { kullaniciId: o.kullaniciId, ad: o.ad }, "cihaz-cikar", "toplu: " + n + " cihaz" + (Number.isFinite(k) ? " (kişi " + k + ")" : " (bu cihaz hariç hepsi)"));
+    return json({ ok: true, n });
   });
 
   router.delete(yol("yonetim/passkey/:id"), async (request, env, params) => {
@@ -409,8 +423,8 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     await db.prepare("UPDATE passkeyler SET sayac = ?, son_kullanim = ? WHERE id = ?").bind(ad.sayac, Date.now(), b.id).run();
     const cihaz = cihazEtiketi(request, b.cihaz);
     const hatirla = b.hatirla !== false;
-    const s = await oturumAc(db, pk.kullanici_id, hatirla, cihaz);
-    await gunluk(db, { kullaniciId: pk.kullanici_id, ad: pk.ad }, "giris", cihaz + " · parmak izi/Face ID");
+    const s = await oturumAc(db, pk.kullanici_id, hatirla, cihaz, true, request);
+    await gunluk(db, { kullaniciId: pk.kullanici_id, ad: pk.ad }, "giris", cihaz + " · " + (yerEtiketi(request) || "konum yok") + " · parmak izi/Face ID");
     return json({ token: s.token, bitis: s.bitis, id: pk.kullanici_id, ad: pk.ad, rol: pk.rol, hatirla });
   });
 }

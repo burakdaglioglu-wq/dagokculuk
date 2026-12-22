@@ -8573,6 +8573,76 @@
                     ${gunluk}
                     ${v.gunluk.length > 15 ? `<button class="gs-ikincil" onclick="_guvenlikGunlukTumu = !_guvenlikGunlukTumu; guvenlikCiz();">${_guvenlikGunlukTumu ? 'Daha az göster' : 'Tümünü göster (' + v.gunluk.length + ')'}</button>` : ''}</div>`;
         }
+
+        // ---- 🛡️ Kim nerede? (v612, 2026-12-23) — kullanıcı: "bizim hesaba, karışık sınıf ve yönetici hesabına kim nerede girmiş, ne yapmış, çıkış yapabileceğim bir sistem".
+        // Sunucu: oturumlar.yer (Cloudflare şehir + ağ), ip, hareket (iş türüne göre yazma sayısı), son_islem. Veri /api/giris/yonetim'den (PIN tazeliği gerekir).
+        let _knVeri = null, _knZaman = 0, _knTumu = false, _knEski = {};
+        const KN_TUR = { skor: ['🎯', 'skor'], yoklama: ['✅', 'yoklama'], sporcu: ['👤', 'sporcu kaydı'], aidat: ['💳', 'aidat/para'], ders: ['🎮', 'karışık sınıf/ders'], personel: ['🪪', 'personel'], yedek: ['💾', 'yedek'], oyun: ['⚔️', 'düello'], program: ['📅', 'program'], analiz: ['📹', 'analiz'], duyuru: ['📢', 'duyuru'], ayar: ['⚙️', 'ayar'], silme: ['🗑️', 'silme'], diger: ['•', 'diğer'] };
+        function knCss() {
+            if(document.getElementById('kn-css')) return; let st = document.createElement('style'); st.id = 'kn-css';
+            st.textContent = '.kn-ust{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.kn-ust h3{margin:0;font-size:18px}.kn-ust small{display:block;color:var(--text-muted);font-weight:500;font-size:12.5px;margin-top:2px}'
+                + '.kn-kisi{margin:14px 0 6px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}.kn-kisi button{margin-left:auto}.kn-kart{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:11px 12px;border-radius:12px;background:rgba(127,127,127,.08);margin-bottom:7px;border:1px solid transparent}.kn-kart.canli{border-color:rgba(61,220,151,.55)}'
+                + '.kn-nokta{width:11px;height:11px;border-radius:50%;background:#7c8494;margin-top:5px}.kn-kart.canli .kn-nokta{background:#3ddc97;box-shadow:0 0 0 4px rgba(61,220,151,.18)}.kn-ad{font-weight:800}.kn-ad .gv-chip{margin-left:4px}.kn-alt{color:var(--text-muted);font-size:12.5px;line-height:1.5}.kn-is{grid-column:2/4;display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}.kn-is span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.14)}'
+                + '.kn-btn{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,90,77,.5);background:transparent;color:#ff6a5a;font-weight:800;cursor:pointer}.kn-btn.dolu{background:#e5484d;border-color:#e5484d;color:#fff}.kn-btn.sade{border-color:var(--border,rgba(127,127,127,.35));color:inherit}'
+                + '.kn-gun{display:grid;grid-template-columns:92px 1fr;gap:2px 10px;padding:7px 2px;border-bottom:1px solid rgba(127,127,127,.15);font-size:13px}.kn-gun b{font-weight:800}.kn-gun small{grid-column:2;color:var(--text-muted)}'
+                + '@media (max-width:560px){.kn-kart{grid-template-columns:auto 1fr}.kn-kart>button{grid-column:2;justify-self:start}.kn-is{grid-column:2}}';
+            document.head.appendChild(st);
+        }
+        async function knYukle(sessiz) {
+            let kap = document.getElementById('kn-panel'); if(!kap) return; knCss();
+            if(!_oturum || _oturum.id <= 0) { kap.innerHTML = '<div class="gs-not">Bu ekran için kişisel yönetici hesabıyla giriş yapmalısın.</div>'; return; }
+            if(!sessiz) kap.innerHTML = '<div class="gs-ipucu">Yükleniyor…</div>';
+            let r = await girisApi('/yonetim');
+            if(r.status === 403 && r.data.error === 'yetki-tazele') { kap.innerHTML = '<div class="gs-not">Kimin nerede olduğunu görmek için PIN\'ini tekrar gir.</div><button class="gs-ana-btn" onclick="pinDogrulaSonra(function(){ yoneticiPaneliAc(); setTimeout(function(){ yoneticiSekme(\'kimnerede\'); }, 50); })">🔑 PIN\'i gir</button>'; return; }
+            if(r.status === 403) { kap.innerHTML = '<div class="gs-not">Bu ekranı yalnız yönetici görebilir.</div>'; return; }
+            if(!r.ok) { kap.innerHTML = '<div class="gs-not">Yüklenemedi (' + r.status + ').</div>'; return; }
+            _knVeri = r.data; _knZaman = Date.now(); knCiz();
+        }
+        function knCiz() {
+            let kap = document.getElementById('kn-panel'), v = _knVeri; if(!kap || !v) return;
+            let simdi = Date.now(), son = (c) => Math.max(c.son_kullanim || 0, c.son_islem || 0), canli = (c) => simdi - son(c) < 15 * 60 * 1000;
+            let gruplar = {}; v.cihazlar.forEach(function(c) { let k = c.kullanici_id; (gruplar[k] = gruplar[k] || { ad: c.ad || (k === 0 ? 'Eski eğitmen PIN\'i' : 'Geçici giriş'), rol: c.rol, l: [] }).l.push(c); });
+            let sira = Object.keys(gruplar).sort(function(a, b) { return Math.max.apply(null, gruplar[b].l.map(son)) - Math.max.apply(null, gruplar[a].l.map(son)); });
+            let canliSay = v.cihazlar.filter(canli).length, digerSay = v.cihazlar.filter(function(c) { return !c.benim; }).length;
+            let kart = function(c) {
+                let h = {}; try { h = JSON.parse(c.hareket || '{}') || {}; } catch(e) {}
+                delete h._t; let isler = Object.keys(h).sort(function(a, b) { return h[b] - h[a]; }).map(function(t) { let x = KN_TUR[t] || ['•', t]; return '<span>' + x[0] + ' ' + x[1] + (h[t] > 1 ? ' · ' + h[t] + ' kez' : '') + '</span>'; }).join('');
+                return '<div class="kn-kart' + (canli(c) ? ' canli' : '') + '"><i class="kn-nokta" title="' + (canli(c) ? 'şu an kullanılıyor' : 'boşta') + '"></i>'
+                    + '<div><div class="kn-ad">' + esc(c.cihaz || 'Cihaz') + (c.benim ? ' <span class="gv-chip ben">bu cihaz</span>' : '') + (canli(c) ? ' <span class="gv-chip" style="background:rgba(61,220,151,.2);color:#3ddc97">şu an açık</span>' : '') + '</div>'
+                    + '<div class="kn-alt">📍 ' + esc(c.yer || 'konum bilinmiyor (eski giriş)') + (c.ip ? ' · ' + esc(c.ip) : '') + '<br>Giriş: ' + guvenlikZaman(c.olusturma) + ' · son hareket: ' + guvenlikZaman(son(c)) + (c.hatirla ? ' · 30 gün hatırlanıyor' : '') + '</div></div>'
+                    + (c.benim ? '<button class="kn-btn sade" onclick="knCikar(\'' + c.id + '\', true)">Çıkış yap</button>' : '<button class="kn-btn" onclick="knCikar(\'' + c.id + '\', false)">🚪 Çıkış yaptır</button>')
+                    + '<div class="kn-is">' + (isler || '<span>henüz bir şey kaydetmedi</span>') + '</div></div>';
+            };
+            let cihazHtml = sira.map(function(k) { let g = gruplar[k], diger = g.l.filter(function(c) { return !c.benim; }).length;
+                return '<div class="kn-kisi">👤 ' + esc(g.ad) + (g.rol ? ' <span class="gv-chip' + (g.rol === 'yonetici' ? ' yon' : '') + '">' + (g.rol === 'yonetici' ? 'yönetici' : 'eğitmen') + '</span>' : '') + ' <small style="color:var(--text-muted);font-weight:600">' + g.l.length + ' cihaz</small>'
+                    + (diger > 1 ? '<button class="kn-btn sade" onclick="knHepsi(' + (+k) + ', \'' + esc(g.ad).replace(/'/g, "\\'") + '\')">Hepsinden çıkar</button>' : '') + '</div>' + (function() { let yeni = g.l.filter(function(c) { return c.benim || simdi - son(c) < 7 * 864e5; }), eski = g.l.filter(function(c) { return yeni.indexOf(c) < 0; }); return yeni.map(kart).join('') + (eski.length ? (_knEski[k] ? eski.map(kart).join('') : '') + '<button class="gs-ikincil" onclick="_knEski[' + (+k) + '] = !_knEski[' + (+k) + ']; knCiz();">' + (_knEski[k] ? 'Eski oturumları gizle' : '💤 1 haftadır kullanılmayan ' + eski.length + ' oturum daha') + '</button>' : ''); })(); }).join('') || '<div class="gs-ipucu">Açık oturum yok.</div>';
+            let olay = { giris: '🔓 Giriş', cikis: '🔒 Çıkış', 'cihaz-cikar': '🚪 Çıkış yaptırıldı', 'giris-kilitlendi': '⚠️ Yanlış PIN, kilit', 'pin-degisti': '🔑 PIN değişti', islem: '✏️ İşlem', 'kullanici-guncelle': '👥 Kullanıcı', 'kullanici-ekle': '👥 Kullanıcı eklendi', 'passkey-ekle': '👆 Parmak izi', 'passkey-sil': '👆 Parmak izi silindi', 'aidat-pin': '💳 Aidat PIN' };
+            let gl = v.gunluk.filter(function(g) { return _knTumu || /^(giris|cikis|cihaz-cikar|giris-kilitlendi|pin-degisti)$/.test(g.olay); }), gs = gl.slice(0, _knTumu ? 200 : 25);
+            let gunHtml = gs.map(function(g) { return '<div class="kn-gun"><span>' + guvenlikZaman(g.zaman) + '</span><span><b>' + esc(g.ad || '—') + '</b> · ' + esc(olay[g.olay] || g.olay) + '</span>' + (g.detay ? '<small>' + esc(g.detay) + '</small>' : '') + '</div>'; }).join('') || '<div class="gs-ipucu">Kayıt yok.</div>';
+            kap.innerHTML = '<div class="kn-ust"><div><h3>🛡️ Kim nerede? ' + yeniRozet('2027-01-23') + '</h3><small>' + v.cihazlar.length + ' cihazda açık oturum · ' + canliSay + ' tanesi şu an kullanılıyor · ' + guvenlikZaman(_knZaman) + ' yenilendi</small></div>'
+                + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="kn-btn sade" onclick="knYukle()">↻ Yenile</button>' + (digerSay ? '<button class="kn-btn dolu" onclick="knHepsi(null)">🚪 Bu cihaz dışında hepsini çıkar (' + digerSay + ')</button>' : '') + '</div></div>'
+                + '<div class="gs-ipucu" style="margin-bottom:6px">Çıkış yaptırılan cihaz hemen PIN sormaya başlar; o cihazda kaydedilmemiş skor varsa PIN girilince gönderilir. Konum internetin geldiği yere göredir (mobil hatta başka şehir görünebilir).</div>'
+                + cihazHtml
+                + '<div style="margin-top:20px"><div class="kn-kisi">📜 ' + (_knTumu ? 'Bütün kayıtlar' : 'Son girişler ve çıkışlar') + ' <small style="color:var(--text-muted);font-weight:600">' + (_knTumu ? 'aidat, gider, personel ve silme işlemleri de' : 'kim, hangi cihazdan, nereden') + '</small></div>' + gunHtml
+                + '<button class="gs-ikincil" onclick="_knTumu = !_knTumu; knCiz();">' + (_knTumu ? 'Yalnız girişler' : 'İşlemleri de göster') + '</button></div>';
+        }
+        async function knIstek(yol, basari) {
+            let r = await girisApi(yol, undefined, 'DELETE');
+            if(r.status === 403 && r.data.error === 'yetki-tazele') { pinDogrulaSonra(function() { yoneticiPaneliAc(); setTimeout(function() { yoneticiSekme('kimnerede'); }, 50); }); return; }
+            if(!r.ok) { showToast(girisHataMesaji(r), 'error'); return; }
+            showToast(typeof basari === 'function' ? basari(r.data) : basari, 'success'); knYukle(true);
+        }
+        function knCikar(id, benim) {
+            if(benim) { if(confirm('Bu cihazdan çıkış yapılsın mı?')) girisCikisYap(); return; }
+            let c = (_knVeri && _knVeri.cihazlar || []).find(function(x) { return x.id === id; }) || {};
+            if(!confirm((c.ad || '') + ' · ' + (c.cihaz || 'cihaz') + '\n\nBu cihazdan çıkış yaptırılsın mı? Cihaz hemen PIN sormaya başlar.')) return;
+            knIstek('/yonetim/cihaz/' + encodeURIComponent(id), '🚪 Çıkış yaptırıldı.');
+        }
+        function knHepsi(kullanici, ad) {
+            if(!confirm(kullanici == null ? 'Bu cihaz dışındaki BÜTÜN cihazlardan çıkış yaptırılsın mı?\n\nSalondaki tablet ve bilgisayarlar da PIN sormaya başlar.' : ad + ' hesabının bu cihaz dışındaki bütün oturumları kapatılsın mı?')) return;
+            knIstek('/yonetim/cihazlar' + (kullanici == null ? '' : '?kullanici=' + kullanici), function(d) { return '🚪 ' + (d.n || 0) + ' cihazdan çıkış yaptırıldı.'; });
+        }
+        setInterval(function() { if(document.getElementById('kn-panel') && _knVeri && !document.hidden && Date.now() - _knZaman > 30000) knYukle(true); }, 10000);
         async function guvenlikIstek(yol, govde, metod, basari) {
             let r = await girisApi(yol, govde, metod);
             if(r.status === 403 && r.data.error === 'yetki-tazele') { pinDogrulaSonra(function() { yoneticiPaneliAc(); setTimeout(function() { yoneticiSekme('guvenlik'); }, 50); }); return false; }
@@ -8846,7 +8916,7 @@
             ['DERS', [['panel','📊','Genel Bakış'],['__canli','📡','Canlı Takip'],['yoklama','✅','Yoklama'],['yokcikti','🖨️','Yoklama Çıktısı'],['program','📅','Antrenman Programı'],['bugunskor','🎯','Skor Girenler'],['defter','📒','Öğrenci Defteri'],['gunluk','📝','Ders Günlüğü']]],
             ['SPORCULAR', [['kullanicilar','👥','Sporcular & Skor'],['girisler','🔑','Sporcu Girişleri'],['hizliduzenle','📝','Hızlı Düzenle'],['belge','📋','Belge Takibi'],['deneme','🌱','Deneme Dersleri']]],
             ['VELİ & KULÜP', [['velilink','💌','Velilere Gönder'],['aidat','💳','Aidat'],['rapor','📄','Aile Raporu'],['duyuru','📢','Duyuru Gönder'],['ihtiyac','💬','Öneri, Övgü & Şikayet'],['kisiler','🪪','Eğitmen & Misafir'],['vitrin','📺','Tanıtım Ekranı']]],
-            ['BAKIM', [['ciftkayit','🧹','Çift Kayıt'],['silinenler','🗑️','Silinenler'],['yedek','💾','Yedek'],['guvenlik','🔐','Güvenlik']]]
+            ['BAKIM', [['ciftkayit','🧹','Çift Kayıt'],['silinenler','🗑️','Silinenler'],['yedek','💾','Yedek'],['kimnerede','🛡️','Kim nerede?'],['guvenlik','🔐','Güvenlik']]]
         ];
         // DÜZELTME: eskiden 9 sekme butonu HER ZAMAN ekranda açık duruyordu — telefonda modalın
         // yarısına yakınını kaplayıp asıl içeriğe çok az yer bırakıyordu. Artık hamburger menü:
@@ -8875,7 +8945,7 @@
         // 📱 YÖNETİCİ MENÜSÜ (v449, 2026-11-23, kullanıcı: "bu kısım çok iğrenç duruyor") — eski "Diğer" sayfası: boyu farklı emoji kutuları,
         // tam ekran açılıp alt çubuğu da örtüyordu ve kapatma düğmesi yoktu. Şimdi: arama (ekran + sporcu), 4 büyük canlı kart,
         // altta hizalı iki sütun; çizgi ikonlar (yonIkon) telefonda, alt çubukta ve masaüstü kenar menüsünde aynı.
-        const YON_IKON = {
+        const YON_IKON = { kimnerede: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6z"/><circle cx="12" cy="10.5" r="2.3"/><path d="M8.6 16c.8-1.6 2-2.4 3.4-2.4s2.6.8 3.4 2.4"/>',
             panel: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>',
             kullanicilar: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18 14.9c2 .7 3.2 2.4 3.5 5.1"/>',
             girisler: '<circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3M16.5 6.5l3 3M14 9l2 2"/>',
@@ -8969,7 +9039,7 @@
         }
         // MASAÜSTÜ SIDEBAR — ≥900px'te her zaman açık, tüm bölümler tek bakışta (hamburger'a gerek yok).
         // v573 SADE MENÜ (kullanıcı: "yönetim kısmını sadeleştirelim"): 6 ana satır, gerisi "Tüm araçlar" altında (açık/kapalı cihazda kalır)
-        const YON_ANA = [['panel', 'Bugün'], ['yoklama', 'Yoklama'], ['kullanicilar', 'Sporcular'], ['aidat', 'Aidat'], ['egitmenler', 'Eğitmenler'], ['program', 'Ders programı']];
+        const YON_ANA = [['panel', 'Bugün'], ['yoklama', 'Yoklama'], ['kullanicilar', 'Sporcular'], ['aidat', 'Aidat'], ['egitmenler', 'Eğitmenler'], ['program', 'Ders programı'], ['kimnerede', 'Kim nerede?']];
         function yonTumAcik() { try { return localStorage.getItem('dag_yon_tum') === '1'; } catch(e) { return false; } }
         function yonTumDegis() { try { localStorage.setItem('dag_yon_tum', yonTumAcik() ? '0' : '1'); } catch(e) {} yoneticiSidebarCiz(); }
         function yoneticiSidebarCiz() {
@@ -8984,6 +9054,7 @@
                     if(k === 'egitmenler' && typeof megBekleyenIzin === 'function') { let n = megBekleyenIzin().length + ((typeof MEG !== 'undefined' && MEG.basvuru) ? MEG.basvuru.length : 0); if(n) rozet = `<span class="yon-sb-rozet turuncu">${n}</span>`; }
                     if(k === 'velilink') { let o = typeof vgOzet === 'function' ? vgOzet() : null; if(o && o.kalan) rozet = `<span class="yon-sb-rozet turuncu">${o.kalan}</span>`; }
                     if(k === 'deneme') { let n = denemeDikkatSayisi(); if(n) rozet = `<span class="yon-sb-rozet kirmizi">${n}</span>`; }
+                    if(k === 'kimnerede') rozet = yeniRozet('2027-01-23');
                     return `<button onclick="${k === '__canli' ? 'yoneticiCanliyaGit()' : `yoneticiSekme('${k}')`}" class="yon-sidebar-btn${yoneticiSekmeAktif === k ? ' aktif' : ''}"${yoneticiSekmeAktif === k ? ' aria-current="page"' : ''}><span class="yon-sb-icon">${yonIkon(k) || ikon}</span>${l}${rozet}</button>`;
             };
             YON_ANA.forEach(([k, l]) => { let x = YONETICI_BOLUMLER.flatMap(b => b[1]).find(y => y[0] === k); html += satir(k, x ? x[1] : '•', l); });
@@ -9081,6 +9152,7 @@
             if(k === 'defter' || k === 'gunluk') { if(ligBar) ligBar.style.display = 'none'; let la = document.getElementById('yonetici-liste'); if(la && typeof odAc !== 'function') la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">Yükleniyor…</div>'; dagskEkYukle('dagsk-defter.js?v=3').then(function() { if(yoneticiSekmeAktif === 'defter') odAc(); else if(yoneticiSekmeAktif === 'gunluk') dgAc(); }).catch(function() { showToast('Defter yüklenemedi.', 'error'); }); return; }
             if(k === 'program') { renderHedefId = 'yonetici-liste'; yoneticiProgramCiz(); return; }
             if(k === 'yedek') { yoneticiYedekCiz(); return; }
+            if(k === 'kimnerede') { if(ligBar) ligBar.style.display = 'none'; let alan = document.getElementById('yonetici-liste'); if(alan) { alan.innerHTML = '<div id="kn-panel" class="gv-panel"></div>'; knYukle(); } return; }
             if(k === 'guvenlik') { let alan = document.getElementById('yonetici-liste'); if(alan) { alan.innerHTML = '<div id="guvenlik-panel" class="gv-panel"></div>'; guvenlikYukle(); } return; }
             if(k === 'silinenler') { yoneticiSilinenlerCiz(); return; }
             if(k === 'ciftkayit') { kyCiftKayitCiz(); return; }
