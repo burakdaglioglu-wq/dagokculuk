@@ -7510,3 +7510,6 @@ Kullanıcı: "özel derslerde ağırlıklı olarak fitness, kendi vücut ağırl
 - **Akış** (`#ozp-akis`): hal/ağrı sorusu → ısınma → setler (temiz/zorlandı/yarım) + dinlenme → oyun → soğuma → özet. Klavye: boşluk, 1-2-3, ← →. Yarım ders cihazda (`dag_ozp_akis_<k>`). Hareketi çizilen figür gösterir (`OZP_F` anahtar duruşlar + ters kinematik); 8 basamakta DAĞ Kondisyon klibi de açılır.
 - **Basamak:** aynı basamakta üst üste 2 derste bütün setler temiz ve hedef tekrar tamamsa öneri çıkar; kendiliğinden geçmez (`ozpOneri`).
 - **Veri:** `ozel_ders` deposunda `plan|g|ad`; ders kaydında `akis`, `gecis`, kayitlar[].{z,b,tk,hd,s}. Okçuluk kaydına yazılmaz. Test 262.
+
+## v623 — Özel ders videosu düzeltildi (2026-12-23)
+- Ders akışındaki "🎬 Video" v622'de 404 alıyordu: `/ders-havuzu/*` yalnız `x-dagsk-oturum` başlığıyla verilir. `ozpKlip` klibi başlıkla indirip bellekten oynatır. Test 262 oynadığını doğrular.

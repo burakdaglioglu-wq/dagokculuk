@@ -259,7 +259,13 @@ function ozpGeriAl() { const a = _ozp; if (!a.sonId) return; ozpDurdur(); const 
 function ozpKgDegis(d) { const a = _ozp, x = a.ad[a.i]; x.kg = Math.max(1, Math.min(10, x.kg + d)); ozpYaz(a.k, (p) => { p.kg[x.z] = x.kg; }); ozpSakla(); ozpCiz(); }
 function ozpOyun() { const k = _ozp.k; _ozp.i++; _ozp.faz = 'is'; ozpKapat(); ozdOyunaGec(k); }
 function ozpVeli() { const k = _ozp.k; ozpKapat(); ozdVeliOnizle(k); }
-function ozpKlip() { _ozp.klip = !_ozp.klip; ozpCiz(); }
+// klipler yalnız antrenör oturumuyla verilir (src/index.ts) → başlıkla indirilip bellekte tutulur
+const _ozpKlipler = {};
+async function ozpKlip() {
+    const a = _ozp, c = a.ad[a.i].clip; if (a.klip === c) { a.klip = 0; ozpCiz(); return; }
+    if (!_ozpKlipler[c]) { const d = document.querySelector('.ozp-kl'); if (d) { d.textContent = 'Yükleniyor…'; d.disabled = true; } let ok = false; try { const tok = localStorage.getItem('dag_oturum') || sessionStorage.getItem('dag_oturum') || '', r = await fetch('/ders-havuzu/' + c + '.mp4', { headers: { 'x-dagsk-oturum': tok } }); if (r.ok) { _ozpKlipler[c] = URL.createObjectURL(await r.blob()); ok = true; } } catch (e) { } if (!ok) { if (d && d.isConnected) d.textContent = 'Video açılamadı'; return; } }
+    if (!_ozp || !_ozp.ad[_ozp.i] || _ozp.ad[_ozp.i].clip !== c) return; _ozp.klip = c; ozpCiz();
+}
 function ozpCiz() {
     const e = document.getElementById('ozp-akis'), a = _ozp; if (!e || !a) return; ozpCss(); const ad = ozdIlkAd(ozdAyir(a.k)[1]);
     const ust = (orta) => `<div class="ozp-u"><b>💪 ${ozdEsc(ad)}</b>${orta || '<span></span>'}<button onclick="ozpKapat()" title="Kapat (ders yarım kalır, sonra devam edersin)">✕ Kapat</button></div>`;
@@ -272,7 +278,7 @@ function ozpCiz() {
     }
     const s = a.ad[a.i], bol = ['isin', 'ana', 'oyun', 'sogu'], yol = `<span class="ozp-yol">${bol.map((b) => { const l = a.ad.map((x, i) => [x, i]).filter((x) => x[0].t === b); return l.length ? `<i class="${s.t === b ? 'simdi' : ''}"><small>${l[0][0].bol}</small><em>${l.map((x) => `<u class="${x[1] < a.i ? 'dolu' : x[1] === a.i ? 'su' : ''}"></u>`).join('')}</em></i>` : ''; }).join('')}</span>`;
     const alt = (orta) => `<div class="ozp-a"><button class="ozp-yan" onclick="ozpOnce()" ${a.i ? '' : 'disabled'}>‹ Önceki</button><div>${orta}</div><button class="ozp-yan" onclick="ozpIleri()">Geç ›</button></div>`, say = a.say, bar = say ? `<div class="ozp-br"><i id="ozp-bar" style="width:${say.kalan / say.top * 100}%"></i></div>` : '';
-    const gorsel = (x) => `<div class="ozp-fg">${a.klip && x.clip ? `<video src="ders-havuzu/${x.clip}.mp4" autoplay loop muted playsinline></video>` : `<canvas id="ozp-fig" data-f="${x.fig}"></canvas>`}${x.clip ? `<button class="ozp-kl" onclick="ozpKlip()">${a.klip ? '🤸 Çizim' : '🎬 Video'}</button>` : ''}</div>`, ip = (x) => `<ul>${x.ipucu.map((q) => `<li>${q}</li>`).join('')}</ul>`;
+    const gorsel = (x) => `<div class="ozp-fg">${x.clip && a.klip === x.clip && _ozpKlipler[x.clip] ? `<video src="${_ozpKlipler[x.clip]}" autoplay loop muted playsinline></video>` : `<canvas id="ozp-fig" data-f="${x.fig}"></canvas>`}${x.clip ? `<button class="ozp-kl" onclick="ozpKlip()">${a.klip === x.clip ? '🤸 Çizim' : '🎬 Video'}</button>` : ''}</div>`, ip = (x) => `<ul>${x.ipucu.map((q) => `<li>${q}</li>`).join('')}</ul>`;
     if (s.t === 'bitti') {
         const d = ozdBugunDers(a.k), r = (d.kayitlar || []).filter((x) => x.z), p = ozpPlan(a.k), z = [...new Set(r.map((x) => x.z))], on = ozpOneriler(a.k), ke = ozdEsc(a.k).replace(/'/g, "\\'");
         e.innerHTML = ust(yol) + `<div class="ozp-g ozp-hal"><h1>🎉 Harikasın ${ozdEsc(ad)}!</h1><div class="ozp-oz"><div><b>${r.length}</b>set</div><div><b>${z.length}</b>hareket</div><div><b>${r.filter((x) => x.s === 'temiz').length}</b>temiz set</div></div>
