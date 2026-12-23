@@ -21753,7 +21753,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncFirtina() { if(typeof frGuncelle === 'function' && document.querySelector('#km-oyun-panel-firtina .fr-sahne')) frGuncelle(); else kmOyunSahneKurFirtina(); }
         function kmOyunAnimateFirtina(s, i, kaydedilecek, done) { kmOyunFirtinaHazir().then(function() { frSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🥋 Gölge Dojo (v610, dagsk-km-dojo.js)
-        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-dojo.js?v=2'); }
+        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-dojo.js?v=3'); }
         function kmOyunSahneKurDojo() { kmOyunDojoHazir().then(function() { if(_kmOyunAktifTema === 'dojo' && document.getElementById('km-oyun-panel-dojo')) djSahneKur(); }).catch(function() { showToast('Gölge Dojo yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -23267,7 +23267,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let l = (_kmOyunRosterCache || []).map(function(s, i) { return { s: s, i: i }; }).filter(function(x) { return turnuvaDB[x.s.g] && turnuvaDB[x.s.g][x.s.ad]; });
             if(!l.length) { showToast('Listede sporcu yok', 'info'); return; }
             let eski = document.getElementById('km-kl'), kay = 0; if(eski) { kay = eski.firstElementChild.scrollTop; eski.remove(); }
-            let not = ['canavarlar', 'blok', 'arena', 'yukselis'].indexOf(_kmOyunAktifTema) === -1 && (kmOyun3BMi(_kmOyunAktifTema) || ['ninja', 'zombi'].indexOf(_kmOyunAktifTema) !== -1) ? (KM_PX.indexOf(_kmOyunAktifTema) !== -1 || _kmOyunAktifTema === 'zombi' ? ' Sahnedeki figür değişmez; karakter Skor Gir kutusunda görünür.' : ' Sahnedeki figür değişmez; karakter çocuğun adının yanında görünür.') : '';
+            let not = _kmOyunAktifTema === 'dojo' ? ' Gölge savaşçın da karakterine benzer.' : ['canavarlar', 'blok', 'arena', 'yukselis'].indexOf(_kmOyunAktifTema) === -1 && (kmOyun3BMi(_kmOyunAktifTema) || ['ninja', 'zombi'].indexOf(_kmOyunAktifTema) !== -1) ? (KM_PX.indexOf(_kmOyunAktifTema) !== -1 || _kmOyunAktifTema === 'zombi' ? ' Sahnedeki figür değişmez; karakter Skor Gir kutusunda görünür.' : ' Sahnedeki figür değişmez; karakter çocuğun adının yanında görünür.') : '';
             let m = document.createElement('div'); m.id = 'km-kl'; m.className = 'km-oyun-karakter-modal';
             m.innerHTML = '<div class="km-oyun-karakter-kutu km-kar-buyuk"><div class="km-oyun-karakter-baslik"><span>🎭 Karakterini seç</span><button onclick="kmOyunKarakterListeKapat()" title="Kapat" aria-label="Kapat">✕</button></div><p class="km-kl-not">Adına dokun, istediğin karakteri seç.' + not + '</p><div class="km-kl-izgara">'
                 + l.map(function(x) { return '<button type="button" data-kl="' + x.i + '" class="km-oyun-karakter-sec' + (x.i === _kmOyunAktifIndex ? ' secili' : '') + '" onclick="kmOyunKarakterSecAc(' + x.i + ')">' + kmOyunKarakterResimHTML(x.s, x.i) + '<span>' + esc(kmOyunIlkAd(x.s.ad)) + '</span></button>'; }).join('') + '</div></div>';

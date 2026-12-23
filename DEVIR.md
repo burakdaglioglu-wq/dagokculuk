@@ -7554,3 +7554,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - `kmOyunIlkAd`: derste aynı ilk ad iki kez varsa soyad harfi eklenir ("DENİZ Ka." / "DENİZ Ku."); `kmOyunAdasEki`.
 - Gölge Dojo: atacak çocuğun başında "ATIYOR" oku, adı sarı kutuda; sahnede çocuğa dokununca sıra ona geçer.
 - Test 265 (40 oyun; tek oyun için `OYUN=kup`), 266.
+
+## v629 (2026-12-23) — 🥋 Gölge Dojo: karakterin gölgesi, 17 özel güç, kuşak
+
+- Kullanıcı "daha da geliştir" dedi (Dojo için olduğu varsayıldı). Puan kuralları DEĞİŞMEDİ (X hâlâ 12).
+- `KAR_TUR`: elle seçilen 🎭 karakter gölgeyi belirler (yeni gölgeler: köpek, kaplumbağa, kurbağa, penguen, timsah, ninja). Karşılığı olmayan karakterde gölge aynı kalır. Eşleşmeler'den elle değişen gölge `tur@karakterNo` saklanır; sonra yeni karakter seçilirse karakter öne geçer.
+- `OZEL`: X'te her gölgenin kendi hareketi, adı ve etkisi (`ozelEfekt`). Olayda `e.h` 'ejder' kalır, görünüş `e.har`.
+- `KUSAK`: biten her karşılaşma 1, kazanan/berabere 2 puan → beyaz 0, sarı 2, turuncu 5, yeşil 9, mavi 14, kahverengi 20, siyah 27. `dag_km_dj_kusak_<konum>`, günler boyu birikir, YALNIZ bu cihazda. Geri al kuşağı da döndürür (`djAnlik.kusak`).
+- Üstte takımların yüzleri: sarı halka = atan, alt çizgi = kuşak, dokununca sıra o çocuğa geçer.
+- Hamle yazısı ortaya alındı (atanın başını örtüyordu). Test 267; 256, 265 (dojo), 266 geçti.
