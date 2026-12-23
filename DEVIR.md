@@ -7531,3 +7531,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - Geç gelen 👥 Gruplar (+1) ile girer; kapatılırsa kaldığı yerden sürer. Sporcu kaydına hiçbir şey yazmaz.
 - Sesler `public/ses/istasyon/` (13 cümle): `node scripts/an-ses-gemini.mjs istasyon --tarz=sohbet`. DİKKAT: tam ekranda app.js toast/onay katmanlarını tam ekran öğesine taşır; öğe silinmeden önce body'ye geri alınmalı (`ORTAK`).
 - Test 263.
+
+## v626 (2026-12-23) — 💪 Özel ders ekranı boş kalmaz + tam ekranda ortak pencereler silinmez
+
+- Kullanıcı: "özel ders… ekranda bir şey gözükmüyor" (Windows Chrome, "Dersi başlat"tan sonra). Boş ekranın kendisi Chrome/WebKit'te, gerçek ders kaydıyla da ÜRETİLEMEDİ; kök neden kesin değil.
+- Bulunan gerçek hata: `tamEkranKatmanlariTasi` (app.js) toast / onay / yükleniyor / hata pencerelerini tam ekran öğesinin içine taşıyor; `ozpCiz` o öğenin innerHTML'ini yenileyince hepsi siliniyordu → sayfa yenilenene kadar `showToast` hata veriyordu. Artık öğeler hatırlanıyor (`_ortakKatman`) ve MutationObserver ile geri konuyor (bütün tam ekranlar için).
+- `ozpCiz` → `ozpCizIc` sarmalandı: içerik `#ozp-ic`'e çizilir; hata olursa yarım kayıt bir kez baştan kurulur (`ozpBastan`), yine olmazsa sebebi yazan ekran + "Sayfayı yenile" / "Dersi baştan kur".
+- Test 264. Test 234 önceden düşüyor (düğme sayısı 8), bu sürümle ilgisi yok.

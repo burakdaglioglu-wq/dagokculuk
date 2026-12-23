@@ -22932,11 +22932,20 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function tamEkranKatmanlariTasi() {
             let fs = document.fullscreenElement || document.webkitFullscreenElement;
             let hedef = fs || document.body;
-            ['toast', 'onay-modal', 'seri-tamamlandi-modal', 'islem-yukleniyor-overlay', 'buyuk-hata'].forEach(function(id) {
-                let el = document.getElementById(id);
-                if(el && el.parentNode !== hedef) hedef.appendChild(el);
-            });
+            // 2026-12-23: özel ders akışı kendi içini innerHTML ile yenileyince buraya taşınan pencereler SİLİNİYORDU → sayfa yenilenene
+            // kadar toast/onay hata veriyordu. Artık öğeler hatırlanır; tam ekran öğesinin içi yenilenirse hemen geri konur.
+            let koy = function() {
+                ['toast', 'onay-modal', 'seri-tamamlandi-modal', 'islem-yukleniyor-overlay', 'buyuk-hata'].forEach(function(id) {
+                    let el = document.getElementById(id) || _ortakKatman[id];
+                    if(!el) return; _ortakKatman[id] = el;
+                    if(el.parentNode !== hedef) hedef.appendChild(el);
+                });
+            };
+            if(_ortakKatmanGoz) { _ortakKatmanGoz.disconnect(); _ortakKatmanGoz = null; }
+            koy();
+            if(fs && typeof MutationObserver === 'function') { _ortakKatmanGoz = new MutationObserver(function() { for(let id in _ortakKatman) if(!_ortakKatman[id].isConnected) { koy(); return; } }); _ortakKatmanGoz.observe(fs, { childList: true }); }
         }
+        var _ortakKatman = {}, _ortakKatmanGoz = null;
         document.addEventListener('fullscreenchange', tamEkranKatmanlariTasi);
         document.addEventListener('webkitfullscreenchange', tamEkranKatmanlariTasi);
         function kmOyunSvgPct(svgId, x, y) {

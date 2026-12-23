@@ -283,7 +283,7 @@ function ozpSakla() { try { if (_ozp) localStorage.setItem(ozpAnahtar(_ozp.k), J
 function ozpYarim(k) { try { const a = JSON.parse(localStorage.getItem(ozpAnahtar(k)) || 'null'); return a && a.tarih === ozdBugun() && a.ad && a.ad.length && a.ad[a.i] && a.ad[a.i].t !== 'bitti' ? a : null; } catch (e) { return null; } }
 function ozpBaslat(k) {
     const y = ozpYarim(k), d = ozdDers(k); _ozp = y || { k, tarih: ozdBugun(), seans: (d && d.akis && d.akis.seans) || ozpSiradakiSeans(k), i: 0, ad: null, his: 'iyi', agri: [], set: 1, faz: 'is' }; _ozp.say = null;
-    if (_ozp.faz === 'din') { _ozp.faz = 'is'; } let e = document.getElementById('ozp-akis'); if (!e) { e = document.createElement('div'); e.id = 'ozp-akis'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Ders akışı'); document.body.appendChild(e); }
+    if (_ozp.faz === 'din') { _ozp.faz = 'is'; } let e = document.getElementById('ozp-akis'); if (!e) { e = document.createElement('div'); e.id = 'ozp-akis'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Ders akışı'); e.innerHTML = '<div id="ozp-ic"></div>'; document.body.appendChild(e); }
     try { const f = e.requestFullscreen && e.requestFullscreen(); if (f && f.catch) f.catch(() => {}); } catch (er) { } try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { _ozpUyan = w; }).catch(() => {}); } catch (er) { } ozpCiz();
 }
 let _ozpUyan = null;
@@ -327,8 +327,17 @@ async function ozpKlip() {
     if (!_ozpKlipler[c]) { const d = document.querySelector('.ozp-kl'); if (d) { d.textContent = 'Yükleniyor…'; d.disabled = true; } let ok = false; try { const tok = localStorage.getItem('dag_oturum') || sessionStorage.getItem('dag_oturum') || '', r = await fetch('/ders-havuzu/' + c + '.mp4', { headers: { 'x-dagsk-oturum': tok } }); if (r.ok) { _ozpKlipler[c] = URL.createObjectURL(await r.blob()); ok = true; } } catch (e) { } if (!ok) { if (d && d.isConnected) d.textContent = 'Video açılamadı'; return; } }
     if (!_ozp || !_ozp.ad[_ozp.i] || _ozp.ad[_ozp.i].clip !== c) return; _ozp.klip = c; ozpCiz();
 }
+// Ders ekranı asla boş kalmasın (v626, kullanıcı: "ekranda bir şey gözükmüyor"): çizim hata verirse yarım kayıt bir kez baştan kurulur, yine olmazsa sebep yazılır
 function ozpCiz() {
-    const e = document.getElementById('ozp-akis'), a = _ozp; if (!e || !a) return; ozpCss(); const ad = ozdIlkAd(ozdAyir(a.k)[1]);
+    try { ozpCizIc(); if (_ozp) _ozp.onar = 0; return; } catch (h) {
+        console.error('Ders akışı çizilemedi', h); const a = _ozp, e = document.getElementById('ozp-ic'); if (!a || !e) return; ozpDurdur();
+        if (a.ad && !a.onar) { ozpBastan(1); return; }
+        e.innerHTML = `<div class="ozp-u"><b>💪 Ders</b><span></span><button onclick="ozpKapat()">✕ Kapat</button></div><div class="ozp-g ozp-hal"><h1>Ders ekranı açılamadı</h1><p class="ozp-uyari">${ozdEsc(String((h && h.message) || h))}</p><p class="ozp-br2">Sayfayı yenile. Düzelmezse bu ekranın fotoğrafını gönder.</p><div class="ozp-ik"><button class="ozp-ana" onclick="location.reload()">🔄 Sayfayı yenile</button><button class="ozp-yan" onclick="ozpBastan()">Dersi baştan kur</button></div></div>`;
+    }
+}
+function ozpBastan(onar) { const a = _ozp; if (!a) return; ozpDurdur(); try { localStorage.removeItem(ozpAnahtar(a.k)); } catch (e) { } _ozp = { k: a.k, tarih: ozdBugun(), seans: a.seans === 'B' ? 'B' : 'A', i: 0, ad: null, his: 'iyi', agri: [], set: 1, faz: 'is', say: null, onar: onar || 0 }; ozpCiz(); }
+function ozpCizIc() {
+    const e = document.getElementById('ozp-ic'), a = _ozp; if (!e || !a) return; ozpCss(); const ad = ozdIlkAd(ozdAyir(a.k)[1]);
     const ust = (orta) => `<div class="ozp-u"><b>💪 ${ozdEsc(ad)}</b>${orta || '<span></span>'}<button onclick="ozpKapat()" title="Kapat (ders yarım kalır, sonra devam edersin)">✕ Kapat</button></div>`;
     if (!a.ad) {
         const p = ozpPlan(a.k), ana = ozpAna(a.k, p, a.seans, { his: a.his, agri: a.agri });
@@ -374,7 +383,7 @@ function ozpCss() {
 .ozp-det{margin-top:12px;border-top:1px solid var(--border-color);padding-top:10px}.ozp-det summary{cursor:pointer;font-weight:800;font-size:13px}.ozp-bs{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border-color)}.ozp-bs:first-of-type{border:0;margin-top:6px}.ozp-bs span{flex:1;min-width:0;font-size:13.5px}.ozp-bs small{display:block;color:var(--text-muted);font-size:11.5px}.ozp-bs em{display:flex;gap:3px}.ozp-bs em i{width:9px;height:9px;border-radius:50%;background:var(--border-color)}.ozp-bs em i.dolu{background:var(--accent-orange)}.ozp-bs .ozd-btn{min-width:44px;min-height:40px;padding:4px}
 .ozp-sv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.ozp-sv button{border:1.5px solid var(--border-color);background:transparent;color:var(--text-primary);border-radius:12px;padding:8px 4px;min-height:56px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}.ozp-sv b{display:block;font-size:19px}.ozp-sv button.aktif{background:var(--accent-orange);border-color:var(--accent-orange);color:#241000}.ozp-svb{margin:14px 0 0!important}.ozp-det summary small{font-weight:600;color:var(--text-muted);margin-left:4px}@media (max-width:480px){.ozp-sv button{font-size:10px;padding:8px 1px}.ozp-bs{flex-wrap:wrap}.ozp-bs span{flex-basis:100%}.ozp-bs em{flex:1}}
 .ozp-yog,.ozp-dz>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.ozp-yog{margin:10px 0;font-size:13px;font-weight:800}.ozp-dz{margin-bottom:12px}.ozp-dz>b{display:block;margin-bottom:5px;font-size:13px}
-#ozp-akis{position:fixed;inset:0;z-index:100500;background:radial-gradient(120% 90% at 50% 0,#2a1f52,#120c22 70%);color:#fff;display:flex;flex-direction:column;font-family:inherit;overflow:hidden}#ozp-akis button{font-family:inherit;cursor:pointer;color:#fff}#ozp-akis button:disabled{opacity:.3;cursor:default}
+#ozp-akis{position:fixed;inset:0;z-index:100500;background:radial-gradient(120% 90% at 50% 0,#2a1f52,#120c22 70%);color:#fff;display:flex;flex-direction:column;font-family:inherit;overflow:hidden}#ozp-ic{flex:1;min-height:0;display:flex;flex-direction:column}#ozp-akis button{font-family:inherit;cursor:pointer;color:#fff}#ozp-akis button:disabled{opacity:.3;cursor:default}
 .ozp-u{display:flex;align-items:center;gap:14px;padding:12px 18px}.ozp-u>b{font-size:clamp(15px,1.8vw,24px);white-space:nowrap}.ozp-u>span{flex:1}.ozp-u>button{border:0;border-radius:999px;background:rgba(255,255,255,.12);padding:10px 16px;font-weight:800;font-size:14px;white-space:nowrap}
 .ozp-yol{display:flex;gap:10px;justify-content:center}.ozp-yol>i{font-style:normal;opacity:.55;max-width:210px;flex:1}.ozp-yol>i.simdi{opacity:1}.ozp-yol small{display:block;font-size:clamp(11px,1.1vw,15px);font-weight:800;margin-bottom:4px}.ozp-yol em{display:flex;gap:3px}.ozp-yol u{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.2)}.ozp-yol u.dolu{background:#22c55e}.ozp-yol u.su{background:#ff9f43}
 .ozp-g{flex:1;min-height:0;padding:6px 3vw}.ozp-hal{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,1.8vh,18px);text-align:center;overflow:auto}.ozp-g h1{margin:0;font-size:clamp(24px,4.2vw,62px);line-height:1.08;font-weight:900;text-wrap:balance}.ozp-g h2{margin:0;font-size:clamp(18px,2.6vw,36px)}
