@@ -7476,3 +7476,12 @@ Kullanıcı: "grafikler çok daha iyi, hedef kâğıtları düzgün, okun gidiş
 - Çam ağaçları kat kat dallı, çim dokusu yenilendi. Bütçe: 100 çizim, 148 bin üçgen; 5 kat yavaş işlemcide 54 kare/sn.
 - Bakmak için: `node tests/e2e/_oyun-bak.mjs saha [betik.js] [kare] [ms]` (her oyunda çalışır); `window.__shKam = [x,y,z,bx,by,bz]` kamerayı sabitler.
 - **Ses:** "tam on ikiden" → "tam merkezden" (3 yer, 2 kayıt yenilendi). Eski kayıtların çoğunda sözün BAŞI KIRPIKTI (`silenceremove`): `scripts/ses-basi-ac.mjs --yaz` klipleri ham kayıtta bulup payla yeniden kesti (247 klip, kota harcamaz). `AN_SES_V` 7.
+
+## v619 — 🌊 Fırtına Kupası: gerçek deniz, kayalar, yunuslar (2026-12-23)
+Kullanıcı: "deniz deniz gibi gözükmüyor, atlayan yunuslar kötü, yan taraftaki kayalar kaya gibi değil".
+- **Deniz:** dokulu dalga gölgelendiricisi (küçük dalgacık, köpük ağı, ay parıltısı, kıyı köpüğü haritası `uK`, tekne izleri `uB`); kamera önünde sık ağ. Sis kodlamadan SONRA uygulanır; `UniformsUtils.merge` uniform'u kopyalar, paylaşılanlar sonradan bağlanır.
+- **Gök:** ay, yıldız, bulut dokusu; ayın yönü (`AYY`) ile denizdeki parıltı aynı yerde.
+- **Kayalar / adalar:** yontulmuş biçim (`kayaG`), taş dokusu, dipte köpük; 3 InstancedMesh.
+- **Yunuslar:** yeni gövde (`yunusG`), sıçrarken bükülür (`yunusBuk`), çıkış ve dalışta su sıçrar.
+- **Kamera:** hamlede açı genişler, tanıtımda ve kutlamada yakınlaşır; dalganın altına girmez; dibindeki tekne gizlenir (yelken görüntüyü kapatıyordu).
+- Bütçe: 12 teknede 78 çizim, 149 bin üçgen. Bakmak için `window.__frKam`.
