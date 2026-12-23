@@ -73,6 +73,12 @@ function isler() {
     for (const [k, m] of Object.entries(C)) m.forEach((x, j) => l.push({ dosya: `public/ses/saha/${k}-${j}.mp3`, metin: x }));
     return l;
   }
+  if (kip === 'istasyon') { // dagsk-km-istasyon.js KI_SES; --tarz=sohbet ile üret
+    const s = fs.readFileSync(path.join(KOK, 'public/dagsk-km-istasyon.js'), 'utf8');
+    const C = JSON.parse(s.match(/\/\*KI_SES\*\/const KI_SES = ([\s\S]*?);\s*\/\*KI_SES_SON\*\//)[1]), l = [];
+    for (const [k, m] of Object.entries(C)) m.forEach((x, j) => l.push({ dosya: `public/ses/istasyon/${k}-${j}.mp3`, metin: x }));
+    return l;
+  }
   throw new Error('kip: cumle | ad | kural | canavar | yarisma');
 }
 

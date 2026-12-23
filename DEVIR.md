@@ -7521,3 +7521,13 @@ Kullanıcı: "seviyeleri belirleyelim; direnç bantları, küçük büyük dumbb
 - **Kilo merdiveni** (`OZP_KG`, `ozpSonra`): 2 temiz dersten sonra önce kilo artar, geçiş kilosunda ([7]) sonraki basamak önerilir. Bar kilosu bar dahil toplamdır.
 - **Yaş:** bant, TRX, kürek, halat herkese · dumbbell, kettlebell, düz çubuk 13+ · yüklü bar 16+ (`ozpTavan`). 13–15 yaşta başlangıç kiloları %60.
 - 19 yeni figür. Test 262 (bölüm 4b).
+
+## v625 — 🔄 Kondisyon İstasyonu (2026-12-23)
+Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikası kondisyon, istasyon şeklinde; yoklamaya göre istasyonu oluştur; saniye bitince istasyondaki sporcular bir kayarak yer değiştirir."
+- Yer: Karışık Sınıf › Tüm araçlar › Ders › **Kondisyon İstasyonu** (`dagsk-km-istasyon.js`, `ki*`, istenince yüklenir). Ana ekrana düğme eklenmedi (kural).
+- Yoklamada gelenler yaşa göre gruplanır; süreye göre istasyon/tur/saniye hesaplanır. Isınma → istasyonlar → soğuma. Süre bitince grup etiketleri bir sonraki karta kayar.
+- Her grup, istasyondaki hareketi KENDİ seviyesinde görür (özel ders zincirleri `OZP_Z`; seviye gruptaki en küçüğün yaşından: <9, 9–11, 12–14, 15+; Kolay/Zor ±1). İlk istasyon bant varsa "Bantla yay çekişi" (yeni figür `okCek`).
+- Dumbbell/kettlebell yalnız herkes 13+ ise; bar ve barfiks yok. "Salonda hangi aletler var?" cihazda saklanır.
+- Geç gelen 👥 Gruplar (+1) ile girer; kapatılırsa kaldığı yerden sürer. Sporcu kaydına hiçbir şey yazmaz.
+- Sesler `public/ses/istasyon/` (13 cümle): `node scripts/an-ses-gemini.mjs istasyon --tarz=sohbet`. DİKKAT: tam ekranda app.js toast/onay katmanlarını tam ekran öğesine taşır; öğe silinmeden önce body'ye geri alınmalı (`ORTAK`).
+- Test 263.

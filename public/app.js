@@ -13356,6 +13356,7 @@
             if(id === 'cokaci') { kmAracKullanildi(id); dagskEkYukle('dagsk-coklu-kamera.js?v=4').then(function() { window.ckAc(); }).catch(function() { showToast('Çok Açılı Kamera yüklenemedi — bağlantıyı kontrol et.', 'error'); }); return; } // v391 tam ekran
             if(id === 'videoders') { kmAracKullanildi(id); videoDersAc({ ust: 'DAĞ S.K. · OKÇULUK DERSİ' }); return; } // v482 analizli video ders + havuz
             if(id === 'oyuntoren') { kmAracKullanildi(id); kmAnaSonOyunAc(); setTimeout(kmOyunTorenBaslat, 900); return; } // v559: oyunun ⋯ menüsünden buraya taşındı
+            if(id === 'istasyon') { kmAracKullanildi(id); dagskEkYukle('dagsk-km-istasyon.js?v=1').then(function() { window.kiAc(); }).catch(function() { showToast('Kondisyon İstasyonu yüklenemedi — bağlantıyı kontrol et.', 'error'); }); return; } // v625 yoklamaya göre istasyon
             if(id === 'onur') { kmAracKullanildi(id); onurKosesiYukle(); return; } // v554 🏅 Madalya Onur Köşesi
             if(id === 'yarismaprogram') { kmAracKullanildi(id); yarismaProgramiAc(); return; } // v492 📋 kulüp içi yarışma programı
             if(id === 'videoanaliz') { kmAracKullanildi(id); dagskEkYukle('dagsk-cokaci-analiz.js?v=3').then(function() { window.caAc(); }).catch(function() { showToast('Video Analiz yüklenemedi — bağlantıyı kontrol et.', 'error'); }); return; } // v426 kayıtlar + analiz stüdyosu
@@ -13465,6 +13466,7 @@
             { id:'teknikanaliz', ad:'Teknik Analiz', grup:'sari', icon:'<path d="M9 3h6l1 3h3v14H5V6h3l1-3z"/><path d="M12 10v6"/><path d="M9 13h6"/>' },
             { id:'kasifkarti', ad:'Kaşif Kartı', grup:'mavi', icon:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c0-2 1.5-3 4-3s4 1 4 3"/>' },
             { id:'fitness', ad:'Fitness', grup:'kirmizi', icon:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>' },
+            { id:'istasyon', ad:'Kondisyon İstasyonu', grup:'yesil', icon:'<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8"/><path d="M20 20v-4.5h-4.5"/>' },
             { id:'dersakisi', ad:'Ders Akışı', grup:'yesil', icon:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M18 14.6V16l1 .8"/>' },
             // Performans araçları (2026-09-27) — kod: public/dagsk-performans.js
             { id:'resmitur', ad:'Resmi Tur', grup:'sari', icon:'<circle cx="12" cy="9" r="5"/><path d="M8.5 13 7 21l5-3 5 3-1.5-8"/>' },
@@ -13535,7 +13537,7 @@
         // adlandırılmış gruplar. Arama kutusu bir kez kurulur — ızgara 15/60 sn'de bir yeniden çizilirken sadece
         // #km-arac-govde yenilenir, yazılan metin ve odak kaybolmaz.
         const KM_ARAC_GRUPLAR = [
-            { ad:'Ders', alt:'Yoklama, akış, içerik', idler:['yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
+            { ad:'Ders', alt:'Yoklama, akış, içerik', idler:['istasyon','yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
             { ad:'Skor & sıralama', alt:'Puanlar, maçlar, ligler', idler:['lider','klasman','canli','yarisma','onur','yarismaprogram','resmitur','lig','milyonok'] },
             { ad:'Teknik & video', alt:'Duruşu gör, düzelt', idler:['kocluk','teknikanaliz','durus','okanaliz','ritim','atisolcer','okhizi','cokaci','videoders','videoanaliz'] },
             { ad:'Gelişim & kondisyon', alt:'Yük, test, kuvvet', idler:['yuk','seviye','kuvvet','fitness','performans','baski','makarali'] },
@@ -13581,7 +13583,7 @@
         const KM_ARAC_ANAHTAR = { // arama: sporcuların/eğitmenlerin kullanacağı kelimeler
             formlab: 'video kamera çapa çene altı bırakış analiz form yapay zeka çizim', skor: 'puan ok seri', yoklamaanaliz: 'geldi gelmedi devam',
             durus: 'video kamera duruş', canli: 'canlı skor tv ekran', veli: 'whatsapp mesaj rapor', oyunlar: 'oyun eğlence', film: 'film video izle tanıtım motivasyon yay okçuluk nedir', vitrin: 'tanıtım reklam tv ekran vitrin veli boşta',
-            onur: 'yeni madalya onur tören mola tv skor kartı kürsü podyum altın gümüş bronz katılım', kocluk: 'hata ipucu teknik', okhizi: 'yeni hız km ses mikrofon kronograf ok hızı saniye', cokaci: 'yeni video kamera telefon açı önden yandan arkadan gecikmeli ayna tekrar yavaş çekim kayıt kaydet tv', yarismaprogram: 'yeni pano kontrol yarışma program kulüp içi grup saat mesafe hedef yüzü seri liste turnuva hafta sonu kategori', videoders: 'yeni video ders havuz mola izle analiz iskelet yavaş çekim bırakış çapa duruş tutuş öğren eğitim pro mete gazoz ısınma klasör', videoanaliz: 'yeni video kayıt kayıtlar analiz stüdyo kare kare yan yana karşılaştır çizim açı derece karne tam analiz form iskelet yapay zeka seri üst üste örnek atış puan çek telefon', atisolcer: 'yeni sensör hareket tutuş nişan süre salınım titreşim saat zamanlama tempo', dersler: 'ders plan kütüphane', okanaliz: 'grup isabet hedef', ritim: 'metronom tempo',
+            istasyon: 'yeni kondisyon istasyon fitness ısınma antrenman tur saniye kronometre grup kuvvet dayanıklılık', onur: 'yeni madalya onur tören mola tv skor kartı kürsü podyum altın gümüş bronz katılım', kocluk: 'hata ipucu teknik', okhizi: 'yeni hız km ses mikrofon kronograf ok hızı saniye', cokaci: 'yeni video kamera telefon açı önden yandan arkadan gecikmeli ayna tekrar yavaş çekim kayıt kaydet tv', yarismaprogram: 'yeni pano kontrol yarışma program kulüp içi grup saat mesafe hedef yüzü seri liste turnuva hafta sonu kategori', videoders: 'yeni video ders havuz mola izle analiz iskelet yavaş çekim bırakış çapa duruş tutuş öğren eğitim pro mete gazoz ısınma klasör', videoanaliz: 'yeni video kayıt kayıtlar analiz stüdyo kare kare yan yana karşılaştır çizim açı derece karne tam analiz form iskelet yapay zeka seri üst üste örnek atış puan çek telefon', atisolcer: 'yeni sensör hareket tutuş nişan süre salınım titreşim saat zamanlama tempo', dersler: 'ders plan kütüphane', okanaliz: 'grup isabet hedef', ritim: 'metronom tempo',
         };
         function kmAracSvg(icon, b) { return '<svg viewBox="0 0 24 24" width="' + b + '" height="' + b + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>'; }
         function kmAracBul(id) { return KM_ARAC_LISTESI.find(function(a){ return a.id === id; }); }
@@ -13599,7 +13601,7 @@
             let aranan = (a.ad + ' ' + durum + ' ' + (KM_ARAC_ANAHTAR[a.id] || '')).toLocaleLowerCase('tr');
             return '<button type="button" class="km-arac" data-ara="' + esc(aranan) + '" onclick="kmAracSec(\'' + a.id + '\')">'
                 + '<span class="km-arac-ikon" style="color:' + renk + '; background:color-mix(in srgb, ' + renk + ' 16%, transparent);">' + kmAracSvg(a.icon, 18) + '</span>'
-                + '<span class="km-arac-yazi"><b>' + esc(a.ad) + (a.id === 'atisolcer' || a.id === 'okhizi' || a.id === 'cokaci' || a.id === 'videoanaliz' || a.id === 'videoders' || a.id === 'yarismaprogram' || a.id === 'film' || a.id === 'film3d' ? kmYeniRozet() : '') + (a.id === 'onur' ? yeniRozet('2027-01-15') : '') + '</b>' + (durum ? '<small>' + esc(durum) + '</small>' : '') + '</span></button>';
+                + '<span class="km-arac-yazi"><b>' + esc(a.ad) + (a.id === 'atisolcer' || a.id === 'okhizi' || a.id === 'cokaci' || a.id === 'videoanaliz' || a.id === 'videoders' || a.id === 'yarismaprogram' || a.id === 'film' || a.id === 'film3d' ? kmYeniRozet() : '') + (a.id === 'onur' ? yeniRozet('2027-01-15') : a.id === 'istasyon' ? yeniRozet('2027-01-23') : '') + '</b>' + (durum ? '<small>' + esc(durum) + '</small>' : '') + '</span></button>';
         }
         // v373 SADE ANA EKRAN: Yarışma (turuncu, "Yeni yarışma" + TV), Oyun (son oyun kaldığı yerden), Form Lab, Skor Gir satırı;
         // altta Yeni sınıf · Yeni sporcu · Diğer araçlar. "Diğer araçlar" eski aramalı gruplu ızgarayı (#km-arac-govde) açar —
@@ -13741,7 +13743,7 @@
         }
         let _kmTumAcik = false, _kmTumdanMi = false, _kmGrupAcik = {};
         const KM_TUM_GRUPLAR = [
-            { id:'ders', ad:'Ders', alt:'Plan, içerik, veli', idler:['yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
+            { id:'ders', ad:'Ders', alt:'Kondisyon istasyonu, plan, veli', idler:['istasyon','yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
             { id:'yarisma', ad:'Yarışma ekleri', alt:'Program, resmi tur, onur köşesi', idler:['yarismaprogram','resmitur','onur'] },
             { id:'siralama', ad:'Sıralama', alt:'Liderlik, klasman, lig', idler:['lider','klasman','canli','lig','milyonok'] },
             { id:'video', ad:'Video', alt:'Kamera, ders, analiz, film', idler:['videoders','videoanaliz','cokaci','durus','film3d','film'] },
