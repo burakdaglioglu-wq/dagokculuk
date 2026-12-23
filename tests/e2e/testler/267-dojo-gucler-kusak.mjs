@@ -3,11 +3,11 @@ import { sayfaAc, uygulamaAc, karisikSinifArac, dogrula, esit } from '../yardimc
 const AD = ['ŞEKER BİR', 'DENİZ KAYA', 'EFE ÜÇ', 'ERTAN DÖRT', 'EZGİ BEŞ', 'SELİN ALTI', 'ÇINAR YEDİ', 'DENİZ KURT'];
 export default async function ({ log }) {
   const { ctx, p, hatalar } = await sayfaAc({ genislik: 1366, yukseklik: 768 }); let y = null; const O = 'tests/e2e/_cikti/267-';
-  const temiz = () => p.evaluate(() => Object.keys(localStorage).filter((k) => /^dag_km_(dojo_|dj_)/.test(k)).forEach((k) => localStorage.removeItem(k)));
+  const temiz = () => p.evaluate(() => Object.keys(localStorage).filter((k) => /^dag_km_(dojo_|dj_|kalici$)/.test(k)).forEach((k) => localStorage.removeItem(k)));
   const bitsin = () => p.waitForFunction(() => !_djIc.durum().kilit, null, { timeout: 25000 });
   const at = (j, l) => p.evaluate(([j, l]) => { djSeri(_kmOyunRosterCache[j], j, l, () => { }); }, [j, l]);
   try {
-    await uygulamaAc(p); await karisikSinifArac(p, 'oyunlar'); await temiz();
+    await uygulamaAc(p); await p.evaluate(() => { window.kyDepoSenkron = () => Promise.resolve(); }); await karisikSinifArac(p, 'oyunlar'); await temiz(); // kuşaklar sunucuya gitmesin
     y = await p.evaluate(() => ({ l: JSON.stringify(_kmListe), h: Object.keys(localStorage).filter((k) => /^dag_km_oyun_hayvan/.test(k)).map((k) => [k, localStorage.getItem(k)]) }));
     await p.evaluate((AD) => { AD.forEach((a) => { turnuvaDB.kucukler[a] = { seriler: [], cinsiyet: 'E' }; }); _kmListe = AD.map((ad) => ({ g: 'kucukler', ad })); localStorage.setItem('dag_km_kural_dojo', bugunISO()); localStorage.setItem('dag_km_dj_ayar', JSON.stringify({ kisi: 4, boy: 'kisa' })); kmOyunListeDegisti(); kmOyunTemaSec('dojo'); }, AD);
     await p.waitForFunction(() => !!(window._djIc && _djIc.durum().d && _djIc.durum().d.n === 8), null, { timeout: 30000, polling: 300 });
@@ -21,7 +21,7 @@ export default async function ({ log }) {
     await p.evaluate(() => { localStorage.setItem('dag_km_dj_ayar', JSON.stringify({ kisi: 1, boy: 'uzun' })); _kmListe = _kmListe.slice(0, 2); kmOyunListeDegisti(); }); await temiz();
     const turler = await p.evaluate(() => Object.keys(_djIc.OZEL)); esit(turler.length, 17, '17 güç');
     for (const t of turler) {
-      await p.evaluate((t) => { Object.keys(localStorage).filter((k) => /^dag_km_(dojo_|dj_kusak)/.test(k)).forEach((k) => localStorage.removeItem(k)); const s = _kmOyunRosterCache[0], r = _kmOyunRosterCache[1], el = 'dag_km_oyun_hayvan_elle_' + (_kmAktifKonum || 'varsayilan'); localStorage.removeItem(el); localStorage.setItem('dag_km_dj_hayvan', JSON.stringify({ [s.g + '|' + s.ad]: t, [r.g + '|' + r.ad]: t === 'panda' ? 'ayi' : 'panda' })); document.getElementById('dj-band').classList.remove('ac'); kmOyunSporcuSec(0); djGuncelle(); }, t);
+      await p.evaluate((t) => { Object.keys(localStorage).filter((k) => /^dag_km_(dojo_|dj_kusak|kalici$)/.test(k)).forEach((k) => localStorage.removeItem(k)); const s = _kmOyunRosterCache[0], r = _kmOyunRosterCache[1], el = 'dag_km_oyun_hayvan_elle_' + (_kmAktifKonum || 'varsayilan'); localStorage.removeItem(el); localStorage.setItem('dag_km_dj_hayvan', JSON.stringify({ [s.g + '|' + s.ad]: t, [r.g + '|' + r.ad]: t === 'panda' ? 'ayi' : 'panda' })); document.getElementById('dj-band').classList.remove('ac'); kmOyunSporcuSec(0); djGuncelle(); }, t);
       await at(0, ['X']); await p.waitForFunction(() => (document.querySelector('#dj-band.ac') || {}).textContent, null, { timeout: 5000 }); const b = await p.textContent('#dj-band'); dogrula(b.includes(await p.evaluate((t) => _djIc.OZEL[t].ad, t)), t + ' adı: ' + b);
       await p.waitForTimeout(950); await p.screenshot({ path: O + 'x-' + t + '.png', clip: { x: 0, y: 130, width: 1366, height: 638 } }); await bitsin();
     }

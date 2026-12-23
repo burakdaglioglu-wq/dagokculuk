@@ -1,0 +1,38 @@
+// 👹 v631 Dojo sınıf finali: 8 çocuk tek Gölge Dev'e karşı; karar yalnız herkes eşit atınca; ıskasız seri kalkan; geç gelen çocuk; rövanş eski eşleşmeye döner.
+// 🔗 Kuşak, gölge, tekne kalıcı kayıtta: eski salon kaydından tohumlanır, başka salonda ve başka cihazda aynı görünür.
+import { sayfaAc, uygulamaAc, karisikSinifArac, dogrula, esit, api } from '../yardimci.mjs';
+const AD = ['ŞEKER BİR', 'DENİZ KAYA', 'EFE ÜÇ', 'ERTAN DÖRT', 'EZGİ BEŞ', 'SELİN ALTI', 'ÇINAR YEDİ', 'DENİZ KURT'];
+export default async function ({ log }) {
+  const { ctx, p, hatalar } = await sayfaAc({ genislik: 1366, yukseklik: 768 }); let y = null; const O = 'tests/e2e/_cikti/269-', eskiMeta = (await api('/api/meta/km_kalici')).d;
+  const temiz = () => p.evaluate(() => Object.keys(localStorage).filter((k) => /^dag_km_(dojo_|dj_|kalici$)/.test(k)).forEach((k) => localStorage.removeItem(k)));
+  const bitsin = () => p.waitForFunction(() => !_djIc.durum().kilit, null, { timeout: 30000 }), at = async (j, l) => { await p.evaluate(([j, l]) => { djSeri(_kmOyunRosterCache[j], j, l, () => { }); if (!window.__yavas) setTimeout(_djIc.gec, 60); }, [j, l]); };
+  const mac = () => p.evaluate(() => _djIc.gun().mac[0]);
+  try {
+    await uygulamaAc(p); await p.evaluate(() => { window.__ky = kyDepoSenkron; window.kyDepoSenkron = () => Promise.resolve(); }); await karisikSinifArac(p, 'oyunlar'); await temiz();
+    y = await p.evaluate(() => ({ l: JSON.stringify(_kmListe) }));
+    await p.evaluate((AD) => { AD.forEach((a) => { turnuvaDB.kucukler[a] = { seriler: [], cinsiyet: 'E' }; }); localStorage.setItem('dag_km_dj_kusak_eskisalon', JSON.stringify({ ['kucukler|' + AD[0]]: 6 })); localStorage.setItem('dag_km_dj_kusak_baska', JSON.stringify({ ['kucukler|' + AD[0]]: 3 })); _kmListe = AD.map((ad) => ({ g: 'kucukler', ad })); localStorage.setItem('dag_km_kural_dojo', bugunISO()); localStorage.setItem('dag_km_dj_ayar', JSON.stringify({ kisi: 1, boy: 'kisa' })); kmOyunListeDegisti(); kmOyunTemaSec('dojo'); }, AD);
+    await p.waitForFunction(() => !!(window._djIc && _djIc.durum().d && _djIc.durum().d.n === 2), null, { timeout: 30000, polling: 300 });
+    esit(await p.evaluate((a) => { kmKalici.tohumla(); return _djIc.kusakOf('kucukler|' + a)[0]; }, AD[0]), 'Turuncu', 'eski salon kayıtlarından yüksek olan');
+    // karşılaşmaları bitir → final düğmesi
+    for (let t = 0; t < 8; t++) for (let j = 0; j < 8; j++) { if (await p.evaluate(() => _djIc.gun().mac.every((m) => m.bitti))) break; if (await p.evaluate((j) => { const s = _kmOyunRosterCache[j]; return _djIc.gun().mac[_djIc.yeri(_djIc.gun(), s.g + '|' + s.ad).i].bitti; }, j)) continue; await at(j, ['8', '7', '6']); await bitsin(); }
+    const eski = await p.evaluate(() => JSON.stringify(_djIc.gun().mac.map((m) => m.t))); await p.waitForSelector('#dj-son [data-dj=final]'); await p.waitForTimeout(700); await p.screenshot({ path: O + '1-dugme.png' }); await p.click('#dj-son [data-dj=final]'); await p.waitForTimeout(1200);
+    let m = await mac(); esit(m.t[0].length + '|' + m.t[1].join(), '8|dev|Gölge Dev', 'bütün sınıf Dev’e karşı'); dogrula(m.dm >= 8 * 9 * 2 && m.dm <= 8 * 30 * 2.2, 'güç sınıfa göre: ' + m.dm); esit(await p.evaluate(() => _djIc.durum().d.n), 9, '9 figür'); await p.screenshot({ path: O + '2-final.png' });
+    // ıskasız seri kalkan
+    await at(0, ['7', '7', '7']); await bitsin(); const h1 = (await mac()).hasar[0]; await at(1, ['7', 'M', '7']); await bitsin(); const h2 = (await mac()).hasar[0] - h1; dogrula(h1 * 2 >= h2 - 1 && h1 < h2, 'kalkan: ' + h1 + ' / ' + h2);
+    await p.evaluate(() => { window.__yavas = 1; }); await at(2, ['X', '10', '9']); await p.waitForTimeout(1500); await p.screenshot({ path: O + '3-vurus.png' }); await p.waitForFunction(() => /ıskasız seri kalkan|sınıfın gücü/.test((document.querySelector('#dj-band') || {}).textContent || ''), null, { timeout: 20000 }); await p.waitForTimeout(500); await p.screenshot({ path: O + '4-karsilik.png' }); await bitsin(); await p.evaluate(() => { window.__yavas = 0; });
+    // Dev'in gücü tur ortasında bitse de herkes eşit atana kadar sürer
+    await p.evaluate(() => { const st = _djIc.gun(); st.mac[0].hasar[1] = st.mac[0].dm; localStorage.setItem('dag_km_dojo_' + (_kmAktifKonum || 'varsayilan'), JSON.stringify(st)); djGuncelle(); });
+    for (let j = 3; j < 7; j++) { await at(j, ['5', '5', '5']); await bitsin(); } esit((await mac()).bitti, false, 'son çocuk atmadan bitmez'); await at(7, ['5', '5', '5']); await bitsin(); await p.waitForTimeout(700); m = await mac(); esit(m.bitti + '' + m.kazanan, 'true0', 'sınıf kazandı'); dogrula(/SINIF KAZANDI/.test(await p.textContent('#dj-son')), 'yazı'); await p.screenshot({ path: O + '5-kazandi.png' });
+    // bir daha: yenilgi yazısı kırmaz, sonra yeni kura
+    await p.click('#dj-son [data-dj=final]'); await p.waitForTimeout(400); for (let t = 0; t < 7 && !(await mac()).bitti; t++) for (let j = 0; j < 8; j++) { await at(j, ['M', 'M', '1']); await bitsin(); } m = await mac(); esit(m.bitti + '' + m.kazanan, 'true1', 'güç bitti'); esit(Math.max(...Object.values(m.atan)), 3, 'en az 3 tur'); await p.waitForTimeout(600); dogrula(/KAÇTI/.test(await p.textContent('#dj-son')), 'kaçtı yazısı');
+    // geç gelen + ayrılan
+    await p.click('#dj-son [data-dj=final]'); await p.evaluate(() => { _kmListe = _kmListe.slice(1); kmOyunListeDegisti(); }); await p.waitForTimeout(500); esit((await mac()).t[0].length, 7, 'ayrılan çocuk'); await p.evaluate((AD) => { _kmListe = AD.map((ad) => ({ g: 'kucukler', ad })); kmOyunListeDegisti(); }, AD); await p.waitForTimeout(500); esit((await mac()).t[0].length, 8, 'gelen çocuk');
+    await p.click('[data-dj=es]'); await p.waitForSelector('#dj-pen'); await p.click('#dj-pen [data-dj=rovans]'); esit(await p.evaluate(() => _djIc.gun().mac.length), 4, 'baştan başlat eski eşleşmelere döner'); esit(await p.evaluate(() => JSON.stringify(_djIc.gun().mac.map((m) => m.t).map((t) => t.map((l) => l.length)))), JSON.stringify(JSON.parse(eski).map((t) => t.map((l) => l.length))), 'aynı düzen');
+    // telefon
+    await p.evaluate(() => _djIc.finalBasla()); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(1500); await p.screenshot({ path: O + '6-tel.png' }); esit(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'telefonda taşma yok');
+    // kalıcı kayıt: başka cihaz aynı kuşağı ve tekneyi görür
+    await p.evaluate(async (a) => { window.kyDepoSenkron = window.__ky; kmKalici.yaz('tekne', { ['kucukler|' + a]: { v: { t: 'korsan', r: '#123456', a: '⭐' } } }); await kmKalici.cek(); }, AD[0]);
+    const b = await sayfaAc({ genislik: 900, yukseklik: 700 }); try { await uygulamaAc(b.p); const s = await b.p.evaluate(async (a) => { await dagskEkYukle('dagsk-km-kalici.js?v=1'); await kmKalici.cek(); return [kmKalici.al('kusak', 'kucukler|' + a).p, kmKalici.al('tekne', 'kucukler|' + a).v.r].join(); }, AD[0]); dogrula(/^\d+,#123456$/.test(s) && +s.split(',')[0] > 6, 'ikinci cihaz: ' + s); } finally { await b.ctx.close(); }
+    const h = hatalar.filter((x) => !/favicon|quota|Failed to load resource|play\(\)|NotAllowedError|AbortError/.test(x)); esit(h.length, 0, 'sayfa hatası: ' + h.join(' | ')); log('sınıf finali · kalkan · adil bitiş · gelen/giden · kalıcı kayıt iki cihazda');
+  } finally { try { await temiz(); await p.evaluate(([y, AD]) => { AD.forEach((a) => delete turnuvaDB.kucukler[a]); if (y) { _kmListe = JSON.parse(y.l); kmOyunListeDegisti(); } }, [y, AD]); } catch (e) {} await ctx.close(); await api('/api/meta/km_kalici', { method: 'PUT', body: JSON.stringify({ value: '{}' }) }); void eskiMeta; }
+}

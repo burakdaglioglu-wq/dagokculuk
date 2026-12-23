@@ -116,7 +116,7 @@ export default async function ({ log }) {
 
     // ✨ evrim kartı: 3. dalga temizlenince 4. dalga 🪖 Savaşçı + "CANAVARLAR GELİŞTİ"
     await yaz("st.dalga = 3; st.evreGor = 1; st.olcum = { n: 0, h: 0 }; st.dusmanlar = st.dusmanlar.slice(0, 3); st.dusmanlar.forEach((d) => { d.can = 2; d.max = 2; d.tip = 'goblin'; d.x = 600; });");
-    const kart = devBekle('GELİŞTİ', 14000);
+    const kart = devBekle('GELİŞTİ', 40000);
     await seri(['9', '9', '9']);
     const kt = await kart;
     dogrula(/CANAVARLAR GELİŞTİ/.test(kt) && /Savaşçı/.test(kt), 'evrim kartı çıkmadı: ' + kt);

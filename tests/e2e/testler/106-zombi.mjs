@@ -29,7 +29,7 @@ export default async function ({ log }) {
     }, [oklar, hedef]);
 
     // başlangıç
-    const b0 = await p.evaluate(() => { const st = zbDurum(), l = _kmOyunRosterCache.map((s) => s.g + '|' + s.ad); return { z: l.filter((k) => st.zombi[k]).length, gor: document.querySelectorAll('.zb-kisi.zombi').length, n: l.length }; });
+    const b0 = await p.evaluate(() => { const st = zbDurum(), l = _kmOyunRosterCache.map((s) => s.g + '|' + s.ad); return { z: l.filter((k) => st.zombi[k]).length, gor: document.querySelectorAll('.zb-kisi.zombi:not(.kasabali)').length, n: l.length }; });
     dogrula(b0.z >= 1, 'en az 1 zombi başlamalı'); esit(b0.gor, b0.z, 'ekrandaki zombi sayısı');
 
     // saf kurallar: seviyeye göre eşik; zombi önce kendini kurtarır; bir seride en çok bir kişi; ısırık sağlama gider; zombi kalmazsa yeni dalga

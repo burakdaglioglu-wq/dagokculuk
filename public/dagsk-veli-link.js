@@ -9,7 +9,13 @@
 (function () {
     const VG = window.VG = { kayit: null, hata: null, suz: 'yeni', sira: null, i: 0, duzen: false, mesajAcik: false, liste: false, ara: '', mesaj: {}, sonGiden: null, bekle: false, yuk: null };
     const GRUP = { buyukler: 'Büyükler', yildizlar: 'Yıldızlar', kucukler: 'Küçükler', minikler: 'Minikler' };
-    const TUR = [['ikisi', 'Ödeme + devam'], ['odeme', 'Yalnız ödeme'], ['hatirlat', 'Aidat hatırlat']];
+    const TUR = [['ikisi', 'Ödeme + devam'], ['odeme', 'Yalnız ödeme'], ['hatirlat', 'Aidat hatırlat'], ['karne', '📈 Aylık karne']];
+    // 📈 v631 AYLIK KARNE: rapor.html'deki karne. Ayın ilk 10 günü geçen ayın, sonra bu ayın karnesi gider. Gönderildi işareti ve veliye not ay ay
+    // meta 'veli_karne'de ('YYYY-MM|g|ad' → {not, g, kim, t}); genel "link gönderildi" işaretine dokunmaz.
+    const karneAy = () => { let b = bugunISO(); return +b.slice(8, 10) > 10 ? b.slice(0, 7) : aidatAyKaydirYM(b.slice(0, 7)); };
+    const aidatAyKaydirYM = a => { let [y, m] = a.split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); };
+    const karneOf = u => kyDepoOku('veli_karne')[karneAy() + '|' + u.id] || {};
+    function karneYaz(id, d) { let o = kyDepoOku('veli_karne'), k = karneAy() + '|' + id, e = o[k] || {}; o[k] = Object.assign({}, e, d, { t: Math.max(Date.now(), (e.t || 0) + 1) }); kyDepoYazYerel('veli_karne', o); return kyDepoSenkron('veli_karne', () => kyDepoOku('veli_karne'), true).catch(() => {}); }
     let tur = 'ikisi'; try { let t = localStorage.getItem('dag_vg_tur'); if (TUR.some(x => x[0] === t)) tur = t; } catch (e) {}
     const E = s => esc(String(s == null ? '' : s)), ilkAd = ad => aidatIlkAd(ad);
     const numara = t => { let n = telefonWaFormat(t || ''); return /^90\d{10}$/.test(n) ? n : ''; };
@@ -21,6 +27,7 @@
     // ---------------- veri
     function yukle() {
         if (VG.yuk) return VG.yuk;
+        kyDepoSenkron('veli_karne', () => kyDepoOku('veli_karne'), false).then(() => { if (tur === 'karne' && document.getElementById('vg') && !yaziliyor()) ciz(); }).catch(() => {});
         VG.yuk = ag('/api/veli-link').then(d => { let k = {}; (d.kayit || []).forEach(x => { k[x.grup + '|' + x.ad] = x; }); VG.kayit = k; VG.hata = null; }).catch(e => { VG.hata = e === 401 ? 'oturum' : 'ag'; }).then(() => { VG.yuk = null; });
         return VG.yuk;
     }
@@ -39,22 +46,28 @@
     }
     let borclu = null;
     function borcSeti() { if (typeof paraGizliMi === 'function' && paraGizliMi()) return {}; if (borclu) return borclu; borclu = {}; try { if (typeof apOzet === 'function' && Object.keys(aidatDB || {}).length) apOzet(aidatPanelAdaptor()).bek.forEach(s => { borclu[s.k.id] = 1; }); } catch (e) {} return borclu; }
-    function durum(f) {
+    function durum(f, t) {
+        if ((t || tur) === 'karne') { let k = f.cocuk.map(karneOf), g = k.every(x => x.g) ? Math.max(...k.map(x => x.g)) : 0, a = Math.max(0, ...f.cocuk.map(u => kayitAl(u).acildi || 0)); return { gonderildi: g, kim: (k.find(x => x.kim) || {}).kim || '', acildi: g && a > g ? a : 0, giris: 0, borc: f.cocuk.some(u => borcSeti()[u.id]), tel: !!f.tel }; }
         let k = f.cocuk.map(kayitAl), en = a => Math.max(0, ...k.map(x => x[a] || 0)), g = k.length && k.every(x => x.gonderildi) ? en('gonderildi') : 0;
         return { gonderildi: g, kim: (k.find(x => x.gonderen) || {}).gonderen || '', acildi: en('acildi'), giris: en('giris'), borc: f.cocuk.some(u => borcSeti()[u.id]), tel: !!f.tel };
     }
     const SUZ = [['yeni', 'Gönderilmedi', (f, d) => d.tel && !d.gonderildi], ['acmadi', 'Gitti, açmadı', (f, d) => d.gonderildi && !(d.acildi > 0)], ['acti', 'Linke girdi', (f, d) => d.acildi > 0 || d.giris > 0], ['telsiz', 'Numara yok', (f, d) => !d.tel], ['borc', 'Ödemeyen', (f, d) => d.borc], ['hepsi', 'Hepsi', () => true]];
     const suzIsle = (s, l) => { let f = (SUZ.find(x => x[0] === s) || SUZ[0])[2]; return l.filter(x => f(x, durum(x))); };
-    function sayilar(l) { let o = {}; SUZ.forEach(s => { o[s[0]] = 0; }); l.forEach(f => { let d = durum(f); SUZ.forEach(s => { if (s[2](f, d)) o[s[0]]++; }); }); return o; }
+    function sayilar(l, t) { let o = {}; SUZ.forEach(s => { o[s[0]] = 0; }); l.forEach(f => { let d = durum(f, t); SUZ.forEach(s => { if (s[2](f, d)) o[s[0]]++; }); }); return o; }
     // Menü rozeti / Genel Bakış bandı için: { telli, giden, acan, telsiz, kalan } — veri yoksa null (uydurulmaz)
-    window.vgOzet = function () { if (!VG.kayit) return null; let l = aileler(), s = sayilar(l), telli = l.length - s.telsiz; return { telli, kalan: s.yeni, giden: telli - s.yeni, acan: s.acti, telsiz: s.telsiz, acmadi: s.acmadi }; };
+    window.vgOzet = function () { if (!VG.kayit) return null; let l = aileler(), s = sayilar(l, 'ikisi'), telli = l.length - s.telsiz; return { telli, kalan: s.yeni, giden: telli - s.yeni, acan: s.acti, telsiz: s.telsiz, acmadi: s.acmadi }; };
     window.vgYukle = yukle;
 
     // ---------------- mesaj
     function mesajYaz(f) {
         let kok = location.origin, ay = bugunISO().slice(0, 7), kod = u => kayitAl(u).kod || '…', s = [], tek = f.cocuk.length === 1;
         let odeme = u => kok + '/veli.html?kod=' + kod(u), rapor = u => kok + '/rapor.html?kod=' + kod(u) + '&ay=' + ay, adlar = f.cocuk.map(u => ilkAd(u.ad)).join(' ve ');
-        if (tur === 'hatirlat') {
+        if (tur === 'karne') {
+            let a = karneAy();
+            s.push('Merhaba 🌟 DAĞ Spor Kulübü', '', '📈 ' + adlar + ' için ' + aidatAyAdUzun(a) + ' gelişim karnesi hazır:', '');
+            f.cocuk.forEach(u => s.push((tek ? '' : ilkAd(u.ad) + ': ') + kok + '/rapor.html?kod=' + kod(u) + '&ay=' + a));
+            s.push('', 'Geldiği günler, attığı oklar ve geçen aya göre gelişimi bu sayfada. Görüşmek üzere 🧡');
+        } else if (tur === 'hatirlat') {
             let b = f.cocuk.filter(u => borcSeti()[u.id] && !u.muaf), c = b.length ? b : f.cocuk.filter(u => !u.muaf), n = c.map(u => ilkAd(u.ad)).join(' ve ');
             s.push('Merhaba, DAĞ Spor Kulübü', '', n + ' için ' + aidatAyAdUzun(ay) + ' aidatı kaydımızda görünmüyor. Ödediyseniz yazmanız yeterli, hemen düzeltelim.', '', 'Ayrıntı:');
             c.forEach(u => s.push((c.length > 1 ? ilkAd(u.ad) + ': ' : '') + odeme(u)));
@@ -69,7 +82,7 @@
         return s.join('\n');
     }
     const mesaj = f => VG.mesaj[f.id + '|' + tur] || mesajYaz(f);
-    const gonderilir = f => tur === 'ikisi' || f.cocuk.some(u => !u.muaf);
+    const gonderilir = f => tur === 'ikisi' || tur === 'karne' || f.cocuk.some(u => !u.muaf);
     // link kodu olmayan çocuk için kod alınır (kart açılınca; WhatsApp düğmesi hazır bağlantı olur, boş sekme açılmaz)
     const istenen = {};
     function kodHazirla(f) {
@@ -109,7 +122,7 @@
         if (!f) { let ad = (SUZ.find(x => x[0] === VG.suz) || [])[1]; return geri + '<div class="vg-bos"><b>' + (VG.suz === 'yeni' ? 'Numarası olan bütün velilere gitti 🎉' : '“' + ad + '” listesinde kimse yok') + '</b><br>Yukarıdan başka bir liste seç.</div>'; }
         kodHazirla(f);
         let d = durum(f), n = f.cocuk.length, hazir = f.cocuk.every(u => kayitAl(u).kod), duzen = VG.duzen || !f.tel, uygun = gonderilir(f);
-        let cocuk = f.cocuk.map(u => '<button type="button" class="vg-cocuk" onclick="sporcuProfilAc(' + escQ(u.id) + ')">' + (typeof fotoAvatarHTML === 'function' ? fotoAvatarHTML(fotoAnahtar(u.g, u.ad), u.ad, 'vg-av', true) : '') + '<span><b>' + E(u.ad) + '</b><small>' + GRUP[u.g] + (u.muaf && !(typeof paraGizliMi === 'function' && paraGizliMi()) ? ' · muaf' : '') + (borcSeti()[u.id] ? ' · <em>bu ay ödemedi</em>' : '') + '</small></span></button>').join('');
+        let cocuk = f.cocuk.map(u => '<button type="button" class="vg-cocuk" onclick="sporcuProfilAc(' + escQ(u.id) + ')">' + (typeof fotoAvatarHTML === 'function' ? fotoAvatarHTML(fotoAnahtar(u.g, u.ad), u.ad, 'vg-av', true) : '') + '<span><b>' + E(u.ad) + '</b><small>' + GRUP[u.g] + (u.muaf && !(typeof paraGizliMi === 'function' && paraGizliMi()) ? ' · muaf' : '') + (borcSeti()[u.id] ? ' · <em>bu ay ödemedi</em>' : '') + '</small></span></button>' + (tur === 'karne' ? '<div class="vg-karne"><label>' + (n > 1 ? E(ilkAd(u.ad)) + ' için veliye not' : 'Veliye not') + ' <small>karnede “Antrenöründen” diye görünür, boş kalabilir</small><textarea rows="2" maxlength="400" placeholder="ör. Bu ay yay kolunu çok daha sabit tuttu." onchange="vgKarneNot(' + escQ(u.id) + ', this.value)">' + E(karneOf(u).not || '') + '</textarea></label>' + (kayitAl(u).kod ? '<a class="vg-d" target="_blank" rel="noopener" href="/rapor.html?kod=' + kayitAl(u).kod + '&amp;ay=' + karneAy() + '&amp;onizle=1">👁 Karneyi gör</a>' : '') + '</div>' : '')).join('');
         let wa = f.tel ? (!uygun ? '<button type="button" class="vg-wa" disabled>Muaf: ödeme mesajı gitmez</button>' : hazir ? '<a class="vg-wa" id="vg-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + f.tel + '&amp;text=' + encodeURIComponent(mesaj(f)) + '" onclick="vgGitti()">' + WA + (d.gonderildi ? 'Tekrar gönder' : 'WhatsApp’ta gönder') + '</a>' : '<button type="button" class="vg-wa" disabled>Link hazırlanıyor…</button>') : '<button type="button" class="vg-wa" disabled>Önce numarayı yaz</button>';
         return geri + '<div class="vg-kart" id="vg-kart" data-id="' + E(f.id) + '"><div class="vg-k-ust"><div><small>Veli</small><strong>' + E(f.veli || 'Veli adı yazılmamış') + '</strong></div>' + etiket(d) + '</div>'
             + '<div class="vg-cocuklar">' + cocuk + '</div>' + (n > 1 ? '<p class="vg-not">Aynı numara: ' + n + ' kardeş, tek mesaj.</p>' : '')
@@ -130,12 +143,17 @@
     window.vgSec = id => { VG.sira = suzIsle(VG.suz, aileler()).map(f => f.id); VG.i = Math.max(0, VG.sira.indexOf(id)); VG.liste = false; VG.duzen = false; VG.mesajAcik = false; ciz(); };
     window.vgAra = q => { VG.ara = q; clearTimeout(VG.z); VG.z = setTimeout(() => { ciz(); let e = document.getElementById('vg-ara'); if (e) { e.focus(); e.setSelectionRange(q.length, q.length); } }, 160); };
     window.vgGec = yon => { let y = VG.i + yon; if (!VG.sira || y < 0 || y >= VG.sira.length) return; VG.i = y; VG.duzen = false; VG.mesajAcik = false; kartCiz(yon); };
-    window.vgTur = t => { tur = t; try { localStorage.setItem('dag_vg_tur', t); } catch (e) {} kartCiz(); };
+    // karneye geçince "gönderildi" ay ay sayılır: süzgeç yeniden kurulur ama ekrandaki çocuk değişmez
+    function ciz_tur(once) { let s = simdiki(); if ((once === 'karne') !== (tur === 'karne')) { let id = s && s.id, l = suzIsle('yeni', aileler()); siraKur(!id && l.length || l.some(f => f.id === id) ? 'yeni' : 'hepsi', id); ciz(); } else kartCiz(); }
+    window.vgTur = t => { let once = tur; tur = t; try { localStorage.setItem('dag_vg_tur', t); } catch (e) {} ciz_tur(once); };
+    window.vgKarneNot = (id, v) => { karneYaz(id, { not: String(v || '').trim().slice(0, 400) }); showToast('✓ Not kaydedildi', 'success'); };
     window.vgDuzen = () => { let f = simdiki(); if (!f) return; if (!f.tel) { let e = document.getElementById('vg-tel'); if (e) e.focus(); return; } VG.duzen = !VG.duzen; kartCiz(); if (VG.duzen) { let e = document.getElementById('vg-tel'); if (e) e.focus(); } };
     window.vgMesaj = v => { let f = simdiki(); if (!f) return; VG.mesaj[f.id + '|' + tur] = v; let a = document.getElementById('vg-wa'); if (a) a.href = 'https://api.whatsapp.com/send?phone=' + f.tel + '&text=' + encodeURIComponent(v); };
     // WhatsApp'a gidildi: işaretle; uygulamaya dönünce sıradaki gönderilmemiş karta geç
     window.vgGitti = function () {
-        let f = simdiki(); if (!f) return; let kodlar = f.cocuk.map(u => kayitAl(u).kod).filter(Boolean), t = Date.now(), once = f.cocuk.map(u => [u.id, kayitAl(u).gonderildi || null]);
+        let f = simdiki(); if (!f) return;
+        if (tur === 'karne') { let o = f.cocuk.map(u => [u.id, karneOf(u).g || null]), t = Date.now(), kim = (typeof _oturum !== 'undefined' && _oturum && _oturum.ad) || ''; f.cocuk.forEach(u => karneYaz(u.id, { g: t, kim })); VG.sonGiden = { ad: f.cocuk.map(u => ilkAd(u.ad)).join(' ve '), karne: o, id: f.id }; VG.bekle = true; setTimeout(() => { if (VG.bekle && !document.hidden && !matchMedia('(pointer:coarse)').matches) ilerle(); }, 900); return; }
+        let kodlar = f.cocuk.map(u => kayitAl(u).kod).filter(Boolean), t = Date.now(), once = f.cocuk.map(u => [u.id, kayitAl(u).gonderildi || null]);
         f.cocuk.forEach(u => { let k = VG.kayit[u.id]; if (k) { k.gonderildi = t; k.gonderen = (typeof _oturum !== 'undefined' && _oturum && _oturum.ad) || null; } });
         VG.sonGiden = { ad: f.cocuk.map(u => ilkAd(u.ad)).join(' ve '), kodlar, once, id: f.id };
         VG.bekle = true;
@@ -150,7 +168,9 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(ilerle, 250); });
     window.addEventListener('focus', () => setTimeout(ilerle, 250));
     window.vgGeriAl = function () {
-        let s = VG.sonGiden; if (!s) return; s.once.forEach(([id, t]) => { let k = VG.kayit[id]; if (k) k.gonderildi = t; }); VG.sonGiden = null; VG.bekle = false;
+        let s = VG.sonGiden; if (!s) return;
+        if (s.karne) { s.karne.forEach(([id, g]) => karneYaz(id, { g })); VG.sonGiden = null; VG.bekle = false; if (VG.sira.indexOf(s.id) < 0) VG.sira.unshift(s.id); VG.i = VG.sira.indexOf(s.id); return ciz(); }
+        s.once.forEach(([id, t]) => { let k = VG.kayit[id]; if (k) k.gonderildi = t; }); VG.sonGiden = null; VG.bekle = false;
         gonder('/api/veli-link/gonderildi', { kodlar: s.kodlar, geri: true }).catch(() => showToast('Geri alma kaydedilemedi, bağlantını kontrol et.', 'warning'));
         if (VG.sira.indexOf(s.id) < 0) VG.sira.unshift(s.id); VG.i = VG.sira.indexOf(s.id); ciz();
     };
@@ -194,7 +214,7 @@ body.light-theme .vg-e.g{color:#1d5fb8}body.light-theme .vg-e.a{color:#12714a}bo
 .vg-tel{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;border-radius:13px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.vg-tel em{font-style:normal;font-size:13.5px;color:var(--text-muted)}.vg-tel.yok{border-color:#e8a33d;color:#efb04f}body.light-theme .vg-tel.yok{color:#8a5500}
 .vg-form{display:grid;gap:10px;padding:12px;border-radius:13px;background:var(--bg-main)}.vg-form label{display:grid;gap:4px;font-size:13px;color:var(--text-muted);font-weight:600}.vg .vg-form input,.vg textarea,.vg .vg-ara{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:46px;padding:10px 13px;border-radius:11px;border:1px solid var(--border-color);background:var(--bg-panel);color:var(--text-main);margin:0}.vg textarea{line-height:1.45;resize:vertical}.vg-hata{margin:0;font-size:13.5px;color:#ef6461;font-weight:700}.vg-hata:empty{display:none}
 .vg-wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border-radius:16px;border:0;background:#25d366;color:#05250f;font-size:18px;line-height:1.15;font-weight:800;text-decoration:none}.vg-wa:disabled{opacity:.5}
-.vg-tur{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vg-tur button{min-height:44px;padding:4px 6px;border-radius:11px;border:1px solid var(--border-color);background:transparent;color:var(--text-muted);font-size:13px;font-weight:700;line-height:1.2}.vg-tur button[aria-pressed=true]{border-color:#ff6a1a;color:var(--text-main);background:var(--bg-main)}
+.vg-karne{display:grid;gap:8px;padding:0 0 8px}.vg-karne label{display:grid;gap:4px;font-size:13px;font-weight:700}.vg-karne small{font-weight:500;color:var(--text-muted)}.vg-karne a.vg-d{display:grid;place-items:center;text-decoration:none}.vg-tur{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.vg-tur button{min-height:44px;padding:4px 6px;border-radius:11px;border:1px solid var(--border-color);background:transparent;color:var(--text-muted);font-size:13px;font-weight:700;line-height:1.2}.vg-tur button[aria-pressed=true]{border-color:#ff6a1a;color:var(--text-main);background:var(--bg-main)}
 .vg-ac{min-height:40px;border:0;background:none;color:var(--text-muted);font-size:13.5px;font-weight:700}
 .vg-gec{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:6px 8px;align-items:center;position:sticky;bottom:0;z-index:2;padding:10px 0 4px;background:var(--bg-main)}.vg-gec>button[aria-label]{min-height:60px;padding:0;border-radius:16px;border:1px solid var(--border-color);background:var(--bg-panel);color:var(--text-main);font-size:28px;line-height:1;font-weight:700}.vg-gec>button:disabled{opacity:.4}.vg-gec>span{grid-column:1/-1;text-align:center;font-size:13px;font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .vg-geri{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-radius:13px;background:rgba(63,191,127,.14);margin-bottom:10px;font-size:13.5px;font-weight:700}.vg-geri button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-panel);color:var(--text-main);font-size:13px;font-weight:700;flex:none}

@@ -14,7 +14,7 @@ export function registerVeliRaporRoutes(router: Router): void {
     if (!hedef) return notFound("invalid code");
     const ay = new URL(request.url).searchParams.get("ay") || "";
     if (!/^\d{4}-\d{2}$/.test(ay)) return badRequest("ay=YYYY-MM required");
-    await veliAcildi(env, params.kod); // 💌 Velilere Gönder: linki açtı
+    if (new URL(request.url).searchParams.get("onizle") !== "1") await veliAcildi(env, params.kod); // antrenörün "Karneyi gör"ü veli açtı sayılmaz · 💌 Velilere Gönder: linki açtı
     const like = ay + "-%";
 
     const { results: yoklama } = await env.DB.prepare(
@@ -69,7 +69,7 @@ export function registerVeliRaporRoutes(router: Router): void {
       let n = 0; try { n = (JSON.parse(s.oklar_json || "[]") as unknown[]).length; } catch { n = 0; }
       const o = (ok[a] ??= { p: 0, n: 0 }); o.p += s.puan || 0; o.n += n;
     });
-    const gelisim = aylar.map((a) => ({ ay: a, gun: gun[a]?.size ?? 0, okOrt: ok[a]?.n ? Math.round((ok[a].p / ok[a].n) * 10) / 10 : null }));
+    const gelisim = aylar.map((a) => ({ ay: a, gun: gun[a]?.size ?? 0, okOrt: ok[a]?.n ? Math.round((ok[a].p / ok[a].n) * 10) / 10 : null, ok: ok[a]?.n ?? 0 }));
     let formLab: { tarih: string; puan: number; n: number; bulgular: string[]; takipSn: number | null }[] = [];
     try {
       const v = await getMeta(env, "form_lab"), o = (v ? JSON.parse(v) : {}) as Record<string, { t?: number; sil?: boolean; tarih: string; puan: number; n: number; bulgular?: string[]; takipSn?: number | null }>, on = hedef.grup + "|" + hedef.ad + "|";
@@ -77,7 +77,18 @@ export function registerVeliRaporRoutes(router: Router): void {
         .map((r) => ({ tarih: r.tarih, puan: r.puan, n: r.n, bulgular: (r.bulgular || []).slice(0, 2), takipSn: r.takipSn ?? null }));
     } catch { formLab = []; }
 
+    // 📈 v631 aylık karne: Dojo kuşağı (oyun), antrenörün VELİYE yazdığı not (veli_karne; iç not değil), özel derste ölçülen koşu süreleri
+    const oku = async <T>(k: string): Promise<Record<string, T>> => { try { return (JSON.parse((await getMeta(env, k)) || "{}") || {}) as Record<string, T>; } catch { return {}; } };
+    const kim = hedef.grup + "|" + hedef.ad;
+    const kusak = (await oku<{ p?: number }>("km_kalici"))["kusak|" + kim]?.p ?? null;
+    const kNot = String((await oku<{ not?: string }>("veli_karne"))[ay + "|" + kim]?.not || "").slice(0, 400);
+    const oz = await oku<{ tarih?: string; d?: { m: number; s: number }[] }>("ozel_ders"), kos: Record<string, { tarih: string; s: number }[]> = {};
+    Object.keys(oz).filter((k) => k.startsWith("kos|" + kim + "|")).map((k) => oz[k]).filter((r) => r && r.tarih && r.tarih <= son).sort((a, b) => (a.tarih! < b.tarih! ? -1 : 1))
+      .forEach((r) => { const e: Record<string, number> = {}; (r.d || []).forEach((x) => { if (x.s > 0) e[x.m] = Math.min(e[x.m] ?? 1e9, x.s); }); Object.keys(e).forEach((m) => (kos[m] ??= []).push({ tarih: r.tarih!, s: e[m] })); });
+    const kosu = Object.keys(kos).map((m) => ({ m: +m, ilk: kos[m][0], enIyi: kos[m].reduce((a, b) => (b.s < a.s ? b : a)), gun: kos[m].length })).sort((a, b) => a.m - b.m);
+
     return json({
+      karne: { kusak, not: kNot, kosu },
       ad: hedef.ad,
       grup: hedef.grup,
       ay,

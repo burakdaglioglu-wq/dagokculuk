@@ -18,9 +18,9 @@
     const RENK = ['#ff7a1a', '#2fa4dd', '#e8483f', '#8b5cf6', '#3fbf5f', '#ffd23a', '#ff6f9c', '#14b8a6', '#f2f2f2', '#8fb7ff', '#c98f62', '#b6f23a'];
     /* v616 "tekneler çok kötü, çeşitli seçilebilsin": 9 tekne (dagsk-km-firtina-tekne.js) + renk + yelken amblemi; sporcu başına kalıcı. Seçmeyene sıradaki tekne verilir. */
     const KIT = () => window.frTekneKit || null, A_TEKNE = 'dag_km_fr_tekne';
-    function tekneOf(s) { const K = KIT(), i = Math.max(0, liste().findIndex((x) => x.g === s.g && x.ad === s.ad)); if (!K) return { t: '', r: RENK[i % RENK.length], a: '⭐' }; const v = (oku(A_TEKNE) || {})[s.g + '|' + s.ad] || {}, n = K.TEKNELER.length;
+    function tekneOf(s) { const K = KIT(), i = Math.max(0, liste().findIndex((x) => x.g === s.g && x.ad === s.ad)); if (!K) return { t: '', r: RENK[i % RENK.length], a: '⭐' }; const v = (window.kmKalici && (kmKalici.al('tekne', s.g + '|' + s.ad) || {}).v) || (oku(A_TEKNE) || {})[s.g + '|' + s.ad] || {}, n = K.TEKNELER.length;
         return { t: K.TEKNELER.some((x) => x[0] === v.t) ? v.t : K.TEKNELER[i % n][0], r: K.RENKLER.indexOf(v.r) !== -1 ? v.r : K.RENKLER[(i + Math.floor(i / n) * 3) % K.RENKLER.length], a: K.AMBLEM.indexOf(v.a) !== -1 ? v.a : K.AMBLEM[(i * 3 + Math.floor(i / n)) % K.AMBLEM.length] }; }
-    function tekneYaz(s, d) { const m = oku(A_TEKNE) || {}; m[s.g + '|' + s.ad] = Object.assign(tekneOf(s), d); yaz(A_TEKNE, m); }
+    function tekneYaz(s, d) { const m = oku(A_TEKNE) || {}, v = m[s.g + '|' + s.ad] = Object.assign(tekneOf(s), d); yaz(A_TEKNE, m); if (window.kmKalici) kmKalici.yaz('tekne', { [s.g + '|' + s.ad]: { v } }); } // v631: bütün cihazlarda aynı tekne
     const renkOf = (s) => tekneOf(s).r;
     const ustYazi = (h) => { const n = parseInt(String(h).slice(1), 16), a = (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11; return a < 120 ? '#fff' : '#111'; };
     function siradaki() { try { const s = liste()[_kmOyunAktifIndex]; return s && atabilenler().indexOf(s) !== -1 ? s : null; } catch (e) { return null; } }
@@ -429,6 +429,7 @@
     function frAnlik() { return { gun: kopya(gun()) }; }
     function frGeriYukle(x) { if (!x) return; if (_bitir) { const b = _bitir; _bitir = null; if (D) D.atla(); b(); } if (x.gun) yaz(A_GUN(), x.gun); const k = el('fr-son'); if (k) k.remove(); if (D) D.kutlaKapat(); kilitle(false); esitle(); hud(); }
 
+    if (window.kmKalici) kmKalici.dinle(() => { if (sahne() && sahne().offsetParent) frGuncelle(); });
     window.frSahneKur = frSahneKur; window.frGuncelle = frGuncelle; window.frSeri = frSeri; window.frAnlik = frAnlik; window.frGeriYukle = frGeriYukle;
     window.frSporcu = (g, ad) => (gun().mil[g + '|' + ad] || 0);
     window._frIc = { dunya: () => D, tekneOf, tekneAc, BOY, HAVA, KAPI, BOLUM, havaOf, bolumOf, son: () => _son, milOf, tipOf, norm, seriUygula, siralama, yeniYaris, gun, ayar, hedefOf, enAzSeri, enCokSeri, durum: () => ({ kilit: _kilit, sade: _sade, d: D ? D.durum() : null }), gec };

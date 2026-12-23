@@ -59,7 +59,7 @@ export default async function ({ log }) {
     dogrula(/🔁/.test(tablo) && /kaldı/.test(tablo), 'aylık çizelge satırı: ' + tablo);
     // ⏪ geçmişe giriş: geçmiş ders günü çipleri; elle eklenen eski günün kutusu sırayla Geldi → Gelmedi
     dogrula(await p.locator('.ozd-yok-gecmis .ozd-cip').count() > 0, 'geçmiş ders çipleri yok');
-    const eski = await p.evaluate(([t, k]) => { const x = ozdTarihEkle(t, -9); ozdYaz('yok|' + k + '|' + x, {}); const d = ozdDepo(); delete d['ders|' + k + '|' + x]; kyDepoYazYerel('ozel_ders', d); ozdYokGunEkle(x); return x; }, [tarihler.t, k]);
+    const eski = await p.evaluate(([t, k]) => { const x = ozdTarihEkle(t, -9); ozdYaz('yok|' + k + '|' + x, {}); { const [g, ad] = ozdAyir(k); ozdYaz('ders|' + k + '|' + x, { g, ad, tarih: x, hareketler: [], kayitlar: [] }); } ozdYokGunEkle(x); return x; }, [tarihler.t, k]);
     await p.evaluate((x) => { _ozdYokAy = x.slice(0, 7); ozdCiz(); }, eski); await p.waitForTimeout(150);
     const hucre = () => p.locator('.ozd-yok-tablo tbody tr', { hasText: k.split('|')[1] }).first().locator(`button.ozd-yok-hucre[onclick*="${eski}"]`);
     await hucre().click(); await p.waitForTimeout(120);

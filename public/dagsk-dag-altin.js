@@ -40,10 +40,17 @@
         const zayif = (navigator.hardwareConcurrency || 8) <= 4;
         const OLC = zayif ? 1.4 : 2;
         let V = { sporcular: [], cp: [], cpRenk: [], olay: {} }, S = [], durdu = false, raf = 0, T = 0, son = performance.now();
+        // v631 hız: sabit manzara (gök, uzak dağlar, dağ) kamera durunca tek resme çizilip saklanır; karakterin ışıltısı bir kez hazırlanır
+        // (her karede shadowBlur 16 çocukta kareyi 145 ms'ye çıkarıyordu); yine de yavaşsa çözünürlük kendiliğinden düşer.
+        let kalite = 1, sure = 16, olcum = 0, zeminIm = '', isiltiK = {}; const zemin = document.createElement('canvas'), zx = zemin.getContext('2d');
+        function isiltili(im, en, boy, olc) {
+            const w = Math.max(1, Math.round(en * olc)), h = Math.max(1, Math.round(boy * olc)), an = im.src + '|' + w + 'x' + h; if (isiltiK[an]) return isiltiK[an]; if (Object.keys(isiltiK).length > 80) isiltiK = {};
+            const p = Math.ceil(16 * olc), c = document.createElement('canvas'); c.width = w + 2 * p; c.height = h + 2 * p; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.shadowColor = 'rgba(255,170,90,.6)'; q.shadowBlur = 14 * dpr; q.drawImage(im, p, p, w, h); return (isiltiK[an] = c);
+        }
         let vw = 0, vh = 0, dpr = 1;
         const GENEL_Y = 430; // geniş planda zirve + bayrak her zaman görünsün (alt kısım skor kutusunun arkasında kalabilir)
         const cam = { x: W / 2, y: GENEL_Y, z: 1 }, hedef = { x: W / 2, y: GENEL_Y, z: 1 };
-        function boyut() { const r = kap.getBoundingClientRect(); if (!r.width || !r.height) return; dpr = Math.min(zayif ? 1.5 : 2, window.devicePixelRatio || 1); vw = r.width; vh = r.height; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); }
+        function boyut() { const r = kap.getBoundingClientRect(); if (!r.width || !r.height) return; vw = r.width; vh = r.height; dpr = Math.min(zayif ? 1.5 : 2, window.devicePixelRatio || 1, Math.sqrt(2.6e6 / (vw * vh))) * kalite; zeminIm = ''; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); }
         const ro = new ResizeObserver(boyut); ro.observe(kap); boyut();
         // ---- sabit katmanlar (bir kez çizilir)
         const UZAK = [{ renk: '#e79a87', y: 610, gen: 120, seed: 3, kat: .15 }, { renk: '#c9727a', y: 650, gen: 150, seed: 7, kat: .25 }, { renk: '#9c5272', y: 700, gen: 170, seed: 13, kat: .38 }, { renk: '#6d3863', y: 760, gen: 150, seed: 19, kat: .55 }];
@@ -98,21 +105,25 @@
             if (!kap.isConnected) return kapat();
             raf = requestAnimationFrame(ciz);
             const dt = Math.min(.05, (now - son) / 1000); son = now;
-            if (!kap.offsetWidth || document.hidden) return;
+            if (!kap.offsetWidth || document.hidden) { olcum = 0; return; }
+            if (++olcum > 30) { sure += (dt * 1000 - sure) * .04; if (olcum > 110 && sure > 27 && kalite > .55) { kalite = Math.max(.55, kalite * .8); olcum = 0; sure = 16; boyut(); } }
             if (!vw) boyut(); if (!vw || !dunya) return;
             T += dt;
             const k = azHareket ? 1 : Math.min(1, dt * 3); cam.x += (hedef.x - cam.x) * k; cam.y += (hedef.y - cam.y) * k; cam.z += (hedef.z - cam.z) * k;
-            const x = cx; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const durgun = Math.abs(hedef.x - cam.x) < .4 && Math.abs(hedef.y - cam.y) < .4 && Math.abs(hedef.z - cam.z) < .002; if (durgun) { cam.x = hedef.x; cam.y = hedef.y; cam.z = hedef.z; }
+            const alt = api.altKapali ? Math.round(Math.max(0, Math.min(vh * .5, api.altKapali() || 0))) : 0, zim = [cv.width, cv.height, cam.x, cam.y, cam.z, alt, olayAnahtar].join('|'), hazir = durgun && zim === zeminIm;
+            let x = cx; if (durgun && !hazir) { if (zemin.width !== cv.width || zemin.height !== cv.height) { zemin.width = cv.width; zemin.height = cv.height; } x = zx; }
+            let g; if (!hazir) { x.setTransform(dpr, 0, 0, dpr, 0, 0);
             // gökyüzü + güneş + ince bulut şeritleri
-            let g = x.createLinearGradient(0, 0, 0, vh); g.addColorStop(0, '#24163f'); g.addColorStop(.35, '#6b2f63'); g.addColorStop(.62, '#e1684d'); g.addColorStop(.8, '#ffb15e'); g.addColorStop(1, '#ffd58a'); x.fillStyle = g; x.fillRect(0, 0, vw, vh);
+            g = x.createLinearGradient(0, 0, 0, vh); g.addColorStop(0, '#24163f'); g.addColorStop(.35, '#6b2f63'); g.addColorStop(.62, '#e1684d'); g.addColorStop(.8, '#ffb15e'); g.addColorStop(1, '#ffd58a'); x.fillStyle = g; x.fillRect(0, 0, vw, vh);
             const sx = vw * .72, sy = vh * .6; g = x.createRadialGradient(sx, sy, 0, sx, sy, vh * .45); g.addColorStop(0, 'rgba(255,240,200,.95)'); g.addColorStop(.12, 'rgba(255,214,140,.85)'); g.addColorStop(.13, 'rgba(255,190,120,.45)'); g.addColorStop(1, 'rgba(255,150,90,0)'); x.fillStyle = g; x.fillRect(0, 0, vw, vh);
             x.fillStyle = 'rgba(255,230,210,.18)'; for (let i = 0; i < 4; i++) { const y = vh * (.22 + i * .07); x.fillRect(0, y + Math.sin(T * .1 + i) * 4, vw, 2 + i); }
+            }
             // skor kutusu alttan örtüyorsa sahneyi yukarı kaydır, biraz küçült
-            const alt = api.altKapali ? Math.max(0, Math.min(vh * .5, api.altKapali() || 0)) : 0;
             const fit = Math.min(vw / (W * .88), (vh - alt * .3) / (H - 170)), merkezY = (vh - alt * .45) / 2;
             const ekran = (kat) => { const s = fit * (1 + (cam.z - 1) * kat), mx = W / 2 + (cam.x - W / 2) * kat, my = GENEL_Y + (cam.y - GENEL_Y) * kat; x.setTransform(dpr * s, 0, 0, dpr * s, dpr * (vw / 2 - mx * s), dpr * (merkezY - my * s)); };
-            UZAK.forEach((u, i) => { ekran(u.kat); x.drawImage(uzakK[i], -M, -M, W + 2 * M, H + 2 * M); });
-            ekran(1); x.drawImage(dunya, -M, -M, W + 2 * M, H + 2 * M);
+            if (!hazir) { UZAK.forEach((u, i) => { ekran(u.kat); x.drawImage(uzakK[i], -M, -M, W + 2 * M, H + 2 * M); }); ekran(1); x.drawImage(dunya, -M, -M, W + 2 * M, H + 2 * M); }
+            if (durgun) { zeminIm = zim; x = cx; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(zemin, 0, 0); } ekran(1);
             // kuşlar + ışık tozları
             x.strokeStyle = 'rgba(40,15,40,.7)'; x.lineWidth = 2.4; x.lineCap = 'round';
             kus.forEach(b => { b.x += b.v * dt; if (b.x > W + 80) b.x = -80; const kk = Math.sin(T * 8 + b.f) * 6; x.beginPath(); x.moveTo(b.x - 9, b.y - kk); x.quadraticCurveTo(b.x - 4, b.y - 6, b.x, b.y); x.quadraticCurveTo(b.x + 4, b.y - 6, b.x + 9, b.y - kk); x.stroke(); });
@@ -144,8 +155,8 @@
                 if (s.sallan > .02) { const sal = Math.sin(T * 2.4 + i) * .35; ox = Math.sin(sal) * 26 * s.sallan; oy = 46 * s.sallan; don = -sal * .7 * s.sallan; x.strokeStyle = '#ffe9c7'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(q.x, q.y - 4); x.lineTo(q.x + ox, q.y + oy - boy + 6); x.stroke(); }
                 if (i === ai) { x.strokeStyle = s.renk; x.lineWidth = 4; x.globalAlpha = .55 + Math.sin(T * 5) * .3; x.beginPath(); x.ellipse(q.x, q.y + 2, 30, 9, 0, 0, 7); x.stroke(); x.globalAlpha = 1; }
                 x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(q.x, q.y + 2, 20, 6, 0, 0, 7); x.fill();
-                x.save(); x.translate(q.x + ox, q.y + oy); x.rotate(don); x.shadowColor = 'rgba(255,170,90,.6)'; x.shadowBlur = 14;
-                if (im && im.complete && im.naturalWidth) x.drawImage(im, -en / 2, -boy, en, boy); else { x.fillStyle = s.renk; x.beginPath(); x.arc(0, -boy / 2, boy / 3, 0, 7); x.fill(); }
+                x.save(); x.translate(q.x + ox, q.y + oy); x.rotate(don);
+                if (im && im.complete && im.naturalWidth) { const gz = fit * dpr * (cam.z > 1.05 ? 1.6 : 1), c = isiltili(im, en, boy, Math.max(.5, Math.round(gz * 4) / 4)), kx = en / Math.max(1, Math.round(en * Math.max(.5, Math.round(gz * 4) / 4))), ky = boy / Math.max(1, Math.round(boy * Math.max(.5, Math.round(gz * 4) / 4))); x.drawImage(c, -c.width * kx / 2, -boy - (c.height * ky - boy) / 2, c.width * kx, c.height * ky); } else { x.fillStyle = s.renk; x.beginPath(); x.arc(0, -boy / 2, boy / 3, 0, 7); x.fill(); }
                 x.restore();
                 // isim etiketi
                 const akt = i === ai, fs = Math.round(15 * buyut); x.font = '900 ' + fs + 'px Nunito, system-ui, sans-serif'; const w = x.measureText(s.kisa).width + fs * 1.2, eh = fs * 1.5; x.fillStyle = akt ? s.renk : 'rgba(30,12,30,.8)'; rr(x, q.x + ox - w / 2, q.y + oy + 6, w, eh, eh / 2); x.fill(); x.strokeStyle = s.renk; x.lineWidth = 2 * buyut; x.stroke(); x.fillStyle = akt ? '#1e0e0a' : '#fff'; x.textAlign = 'center'; x.fillText(s.kisa, q.x + ox, q.y + oy + 6 + eh * .72);

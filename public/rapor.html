@@ -108,6 +108,16 @@
   .od-alt{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; font-size:13px; }
   .od-alt a{ color:var(--orange); font-weight:800; text-decoration:none; }
   .od-alt button{ background:none; border:0; color:var(--muted); font-size:12px; text-decoration:underline; cursor:pointer; padding:6px 0; }
+  /* 📈 aylık karne (v631) */
+  .karne{ padding:0; overflow:hidden; }
+  .karne-ust{ padding:16px; background:linear-gradient(120deg,#e2560d,#b8330a); color:#fff; }
+  .karne-ust small{ font-size:12px; font-weight:800; opacity:.9; } .karne-ust h2{ margin:2px 0 0; font-size:24px; line-height:1.15; text-transform:capitalize; }
+  .karne-ic{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:14px; }
+  .one{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; font-size:15px; line-height:1.4; } .one li{ padding-left:26px; position:relative; } .one li::before{ content:'★'; position:absolute; left:0; color:var(--gold); font-size:17px; line-height:1.25; }
+  .hoca{ padding:12px 14px; border-radius:14px 14px 14px 4px; background:var(--panel2); font-size:15px; line-height:1.45; white-space:pre-line; overflow-wrap:anywhere; } .hoca b{ display:block; font-size:12px; color:var(--orange); margin-bottom:3px; }
+  .kusak{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:8px; } .kusak i{ height:14px; border-radius:4px; box-shadow:inset 0 0 0 1px rgba(120,110,100,.45); opacity:.22; } .kusak i.var{ opacity:1; } .kusak i.son{ outline:2px solid var(--orange); outline-offset:2px; }
+  .kosu{ display:flex; justify-content:space-between; gap:10px; background:var(--panel2); border-radius:12px; padding:10px 12px; font-size:14px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .sayi em{ display:block; font-style:normal; font-size:12px; font-weight:800; margin-top:3px; } .sayi em.art{ color:var(--green); } .sayi em.ay{ color:var(--muted); }
   .beceri{ display:flex; flex-direction:column; gap:6px; }
   .beceri div{ display:flex; justify-content:space-between; gap:8px; background:var(--panel2); border-radius:10px; padding:8px 10px; font-size:13px; }
   .beceri em{ font-style:normal; font-weight:800; font-size:12px; }
@@ -132,7 +142,7 @@
 
   function yukle() {
     if (!kod) { sar.innerHTML = '<div class="kart hata">Bu link eksik görünüyor. Lütfen kulüpten gelen linki tekrar açın.</div>'; return; }
-    fetch(API + encodeURIComponent(kod) + '?ay=' + ay).then(r => { if (r.status === 404) throw 'kod'; if (!r.ok) throw 'ag'; return r.json(); })
+    fetch(API + encodeURIComponent(kod) + '?ay=' + ay + (q.get('onizle') === '1' ? '&onizle=1' : '')).then(r => { if (r.status === 404) throw 'kod'; if (!r.ok) throw 'ag'; return r.json(); })
       .then(ciz).catch(e => { sar.innerHTML = '<div class="kart hata">' + (e === 'kod' ? 'Bu link artık geçerli değil. Lütfen kulüpten yeni link isteyin.' : 'Rapor yüklenemedi — internet bağlantınızı kontrol edip sayfayı yenileyin.') + '</div>'; });
   }
   // 💳 ÖDEMELER (2026-11-09, kullanıcı: "veli ne kadar vermiş, verdiğindeki not gözüksün, yöneticinin yazdığı"). Bu sayfa herkese açık
@@ -198,6 +208,29 @@
   };
   window.__odCikis = function () { let t = tokenOku(); if (t) fetch('/api/veli-odeme/cikis', { method: 'POST', headers: { 'x-veli-oturum': t } }).catch(() => { }); tokenSil(); O = { durum: 'kilitli', veri: null, yil: null, telefonVar: true, hata: '' }; odemeYaz(); };
 
+  // 📈 KARNE (v631): bu ay ile önceki ay yan yana. Ay sürerken düşüş yazılmaz (ay bitmedi); düşüş hiçbir zaman kırmızı gösterilmez.
+  const KUSAK = [['Beyaz', '#f4f6fa', 0], ['Sarı', '#ffd92e', 2], ['Turuncu', '#ff8f1f', 5], ['Yeşil', '#2fbf55', 9], ['Mavi', '#2f7dff', 14], ['Kahverengi', '#9a5b2c', 20], ['Siyah', '#11131a', 27]];
+  const sayiTr = (n, o) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: o || 0, maximumFractionDigits: o || 0 });
+  function farkHTML(x, once, o, birim) {
+    if (x == null || once == null || !once) return '';
+    let f = Math.round((x - once) * 10) / 10, az = sayiTr(once, o);
+    return f > 0 ? '<em class="art">▲ geçen aydan ' + sayiTr(f, o) + birim + ' fazla</em>' : f === 0 ? '<em class="ay">geçen ayla aynı</em>' : ay >= buAy ? '<em class="ay">geçen ay toplam ' + az + '</em>' : '<em class="ay">geçen ay ' + az + '</em>';
+  }
+  function karneHTML(d, ayAdi) {
+    let g = d.gelisim || [], bu = g[g.length - 1] || {}, once = g[g.length - 2] || {}, k = d.karne || {}, one = [];
+    if (bu.okOrt != null && g.filter(x => x.okOrt != null).length >= 3 && g.every(x => x.okOrt == null || x === bu || x.okOrt < bu.okOrt)) one.push('Son 6 ayın en iyi ok ortalaması bu ay: ' + sayiTr(bu.okOrt, 1) + '.');
+    else if (bu.okOrt != null && once.okOrt != null && bu.okOrt - once.okOrt >= 0.15) one.push('Ok ortalaması ' + sayiTr(once.okOrt, 1) + ' puandan ' + sayiTr(bu.okOrt, 1) + ' puana çıktı.');
+    if (bu.gun && once.gun && bu.gun > once.gun) one.push('Geçen aydan ' + (bu.gun - once.gun) + ' gün daha fazla antrenmana geldi.');
+    if (bu.ok && once.ok && bu.ok > once.ok * 1.1) one.push('Geçen aydan daha çok ok attı: ' + sayiTr(once.ok) + ' yerine ' + sayiTr(bu.ok) + '.');
+    (k.kosu || []).forEach(x => { if (x.gun > 1 && x.enIyi.s < x.ilk.s - 0.04 && x.enIyi.tarih.slice(0, 7) === ay) one.push(x.m + ' metre koşuda en iyi süresini bu ay yaptı: ' + sayiTr(x.enIyi.s, 2) + ' saniye.'); });
+    if (!one.length && bu.gun) one.push('Bu ay ' + bu.gun + ' gün antrenmana geldi' + (bu.ok ? ' ve ' + sayiTr(bu.ok) + ' ok attı' : '') + '.');
+    let kn = 0; if (k.kusak > 0) KUSAK.forEach((x, i) => { if (k.kusak >= x[2]) kn = i; });
+    let ku = k.kusak > 0 ? '<div><div class="etiket" style="margin:0">Gölge Dojo oyunundaki kuşağı</div><b>' + KUSAK[kn][0] + ' kuşak</b>' + (KUSAK[kn + 1] ? ' <span class="alt">· sıradaki ' + KUSAK[kn + 1][0].toLocaleLowerCase('tr-TR') + '</span>' : '') + '<div class="kusak" role="img" aria-label="7 kuşaktan ' + (kn + 1) + '.">' + KUSAK.map((x, i) => '<i class="' + (i <= kn ? 'var' : '') + (i === kn ? ' son' : '') + '" style="background:' + x[1] + '"></i>').join('') + '</div></div>' : '';
+    let ko = (k.kosu || []).length ? '<div><div class="etiket" style="margin:0">Koşu süreleri</div>' + k.kosu.map(x => '<div class="kosu"><b>' + x.m + ' metre</b><span>' + (x.gun > 1 ? 'ilk ' + sayiTr(x.ilk.s, 2) + ' · ' : '') + 'en iyi <b>' + sayiTr(x.enIyi.s, 2) + ' sn</b></span></div>').join('') + '</div>' : '';
+    if (!one.length && !k.not && !ku && !ko) return '';
+    return '<div class="kart karne" id="karne"><div class="karne-ust"><small>Gelişim karnesi</small><h2>' + esc(ayAdi) + '</h2></div><div class="karne-ic">' + (one.length ? '<ul class="one">' + one.slice(0, 3).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + (k.not ? '<div class="hoca"><b>Antrenöründen</b>' + esc(k.not) + '</div>' : '') + ku + ko + '</div></div>';
+  }
+
   function ciz(d) {
     D = d;
     let [y, m] = ay.split('-').map(Number), gunSay = new Date(y, m, 0).getDate(), bas = new Date(y, m - 1, 1);
@@ -214,23 +247,24 @@
     }
     let dersGunu = gunler.filter(g => g.dersVar && g.t <= bugunIso), katildi = dersGunu.filter(g => geldi[g.t]).length;
     let gelinen = Object.keys(geldi).length;
-    let seri = d.seriler, seriSay = seri.length, ort = seriSay ? seri.reduce((a, s) => a + (s.puan || 0), 0) / seriSay : 0, enIyi = seriSay ? Math.max(...seri.map(s => s.puan || 0)) : 0, okTop = seri.reduce((a, s) => a + (s.okSay || 0), 0);
+    let seri = d.seriler, seriSay = seri.length, enIyi = seriSay ? Math.max(...seri.map(s => s.puan || 0)) : 0, okTop = seri.reduce((a, s) => a + (s.okSay || 0), 0);
     // haftalık ortalama seri puanı (grafik)
     let hafta = {};
     seri.forEach(s => { let dt = new Date(s.tarih + 'T12:00:00'), pzt = new Date(dt); pzt.setDate(dt.getDate() - (dt.getDay() + 6) % 7); let k = iso(pzt); (hafta[k] = hafta[k] || []).push(s.puan || 0); });
     let hk = Object.keys(hafta).sort(), hmax = Math.max(1, ...hk.map(k => hafta[k].reduce((a, b) => a + b, 0) / hafta[k].length));
     let bosluk = (bas.getDay() + 6) % 7;
-    let ileriYok = ay >= buAy;
+    let ileriYok = ay >= buAy, G = d.gelisim || [], bg = G[G.length - 1] || {}, og = G[G.length - 2] || {};
     sar.innerHTML = `
       <div class="ust"><div class="logo">${milo ? '' : '<img src="/favicon.png" alt="">'}${KULUP}</div><span class="alt">Aylık rapor</span></div>
       <div class="kart"><h1>${esc(d.ad.split(' ').map(ilkHarfBuyuk).join(' '))}</h1><div class="alt">${esc(grupAd(d.grup))}${milo ? '' : ' · okçuluk'}</div></div>
       <div class="ay"><button onclick="__ay(-1)" aria-label="Önceki ay">‹</button><b>${esc(ayAdi)}</b><button onclick="__ay(1)" aria-label="Sonraki ay" ${ileriYok ? 'disabled' : ''}>›</button></div>
+      ${milo ? '' : karneHTML(d, ayAdi)}
       <div class="sayilar">
-        <div class="sayi"><small>Antrenmana geldi</small><b>${gelinen}</b><span>gün</span></div>
+        <div class="sayi"><small>Antrenmana geldi</small><b>${gelinen}</b><span>gün</span>${milo ? '' : farkHTML(gelinen, og.gun, 0, ' gün')}</div>
         <div class="sayi"><small>Ders günlerine katılım</small><b>${dersGunu.length ? '%' + Math.round(katildi / dersGunu.length * 100) : '—'}</b><span>${dersGunu.length ? katildi + ' / ' + dersGunu.length + ' ders günü' : 'bu ay ders günü yok'}</span></div>
         ${milo ? `<div class="sayi"><small>Kayıtlı ders</small><b>${d.dersler.length}</b><span>haftalık</span></div>
-        <div class="sayi"><small>Haftada</small><b>${d.dersler.reduce((a, s) => a + s.gunler.length, 0)}</b><span>ders günü</span></div>` : `<div class="sayi"><small>Atılan seri</small><b>${seriSay}</b><span>${okTop} ok</span></div>
-        <div class="sayi"><small>Seri ortalaması</small><b>${seriSay ? ort.toFixed(1).replace('.', ',') : '—'}</b><span>${seriSay ? 'en iyi seri ' + enIyi : 'henüz seri yok'}</span></div>`}
+        <div class="sayi"><small>Haftada</small><b>${d.dersler.reduce((a, s) => a + s.gunler.length, 0)}</b><span>ders günü</span></div>` : `<div class="sayi"><small>Attığı ok</small><b>${sayiTr(okTop)}</b><span>${seriSay} seri</span>${farkHTML(okTop, og.ok, 0, ' ok')}</div>
+        <div class="sayi"><small>Ok ortalaması</small><b>${bg.okOrt != null ? sayiTr(bg.okOrt, 1) : '—'}</b><span>${seriSay ? 'en iyi seri ' + enIyi + ' puan' : 'henüz seri yok'}</span>${farkHTML(bg.okOrt, og.okOrt, 1, ' puan')}</div>`}
       </div>
       ${!milo && d.aidat ? `<div class="kart" id="odeme-kart">${odemeKartHTML()}</div>` : ''}
       <div class="kart"><div class="etiket">Devam takvimi</div>
@@ -245,7 +279,7 @@
       <div class="alt-bilgi">Bu sayfa yalnızca bu linke sahip kişiler içindir · ${KULUP}</div>`;
     if (!milo && d.aidat) odemeYukle();
   }
-  window.__ay = f => { let yeni = ayKaydir(ay, f); if (yeni > buAy) return; ay = yeni; history.replaceState(null, '', '?' + (milo ? 'kulup=milo&' : '') + 'kod=' + encodeURIComponent(kod) + '&ay=' + ay); sar.innerHTML = '<div class="kart bos-mesaj">Yükleniyor…</div>'; yukle(); };
+  window.__ay = f => { let yeni = ayKaydir(ay, f); if (yeni > buAy) return; ay = yeni; history.replaceState(null, '', '?' + (milo ? 'kulup=milo&' : '') + 'kod=' + encodeURIComponent(kod) + '&ay=' + ay + (q.get('onizle') === '1' ? '&onizle=1' : '')); sar.innerHTML = '<div class="kart bos-mesaj">Yükleniyor…</div>'; yukle(); };
   yukle();
 })();
 </script>

@@ -9018,7 +9018,7 @@
         let _yonVeliYuklendi = 0;
         function yonVeliYukle() { // Yönetici açılınca bir kez (10 dk): rozet ve bant sayıları
             if(Date.now() - _yonVeliYuklendi < 600000 || !_oturumToken) return; _yonVeliYuklendi = Date.now();
-            dagskEkYukle('dagsk-veli-link.js?v=3').then(function() { return vgYukle(); }).then(function() { yoneticiSidebarCiz(); let b = document.querySelector('#yn-genel .yon-veli'); if(b) b.outerHTML = yonVeliBantHTML(); }).catch(function() { _yonVeliYuklendi = 0; });
+            dagskEkYukle('dagsk-veli-link.js?v=4').then(function() { return vgYukle(); }).then(function() { yoneticiSidebarCiz(); let b = document.querySelector('#yn-genel .yon-veli'); if(b) b.outerHTML = yonVeliBantHTML(); }).catch(function() { _yonVeliYuklendi = 0; });
         }
         function yonMenuAra(q) { let e = document.getElementById('ym-liste'); if(e) e.innerHTML = yonMenuListeHTML(q); }
         function yoneticiDigerSheetAcKapat() {
@@ -9164,7 +9164,7 @@
                 let la = document.getElementById('yonetici-liste');
                 if(la && typeof vgAc !== 'function') la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">Yükleniyor…</div>';
                 renderHedefId = 'yonetici-liste';
-                dagskEkYukle('dagsk-veli-link.js?v=3').then(() => { if(yoneticiSekmeAktif === 'velilink') vgAc(); }).catch(() => { if(la) la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">Yüklenemedi. Bağlantını kontrol et.</div>'; });
+                dagskEkYukle('dagsk-veli-link.js?v=4').then(() => { if(yoneticiSekmeAktif === 'velilink') vgAc(); }).catch(() => { if(la) la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">Yüklenemedi. Bağlantını kontrol et.</div>'; });
                 return;
             }
             if(k === 'girisler') {
@@ -21748,12 +21748,12 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurSaha() { kmOyunSahaHazir().then(function() { if(_kmOyunAktifTema === 'saha' && document.getElementById('km-oyun-panel-saha')) shSahneKur(); }).catch(function() { showToast('Yarışma Sahası yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncSaha() { if(typeof shGuncelle === 'function' && document.querySelector('#km-oyun-panel-saha .sh-sahne')) shGuncelle(); else kmOyunSahneKurSaha(); }
         // ⛵ Fırtına Kupası (v604, dagsk-km-firtina.js)
-        function kmOyunFirtinaHazir() { return dagskEkYukle('dagsk-km-firtina-tekne.js?v=3').then(function() { return dagskEkYukle('dagsk-km-firtina.js?v=6'); }); }
+        function kmOyunFirtinaHazir() { return Promise.all([dagskEkYukle('dagsk-km-firtina-tekne.js?v=3'), dagskEkYukle('dagsk-km-kalici.js?v=1')]).then(function() { return dagskEkYukle('dagsk-km-firtina.js?v=7'); }); }
         function kmOyunSahneKurFirtina() { kmOyunFirtinaHazir().then(function() { if(_kmOyunAktifTema === 'firtina' && document.getElementById('km-oyun-panel-firtina')) frSahneKur(); }).catch(function() { showToast('Fırtına Kupası yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncFirtina() { if(typeof frGuncelle === 'function' && document.querySelector('#km-oyun-panel-firtina .fr-sahne')) frGuncelle(); else kmOyunSahneKurFirtina(); }
         function kmOyunAnimateFirtina(s, i, kaydedilecek, done) { kmOyunFirtinaHazir().then(function() { frSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🥋 Gölge Dojo (v610, dagsk-km-dojo.js)
-        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-dojo.js?v=4'); }
+        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-kalici.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dojo.js?v=5'); }); }
         function kmOyunSahneKurDojo() { kmOyunDojoHazir().then(function() { if(_kmOyunAktifTema === 'dojo' && document.getElementById('km-oyun-panel-dojo')) djSahneKur(); }).catch(function() { showToast('Gölge Dojo yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -30629,7 +30629,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             };
             if(typeof dagskDagAltin === 'function') return bagla();
             if(_kmDag3dYukleniyor) return; _kmDag3dYukleniyor = true;
-            dagskEkYukle('dagsk-dag-altin.js')
+            dagskEkYukle('dagsk-dag-altin.js?v=2')
                 .then(function() { _kmDag3dYukleniyor = false; bagla(); }).catch(function() { _kmDag3dYukleniyor = false; });
         }
         // yavaş cihaz / hata: 3B kapanır, bu oturumda bir daha denenmez, 2B sahne görünür

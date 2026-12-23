@@ -11,10 +11,10 @@ export default async function ({ log }) {
   let yedek = null;
   try {
     await uygulamaAc(p);
-    await karisikSinifArac(p, 'oyunlar');
+    await p.evaluate(() => { window.kyDepoSenkron = () => Promise.resolve(); }); await karisikSinifArac(p, 'oyunlar'); // tekne seçimi sunucuya gitmesin
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     await p.evaluate(() => {
-      const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_fr_' + kn, 'dag_km_fr_hiz', 'dag_km_fr_ayar', 'dag_km_fr_tekne'].forEach((a) => localStorage.removeItem(a)); localStorage.setItem('dag_km_kural_firtina', bugunISO());
+      const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_fr_' + kn, 'dag_km_fr_hiz', 'dag_km_fr_ayar', 'dag_km_fr_tekne', 'dag_km_kalici'].forEach((a) => localStorage.removeItem(a)); localStorage.setItem('dag_km_kural_firtina', bugunISO());
       localStorage.setItem('dag_km_fr_ayar', JSON.stringify({ boy: 'kisa' }));
       const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); }));
       _kmListe = t.slice(0, 3); kmOyunListeDegisti && kmOyunListeDegisti(); kmOyunTemaSec('firtina');
@@ -38,7 +38,7 @@ export default async function ({ log }) {
     const ser = (j, l, bekle) => p.evaluate(async ([j, l, bekle]) => { const s = _kmOyunRosterCache[j]; let b = false; frSeri(s, j, l, () => { b = true; }); if (!bekle) return true; for (let i = 0; i < 200 && !b; i++) await new Promise((r) => setTimeout(r, 100)); return b; }, [j, l, bekle]);
     // 1. seri normal hızda, kareler
     await p.evaluate(() => { localStorage.setItem('dag_km_fr_hiz', '1'); }); await ser(0, ['X', '10', 'M'], false);
-    for (let n = 0; n < 8; n++) { await p.waitForTimeout(600); await p.screenshot({ path: O + '2-seri-' + n + '.png' }); if (!n) { dogrula(await p.locator('[data-fr=tekneler]').isDisabled(), 'seri sırasında tekne değişmez'); esit(await p.evaluate(() => _frIc.durum().d.mod), 'tanit', 'ilk seride tekne tanıtılır'); } }
+    for (let n = 0; n < 8; n++) { await p.waitForTimeout(n ? 600 : 250); if (n) await p.screenshot({ path: O + '2-seri-' + n + '.png' }); if (!n) { dogrula(await p.locator('[data-fr=tekneler]').isDisabled(), 'seri sırasında tekne değişmez'); esit(await p.evaluate(() => _frIc.durum().d.mod), 'tanit', 'ilk seride tekne tanıtılır'); } }
     await p.waitForFunction(() => !_frIc.durum().kilit, null, { timeout: 30000 });
     const k0 = await p.evaluate(() => _kmOyunRosterCache[0].g + '|' + _kmOyunRosterCache[0].ad).catch(() => null);
     esit(await p.evaluate((k) => _frIc.gun().mil[k], k0), 27, 'X + 10 (+ 15 mil kapısı) + ıska = 14 + 12 + 3 − 2');
@@ -76,7 +76,7 @@ export default async function ({ log }) {
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource|play\(\)|NotAllowedError|AbortError/.test(h)); esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));
     log('hava ' + saf.h.slice(0, 6).join('/') + ' · 3 tekne, çizim ' + d.cagri + ' · üçgen ' + Math.round(d.ucgen / 1000) + 'k, mil kuralı, Geç, adil bitiş, kutlama, geri al, telefon');
   } finally {
-    try { if (yedek) await p.evaluate((y) => { _kmListe = JSON.parse(y); kmOyunListeDegisti && kmOyunListeDegisti(); ['dag_km_fr_' + (_kmAktifKonum || 'varsayilan'), 'dag_km_fr_ayar', 'dag_km_fr_hiz', 'dag_km_fr_tekne'].forEach((a) => localStorage.removeItem(a)); }, yedek); } catch (e) { }
+    try { if (yedek) await p.evaluate((y) => { _kmListe = JSON.parse(y); kmOyunListeDegisti && kmOyunListeDegisti(); ['dag_km_fr_' + (_kmAktifKonum || 'varsayilan'), 'dag_km_fr_ayar', 'dag_km_fr_hiz', 'dag_km_fr_tekne', 'dag_km_kalici'].forEach((a) => localStorage.removeItem(a)); }, yedek); } catch (e) { }
     await ctx.close();
   }
 }

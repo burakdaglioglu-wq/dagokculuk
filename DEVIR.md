@@ -7571,3 +7571,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - Dojo Usta Baykuş: hasır şapka, sakal, pelerin, tüylü kollar; her oka hemen karşılık verir (`seriUygula`), gerideyse toparlar öndeyse yavaşlar. Denemede 7-8-6 atan çocuk 200 maçın yaklaşık 170'ini kazanır.
 - Fırtına tekneleri: ahşap/pul/metal dokusu ve gök yansıması gölgelendiricide (`aDoku`), kıpırdayan parçalar (`k.hareket`, `aSal`), halat, flok, flama, kürek; güvertede çocuğun 🎭 karakteri ya da fotoğrafı (`kaptan` yeri). Tekneler 1,14 kat büyük. Bütçe sınırda: 12 tekne 159k üçgen (sınır 160k), yeni parça eklemeden önce azalt.
 - Test 268; 252, 256, 267, 122 geçti.
+
+## v631 (2026-12-24) — 📈 Aylık karne, ⏱️ sprint kronometresi, 👹 sınıf finali, ortak kuşak/tekne, hız
+
+- **📈 Aylık karne:** Velilere Gönder'de yeni mesaj türü. Veli raporunun (`rapor.html`) üstünde karne kartı: devam, atılan ok, ok ortalaması (geçen ayla fark), kuşak, koşu süreleri, antrenör notu. Not ve gönderildi işareti ay ay `veli_karne` meta'sında (oturum ister). Ayın ilk 10 günü geçen ayın karnesi hazırlanır. `onizle=1` ile açılan rapor "veli açtı" sayılmaz.
+- **⏱️ Kronometre** (`dagsk-kronometre.js`, `kro*`): 10/20/30/40 m, sesli start ya da elle; kayıt `ozel_ders` → `kos|g|ad|tarih`; günün en iyi 20 metresi programdaki `t-sprint20` ölçümüne yazılır. Ders akışında süreli olmayan koşu/çıkış adımlarında "Süre tut".
+- **👹 Sınıf finali** (Gölge Dojo): bütün sınıf Gölge Dev'e karşı; güç o günkü ortalamaya göre, karar yalnız herkes eşit sayıda atınca verilir.
+- **Ortak seçimler** (`dagsk-km-kalici.js`, meta `km_kalici`): kuşak puanı, seçilen gölge ve Fırtına teknesi bütün cihazlarda aynı; eski yerel kayıtlardan tohumlanır. Kayıt başına en yeni kazanır (`KAYIT_BIRLESTIR`).
+- **Hız:** Dağ Tırmanışı'nda manzara kamera durunca tek resimde saklanır, karakter ışıltısı bir kez hazırlanır, yavaş cihazda çözünürlük düşer. Yavaşlatılmış ölçümde 6 → 45 kare/sn (16 çocuk).
+- Testler: yeni 269–271; 84, 96, 106, 252, 267 güncellendi.
