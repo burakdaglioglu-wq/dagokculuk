@@ -62,6 +62,8 @@
     const aktifMi = (t) => !!TEMA[t] && !ayar().kapali[t];
     const tabanSeviye = (t) => SV[ayar().seviye[t]] ? ayar().seviye[t] : 'normal';
     const sessiz = () => (typeof kmOyunSessiz === 'function' ? kmOyunSessiz() : false);
+    // v617: robot ses yerine hazır doğal kayıt (dagsk-km-an.js anSoyle); kayıt yoksa eski yol
+    function kayitSoyle(kat, m) { if (sessiz()) return; if (typeof window.anSoyle === 'function') { try { window.anSoyle(kat, m); return; } catch (e) { } } soyle(m); }
     function soyle(m) { if (sessiz() || !m) return; if (typeof kmOyunSesliSoyle === 'function') { try { kmOyunSesliSoyle(m); } catch (e) { } } }
     function bip(f, s, gec) { if (sessiz() || typeof sesCal !== 'function') return; setTimeout(() => { try { sesCal(f, s); } catch (e) { } }, gec || 0); }
     const kadro = () => (typeof _kmOyunRosterCache !== 'undefined' && _kmOyunRosterCache) || [];
@@ -314,18 +316,18 @@
         const p = perde('<div class="gr-dev">' + T.ik + '💥</div><div class="gr-bas">' + esc(T.sal) + '</div><div class="gr-alt">' + (d.kalp > 0 ? 'Sınıf 1 kalp kaybetti. ' + d.kalp + ' kalp kaldı!' : 'KALP KALMADI! Son şans: iki sarı atan kalp geri getirir.') + '</div>', { kirmizi: true });
         if (sh) { sh.classList.remove('gr-sars'); void sh.offsetWidth; sh.classList.add('gr-sars'); }
         bip(110, .5); bip(80, .6, 180);
-        soyle(T.dus + ' saldırdı! ' + (d.kalp > 0 ? d.kalp + ' kalbimiz kaldı.' : 'Kalp kalmadı! Son şans!'));
+        kayitSoyle(d.kalp > 0 ? 'g_saldiri' : 'g_son', T.dus + ' saldırdı! ' + (d.kalp > 0 ? d.kalp + ' kalbimiz kaldı.' : 'Kalp kalmadı! Son şans!'));
         bekle(2600, p, bitti);
     }
     function kalkanGoster(t, bitti) {
         const oz = typeof kmCezaOyunGorevi === 'function' ? kmCezaOyunGorevi() : null, T = TEMA[t], g = oz ? oz.ad.toLocaleUpperCase('tr-TR') + '!' : GOREV[Math.floor(Math.random() * GOREV.length)];
         const p = perde('<div class="gr-alt" style="color:#ff8a8a">⚠️ ' + esc(buyuk(T.dus)) + ' SALDIRIYA HAZIRLANIYOR!</div><div class="gr-bas" style="font-size:clamp(24px,4.6vw,60px)">SIRADAKİLER:<br>' + esc(g) + '</div><div class="gr-sayac">5</div><div class="gr-dug" hidden><button type="button" class="e">💪 Yaptılar — öfke azalsın</button><button type="button" class="ikinci h">Yapamadılar</button></div>', { tik: true });
         if (!p) return bitti();
-        soyle(T.dus + ' saldırıya hazırlanıyor! Sıradakiler: ' + g.replace(/!.*$/, ''));
+        kayitSoyle('g_uyari', T.dus + ' saldırıya hazırlanıyor! Sıradakiler: ' + g.replace(/!.*$/, ''));
         let n = 5; const say = p.querySelector('.gr-sayac'), dug = p.querySelector('.gr-dug');
         const zs = setInterval(() => { n--; if (n > 0) { say.textContent = n; bip(660, .08); } else { clearInterval(zs); say.textContent = '🛡️?'; dug.hidden = false; } }, 1000);
         let bir = false; const son = (ok) => { if (bir) return; bir = true; clearInterval(zs); clearTimeout(zo);
-            if (ok) { const d = durum(t); d.ofke = Math.max(0, d.ofke - adim(t, d)); kaydet(t, d); bip(784, .12); bip(1046, .2, 110); soyle('Aferin! ' + TEMA[t].dus + ' sakinleşti.'); }
+            if (ok) { const d = durum(t); d.ofke = Math.max(0, d.ofke - adim(t, d)); kaydet(t, d); bip(784, .12); bip(1046, .2, 110); kayitSoyle('g_aferin', 'Aferin! ' + TEMA[t].dus + ' sakinleşti.'); }
             kapat(p); grTazele(t); bitti(); };
         const zo = setTimeout(() => son(false), 15000); // v479: 25 → 15 sn, ders beklemesin
         p.querySelector('.e').onclick = () => son(true); p.querySelector('.h').onclick = () => son(false);
@@ -334,7 +336,7 @@
         const O = OLAY[id];
         const p = perde('<div class="gr-alt" style="color:#ffd23f;letter-spacing:.1em">SÜRPRİZ KART</div><div class="gr-dev">' + O.ik + '</div><div class="gr-bas">' + O.ad + '</div><div class="gr-alt">' + esc(O.s) + '</div>');
         bip(523, .1); bip(659, .1, 100); bip(784, .2, 200);
-        soyle('Sürpriz kart! ' + O.ad.toLocaleLowerCase('tr-TR') + '. ' + O.s);
+        kayitSoyle('g_kart', 'Sürpriz kart! ' + O.ad.toLocaleLowerCase('tr-TR') + '. ' + O.s);
         bekle(3200, p, bitti);
     }
     function turSonu(t, bitti) {
@@ -355,7 +357,7 @@
         const zt = setInterval(() => { if (!p.isConnected) { clearInterval(zt); return; } kalanSn--; if (oto) oto.textContent = kalanSn + ' sn içinde seçilmezse normal yol (' + bn + ' kötü seride 1 saldırı)'; if (kalanSn <= 0) { clearInterval(zt); sec(null); } }, 1000);
         if (kazandi) { bip(784, .15); bip(988, .15, 140); bip(1318, .3, 280); } else { bip(220, .4); bip(165, .5, 260); }
         const anlat = 'Kolay yolda ' + T.dus.toLocaleLowerCase('tr-TR') + ' ' + bk + ' kötü seride bir saldırır. Zor yolda ' + (bz <= 1 ? 'her kötü seride' : bz + ' kötü seride bir') + ' saldırır. Hangisi? El kaldırın!';
-        soyle((kazandi ? 'Turu kazandınız! ' : 'Bu turu ' + T.dus + ' kazandı. Rövanş! ') + anlat);
+        kayitSoyle(kazandi ? 'g_kazandi' : 'g_kayip', (kazandi ? 'Turu kazandınız! ' : 'Bu turu ' + T.dus + ' kazandı. Rövanş! ') + anlat);
         let secildi = false;
         const sec = (yol) => { if (secildi) return; secildi = true; clearInterval(zt); const x = durum(t); yeniTur(x, t, yol); x.sayildi = false; kaydet(t, x); kapat(p); bip(660, .1); grTazele(t);
             if (yol) setTimeout(() => yolTanit(t, yol, bitti), 240); else bitti(); };
@@ -370,7 +372,7 @@
         if (!p) return bitti();
         const x = document.querySelector('.gr-efekt.zor b'); if (x) { x.classList.remove('ac'); void x.offsetWidth; x.classList.add('ac'); }
         if (zor) { bip(110, .4); bip(147, .4, 200); } else { bip(659, .12); bip(880, .2, 130); }
-        soyle((zor ? 'Zor yol başladı! ' : 'Kolay yol başladı. ') + T.dus + (n <= 1 ? ' artık her kötü seride saldırır!' : ' ' + n + ' kötü seride bir saldırır.'));
+        kayitSoyle(zor ? 'g_zor' : 'g_kolay', (zor ? 'Zor yol başladı! ' : 'Kolay yol başladı. ') + T.dus + (n <= 1 ? ' artık her kötü seride saldırır!' : ' ' + n + ' kötü seride bir saldırır.'));
         bekle(3000, p, bitti);
     }
 

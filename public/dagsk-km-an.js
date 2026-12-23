@@ -51,9 +51,22 @@
 "k_sonok": [["İlk iki ok çok iyiydi! Son okta acele etme, derin bir nefes al.","Başı harikaydı! Son okta da aynı sakinlikle at.","İki ok çok iyi! Son okta yorulma, omzunu gevşet.","Güzel başladı! Son ok kaçtı, bir dahakine nefes alıp bırak.","İlk oklar süper! Sonuncuda da sabırla nişan al.","Çok iyi gidiyordu! Son okta da acele etmeden at."], [], []],
 "k_ilkok": [["İlk ok ısınmaydı, sonrası süper! Bir dahakine ilk oktan önce bir nefes.","İlk ok kaçtı ama sonra harika toparladı!","Isınınca çok iyi attı! İlk oka da aynı dikkatle başla.","Sonraki oklar süperdi! İlk oktan önce hedefe iyice bak.","İlk ok zorladı, gerisi mükemmel! Başlamadan derin nefes.","Yavaş başladı, güçlü bitirdi! İlk okta da sakin ol."], [], []],
 "k_yumusak": [["Yayı çekince bir saniye bekle, sonra yumuşacık bırak. Sıradaki seri senin!","Sakin ol, nefes al, sonra bırak. Bir dahakine oklar hedefte!","Dik dur, omuzlarını gevşet. Sıradaki seride göstereceksin!","Hedefe iyice bak, sonra yavaşça bırak. Her ok bir ders!","Acele yok! Çek, bekle, bırak. Bir sonraki seri daha iyi olacak!","Ayaklarını sabitle, nişanı tut. Pes etmek yok, devam!"], [], []],
-"genel": [["Muhteşem bir seri!", "Tam on ikiden!", "Oklar hedefin kalbinde!", "Ne seri ama!", "Şampiyon gibi atış!", "Hedef alev aldı!"], ["Güzel bir seri!", "İsabetler geliyor!", "Sağlam atışlar!", "İyi gidiyor!", "Hedefe yaklaşıyor!", "Devam, böyle!"], ["Bu sefer olmadı, sıradaki seride!", "Derin nefes, bir dahakine!", "Pes yok, devam!", "Odaklan, hedef seni bekliyor!", "Her ok bir ders, devam!", "Sakin ol, yeniden dene!"]]
+"genel": [["Muhteşem bir seri!", "Tam on ikiden!", "Oklar hedefin kalbinde!", "Ne seri ama!", "Şampiyon gibi atış!", "Hedef alev aldı!"], ["Güzel bir seri!", "İsabetler geliyor!", "Sağlam atışlar!", "İyi gidiyor!", "Hedefe yaklaşıyor!", "Devam, böyle!"], ["Bu sefer olmadı, sıradaki seride!", "Derin nefes, bir dahakine!", "Pes yok, devam!", "Odaklan, hedef seni bekliyor!", "Her ok bir ders, devam!", "Sakin ol, yeniden dene!"]],
+"s_ovgu": [["Bak, işte buna iyi seri derim ben! Acele etmedin, gerisi kendiliğinden geldi.","Vallahi güzeldi! Oku bırakırken sakin kalmak var ya, işin sırrı tam orada.","Ooo, kim öğretti sana bunu? Tamam tamam, çok çalıştın, biliyorum.","Çok hoşuma gitti bu seri. Hadi aynısını bir daha yap, şans demesinler!","Gördün mü, sabredince nasıl oluyor? Bu hissi aklında tut.","Harika! Ama hemen havaya girme, sıradaki ok da aynı dikkati istiyor.","Hedef bile şaşırdı buna! Eline sağlık, tertemiz atıştı.","İşte emek böyle bir şey. Çalışınca karşılığını alıyorsun.","Güzel, çok güzel! Şimdi arkadaşına da anlat bakalım, nasıl yaptın?","Bu seriyi akşam evde mutlaka anlat. Hak ettin!","Sessiz sakin geldin, işini yaptın. Ben buna bayılırım!","Süper! Yayı zorlamadın, yay da seni sevdi sanki."], [], []],
+"s_tavsiye": [["Sana küçük bir sır vereyim mi? Oku bıraktıktan sonra yayı hemen indirme. Bir saniye öyle kal.","Yayı sıkı sıkı tutma, minik bir kuş tutar gibi tut. Elin yumuşasın, ok yolunu bulur.","Omzun kulağına doğru kalkıyorsa yorulmuşsun demektir. Omzunu indir, bir nefes al, öyle başla.","Atmadan önce şuna bir bak: ayakların yere sağlam basıyor mu? Önce ayaklar, sonra ok.","Oka değil, hedefin tam ortasına bak. Gözün neredeyse aklın da orada olsun.","Kirişi her seferinde aynı yere çek, çenenin altına. Ok düzeni sever.","Acelemiz yok ki! Çek, çeneni bul, içinden bir iki say, sonra bırak.","Kötü giden oku kafanda taşıma. O ok gitti, sen elindeki oka bak.","Yorulduysan biraz dinlen, suyunu iç. Dinlenen kol daha iyi atar.","Bırakırken parmaklarını açmaya uğraşma, sadece gevşet. Kiriş kendiliğinden gider.","Koçuna sor, duruşuna bir baksın. Şampiyonlar da hâlâ sorarak öğreniyor.","Bir sonraki seride tek bir şeye dikkat et: nefesine. Bak nasıl değişecek."], [], []],
+"s_moral": [["Olur böyle seriler, inan bana. En iyi okçular bile bazen ıskalar.","Canın sıkılmasın! Burası sınav değil, burada deneye deneye öğreniyoruz.","Biliyor musun, zor bir seriden sonra yayı yeniden eline almak var ya… Asıl cesaret o.","Hedef bir yere kaçmıyor, merak etme. Birazdan tekrar konuşuruz onunla!","Puanı boş ver şimdi. Geldin, denedin, vazgeçmedin. Ben onu görüyorum.","Hadi omuzları bir silkele, bir de gülümse. Tamam, şimdi yeniden başlayabiliriz!","Her okçunun böyle bir günü olur. Önemli olan yine gelmek, yine denemek.","Az önceki seri mi? Ben unuttum bile! Sen de unut, önümüze bakalım.","İlk geldiğin günü hatırla. O günden bugüne ne kadar yol aldın, bir düşün.","Oklar bugün biraz yaramaz galiba. Olsun, sen sakin kal, onlar da yola gelir.","Kimse bir günde usta olmadı. Sen de oluyorsun işte, yavaş yavaş.","Ben sana güveniyorum. Şimdi sıra sende, sen de kendine güven."], [], []],
+"s_dost": [["Yanındaki arkadaşına bir çak bakalım! Birlikte atınca her şey daha güzel.","Bu salonun en güzel yanı ne, biliyor musun? Biri iyi atınca hepimizin sevinmesi.","Arkadaşın atarken sessizce bekle, bitirince de alkışla. İyi takım böyle olur.","Kazanmak güzel ama yanında sevinecek bir arkadaşın varsa çok daha güzel.","Bir arkadaşın zorlanıyorsa yanına git, olur böyle de. Bazen tek bir söz yeter.","Bugün bir arkadaşına güzel bir şey söyle. Bak, ikinizin de yüzü gülecek!","Rakip dediğin oyunda olur. Oyun bitince hepimiz arkadaşız.","Okları birlikte toplamak, birlikte gülmek… İnan, yıllar sonra bunları hatırlayacaksın.","Arkadaşının iyi atışına sevinmek var ya, işte gerçek şampiyonluk o.","Aramıza yeni katılan biri varsa ona yardım edelim. Hepimiz bir gün yeniydik.","Birimiz zorlanınca öbürü destek olur. Biz böyle bir takımız!","Haydi, sıradaki arkadaşımıza kocaman bir moral verelim!"], [], []],
+"g_saldiri": [["Eyvah, saldırdı! Toparlanın, bu işi birlikte çözeriz.","Ah, bu acıttı! Ama buradayız, vazgeçmek yok."], [], []],
+"g_son": [["Kalbimiz kalmadı! Son şansımız bu. Sakin olun, dikkatli atın."], [], []],
+"g_uyari": [["Dikkat, saldırmaya hazırlanıyor! Ekrandaki görevi hep birlikte yapalım.","Şşşt, bir şeyler dönüyor! Sıradakiler, ekrandaki görev sizin."], [], []],
+"g_aferin": [["Aferin size! Bakın, hemen sakinleşti.","İşte bu! Hep birlikte yaptınız."], [], []],
+"g_kart": [["Sürpriz kart geldi! Bakalım ekranda ne yazıyor.","Hop, bir sürpriz daha! Hadi kartı okuyalım."], [], []],
+"g_kazandi": [["Turu kazandınız! Hepinizin emeği var bunda, kocaman bir alkış! Şimdi hangi yoldan gidelim? El kaldırın."], [], []],
+"g_kayip": [["Bu tur olmadı. Üzülmek yok, rövanş bizim olsun! Hangi yoldan gidelim? El kaldırın."], [], []],
+"g_zor": [["Zor yolu seçtiniz, helal olsun! Şimdi biraz daha dikkatli olalım."], [], []],
+"g_kolay": [["Kolay yoldan gidiyoruz. Rahat olun, keyfini çıkarın."], [], []]
 }/*AN_CUMLE_SON*/;
-    const AN_SES_V = 5, AD_SES_V = 1; // v520: + hayalet (kısmi); v508: + tahta, timsah, bomba, canavar (kısmi) cümle sesleri; v478: genel + 7 oyun (Fenrir; 3.1 + 2.5)
+    const AN_SES_V = 6, AD_SES_V = 1; // v520: + hayalet (kısmi); v508: + tahta, timsah, bomba, canavar (kısmi) cümle sesleri; v478: genel + 7 oyun (Fenrir; 3.1 + 2.5)
     // ad → dosya adı (Türkçe harfler sadeleşir). v476 (kullanıcı: "soy isimlerini de söyle"): spiker AD SOYAD söyler →
     // "Çağrı Şükrü Yılmaz" → "cagri-sukru-yilmaz". Ad-soyad kaydı yoksa eski ilk ad kaydına ("cagri") düşer. scripts/an-ses-gemini.mjs aynısını kullanır.
     const sadele = (w) => w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');
@@ -72,7 +85,7 @@
         const havuz = sesli.length ? sesli : h.map((_, i) => i);
         const a = tema + '-' + k, son = _sonCumle[a] || [], uygun = havuz.filter((i) => son.indexOf(i) < 0);
         const l = uygun.length ? uygun : havuz, j = l[Math.floor(Math.random() * l.length)];
-        son.push(j); if (son.length > Math.min(3, havuz.length - 1)) son.shift(); _sonCumle[a] = son; return j;
+        son.push(j); if (son.length > Math.max(Math.min(3, havuz.length - 1), havuz.length > 8 ? Math.floor(havuz.length * 0.6) : 0)) son.shift(); _sonCumle[a] = son; return j;
     }
     // 🎙️ v504 (kullanıcı: "çocukları farklı farklı öv ya da tavsiye ver, çok hoşlarına gitti"): spiker çocuğun BUGÜNKÜ serilerine ve kendi
     // ortalamasına bakar: rekor, ilk sarı, üst üste iyi seri, toparlanma, istikrar, ortalamasını geçti → övgü; son ok düştü, ilk ok
@@ -103,12 +116,35 @@
         const kat = kisiKategori(c, p, ort), top = p.reduce((a, b) => a + b, 0);
         c.s.push(top); if (c.s.length > 30) c.s.shift(); c.iyi = p.filter((x) => x >= 7).length >= Math.ceil(p.length * 0.6) ? c.iyi + 1 : 0; if (p.some((x) => x >= 9)) c.sari = true; c.son = kat;
         G.k[key] = c; try { localStorage.setItem('dag_km_an_kisi', JSON.stringify(G)); } catch (e) { }
+        const sh = sohbetSec(kat, p); if (sh) return sh;
         if (!kat) return null;
         const t = 'k_' + kat; if (!(AN_VAR[t] && AN_VAR[t][0] && AN_VAR[t][0].length)) return null; // sesi yoksa oyunun cümlesi
         if (!KISI_GUCLU[kat] && Math.random() < 0.5) return null; // zayıf kategoriler yarı yarıya: oyunun kendi dili de duyulsun
         const j = cumleSec(t, 0); return j < 0 ? null : { t: t, sk: 0, j: j, kat: kat };
     }
-    window._anKisi = { kisiKategori, kisiSec, kisiGecmis };
+    // 💬 v617 (kullanıcı: "konuşmaları geliştir, tavsiye versin, moral versin, bazen dostluğu övsün; gerçekçi ses tonu, eğlenceli ama gerçek"):
+    // spiker ünlemi yerine antrenör sohbeti. İyi seri → övgü ya da dostluk; zayıf seri → tavsiye, moral ya da dostluk. Kaydı olmayan söylenmez.
+    // Rekor, ilk sarı gibi özel anlar çoğunlukla kendi cümlesini korur. Bütün oyunlarda geçerli (kisiSec ortak).
+    let _sonSohbet = '';
+    function sohbetTur(kat, p, z) { // z: 0…1 rastgele
+        const iyi = p.filter((x) => x >= 7).length >= Math.ceil(p.length * 0.6), top = p.reduce((a, b) => a + b, 0) / Math.max(1, p.length);
+        if (iyi || kat === 'ortalama' || kat === 'toparlanma') return z < 0.68 ? 's_ovgu' : 's_dost';
+        return top < 3.5 ? (z < 0.5 ? 's_moral' : z < 0.8 ? 's_tavsiye' : 's_dost') : (z < 0.48 ? 's_tavsiye' : z < 0.78 ? 's_moral' : 's_dost');
+    }
+    function sohbetSec(kat, p) {
+        if (window.__anSohbetKapali || Math.random() > (KISI_GUCLU[kat] ? 0.3 : 0.75)) return null;
+        let t = sohbetTur(kat, p, Math.random()); if (t === 's_dost' && _sonSohbet === 's_dost') t = sohbetTur(kat, p, 0); // dostluk üst üste gelmesin
+        if (!(AN_VAR[t] && AN_VAR[t][0] && AN_VAR[t][0].length)) return null;
+        const j = cumleSec(t, 0); if (j < 0) return null; _sonSohbet = t; return { t: t, sk: 0, j: j, kat: t };
+    }
+    // Oyun içi hazır cümle (saldırı, sürpriz kart, tur sonu…): kayıt varsa onu çalar, yoksa yedek metni tarayıcı okur. Spiker konuşuyorsa bekler.
+    function anSoyle(kat, yedek, _d) {
+        if (sessiz()) return; if (_spiker.some((a) => a && !a.paused && !a.ended) && (_d || 0) < 14) { setTimeout(() => anSoyle(kat, yedek, (_d || 0) + 1), 500); return; }
+        const j = AN_VAR[kat] && AN_VAR[kat][0] && AN_VAR[kat][0].length ? cumleSec(kat, 0) : -1; if (j < 0) { soyle(yedek); return; }
+        spikerHazirla(kat, 0, j, '', yedek)();
+    }
+    window.anSoyle = anSoyle;
+    window._anKisi = { kisiKategori, kisiSec, kisiGecmis, sohbetTur, sohbetSec };
     let _spiker = [];
     function spikerDur() { _spiker.forEach((a) => { try { a.onended = a.onerror = null; a.pause(); } catch (e) { } }); _spiker = []; }
     // Önceden yükle; cal() çağrılınca önce ad, bitince cümle. Ad dosyası yoksa yalnız cümle; cümle de yoksa yedek (tarayıcı sesi).

@@ -7458,3 +7458,11 @@ Kullanıcı: "tekneler çok kötü, tekneleri de özelleştir, çeşitli seçebi
 - 1. turda Normal hızda kamera önce tekneyi önden tanıtır (`mod: 'tanit'`, ~2 sn). Her teknenin kendi renkli ışık izi (`IZ`). Kameranın arkasından yumuşak ışık.
 - Bütçe: 12 tekneyle 76 çizim, 108 bin üçgen. Kart resmi (`?v=2`) ve klip yenilendi (`KM_SEC_KLIP_SURUM` 6).
 - Yeni tekne eklemek: `TEKNELER` + `IZ` + `YAP.<id>`; bakmak için `node tests/e2e/_firtina-tekne.mjs` (oturum gerekmez). Test **252** seçimi, kalıcılığı, kilidi kapsar. Salon bilgisayarında ve çocuklarla denenmedi.
+
+## v617 — 💬 Oyunlarda antrenör sohbeti + gökkuşaklı tekne kalktı (2026-12-23)
+Kullanıcı: "gökkuşağı olanı kaldır; bütün oyunlarda konuşmaları geliştir, tavsiye verici de olsun moral verici de, bazen dostluğu övsün; gerçekçi ses tonuyla, eğlenceli ama gerçek".
+- `dagsk-km-an.js`: 4 yeni havuz (`s_ovgu`, `s_tavsiye`, `s_moral`, `s_dost`, 12'şer cümle). `kisiSec` içinde `sohbetSec`: iyi seri → övgü/dostluk, zayıf → tavsiye/moral/dostluk; olağan anlarda %75, rekor ve ilk sarı gibi anlarda %30. Dostluk üst üste gelmez, cümle havuzun %60'ı geçmeden tekrar etmez. Kapatmak: `__anSohbetKapali`. `kisiSec` ortak olduğundan bütün oyunlarda geçerli.
+- `anSoyle(kat, yedek)`: gerilim katmanının robot sesli sözleri (saldırı, uyarı, sürpriz kart, tur sonu, yol) artık kayıtlı: `g_*` 13 cümle. Kayıt yoksa eski tarayıcı sesi.
+- Kayıt üretimi: `node scripts/an-ses-gemini.mjs cumle <tema> --tarz=sohbet --model=gemini-3.1-flash-tts-preview`. Çok cümleli satırlar toplu okutulursa sessizliğe göre bölme YANILIR; ham kayıttan metne göre bölmek için `scripts/ses-metinle-bol.mjs <önek>`, denetim için `scripts/ses-denetle.mjs <önek>` (kaydı yazdırıp metinle karşılaştırır). İkisi de istek başına TEK kayıt gönderir: toplu gönderilince model sırayı kaydırıyor. 61/61 kayıt metniyle eşleşti; ton kulakla dinlenmedi.
+- Fırtına: `unicorn` kalktı, 9 tekne; onu seçmiş çocuğa sıradaki tekne verilir. 🎲 Şansına ızgaranın 10. kutusu. Kart resmi `?v=3`.
+- Test **259** (sohbet), **252** güncellendi. Çocuklarla denenmedi.

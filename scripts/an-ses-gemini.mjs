@@ -7,7 +7,7 @@
 //   node scripts/an-ses-gemini.mjs saha              → public/ses/saha/<kat>-<j>.mp3      (dagsk-km-saha.js SH_SPIKER; Yarışma Sahası spikeri)
 //   node scripts/an-ses-gemini.mjs canavar           → public/ses/canavar/<id>.mp3, _vur-j, _yenildi-j (app.js KM_CNV_REPLIK; v508 canavar sesi:
 //                                                      tok, hırıltılı yönetmen notu + ffmpeg ile kalınlaştırma ve hafif yankı)
-// Seçenekler: --yeniden (var olanı da üret), --model=<ad> (yoksa GEMINI_TTS_MODEL, yoksa gemini-3.8-flash-tts), --parti=36
+// Seçenekler: --tarz=sohbet (s_* ve g_* cümleleri), --yeniden (var olanı da üret), --model=<ad> (yoksa GEMINI_TTS_MODEL, yoksa gemini-3.8-flash-tts), --parti=36
 // Anahtar: GEMINI_API_KEY ya da ~/.dagsk-gemini-key (repoya yazılmaz). ffmpeg: PATH ya da FFMPEG. Sonra AN_SES_V / AD_SES_V / KURAL_SES_V +1.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync, execSync } from 'child_process';
 const KOK = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
@@ -16,9 +16,12 @@ if (!ANAHTAR) { console.error('Anahtar yok: GEMINI_API_KEY ya da ~/.dagsk-gemini
 const FF = process.env.FFMPEG || 'ffmpeg';
 const arg = process.argv.slice(2), sec = Object.fromEntries(arg.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v == null ? true : v]; }));
 const [kip, ...temalar] = arg.filter((a) => !a.startsWith('--'));
-const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = Number(sec.parti || { cumle: 14, ad: 14, kural: 4, canavar: 6, yarisma: 6, saha: 5 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
+const MODEL = sec.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', SES = sec.ses || 'Fenrir', PARTI = sec.tarz === 'sohbet' ? 1 : Number(sec.parti || { cumle: 14, ad: 14, kural: 4, canavar: 6, yarisma: 6, saha: 5 }[kip] || 14); // model bir istekte en fazla ~60 sn ses veriyor
 // v478: talimat "YÖNETMEN NOTU" + "#### METİN" yapısında. Eski uzun talimatı (içinde parantezli not vardı) 3.8 modelleri SESLİ OKUDU (20+ sn klip).
 const TARZ = 'YÖNETMEN NOTU (bunu okuma): Heyecanlı bir Türk maç spikeri, okçuluk sınıfındaki çocuklara sesleniyor. Enerjik, sıcak, doğal. Acele etmeden, net ve orta tempoda.';
+// Çok cümleli satırlar toplu okutulunca yanlış yerden bölünüyor (ses-denetle.mjs yakaladı): sohbet tarzında HER SATIR AYRI istek.
+// v617: antrenör sohbeti (s_*, g_*): bağıran spiker değil, gerçek bir insan gibi. --tarz=sohbet
+const SOHBET = 'YÖNETMEN NOTU (bunu okuma): Otuzlu yaşlarında, sevilen bir okçuluk antrenörü, salonda yanındaki çocukla GERÇEKTEN konuşuyor. Gülümseyerek, sıcak, içten, hafif muzip. Spiker ya da reklam sesi DEĞİL, bağırma, abartma; günlük konuşma ezgisi, doğal duraklar, cümle sonlarını yumuşat. Öğüt verirken sakin ve güven veren, şaka yaparken neşeli. Orta tempoda. Yalnızca METİN altındaki sözü bir kez söyle. Başka hiçbir şey söyleme.';
 const TALIMAT = {
   cumle: TARZ + ' Yalnızca METİN altındaki satırları sırayla oku, her satırdan sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
   ad: TARZ + ' Yalnızca METİN altındaki isimleri, sahneye çıkan sporcuyu anons eder gibi, her birini bir kez söyle; her isimden sonra BİR SANİYE sus. Başka hiçbir şey söyleme.',
@@ -78,11 +81,11 @@ let istek = 0;
 async function sentez(satirlar) {
   istek++;
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': ANAHTAR, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: TALIMAT[kip] + '\n\n#### METİN\n' + satirlar.join(kip === 'kural' ? '\n\n' : '\n') }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: SES } } } } }) });
+    body: JSON.stringify({ contents: [{ parts: [{ text: (sec.tarz === 'sohbet' ? SOHBET : TALIMAT[kip]) + '\n\n#### METİN\n' + satirlar.join(kip === 'kural' ? '\n\n' : '\n') }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: SES } } } } }) });
   const j = await r.json(); const d = j?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
   if (!r.ok || !d) { const e = new Error(r.status + ' ' + JSON.stringify(j).slice(0, 260)); e.kota = r.status === 429; throw e; }
   const oran = Number((/rate=(\d+)/.exec(d.inlineData.mimeType || '') || [0, 24000])[1]);
-  const pcm = path.join(os.tmpdir(), 'dagsk-an.pcm'), wav = path.join(os.tmpdir(), 'dagsk-an.wav');
+  const pcm = path.join(os.tmpdir(), 'dagsk-an-' + process.pid + '.pcm'), wav = path.join(os.tmpdir(), 'dagsk-an-' + process.pid + '.wav');
   fs.writeFileSync(pcm, Buffer.from(d.inlineData.data, 'base64'));
   execFileSync(FF, ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', String(oran), '-ac', '1', '-i', pcm, '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '44100', wav]);
   return wav;
@@ -122,8 +125,8 @@ function require_spawn(wav) {
   return { sure, sessiz: s };
 }
 function kes(wav, [a, b], dosya) {
-  const bas = Math.max(0, a - 0.06), son = b + 0.1; fs.mkdirSync(path.dirname(path.join(KOK, dosya)), { recursive: true });
-  execFileSync(FF, ['-y', '-loglevel', 'error', '-i', wav, '-ss', bas.toFixed(3), '-to', son.toFixed(3), '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '64k', path.join(KOK, dosya)]);
+  const yum = sec.tarz === 'sohbet', bas = Math.max(0, a - (yum ? 0.18 : 0.06)), son = b + (yum ? 0.25 : 0.1); fs.mkdirSync(path.dirname(path.join(KOK, dosya)), { recursive: true });
+  execFileSync(FF, ['-y', '-loglevel', 'error', '-i', wav, '-ss', bas.toFixed(3), '-to', son.toFixed(3), '-af', yum ? 'afade=t=in:d=0.03' : 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '64k', path.join(KOK, dosya)]);
 }
 // v508: canavar repliği → daha kalın ve yavaş (pitch 0,8), bas güçlü, kısa yankı. Yalnız 'canavar' kipinde.
 function canavarEfekt(dosya) {

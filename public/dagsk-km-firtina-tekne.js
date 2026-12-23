@@ -1,14 +1,14 @@
-/* ⛵ Fırtına Kupası tekneleri (v616) — 10 ayrı tekne, renk + yelken amblemi seçilir. dagsk-km-firtina.js kullanır.
+/* ⛵ Fırtına Kupası tekneleri (v616) — 9 ayrı tekne, renk + yelken amblemi seçilir. dagsk-km-firtina.js kullanır.
    Her teknenin bütün parçaları köşe rengiyle TEK ağda birleşir (1 çizim), yelken ayrı (1 çizim). Pruva −z, su çizgisi y = 0.
    Renk 1'den büyükse parça kendiliğinden parlar (göz, lamba, motor). 'K' = çocuğun seçtiği renk. */
 (function () {
     const TEKNELER = [
         ['korsan', 'Korsan Gemisi', '🏴‍☠️'], ['ejder', 'Ejderha Gemisi', '🐉'], ['kopek', 'Köpekbalığı', '🦈'], ['jet', 'Jet Tekne', '🚀'], ['ordek', 'Dev Ördek', '🦆'],
-        ['unicorn', 'Tek Boynuz', '🦄'], ['ahtapot', 'Kaptan Ahtapot', '🐙'], ['hayalet', 'Hayalet Gemi', '👻'], ['balina', 'Mavi Balina', '🐳'], ['uzay', 'Uzay Teknesi', '🛸']];
+        ['ahtapot', 'Kaptan Ahtapot', '🐙'], ['hayalet', 'Hayalet Gemi', '👻'], ['balina', 'Mavi Balina', '🐳'], ['uzay', 'Uzay Teknesi', '🛸']];
     const RENKLER = ['#ff6a00', '#1e90ff', '#e5202b', '#8a3ffc', '#1fb141', '#ffc400', '#ff3d8b', '#00b8a9', '#f4f4f4', '#3d4657'];
     const AMBLEM = ['⭐', '⚡', '🔥', '👑', '❤️', '🎯', '💎', '🌙', '⚓', '🐾'];
     // iz: tekne ilerlerken arkasında kalan ışıklar
-    const IZ = { korsan: ['#ffc83d'], ejder: ['#ff5a1a', '#ffb02e'], kopek: ['#7ee2ff'], jet: ['#27e0ff', '#ff7a1a'], ordek: ['#ffe14d'], unicorn: ['#ff4d6d', '#ffb02e', '#ffe14d', '#3ddc84', '#38b6ff', '#a66bff'], ahtapot: ['#d08bff'], hayalet: ['#5dffb0'], balina: ['#9fe4ff'], uzay: ['#8dff5a', '#d08bff'] };
+    const IZ = { korsan: ['#ffc83d'], ejder: ['#ff5a1a', '#ffb02e'], kopek: ['#7ee2ff'], jet: ['#27e0ff', '#ff7a1a'], ordek: ['#ffe14d'], ahtapot: ['#d08bff'], hayalet: ['#5dffb0'], balina: ['#9fe4ff'], uzay: ['#8dff5a', '#d08bff'] };
 
     function fabrika(T) {
         const PI = Math.PI, C = (h, k) => { const c = new T.Color(h).convertSRGBToLinear(); if (k) c.multiplyScalar(k); return c; };
@@ -50,7 +50,7 @@
         }
         // yelken ağı: w × h, rüzgârla öne (−z) şişer; ust = üst kenar oranı, kay = üstün yana kayması
         function yelkenG(w, h, sis, ust, kay) { const g = new T.PlaneGeometry(w, h, 10, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + 0.5, v = p.getY(i) / h + 0.5; p.setX(i, p.getX(i) * (1 + (ust - 1) * v) + (kay || 0) * v); p.setZ(i, -Math.sin(u * PI) * (0.35 + 0.65 * Math.sin(Math.min(1, v * 1.15) * PI)) * sis); } g.translate(0, h / 2, 0); g.computeVertexNormals(); return g; }
-        const KOYU = '#4a2712', AHSAP = '#8a4a1f', ACIK = '#c98a4b', ALTIN = ['#ffb81c', 1.25], SICAK = ['#ffc861', 3], BEYAZ = '#f7f7f7', GOKKUSAGI = ['#ff2d55', '#ff9500', '#ffd60a', '#30d158', '#0a9bff', '#a34dff'];
+        const KOYU = '#4a2712', AHSAP = '#8a4a1f', ACIK = '#c98a4b', ALTIN = ['#ffb81c', 1.25], SICAK = ['#ffc861', 3], BEYAZ = '#f7f7f7';
         const YAP = {
             korsan(k) {
                 k.tekne({ boy: 7.4, w: 1.55, kic: 0.82, yuk: 1.15, alt: 0.7, pruva: 0.9, kicY: 0.75, egik: 0.5 }, AHSAP, 'K', ACIK, ALTIN);
@@ -98,15 +98,6 @@
                 k.ekle(G.halka, 'K', [0, 2.35, -1.65], [PI / 2 + 0.2, 0, 0], [0.98, 0.98, 1.3]).iki(G.koni4, 'K', [0.4, 2.2, -2.75], [0, 0, PI / 2], [0.32, 0.65, 0.16]).cubuk([0, 1.5, 0.8], [0, 6.9, 0.8], 0.1, BEYAZ).cubuk([-1.9, 6.6, 0.8], [1.9, 6.6, 0.8], 0.08, BEYAZ);
                 return { yelken: [3.8, 3.3, 0.8, 0.95], yer: [0, 3.2, 0.7] };
             },
-            unicorn(k) {
-                k.tekne({ boy: 7, w: 1.5, kic: 0.55, yuk: 1.05, alt: 0.65, pruva: 0.6, kicY: 0.7 }, '#fbf3ff', 'K', '#ffd1e6', ['#ffd60a', 1.3]);
-                k.boru([[0, 1.2, -2.6], [0, 2.7, -3.3], [0, 4, -3.6]], 0.85, 0.55, () => '#fff7ff').ekle(G.kure, '#fff7ff', [0, 4.45, -3.95], [0.35, 0, 0], [0.65, 0.66, 1]).ekle(G.kure, '#ffb3d1', [0, 4.1, -4.75], null, [0.44, 0.4, 0.5]).goz(0.5, 4.72, -4.2, 0.2).iki(G.koni, '#ffb3d1', [0.36, 5.25, -3.6], [0.2, 0, -0.25], [0.2, 0.62, 0.12]);
-                for (let i = 0; i < 5; i++) k.ekle(G.sil, i % 2 ? ['#fff1a8', 2] : ['#ffb81c', 1.8], [0, 5.3 + i * 0.3, -4.3 - i * 0.13], [-0.42, 0, 0], [0.24 - i * 0.045, 0.32, 0.24 - i * 0.045]);
-                GOKKUSAGI.forEach((r, i) => { k.ekle(G.boncuk, [r, 1.15], [0, 5 - i * 0.62, -3.05 + i * 0.17], [0.4, 0, 0], [0.42, 0.55, 0.42]).boru([[(i - 2.5) * 0.3, 1.6, 3], [(i - 2.5) * 0.42, 3, 4.1], [(i - 2.5) * 0.56, 1.7, 5.2]], 0.24, 0.1, () => [r, 1.15], 7); });
-                for (let i = 0; i < 4; i++) k.iki(G.boncuk, ['#ffe14d', 1.8], [1.6 - i * 0.03, 0.75, 1.8 - i * 1.15], null, [0.07, 0.17, 0.17]);
-                k.cubuk([0, 0.9, 0.1], [0, 7.3, 0.1], 0.09, '#ffffff').cubuk([-2.1, 6.85, 0.1], [2.1, 6.85, 0.1], 0.08, ALTIN).ekle(G.boncuk, ['#ffe14d', 2], [0, 7.5, 0.1], null, 0.3);
-                return { yelken: [4.2, 4.1, 1, 1], yer: [0, 2.7, 0], gok: 1 };
-            },
             ahtapot(k) {
                 const m = '#8a35d6', m2 = '#b565f0';
                 k.tekne({ boy: 6.8, w: 1.75, kic: 0.7, yuk: 1.05, alt: 0.65, pruva: 0.35, kicY: 0.3 }, '#7a4524', 'K', ACIK, ALTIN);
@@ -147,7 +138,6 @@
         function yelkenT(tur, renk, amb, b) {
             const c = document.createElement('canvas'), kisa = b.kisa; c.width = 256; c.height = kisa ? 100 : 256; const g = c.getContext('2d'), W = c.width, H = c.height; g.fillStyle = renk; g.fillRect(0, 0, W, H);
             if (b.cizgi) { g.fillStyle = koyuMu(renk) ? '#fff4dc' : '#7a1420'; for (let i = 1; i < 7; i += 2) g.fillRect(i * W / 7, 0, W / 7, H); }
-            else if (b.gok) GOKKUSAGI.forEach((r, i) => { g.strokeStyle = r; g.lineWidth = 17; g.beginPath(); g.arc(W / 2, H + 6, 225 - i * 17, PI, 0); g.stroke(); });
             else if (!kisa) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, 0, W, 34); g.fillRect(0, H - 34, W, 34); }
             if (b.neon) { g.strokeStyle = '#8dff5a'; g.lineWidth = 12; g.strokeRect(8, 8, W - 16, H - 16); } else { g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 7; g.strokeRect(3, 3, W - 6, H - 6); }
             const dar = tur === 'kopek', x = W / 2, y = kisa ? H / 2 : dar ? H * 0.68 : H * 0.52, r = kisa ? 40 : dar ? 56 : 74; g.fillStyle = 'rgba(255,255,255,.94)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.font = Math.round(r * 1.25) + 'px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#222'; g.fillText(amb, x, y + r * 0.08);

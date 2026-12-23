@@ -26,7 +26,7 @@ export default async function ({ log }) {
     esit(await p.evaluate(() => _frIc.gun().hedef), 60, 'kısa yarış 60 mil');
     // tekne seçimi
     esit(new Set(d.tekneler.map((x) => x.split('|')[0])).size, 3, 'seçmeyenlere ayrı tekneler: ' + d.tekneler.join(' '));
-    await p.locator('[data-fr=tekneler]').click(); await p.waitForSelector('.fr-tek .fr-grid img'); esit(await p.locator('.fr-grid button').count(), 10, '10 tekne'); esit(await p.locator('.fr-grid img').count(), 10, '10 önizleme');
+    await p.locator('[data-fr=tekneler]').click(); await p.waitForSelector('.fr-tek .fr-grid img'); esit(await p.locator('.fr-grid [data-fr=tur]').count(), 9, '9 tekne'); esit(await p.locator('.fr-grid img').count(), 9, '9 önizleme');
     await p.locator('.fr-kisi button').nth(1).click(); await p.locator('.fr-grid [data-t=kopek]').click(); await p.locator('.fr-sec [data-r="#e5202b"]').click(); await p.locator('.fr-sec [data-a="🔥"]').click(); await p.waitForTimeout(500);
     d = await p.evaluate(() => _frIc.durum().d); esit(d.tekneler[1], 'kopek|#e5202b|🔥', 'seçim sahnede'); await p.screenshot({ path: O + '7-secim.png' });
     const ort = await p.evaluate(() => { const a = document.querySelector('.fr-tek > div').getBoundingClientRect(), k = document.querySelector('#km-oyun-wrap .km-oyun-dok').getBoundingClientRect(); return a.right > k.left + 1 && a.bottom > k.top + 1 && a.left < k.right; }); dogrula(!ort, 'pencere Skor Gir altında kalmıyor');
