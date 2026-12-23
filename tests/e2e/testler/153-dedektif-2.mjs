@@ -75,7 +75,7 @@ export default async function ({ log }) {
     // 7 🏃 kovalamaca: doğru suçla → kovala; hırsız kaçarsa parça yok, yakalarsak parça
     await yaz("st.saat = 0;"); st = await oku();
     await p.click('#ddk-sucla-btn'); { const xy = await p.evaluate((h) => ddkSupheliNokta(h), st.v.h); await p.mouse.click(xy.x, xy.y); }
-    await p.waitForSelector('#ddk-evet'); await p.click('#ddk-evet'); await p.waitForTimeout(3300);
+    await p.waitForSelector('#ddk-evet'); await p.click('#ddk-evet'); await p.waitForTimeout(5000);
     st = await oku(); esit(st.faz, 'kovala', 'kovalamaca başlamalı'); esit(st.kov.d, 0, 'dedektif başta'); esit(st.kov.h, 4, 'Normal: hırsız 4 önde');
     dogrula(await p.evaluate(() => !document.getElementById('ddk-kim').hidden), 'kovalarken de ŞİMDİ ATIYOR kartı');
     await seri(6, ['9', '2', '2']); await p.waitForTimeout(2000);

@@ -40,8 +40,8 @@ export default async function ({ log }) {
     { const a0 = st.acik; await p.evaluate(() => ddkOlayTest('fare')); st = await oku(); esit(st.acik, a0 - 1, 'fare bir kart götürür'); const s0 = st.saat; await p.evaluate(() => ddkOlayTest('saat')); st = await oku(); esit(st.saat, s0 + 1, 'saat 1 ileri'); }
     // 4) suç ortakları: ilki yakalanınca vaka bitmez, ikincide final; yer değişince ikisi de aynı kişi kalır
     st = await vaka('zor', 'ortak', 'roket'); const nolar = [st.v.s[st.v.h].no, st.v.s[st.v.h2].no].join(); await p.evaluate(() => ddkOlayTest('yer')); await p.waitForTimeout(3800); st = await oku(); esit([st.v.s[st.v.h].no, st.v.s[st.v.h2].no].join(), nolar, 'yer değişince iki hırsız da aynı');
-    await sucla(st.v.h2, 3400); st = await oku(); esit(st.faz, 'oyun', '1. hırsızdan sonra soruşturma sürer'); esit(st.yak[st.v.h2], 1, '1. hırsız yakalı');
-    await sucla(st.v.h, 3600); st = await oku(); esit(st.faz, 'kovala', 'iki hırsız da bulununca final');
+    await sucla(st.v.h2, 5000); st = await oku(); esit(st.faz, 'oyun', '1. hırsızdan sonra soruşturma sürer'); esit(st.yak[st.v.h2], 1, '1. hırsız yakalı');
+    await sucla(st.v.h, 5200); st = await oku(); esit(st.faz, 'kovala', 'iki hırsız da bulununca final');
     // 5) yalancı şahit: 10 yalan kartı gösterir, masum elemez
     st = await vaka('zor', 'yalanci', 'tac'); await p.evaluate(() => { const a = 'dag_km_dedektif_' + (_kmAktifKonum || 'varsayilan'), q = JSON.parse(localStorage.getItem(a)); q.acik = q.v.ipucu.length - 1; const yi = q.v.ipucu.findIndex((c) => c.yalan); if (yi === q.acik) q.v.ipucu.unshift(q.v.ipucu.pop()); localStorage.setItem(a, JSON.stringify(q)); ddkGuncelle(); });
     await seri(2, ['10', '1', '1']); await p.waitForTimeout(900); st = await oku(); dogrula(st.yalanAcik, '10 yalanı bulmalı'); esit(st.masum.filter(Boolean).length, 0, 'yalan bulununca masum elenmez');

@@ -76,13 +76,13 @@ export default async function ({ log }) {
     // yanlış suçlama
     const saat0 = st.saat;
     await p.click('#ddk-sucla-btn'); await tikla(yanlis);
-    await p.waitForSelector('#ddk-evet', { timeout: 5000 }); await p.click('#ddk-evet'); await p.waitForTimeout(1800);
+    await p.waitForSelector('#ddk-evet', { timeout: 5000 }); await p.click('#ddk-evet'); await p.waitForTimeout(3600);
     st = await oku(D); esit(st.masum[yanlis], 1, 'yanlış suçlanan MASUM olmalı'); esit(st.saat, Math.min(st.maxSaat, saat0 + 2), 'yanlış suçlama 2 seri kaybettirmeli');
     await foto('ddk-2-masum');
     // doğru suçlama (v466: final kovalamaca; kapı/balon 164'te)
     await p.evaluate((D) => { const a = D + (_kmAktifKonum || 'varsayilan'), q = JSON.parse(localStorage.getItem(a)); q.finalTip = 'kos'; localStorage.setItem(a, JSON.stringify(q)); ddkGuncelle(); }, D);
     await p.click('#ddk-sucla-btn'); await tikla(st.v.h);
-    await p.waitForSelector('#ddk-evet', { timeout: 5000 }); await p.click('#ddk-evet'); await p.waitForTimeout(1500);
+    await p.waitForSelector('#ddk-evet', { timeout: 5000 }); await p.click('#ddk-evet'); await p.waitForTimeout(5000);
     await foto('ddk-3-yakalandi');
     await p.waitForTimeout(1500);
     st = await oku(D); esit(st.faz, 'kovala', 'v446: doğru suçlama kovalamacayı başlatmalı');

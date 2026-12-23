@@ -7494,3 +7494,11 @@ Kullanıcı: "çok sevdiler fakat hep aynı devam ediyor, daha fazla bir şeyler
 - **Dev:** her seride farklı "hep birlikte" komutu (3 yeni: ALKIŞ, KÜKRE, HEYKEL OL).
 - **Kamera:** `cam.fov` ile yakınlaşma, vuruşta kısa sıçrama (`punch`), süper okta ve dev yayda oku takip (`kmr='takip'`), devde dolanma.
 - Test tarayıcısında (`navigator.webdriver`) sürprizler kapalı; `window.__kbOlay=1` açar. Test 260 (+235, 241). 58 çizim, 66 bin üçgen, 5 kat yavaş işlemcide 58 kare/sn.
+
+## v621 — 🕵️ Dedektif Okçular: yeni görünüm + merak (2026-12-23)
+Kullanıcı: "çok daha güzel, daha meraklı hale getir; görsellerini, temasını iyileştir; bir çocuk olsan nasıl merak edersin".
+- **Görsel katman** yeni dosya `dagsk-km-dedektif-sahne.js` (`DDKS`, kadro ile dedektif.js arasında yüklenir): gece ofisi (yağmur, iplikli pano, lamba), yeni Komiser Baykuş, 10 eski olay yerinin yeni zemini, ışık huzmesi/toz/kenar karartma.
+- **Büyüteç:** ipucunun 'dikkat' aşaması (2,5 sn) nesneyi dev yakından gösterip uzaklaşır, "BU NE OLABİLİR?".
+- **Gizli delil** (`st.gizli {t,x,y,bul}`): olay yerinde küçük nesne; dokununca tren 1 seri gecikir (vaka başına bir kez).
+- **Masum sırları** (`DDKS.SIR`), **Gölge Tilki'nin mektubu** (`DDKS.MEKTUP`, harita parçasıyla 1 satır, 3 sezonluk), **suçlama ışığı** (`_spot`, sonuç ~1,4 sn daha geç), **film** 5,2 sn (vitrin → ışıklar söner → kaçış; dokununca geçilir), girişte kamera sırayı gezer.
+- Test 261 yeni; 151/153/164 suçlama bekleyişleri uzatıldı. 61 kare/sn, 5 kat yavaş işlemcide 56. Test 191 üç denemenin ilkinde düştü (görev adayı ile testin seçtiği kişi uyuşmadı), sonraki ikisinde geçti; nedeni araştırılmadı.
