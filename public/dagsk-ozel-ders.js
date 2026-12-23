@@ -538,7 +538,7 @@ function ozdOgrenciHTML(k) {
     const yas = typeof kmSporcuYasi === 'function' ? kmSporcuYasi(o.g, o.ad) : null, oyunda = ozdHareketModu() && ozdKonumKisi() === k;
     const satir = (id) => {
         const h = ozdHareket(id), kt = OZD_KAT[h.kat] || OZD_KAT.koord, p = [].concat(...(d.kayitlar || []).filter((r) => r.h === id).map((r) => r.p));
-        const kg = h.kg ? `<select class="ozd-kg" title="Dumbbell ağırlığı" onclick="event.stopPropagation()" onchange="ozdKgSec('${ke}','${id}',this.value)"><option value="">🏋️ kg?</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}"${ozdKg(d, id) === n ? ' selected' : ''}>🏋️ ${n} kg</option>`).join('')}</select>` : '';
+        const kg = h.kg ? `<select class="ozd-kg" title="Dumbbell ağırlığı" onclick="event.stopPropagation()" onchange="ozdKgSec('${ke}','${id}',this.value)"><option value="">🏋️ kg?</option>${[...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 32].concat(ozdKg(d, id) || []))].sort((a, b) => a - b).map((n) => `<option value="${n}"${ozdKg(d, id) === n ? ' selected' : ''}>🏋️ ${n} kg</option>`).join('')}</select>` : '';
         return `<div class="ozd-hs${id === s ? ' aktif' : ''}" style="--r:${kt.renk}" onclick="ozdHareketSec('${ke}','${id}')"><span class="ozd-hs-ad">${kt.ikon} ${ozdEsc(h.ad)}<small>${kt.ad} · ${(OZD_GRUP[h.grup] || '').replace(/^\S+\s/, '')}</small></span>${kg}
           <span class="ozd-hs-p">${p.map((v) => `<i class="${ozdDeger(v) >= 9 ? 'iyi' : ozdDeger(v) <= 4 ? 'zor' : ''}">${v}</i>`).join('') || '<em>puan yok</em>'}</span><b>${oz.h[id] != null ? ozdSayi(oz.h[id]) : ''}</b></div>`;
     };

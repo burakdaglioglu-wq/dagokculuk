@@ -7513,3 +7513,11 @@ Kullanıcı: "özel derslerde ağırlıklı olarak fitness, kendi vücut ağırl
 
 ## v623 — Özel ders videosu düzeltildi (2026-12-23)
 - Ders akışındaki "🎬 Video" v622'de 404 alıyordu: `/ders-havuzu/*` yalnız `x-dagsk-oturum` başlığıyla verilir. `ozpKlip` klibi başlıkla indirip bellekten oynatır. Test 262 oynadığını doğrular.
+
+## v624 — 🏅 Özel ders seviyeleri + aletler (2026-12-23)
+Kullanıcı: "seviyeleri belirleyelim; direnç bantları, küçük büyük dumbbell, kettlebell, TRX, kürek makinesi, halat, düz çubuk, bar hepsi var".
+- **5 seviye** (`OZP_SEVIYE`: Başlangıç, Temel, Orta, İleri, Performans), her birinin "şunları yapabiliyorsa" ölçüsü var. Seçilince her zincir o seviyenin basamağına (`OZP_SV`) ve kilosuna (`kgS`) gelir (`ozpSeviyeYaz`). Görünen seviye basamaklardan hesaplanır (`ozpSeviye`: o seviyede yükselen zincirlerin %70'i) → basamak atladıkça kendiliğinden artar, veli mesajına yazılır.
+- **Aletler:** yeni zincirler bant, kurek, halat, kb, bar; TRX ve bant basamakları cekis/sinav/hamle/plank/cikis içine eklendi (kayıtlı basamak numaraları kaymadı). Yeni hedef "Aletlerle fonksiyonel".
+- **Kilo merdiveni** (`OZP_KG`, `ozpSonra`): 2 temiz dersten sonra önce kilo artar, geçiş kilosunda ([7]) sonraki basamak önerilir. Bar kilosu bar dahil toplamdır.
+- **Yaş:** bant, TRX, kürek, halat herkese · dumbbell, kettlebell, düz çubuk 13+ · yüklü bar 16+ (`ozpTavan`). 13–15 yaşta başlangıç kiloları %60.
+- 19 yeni figür. Test 262 (bölüm 4b).
