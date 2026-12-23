@@ -5884,6 +5884,7 @@ function yzHySonucIsle(kaz, B) {
 }
 function yzHyTac(sv) { return sv >= 5 ? '<path d="M28 -2 L32 -16 L41 -7 L50 -19 L59 -7 L68 -16 L72 -2 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/><circle cx="50" cy="-9" r="2.6" fill="#ef4444"/>' : ''; }
 function yzHyRakipSVG(rk, sv, kizgin) {
+    if (typeof kmRakipSVG === 'function') return kmRakipSVG(rk, sv || 1, kizgin); // v630: gölgeli, canlı figürler (dagsk-km-rakip.js); aşağısı yedek
     sv = sv || 1; let vb = sv >= 5 ? '0 -22 100 142' : '0 0 100 120', tac = yzHyTac(sv);
     if (rk === 'ejderha') {
         let c = '#f97316', k = '#c2410c', a = '#fdba74';

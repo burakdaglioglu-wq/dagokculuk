@@ -1,0 +1,5 @@
+import { chromium } from 'playwright'; import fs from 'fs';
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1500,height:760}});p.on('pageerror',e=>console.log('HATA',e.message));
+await p.setContent('<body style="margin:0;background:#31415f;color:#fff"></body>');await p.addScriptTag({content:fs.readFileSync('public/dagsk-km-rakip.js','utf8')});
+await p.evaluate(()=>{const t=['caylak','dengeli','usta'],h=(s,w)=>'<img width='+(w||205)+' src="'+s+'">';document.body.innerHTML=t.map(x=>h(kmRakipSrc(x,{yay:1}))).join('')+['caylak','ejderha','korsan','uzayli'].map(x=>h(kmRakipSrc(x))).join('')+'<br>'+['usta','ejderha','korsan','uzayli'].map(x=>h(kmRakipSrc(x,{sv:5,kizgin:1}))).join('')+t.map(x=>h(kmRakipSrc(x,{yuz:1}),110)).join('')+['ejderha','robot'].map(x=>'<span style="display:inline-block;height:150px">'+kmRakipSVG(x,3).replace('<svg','<svg height=150')+'</span>').join('')});
+await p.waitForTimeout(700);await p.screenshot({path:'tests/e2e/_cikti/rakip.png'});await b.close();

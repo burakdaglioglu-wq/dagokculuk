@@ -7563,3 +7563,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - `KUSAK`: biten her karşılaşma 1, kazanan/berabere 2 puan → beyaz 0, sarı 2, turuncu 5, yeşil 9, mavi 14, kahverengi 20, siyah 27. `dag_km_dj_kusak_<konum>`, günler boyu birikir, YALNIZ bu cihazda. Geri al kuşağı da döndürür (`djAnlik.kusak`).
 - Üstte takımların yüzleri: sarı halka = atan, alt çizgi = kuşak, dokununca sıra o çocuğa geçer.
 - Hamle yazısı ortaya alındı (atanın başını örtüyordu). Test 267; 256, 265 (dojo), 266 geçti.
+
+## v630 (2026-12-24) — 🤖 Bot rakipler, Usta Baykuş ve Fırtına tekneleri yenilendi
+
+- Kullanıcı: "botlar çok kötü" → üçü de (Fırtına tekneleri, Dojo botu, diğer oyunlardaki botlar).
+- `dagsk-km-rakip.js` (yeni, app.html'de app.js'ten sonra): `kmRakipSrc(tip, {sv, kizgin, yay, yuz})` kapalı SVG resmi; çaylak/dengeli/usta robot, ejderha, korsan, uzaylı. Düello Arena botu artık çocuk okçu yerine kendi robotuyla çizilir; Hayali Rakip (`yzHyRakipSVG`) aynı figürleri kullanır, eski çizim yedek. Bak: `node tests/e2e/_rakip-bak.mjs`.
+- Dojo Usta Baykuş: hasır şapka, sakal, pelerin, tüylü kollar; her oka hemen karşılık verir (`seriUygula`), gerideyse toparlar öndeyse yavaşlar. Denemede 7-8-6 atan çocuk 200 maçın yaklaşık 170'ini kazanır.
+- Fırtına tekneleri: ahşap/pul/metal dokusu ve gök yansıması gölgelendiricide (`aDoku`), kıpırdayan parçalar (`k.hareket`, `aSal`), halat, flok, flama, kürek; güvertede çocuğun 🎭 karakteri ya da fotoğrafı (`kaptan` yeri). Tekneler 1,14 kat büyük. Bütçe sınırda: 12 tekne 159k üçgen (sınır 160k), yeni parça eklemeden önce azalt.
+- Test 268; 252, 256, 267, 122 geçti.

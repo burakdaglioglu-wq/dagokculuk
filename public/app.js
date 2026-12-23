@@ -21748,12 +21748,12 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurSaha() { kmOyunSahaHazir().then(function() { if(_kmOyunAktifTema === 'saha' && document.getElementById('km-oyun-panel-saha')) shSahneKur(); }).catch(function() { showToast('Yarışma Sahası yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncSaha() { if(typeof shGuncelle === 'function' && document.querySelector('#km-oyun-panel-saha .sh-sahne')) shGuncelle(); else kmOyunSahneKurSaha(); }
         // ⛵ Fırtına Kupası (v604, dagsk-km-firtina.js)
-        function kmOyunFirtinaHazir() { return dagskEkYukle('dagsk-km-firtina-tekne.js?v=2').then(function() { return dagskEkYukle('dagsk-km-firtina.js?v=5'); }); }
+        function kmOyunFirtinaHazir() { return dagskEkYukle('dagsk-km-firtina-tekne.js?v=3').then(function() { return dagskEkYukle('dagsk-km-firtina.js?v=6'); }); }
         function kmOyunSahneKurFirtina() { kmOyunFirtinaHazir().then(function() { if(_kmOyunAktifTema === 'firtina' && document.getElementById('km-oyun-panel-firtina')) frSahneKur(); }).catch(function() { showToast('Fırtına Kupası yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncFirtina() { if(typeof frGuncelle === 'function' && document.querySelector('#km-oyun-panel-firtina .fr-sahne')) frGuncelle(); else kmOyunSahneKurFirtina(); }
         function kmOyunAnimateFirtina(s, i, kaydedilecek, done) { kmOyunFirtinaHazir().then(function() { frSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🥋 Gölge Dojo (v610, dagsk-km-dojo.js)
-        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-dojo.js?v=3'); }
+        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-dojo.js?v=4'); }
         function kmOyunSahneKurDojo() { kmOyunDojoHazir().then(function() { if(_kmOyunAktifTema === 'dojo' && document.getElementById('km-oyun-panel-dojo')) djSahneKur(); }).catch(function() { showToast('Gölge Dojo yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -31299,9 +31299,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 acikNot = `<div class="km-arena-acikta-not">⚠️ ${esc(ad)} bu turda açıkta — eşi yok.
                     <div class="km-arena-bot-ata-satir">
                         <span>🤖 Bot ile eşleştir:</span>
-                        <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaBotAta(${ai},'rookie')">🙂 Çaylak</button>
-                        <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaBotAta(${ai},'dengeli')">🤖 Dengeli</button>
-                        <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaBotAta(${ai},'usta')">😤 Usta</button>
+                        <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaBotAta(${ai},'rookie')">${kmBotYuz('rookie')} Çaylak</button>
+                        <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaBotAta(${ai},'dengeli')">${kmBotYuz('dengeli')} Dengeli</button>
+                        <button class="km-oyun-geri-al-btn" onclick="kmOyunArenaBotAta(${ai},'usta')">${kmBotYuz('usta')} Usta</button>
                     </div>
                 </div>`;
             }
@@ -31538,12 +31538,13 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // AYNEN korundu, içeriği (paths → image) değişti.
         function kmOyunArenaOkcuSVG(s, x, uid, sagaBakiyorMu, rolSinifi, olcek, yAyar, k) {
             let yon = sagaBakiyorMu ? 1 : -1, o = olcek || 1;
-            let karakter = _kmOyunArenaKarakterAta(s);
-            let boy = 64, en = boy * ((KM_OYUN_ARENA_KARAKTER_EN[karakter] || 350) / 440);
+            let robot = s.botMu && typeof kmRakipSrc === 'function' ? kmRakipSrc(kmRakipZorTip(s.zorluk), { yay: 1 }) : ''; // v630: bot artık çocuk okçu değil, kendi robotu
+            let karakter = robot ? '' : _kmOyunArenaKarakterAta(s);
+            let boy = robot ? 70 : 64, en = robot ? boy * 208 / 240 : boy * ((KM_OYUN_ARENA_KARAKTER_EN[karakter] || 350) / 440);
             return `<g transform="translate(${x},${55 + (yAyar || 0)}) scale(${yon * o},${o})">
                 <g class="${rolSinifi}" data-k="${k || 0}">
                     <ellipse class="km-arena-golge" cx="0" cy="38" rx="14" ry="4"/>
-                    <image href="/okcu-karakterler/${karakter}.webp" x="${(-en / 2).toFixed(1)}" y="${(38 - boy).toFixed(1)}" width="${en.toFixed(1)}" height="${boy}" preserveAspectRatio="xMidYMax meet"/>
+                    <image href="${robot || '/okcu-karakterler/' + karakter + '.webp'}" x="${(-en / 2).toFixed(1)}" y="${(38 - boy).toFixed(1)}" width="${en.toFixed(1)}" height="${boy}" preserveAspectRatio="xMidYMax meet"/>
                     <ellipse class="km-arena-kalkan-balon" cx="0" cy="8" rx="30" ry="36"/>
                     <text class="km-arena-kupa" x="0" y="-32" text-anchor="middle">🏆</text>
                     <text class="km-arena-ter" x="-14" y="-18" text-anchor="middle">💢</text>
@@ -32420,6 +32421,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // bir yoldan (kmOyunArenaBotAtisYap) geliyor — kmOyunAnimateArena'ya hiç girmiyor, _skorKaydetCekirdek'e
         // YAZMIYOR; Karışık Sınıf'ın Hayali Rakip'iyle (HAYALI_ZORLUKLER/_kmHayaliOkUret) AYNI, kanıtlanmış
         // "gerçek skora dokunmadan sanal ok üret" deseni yeniden kullanılıyor.
+        function kmBotYuz(z) { return typeof kmRakipYuzHTML === 'function' ? kmRakipYuzHTML(z) : HAYALI_ZORLUKLER[z].avatar; }
         function kmOyunArenaBotMu(deger) { return typeof deger === 'string' && deger.indexOf('bot:') === 0; }
         function kmOyunArenaBotZorluk(deger) { return deger.split(':')[1]; }
         function kmOyunArenaTarafBilgi(deger) {
@@ -32427,7 +32429,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 let _p = deger.split(':');
                 if(_p[2]) { let ct = kmCanavarTipById(_p[2]); return { ad: ct.ad, kisa: ct.ikon, foto: null, cinsiyet: null, g: null, botMu: true, canavarMu: true, tip: ct.id, renk: ct.renk, zorluk: _p[1] }; }
                 let z = kmOyunArenaBotZorluk(deger), zb = HAYALI_ZORLUKLER[z] || HAYALI_ZORLUKLER.dengeli;
-                return { ad: zb.ad, kisa: zb.avatar, foto: null, cinsiyet: null, g: null, botMu: true, zorluk: z };
+                return { ad: zb.ad, kisa: zb.avatar, foto: typeof kmRakipSrc === 'function' ? kmRakipSrc(kmRakipZorTip(z), { yuz: 1 }) : null, cinsiyet: null, g: null, botMu: true, zorluk: z };
             }
             return _kmOyunRosterCache[deger] || null;
         }
@@ -32529,7 +32531,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             }).join('');
             let botHTML = ['rookie', 'dengeli', 'usta'].map(function(z) {
                 let zb = HAYALI_ZORLUKLER[z];
-                return `<button class="km-oyun-geri-al-btn km-arena-aday-btn" onclick="kmOyunArenaDegistirUygula('bot:${z}')"><span class="km-arena-aday-av">${zb.avatar}</span>${esc(zb.ad)}</button>`;
+                return `<button class="km-oyun-geri-al-btn km-arena-aday-btn" onclick="kmOyunArenaDegistirUygula('bot:${z}')"><span class="km-arena-aday-av">${kmBotYuz(z)}</span>${esc(zb.ad)}</button>`;
             }).join('');
             let bosNot = adaylar.length ? '' : '<div class="km-arena-bos-not">Boşta gerçek sporcu yok — sadece bot seçenekleri var.</div>';
             return `<div class="km-arena-degistir-liste">${adayHTML}${bosNot}${botHTML}</div>
