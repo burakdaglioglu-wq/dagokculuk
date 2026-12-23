@@ -20,7 +20,7 @@
     'use strict';
     const $ = (id) => document.getElementById(id);
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const ilkAd = (ad) => String(ad || '').trim().split(/\s+/)[0] || '';
+    const ilkAd = (ad) => (typeof kmOyunIlkAd === 'function' ? kmOyunIlkAd(ad) : String(ad || '').trim().split(/\s+/)[0] || '');
     const buyuk = (t) => String(t || '').toLocaleUpperCase('tr-TR');
     const puan = (v) => { const p = String(v && typeof v === 'object' ? v.puan : v == null ? '' : v).toUpperCase(); return p === 'X' ? 10 : (parseInt(p, 10) || 0); };
     const sariMi = (v) => puan(v) >= 9;

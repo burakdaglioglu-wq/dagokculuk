@@ -949,13 +949,14 @@
     // rütbe, bu vakanın rozetleri, sonra gelen 2 kişi). Karta dokun → bütün sınıfın yüzleri; yüze dokun → o atar (2 dokunuş).
     let _kimImza = '', _rozetKuyruk = [], _rozetZ = 0;
     function aktifIndex() { return typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : 0; }
-    function avatarHTML(s, j) { const r = typeof kmOyunRenk === 'function' ? kmOyunRenk('dedektif', j) : '#5a6ab0'; return '<span class="ddk-av" style="background:' + r + '">' + (s.foto ? '<img src="' + kacis(s.foto) + '" alt="">' : kacis(s.kisa || String(s.ad).slice(0, 2).toLocaleUpperCase('tr-TR'))) + '</span>'; }
+    const yuz = (s) => (typeof kmOyunKarakterYuz === 'function' ? kmOyunKarakterYuz(s) : '');
+    function avatarHTML(s, j) { const r = typeof kmOyunRenk === 'function' ? kmOyunRenk('dedektif', j) : '#5a6ab0'; return '<span class="ddk-av" style="background:' + r + '">' + (yuz(s) ? '<img src="' + kacis(yuz(s)) + '" alt="" style="object-fit:contain;background:#fff">' : s.foto ? '<img src="' + kacis(s.foto) + '" alt="">' : kacis(s.kisa || String(s.ad).slice(0, 2).toLocaleUpperCase('tr-TR'))) + '</span>'; }
     function rutbeS(s) { return rutbeBul((kal().ipucu || {})[s.g + '|' + s.ad] || 0); }
     function rozetIkon(st, s) { return (((st.vakaRozet || {})[s.g + '|' + s.ad]) || []).map((id) => ROZET[id] ? ROZET[id][0] : '').join(''); }
     function kimCiz(zorla) {
         const el = $('ddk-kim'); if (!el) return; const st = _st || durum(), l = liste(), n = l.length, i = aktifIndex(), s = l[i];
         const goster = !!s && (st.faz === 'oyun' || st.faz === 'kovala');
-        const im = [goster, i, s && s.ad, n, s && s.foto, s && rozetIkon(st, s), s && rutbeS(s)[2], n > 1 && l[(i + 1) % n].ad, n > 2 && l[(i + 2) % n].ad].join('|');
+        const im = [goster, i, s && s.ad, n, s && s.foto, s && yuz(s), s && rozetIkon(st, s), s && rutbeS(s)[2], n > 1 && l[(i + 1) % n].ad, n > 2 && l[(i + 2) % n].ad].join('|');
         if (!zorla && im === _kimImza) return; _kimImza = im;
         el.hidden = !goster; if (!goster) return;
         const r = rutbeS(s), sonra = []; for (let k = 1; k <= Math.min(2, n - 1); k++) { const j = (i + k) % n; sonra.push('<button type="button" class="ddk-sonra-k" data-j="' + j + '" title="' + kacis(ilkAd(l[j].ad)) + '" aria-label="Sonra: ' + kacis(ilkAd(l[j].ad)) + '">' + avatarHTML(l[j], j) + '</button>'); }

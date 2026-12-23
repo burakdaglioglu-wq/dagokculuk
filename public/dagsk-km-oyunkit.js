@@ -16,7 +16,8 @@
     function liste() { return (typeof _kmOyunRosterCache !== 'undefined' && _kmOyunRosterCache) || []; }
     function ai() { return typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : 0; }
     function yeni() { return typeof yeniRozet === 'function' ? ' ' + yeniRozet() : ''; }
-    function av(s, j, tema) { const r = typeof kmOyunRenk === 'function' ? kmOyunRenk(tema || (typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : ''), j) : '#5a6ab0'; return '<span class="kk-av" style="background:' + r + '">' + (s.foto ? '<img src="' + kacis(s.foto) + '" alt="">' : kacis(s.kisa || String(s.ad).slice(0, 2).toLocaleUpperCase('tr-TR'))) + '</span>'; }
+    const yuz = (s) => (typeof kmOyunKarakterYuz === 'function' ? kmOyunKarakterYuz(s) : '');
+    function av(s, j, tema) { const r = typeof kmOyunRenk === 'function' ? kmOyunRenk(tema || (typeof _kmOyunAktifTema !== 'undefined' ? _kmOyunAktifTema : ''), j) : '#5a6ab0'; return '<span class="kk-av" style="background:' + r + '">' + (yuz(s) ? '<img src="' + kacis(yuz(s)) + '" alt="" style="object-fit:contain;background:#fff">' : s.foto ? '<img src="' + kacis(s.foto) + '" alt="">' : kacis(s.kisa || String(s.ad).slice(0, 2).toLocaleUpperCase('tr-TR'))) + '</span>'; }
     function rutbe(n, tablo) { let r = tablo[0]; tablo.forEach((x) => { if (n >= x[0]) r = x; }); return r; }
     function sec(j) { if (typeof kmOyunSporcuSec === 'function') kmOyunSporcuSec(j); else _kmOyunAktifIndex = j; }
 
@@ -25,7 +26,7 @@
     function kim(el, o) {
         if (!el) return; css(); const l = liste(), n = l.length, i = ai(), s = l[i], goster = !!s && o.goster !== false;
         const alt = s && o.alt ? o.alt(s) : '', rz = s && o.rozet ? o.rozet(s) : '';
-        const im = [goster, i, s && s.ad, n, s && s.foto, alt, rz, n > 1 && l[(i + 1) % n].ad, n > 2 && l[(i + 2) % n].ad].join('|');
+        const im = [goster, i, s && s.ad, n, s && s.foto, s && yuz(s), alt, rz, n > 1 && l[(i + 1) % n].ad, n > 2 && l[(i + 2) % n].ad].join('|');
         if (!o.zorla && _imza.get(el) === im) return; _imza.set(el, im);
         el.hidden = !goster; if (!goster) return;
         const sonra = []; for (let k = 1; k <= Math.min(2, n - 1); k++) { const j = (i + k) % n; sonra.push('<button type="button" class="kk-sonra-k" data-j="' + j + '">' + av(l[j], j, o.tema) + '<span>' + kacis(ilkAd(l[j].ad)) + '</span></button>'); }

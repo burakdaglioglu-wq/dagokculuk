@@ -7544,3 +7544,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - Kullanıcı dersteyken istedi. Canavar 3B üst çubuğuna `🎭 Karakter` düğmesi (`karakterAc`): çocuk listesi → ada dokun → ortak karakter havuzu (`kmOyunKarakterSecAc`) → listeye dönülür.
 - `kmOyunKarakterSec` bu oyunda sahneyi baştan kurmaz, yalnız çocukları tazeler (`cnGuncelle`); devin gücü ve kristaller aynı kalır.
 - Test 265.
+
+## v628 (2026-12-23) — 🎭 Karakter her oyunda + 🎯 Kim atıyor belli
+
+- Kullanıcı (derste): "bunu diğer oyunlara da ekle" + "kimin attığını görmüyorum, iki tane Deniz var".
+- Skor Gir kutusu (bütün oyunlarda ortak): solda **Atan: AD**, yanında `🎭 Karakter` (`#km-oyun-dok-kar` → `kmOyunKarakterListeAc` → seçici → listeye dönüş). Blok kendi kahramanlarını, Arena kendi okçularını, Yükseliş amblemini kullanır.
+- `kmOyunKarakterYuz(s)`: oyunlardaki yüz. Elle seçilen karakter (`dag_km_oyun_hayvan_elle_<konum>`) fotoğrafın önüne geçer; seçilmemişse fotoğraf, o da yoksa baş harf yerine karakter.
+- 3B ve kendi çizimi olan oyunlarda seçimden sonra sahne baştan kurulmaz. 3B figürlerin gövdesi değişmez (liste bunu yazar).
+- `kmOyunIlkAd`: derste aynı ilk ad iki kez varsa soyad harfi eklenir ("DENİZ Ka." / "DENİZ Ku."); `kmOyunAdasEki`.
+- Gölge Dojo: atacak çocuğun başında "ATIYOR" oku, adı sarı kutuda; sahnede çocuğa dokununca sıra ona geçer.
+- Test 265 (40 oyun; tek oyun için `OYUN=kup`), 266.

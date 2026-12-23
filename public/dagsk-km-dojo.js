@@ -269,7 +269,7 @@
     function dunyaKur(kap) {
         ISIK = ISIK || { sari: isilti('#ffd45a'), mavi: isilti('#59c8ff'), kirmizi: isilti('#ff7a5a') };
         const cv = document.createElement('canvas'); cv.className = 'dj-tuval'; kap.insertBefore(cv, kap.firstChild); const c = cv.getContext('2d', { alpha: false });
-        let kisiler = [], mek = 0, parca = [], yazi = [], iz = [], kam = { x: W / 2, z: 1, y: 0, s: 0 }, yavas = 0, ejder = null, seq = null, son = performance.now(), raf = 0, kapali = false, cw = 0, ch = 0, bos = { sol: 0, sag: 0, alt: 0 }, solma = 0, kare_ms = 0;
+        let atan = null, gorus = null, kisiler = [], mek = 0, parca = [], yazi = [], iz = [], kam = { x: W / 2, z: 1, y: 0, s: 0 }, yavas = 0, ejder = null, seq = null, son = performance.now(), raf = 0, kapali = false, cw = 0, ch = 0, bos = { sol: 0, sag: 0, alt: 0 }, solma = 0, kare_ms = 0;
         const yaprak = Array.from({ length: 40 }, () => ({ x: R() * W, y: R() * 560, h: .4 + R(), f: R() * 9, b: 2 + R() * 4 }));
         const on = (t) => kisiler.find((k) => k.t === t && k.sira === 0), bulK = (key) => kisiler.find((k) => k.key === key);
         function boyut() { const w = kap.clientWidth, h = kap.clientHeight; if (!w || !h) return; const o = Math.min(1, 1366 / Math.max(w, h)) * Math.min(1.5, window.devicePixelRatio || 1), nw = Math.round(w * o), nh = Math.round(h * o); if (nw !== cw || nh !== ch) { cw = cv.width = nw; ch = cv.height = nh; } }
@@ -326,13 +326,18 @@
                 p.vy += dt * (p.ag || 420); p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = 1 - u * u; c.fillStyle = p.r; if (p.ag) c.fillRect(p.x, p.y, p.b, p.b * (.4 + Math.abs(Math.sin(p.t * 9)))); else { c.beginPath(); c.arc(p.x, p.y, p.b * (1 - u * .6), 0, TAU); c.fill(); } c.globalAlpha = 1;
             });
             // isimler ayakların altında
-            c.textAlign = 'center'; c.lineJoin = 'round'; kisiler.forEach((k) => { const f = Math.max(19, 15 / s * o) * (k.sira ? .85 : 1.1); c.font = '800 ' + f + 'px system-ui,"Segoe UI",sans-serif'; c.lineWidth = f * .28; c.strokeStyle = 'rgba(5,8,16,.9)'; const yy = ZEMIN + 26 + f * (k.sira % 2 ? 2.1 : 1); c.strokeText(k.ad, k.ev, yy); c.fillStyle = k.renk; c.fillText(k.ad, k.ev, yy); });
+            gorus = { s, x: mx - kam.x * s, y: gy - (ZEMIN + 14) * s, o };
+            const at = !seq && kisiler.find((k) => k.key === atan && k.pozAd === 'gard'); // v628: atacak çocuk — başının üstünde ok + ATIYOR, adı sarı kutuda
+            if (at) { const zp = Math.abs(Math.sin(performance.now() / 260)) * 9, ty = ZEMIN - 236 - zp, f = Math.max(17, 14 / s * o); c.fillStyle = '#ffe14a'; c.strokeStyle = 'rgba(5,8,16,.9)'; c.lineWidth = 5; c.beginPath(); c.moveTo(at.ev - 20, ty - 24); c.lineTo(at.ev + 20, ty - 24); c.lineTo(at.ev, ty); c.closePath(); c.stroke(); c.fill(); c.textAlign = 'center'; c.lineJoin = 'round'; c.font = '900 ' + f + 'px system-ui,"Segoe UI",sans-serif'; c.lineWidth = f * .3; c.strokeText('ATIYOR', at.ev, ty - 32); c.fillText('ATIYOR', at.ev, ty - 32); }
+            c.textAlign = 'center'; c.lineJoin = 'round'; kisiler.slice().sort((p, q) => (p === at) - (q === at)).forEach((k) => { const f = Math.max(19, 15 / s * o) * (k === at ? 1.3 : k.sira ? .95 : 1.1); c.font = '800 ' + f + 'px system-ui,"Segoe UI",sans-serif'; c.lineWidth = f * .28; c.strokeStyle = 'rgba(5,8,16,.9)'; const yy = ZEMIN + 26 + f * (k.sira % 2 ? 2.1 : 1); if (k === at) { const w = c.measureText(k.ad).width + f * .9; c.fillStyle = '#ffe14a'; c.fillRect(k.ev - w / 2, yy - f * .95, w, f * 1.3); c.fillStyle = '#1b1405'; c.fillText(k.ad, k.ev, yy); return; } c.strokeText(k.ad, k.ev, yy); c.fillStyle = k.renk; c.fillText(k.ad, k.ev, yy); });
             yazi = yazi.filter((y) => (y.t += g) < 1.1); yazi.forEach((y) => { const u = y.t / 1.1, f = y.b * (u < .12 ? .6 + u * 5 : 1.15); c.globalAlpha = 1 - u * u * u; c.font = '900 ' + f + 'px "Lilita One","Baloo 2",system-ui,sans-serif'; c.lineWidth = f * .2; c.strokeStyle = '#0a0a14'; c.strokeText(y.m, y.x, y.y - 60 * u); c.fillStyle = y.r; c.fillText(y.m, y.x, y.y - 60 * u); c.globalAlpha = 1; });
             if (solma > 0) { solma -= g * 3; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.max(0, solma); c.fillStyle = '#04070f'; c.fillRect(0, 0, cw, ch); c.globalAlpha = 1; }
         }
         function kapat() { kapali = true; cancelAnimationFrame(raf); if (cv.parentNode) cv.remove(); }
         boyut(); raf = requestAnimationFrame(kare);
-        return { kur, durus, oynat, atla, konfeti, boyut, kapat, alan: (x) => { bos = x; }, oynuyor: () => !!seq, durum: () => ({ n: kisiler.length, mek, ms: +kare_ms.toFixed(2), kim: kisiler.map((k) => [k.key, k.t, k.sira, k.tur, k.pozAd, k.har ? k.har.ad : '']), w: cw, h: ch }) };
+        // sahnede bir çocuğa dokununca sıra ona geçer
+        function bul(px, py) { if (!gorus || seq) return null; const r = cv.getBoundingClientRect(), wx = ((px - r.left) * gorus.o - gorus.x) / gorus.s, wy = ((py - r.top) * gorus.o - gorus.y) / gorus.s; if (wy < ZEMIN - 260 || wy > ZEMIN + 80) return null; const k = kisiler.slice().sort((p, q) => Math.abs(p.ev - wx) - Math.abs(q.ev - wx))[0]; return k && Math.abs(k.ev - wx) < 62 ? k.key : null; }
+        return { bul, atan: (k) => { atan = k; }, kur, durus, oynat, atla, konfeti, boyut, kapat, alan: (x) => { bos = x; }, oynuyor: () => !!seq, durum: () => ({ n: kisiler.length, mek, ms: +kare_ms.toFixed(2), kim: kisiler.map((k) => [k.key, k.t, k.sira, k.tur, k.pozAd, k.har ? k.har.ad : '']), w: cw, h: ch }) };
     }
 
     /* ================================================================ kabuk */
@@ -374,7 +379,7 @@
     const tekMi = (k) => { const st = gun(), q = yeri(st, k); return !!q && st.mac[q.i].t[q.t].length === 1; };
     function bant(e) { const b = el('dj-band'); if (!b) return; const r = e.v === 'M' ? '#555' : e.v === '★' || vurOf(e.v) >= 9 ? '#e0a400' : vurOf(e.v) >= 7 ? '#d8342a' : vurOf(e.v) >= 5 ? '#2a86d8' : '#222'; b.className = 'dj-band' + (e.t ? ' m' : ''); void b.offsetWidth; b.innerHTML = '<span style="background:' + r + '">' + e.v + '</span><div>' + (e.h === 'birlik' && tekMi(e.key) ? 'SÜPER GÜÇ!' : HAR[e.h].ad) + '<small>' + esc(adOf(e.key)) + (e.h === 'kombo' ? ' · ıskasız seri' : e.h === 'birlik' ? ' · enerji doldu' : e.h === 'kay' ? ' · sıradaki oka!' : '') + '</small></div>'; b.classList.add('ac'); clearTimeout(b._z); b._z = setTimeout(() => b.classList.remove('ac'), 2200 / hizOku()); }
     function goster(zorla) { // aktif sporcunun karşılaşmasına geç
-        const st = gun(), s = siradaki(), y = s && yeri(st, kimlik(s)); if (y && (zorla || goster.k !== kimlik(s))) { _acik = y.i; goster.k = kimlik(s); } if (_acik >= st.mac.length) _acik = 0; const m = st.mac[_acik]; if (D && m) { D.kur(m, _acik, s ? kimlik(s) : null); D.durus(st, m); } hud();
+        const st = gun(), s = siradaki(), y = s && yeri(st, kimlik(s)); if (y && (zorla || goster.k !== kimlik(s))) { _acik = y.i; goster.k = kimlik(s); } if (_acik >= st.mac.length) _acik = 0; const m = st.mac[_acik]; if (D && m) { D.atan(s ? kimlik(s) : null); D.kur(m, _acik, s ? kimlik(s) : null); D.durus(st, m); } hud();
     }
     function kilitle(v) { _kilit = !!v; hud(); }
     function penAc(html) { const p = sahne(); if (!p) return; penKapat(); const d = document.createElement('div'); d.className = 'dj-pen'; d.id = 'dj-pen'; d.innerHTML = '<div>' + html + '</div>'; p.appendChild(d); alanOlc(); }
@@ -390,7 +395,7 @@
     }
     function bastan(kura) { const eski = gun(), st = yeniGun(atabilenler().map(kimlik), kura); st.galibiyet = eski.galibiyet || {}; if (kura === null) st.mac = eski.mac.map((m) => yeniMac(m.t)); yaz(A_GUN(), st); _gost = null; goster.k = null; goster(true); SES.gong(); }
     function tikla(e) {
-        const b = e.target.closest ? e.target.closest('button[data-dj]') : null; if (!b) return; const m = b.dataset.dj, pen = !!el('dj-pen');
+        const b = e.target.closest ? e.target.closest('button[data-dj]') : null; if (!b) { if (D && !_kilit && e.target.tagName === 'CANVAS') { const k = D.bul(e.clientX, e.clientY), i = k ? liste().findIndex((s) => kimlik(s) === k) : -1; if (i >= 0 && i !== _kmOyunAktifIndex) { kmOyunSporcuSec(i); goster(true); } } return; } const m = b.dataset.dj, pen = !!el('dj-pen');
         if (m === 'hiz') { try { localStorage.setItem(A_HIZ, b.dataset.h); } catch (x) { } return hud(); } if (m === 'gec') return gec(); if (m === 'kapat') return penKapat(); if (_kilit) return;
         if (m === 'mac') { _acik = +b.dataset.i; const st = gun(), q = st.mac[_acik], s = siradaki(); if (D && q) { D.kur(q, _acik, s ? kimlik(s) : null); D.durus(st, q); } hud(); }
         else if (m === 'kisi' || m === 'boy') { const a = ayar(); if (m === 'kisi') a.kisi = +b.dataset.n; else a.boy = b.dataset.b; yaz(A_AYAR, a); bastan(false); if (pen) esAc(); }

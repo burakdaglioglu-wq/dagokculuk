@@ -419,6 +419,7 @@
     /* ---------------------------------------------------------------- HUD */
     function avatar(s, px) {
         const st = 'width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * 0.38) + 'px;';
+        const kr = typeof kmOyunKarakterYuz === 'function' ? kmOyunKarakterYuz(s) : ''; if (kr) return '<span class="h3-av" style="' + st + 'background:#fff url(' + kr + ') center/82% no-repeat"></span>';
         if (typeof fotoAvatarHTML === 'function') return fotoAvatarHTML('s:' + kimlik(s), s.ad, 'h3-av', false, st);
         return '<span class="h3-av" style="' + st + '">' + esc(String(s.ad).slice(0, 2).toLocaleUpperCase('tr-TR')) + '</span>';
     }
