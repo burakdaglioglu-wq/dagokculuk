@@ -16,6 +16,7 @@
        'ogr|g|ad'          { g, ad, aktif, saatler, hedef, t }
        'ders|g|ad|tarih'   { g, ad, tarih, hareketler:[id], kayitlar:[{id, h, p:[puan], t}], not, gonderildi, t }
        'hrk|id'            { id, ad, kat, grup, kg, t }  — eğitmenin eklediği hareket (kütüphanedekilere ek)
+       'plan|g|ad'         6 haftalık program (v622, dagsk-ozel-program.js)
        'test|g|ad|tarih'   { g, ad, tarih, olcum:{testId: sayı}, t }  — 📏 fiziksel test (v344)
      Ders kaydında kg:{hareketId: kg} (dumbbell, v344); kayitlar[].kg o serinin ağırlığı.
    ================================================================================================ */
@@ -550,6 +551,7 @@ function ozdOgrenciHTML(k) {
         <label>📅 Paket başlangıcı<input class="ozd-input" type="date" value="${ozdEsc(o.paketBas || '')}" onchange="ozdAlanKaydet('${ke}','paketBas',this.value);ozdCiz()"></label>
       </div>
       ${ozdPaketHTML(k)}
+      ${typeof ozpPanelHTML === 'function' ? ozpPanelHTML(k) : ''}
       <section class="ozd-panel"><div class="ozd-p-bas"><h3>📋 Bugünün dersi <small>${ozdTarihYazi(d.tarih)}</small></h3>
         <button class="ozd-btn ozd-oyun" onclick="ozdOyunaGec('${ke}')">🎮 ${oyunda ? 'Oyunlara dön' : 'Oyunlarla devam (TV)'}</button></div>
         <p class="ozd-not">Bir harekete dokun → aşağıdan puan ver ya da oyunlarda puanla (oyunda her seri = 3 tekrar, oyun ilerler).</p>
@@ -671,6 +673,7 @@ function ozdVeliMetni(k) {
         s.push('', '📏 *Bugünkü fiziksel test:*');
         tl.forEach((t) => { const g = ozdTestGecmis(k, t.id).filter((x) => x.tarih <= d.tarih), f = ozdTestFark(t, g); s.push(`• ${t.ad}: ${ozdTestYazi(t, tb[t.id])}${f && !f.ayni ? (f.iyi ? ' 📈 önceki teste göre gelişti' : ' (önceki test ' + ozdTestYazi(t, g[g.length - 2].v) + ')') : ''}`); });
     }
+    if (typeof ozpVeliSatir === 'function') s.push(...ozpVeliSatir(k, d)); // 🗓️ program haftası + geçilen basamak (dagsk-ozel-program.js)
     if (o.hedef) s.push('', '🧭 Hedefimiz: ' + o.hedef);
     if (d.not) s.push('', '💬 Antrenör notu: ' + d.not);
     s.push('', 'Görüşmek üzere! 🙌');

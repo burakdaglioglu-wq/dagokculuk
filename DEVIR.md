@@ -7502,3 +7502,11 @@ Kullanıcı: "çok daha güzel, daha meraklı hale getir; görsellerini, teması
 - **Gizli delil** (`st.gizli {t,x,y,bul}`): olay yerinde küçük nesne; dokununca tren 1 seri gecikir (vaka başına bir kez).
 - **Masum sırları** (`DDKS.SIR`), **Gölge Tilki'nin mektubu** (`DDKS.MEKTUP`, harita parçasıyla 1 satır, 3 sezonluk), **suçlama ışığı** (`_spot`, sonuç ~1,4 sn daha geç), **film** 5,2 sn (vitrin → ışıklar söner → kaçış; dokununca geçilir), girişte kamera sırayı gezer.
 - Test 261 yeni; 151/153/164 suçlama bekleyişleri uzatıldı. 61 kare/sn, 5 kat yavaş işlemcide 56. Test 191 üç denemenin ilkinde düştü (görev adayı ile testin seçtiği kişi uyuşmadı), sonraki ikisinde geçti; nedeni araştırılmadı.
+
+## v622 — 🎯 Özel ders programı (2026-12-23)
+Kullanıcı: "özel derslerde ağırlıklı olarak fitness, kendi vücut ağırlığı ya da sprint gibi amaca yönelik antrenman yapıyoruz, içeriğini geliştirelim". Seçilen: hedef → program · TV'de ders akışı · hareket basamakları. (Sprint kronometresi ve gelişim karnesi ikinci adım, yapılmadı.)
+- Yeni dosya `dagsk-ozel-program.js` (`ozp*`, dagsk-ozel-ders.js'ten hemen sonra yüklenir). Öğrenci sayfasında "Bugünün dersi"nin üstünde panel (`ozpPanelHTML`).
+- **Program:** en çok 2 hedef (`OZP_AMAC`), 6 hafta (`OZP_HAFTA`), A/B dersi sırayla; `OZP_Z` 15 hareket zinciri. Planı olmayan öğrencide sprint + güç hazır seçili gelir. 13 yaş altında ve yaşı bilinmeyende ağırlık yok; 'kas' hedefi 13+.
+- **Akış** (`#ozp-akis`): hal/ağrı sorusu → ısınma → setler (temiz/zorlandı/yarım) + dinlenme → oyun → soğuma → özet. Klavye: boşluk, 1-2-3, ← →. Yarım ders cihazda (`dag_ozp_akis_<k>`). Hareketi çizilen figür gösterir (`OZP_F` anahtar duruşlar + ters kinematik); 8 basamakta DAĞ Kondisyon klibi de açılır.
+- **Basamak:** aynı basamakta üst üste 2 derste bütün setler temiz ve hedef tekrar tamamsa öneri çıkar; kendiliğinden geçmez (`ozpOneri`).
+- **Veri:** `ozel_ders` deposunda `plan|g|ad`; ders kaydında `akis`, `gecis`, kayitlar[].{z,b,tk,hd,s}. Okçuluk kaydına yazılmaz. Test 262.
