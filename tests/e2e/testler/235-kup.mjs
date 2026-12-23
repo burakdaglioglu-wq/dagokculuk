@@ -18,7 +18,7 @@ export default async function ({ log }) {
     esit(kur.ad, 'Küp Baskını', 'tema'); dogrula(kur.secici, 'seçicide (Tüm oyunlar)'); esit(kur.sabit, true, 'ilk ekranda (v583)'); esit(kur.yeni, 'canavarlar', 'YENİ rozeti en yeni oyunda (v611 Canavar)');
     dogrula(kur.sifir, 'günün turu 12 saat kuralında'); esit(kur.kalici, false, 'zindan 12 saatte silinmez'); dogrula(kur.kabuk, 'kabuk oyunu');
     // saf kurallar
-    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=5'); const I = _kbIc;
+    const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-kup.js?v=6'); const I = _kbIc;
       const tip = [['X', 9], ['9', 9], ['8', 9], ['8', 7], ['5', 5], ['4', 5], ['M', 5]].map((a) => I.tipOf(a[0], a[1])).join(',');
       const can = [I.odaCan(7), I.devCan(7), I.odaCan(2), I.devCan(2), I.odaCan(30), I.devCan(30)].join();
       const K = I.yeniZindan(7), e1 = I.okUygula(K, 'X', 7), e2 = I.okUygula(K, '10', 7), e3 = I.okUygula(K, '1', 7);
@@ -160,7 +160,7 @@ export default async function ({ log }) {
     await p.setViewportSize({ width: 1280, height: 720 });
     // 10) WebGL yok → sade görünümde de seri işler
     const sd = await p.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };
-      try { const kod = await (await fetch('/dagsk-km-kup.js?v=5')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem(_kbIc.A_KAL(), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
+      try { const kod = await (await fetch('/dagsk-km-kup.js?v=6')).text(); (0, eval)(kod); { const K = _kbIc.yeniZindan(7); localStorage.setItem(_kbIc.A_KAL(), JSON.stringify(K)); } kbSahneKur(); await new Promise((r) => setTimeout(r, 500)); const a = _kbIc.kal().altin; const bitti = await new Promise((ok) => { setTimeout(() => ok(false), 9000); kbSeri(_kmOyunRosterCache[0], 0, ['X', '1', 'M'], () => ok(true)); }); return { sade: _kbIc.durum().sade, uc: _kbIc.durum().uc, bitti, fark: _kbIc.kal().altin - a }; } finally { HTMLCanvasElement.prototype.getContext = g; } });
     esit(sd.sade, true, 'sade görünüm'); esit(sd.uc, false, '3B açılmadı'); esit(sd.bitti, true, 'sade görünümde seri biter'); dogrula(sd.fark >= 6, 'sade görünümde kurallar aynı (' + sd.fark + ' altın)');
     const gercek = hatalar.filter((h) => !/exceeded the quota|Failed to load resource/.test(h));
     esit(gercek.length, 0, 'sayfa hatası: ' + gercek.join(' | '));

@@ -7485,3 +7485,12 @@ Kullanıcı: "deniz deniz gibi gözükmüyor, atlayan yunuslar kötü, yan taraf
 - **Yunuslar:** yeni gövde (`yunusG`), sıçrarken bükülür (`yunusBuk`), çıkış ve dalışta su sıçrar.
 - **Kamera:** hamlede açı genişler, tanıtımda ve kutlamada yakınlaşır; dalganın altına girmez; dibindeki tekne gizlenir (yelken görüntüyü kapatıyordu).
 - Bütçe: 12 teknede 78 çizim, 149 bin üçgen. Bakmak için `window.__frKam`.
+
+## v620 — 🟥 Küp Baskını: sürpriz odalar + günün görevi (2026-12-23)
+Kullanıcı: "çok sevdiler fakat hep aynı devam ediyor, daha fazla bir şeyler ekle, ne yapacağını sen belirle".
+- **Sürpriz odalar** (`OLAY`, `K.olay {t,sv,n,bit}`, `olayKur / olayOk / olaySeri`): 2. seviyeden sonra her odada biri; son üçü tekrar gelmez. 👑 Kaptan Küp (3 iyi ok → 4 küp), 💰 Altın hırsızı (9+ → 30 altın, 3 seride kaçar), 🔦 Karanlık oda (4 isabet → 3 küp), ⚡ Yıldırım (her seri 2 küp, devde 3 can), 🥚 Yumurta (5 isabet → yavru ejder dünya bitene dek her seri ısırır, `K.dost`), 🎲 Dev zar (1–3), 🏹 Dev yay (yalnız devde, 3 iyi ok → 5 can). Hepsi ekstra, ceza yok.
+- **Tanıtım:** çark gibi dönen kart (`olayGoster`) + kamera nesneye yaklaşır (`olSun`).
+- **Günün görevi** (`GOREV`, `gun().gorev`): ilki sandık, sonrakiler 60 altın.
+- **Dev:** her seride farklı "hep birlikte" komutu (3 yeni: ALKIŞ, KÜKRE, HEYKEL OL).
+- **Kamera:** `cam.fov` ile yakınlaşma, vuruşta kısa sıçrama (`punch`), süper okta ve dev yayda oku takip (`kmr='takip'`), devde dolanma.
+- Test tarayıcısında (`navigator.webdriver`) sürprizler kapalı; `window.__kbOlay=1` açar. Test 260 (+235, 241). 58 çizim, 66 bin üçgen, 5 kat yavaş işlemcide 58 kare/sn.
