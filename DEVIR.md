@@ -7466,3 +7466,13 @@ Kullanıcı: "gökkuşağı olanı kaldır; bütün oyunlarda konuşmaları geli
 - Kayıt üretimi: `node scripts/an-ses-gemini.mjs cumle <tema> --tarz=sohbet --model=gemini-3.1-flash-tts-preview`. Çok cümleli satırlar toplu okutulursa sessizliğe göre bölme YANILIR; ham kayıttan metne göre bölmek için `scripts/ses-metinle-bol.mjs <önek>`, denetim için `scripts/ses-denetle.mjs <önek>` (kaydı yazdırıp metinle karşılaştırır). İkisi de istek başına TEK kayıt gönderir: toplu gönderilince model sırayı kaydırıyor. 61/61 kayıt metniyle eşleşti; ton kulakla dinlenmedi.
 - Fırtına: `unicorn` kalktı, 9 tekne; onu seçmiş çocuğa sıradaki tekne verilir. 🎲 Şansına ızgaranın 10. kutusu. Kart resmi `?v=3`.
 - Test **259** (sohbet), **252** güncellendi. Çocuklarla denenmedi.
+
+## v618 — 🏹 Yarışma Sahası görsel yenileme + "on ikiden" kalktı (2026-12-23)
+Kullanıcı: "grafikler çok daha iyi, hedef kâğıtları düzgün, okun gidişi ilgi çeksin, iyi atarsa arkasından bir şeyler çıksın, oklar yaylar daha iyi, karakterler gerçek okçu gibi; tam 12'den diye bir şey yok, tam merkezden var".
+- **Okçu** (`dagsk-km-saha.js`): çizgi film oranı ve kalın kenar çizgisi kalktı (v594'teki A taslağının yerine geçti). Yontulmuş baş (`bas0`), saç kabuğu (`sacG`), kaslı kollar, parmaklı eller (`onkG`), göğüslük, sadakta oklar, koşu ayakkabısı; gövde `GY` kadar yukarıda, bacak `LEG` kadar aşağı uzar. Malzeme `toon()` artık Phong + kenar ışığı; `cizgi()` yalnız gölge açar. Görünüm seçenekleri aynen çalışır.
+- **Yay / ok:** CNC boşluklu gövde, bantlı kollar, ağırlıklı stabilize; karbon ok, üç kıvrık tüy, gez, sarma.
+- **Hedef:** 2048 px kâğıt (halka sayıları, X artısı, eski delikler, iğneler), preslenmiş kat kat tabla + ahşap çerçeve. 18 m hedefi 40 → 60 cm (`YUZ`): uzaktan görünsün.
+- **Ok izi** (`tutus`, `patla`, `tzAdim`, tek nokta bulutu): 7–8 mavi rüzgâr, 9 alev, 10 altın alev, X yıldızlı çift sarmal; vuruşta kıvılcım + şok halkası + sarsıntı. 9, 10, X ve son ok ağır çekim + dolanan takip kamerası; `cam.zoom` ile yakınlaşma (çekişte göze, inişte hedefe).
+- Çam ağaçları kat kat dallı, çim dokusu yenilendi. Bütçe: 100 çizim, 148 bin üçgen; 5 kat yavaş işlemcide 54 kare/sn.
+- Bakmak için: `node tests/e2e/_oyun-bak.mjs saha [betik.js] [kare] [ms]` (her oyunda çalışır); `window.__shKam = [x,y,z,bx,by,bz]` kamerayı sabitler.
+- **Ses:** "tam on ikiden" → "tam merkezden" (3 yer, 2 kayıt yenilendi). Eski kayıtların çoğunda sözün BAŞI KIRPIKTI (`silenceremove`): `scripts/ses-basi-ac.mjs --yaz` klipleri ham kayıtta bulup payla yeniden kesti (247 klip, kota harcamaz). `AN_SES_V` 7.

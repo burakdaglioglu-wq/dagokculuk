@@ -7,7 +7,7 @@ export default async function ({ log }) {
   try {
     await uygulamaAc(p);
     const r = await p.evaluate(async () => {
-      await dagskEkYukle('dagsk-km-an.js?v=15'); const K = window._anKisi, o = {}, v = await (await fetch('/ses/an/var.json?v=' + Date.now())).json();
+      await dagskEkYukle('dagsk-km-an.js?v=16'); const K = window._anKisi, o = {}, v = await (await fetch('/ses/an/var.json?v=' + Date.now())).json();
       o.eksik = Object.keys(AN_CUMLE).filter((k) => /^[sg]_/.test(k)).filter((k) => !v[k] || v[k][0].length !== AN_CUMLE[k][0].length);
       o.havuz = ['s_ovgu', 's_tavsiye', 's_moral', 's_dost'].map((k) => AN_CUMLE[k][0].length).join();
       const tur = (kat, a) => [0, 0.6, 0.95].map((z) => K.sohbetTur(kat, a, z)).join();
