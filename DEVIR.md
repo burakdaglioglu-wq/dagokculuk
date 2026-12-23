@@ -7538,3 +7538,9 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - Bulunan gerçek hata: `tamEkranKatmanlariTasi` (app.js) toast / onay / yükleniyor / hata pencerelerini tam ekran öğesinin içine taşıyor; `ozpCiz` o öğenin innerHTML'ini yenileyince hepsi siliniyordu → sayfa yenilenene kadar `showToast` hata veriyordu. Artık öğeler hatırlanıyor (`_ortakKatman`) ve MutationObserver ile geri konuyor (bütün tam ekranlar için).
 - `ozpCiz` → `ozpCizIc` sarmalandı: içerik `#ozp-ic`'e çizilir; hata olursa yarım kayıt bir kez baştan kurulur (`ozpBastan`), yine olmazsa sebebi yazan ekran + "Sayfayı yenile" / "Dersi baştan kur".
 - Test 264. Test 234 önceden düşüyor (düğme sayısı 8), bu sürümle ilgisi yok.
+
+## v627 (2026-12-23) — 🎭 Canavar oyununda ders sırasında karakter seçimi
+
+- Kullanıcı dersteyken istedi. Canavar 3B üst çubuğuna `🎭 Karakter` düğmesi (`karakterAc`): çocuk listesi → ada dokun → ortak karakter havuzu (`kmOyunKarakterSecAc`) → listeye dönülür.
+- `kmOyunKarakterSec` bu oyunda sahneyi baştan kurmaz, yalnız çocukları tazeler (`cnGuncelle`); devin gücü ve kristaller aynı kalır.
+- Test 265.

@@ -21724,7 +21724,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🐉 Canavar 3B (v611, dagsk-km-canavarlar.js)
-        function kmOyunCanavarlarHazir() { return dagskEkYukle('dagsk-km-canavarlar.js?v=2'); }
+        function kmOyunCanavarlarHazir() { return dagskEkYukle('dagsk-km-canavarlar.js?v=3'); }
         function kmOyunSahneKurCanavarlar() { kmOyunCanavarlarHazir().then(function() { if(_kmOyunAktifTema === 'canavarlar' && document.getElementById('km-oyun-panel-canavarlar')) cnSahneKur(); }).catch(function() { showToast('Canavar yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncCanavarlar() { if(typeof cnGuncelle === 'function' && document.querySelector('#km-oyun-panel-canavarlar .cn-sahne')) cnGuncelle(); else kmOyunSahneKurCanavarlar(); }
         function kmOyunAnimateCanavarlar(s, i, kaydedilecek, done) { kmOyunCanavarlarHazir().then(function() { cnSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -23285,7 +23285,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             kmOyunKarakterSecKapat();
             try { sesCal(900, 0.06); } catch(e) {}
             // Görünüm karakterin İÇİNE gömülü — Resync yetmez, sahne baştan kurulur (bkz. KM Oyunlar notu).
-            kmOyunSahneKurHepsi();
+            // v627: Canavar 3B yalnız çocukları tazeler (3B sahne baştan kurulmaz, ders beklemez)
+            if(_kmOyunAktifTema === 'canavarlar' && typeof cnGuncelle === 'function') { _kmOyunKurulmamis = new Set(Object.keys(KM_OYUN_TEMALAR).filter(function(t) { return t !== 'canavarlar'; })); cnGuncelle(); }
+            else kmOyunSahneKurHepsi();
             kmOyunChipleriCiz();
             showToast('🎭 ' + kmOyunIlkAd(s.ad) + ' artık ' + kmOyunKarakterBilgi(no).ad + '!', 'success');
         }
