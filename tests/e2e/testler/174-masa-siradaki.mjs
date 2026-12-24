@@ -16,7 +16,7 @@ export default async function ({ log }) {
     await p.evaluate(() => {
       localStorage.removeItem(yzAnahtar()); localStorage.removeItem('dag_yz_masa_genis'); localStorage.removeItem('dag_yz_masa');
       _kmListe = Object.keys(turnuvaDB.buyukler || {}).slice(0, 6).map((ad) => ({ g: 'buyukler', ad }));
-      _yz.kurulum = null; yzModAyarla('siralama'); yzKurAyar('kayit', false); yzKurulumTaslak(); yzBaslat();
+      _yz.kurulum = null; yzModAyarla('siralama'); yzKurAyar('kayit', false); yzKurulumTaslak().katilimci = _kmListe.map((s) => s.g + '|' + s.ad); yzBaslat();
     });
     await p.waitForSelector('#km-icerik .ym', { timeout: 4000 });
     esit(await p.locator('.yz-a-araclar').count(), 0, 'geniş ekranda eski araç ızgarası görünmemeli');

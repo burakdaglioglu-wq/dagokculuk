@@ -1,11 +1,11 @@
 // 🎯 v479 Masa ekranı "A · Sıradaki odaklı" (2026-11-29). Kullanıcı: masa yarışma ekranının görüntüsünü ve 5 temayı beğenmiyordu;
 // iki taslaktan (https://claude.ai/artifact/YYVfaddAtPwEyHJ7TXHQHe) A'yı seçti ("1 olsun").
 // Geniş ekranda (> 600 px) sıralama turu: üstte seri + ilerleme, süre kartı, ortada SIRADA kartı (puan tuşları ekranda, açılır
-// pencere yok; son ok girilince 1,4 sn sonra kendiliğinden kaydeder ve sıradakine geçer), altta hedef hedef herkesin durumu,
+// pencere yok; son ok girilince 3 sn (yön seçilince 1,4 sn) sonra kendiliğinden kaydeder ve sıradakine geçer), altta hedef hedef herkesin durumu,
 // sağda canlı sıralama. Kayıt uygulamanın kendi yolundan (yzGirisKaydet) geçer: karne, rekor anı, "son girişi düzelt" aynen çalışır.
 // Eski panel "Ayrıntılı ekran"da (dag_yz_masa_genis = 'eski'). Telefon (≤ 600 px) Hedef hattı ayrı (dag_yz_masa). ym* öneki.
 const YM_ANAHTAR = 'dag_yz_masa_genis';
-let _ym = { id: null, seri: null, k: null, secili: null, oklar: [], z: null, bar: null };
+let _ym = { id: null, seri: null, k: null, secili: null, oklar: [], yon: [], yer: null, z: null, bar: null };
 
 function ymEsc(s) { return typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function ymIkon(ad) {
@@ -40,18 +40,35 @@ function ymAktif(o) {
 function ymOtoIptal() { if (_ym.z) { clearTimeout(_ym.z); _ym.z = null; } }
 function ymTus(p) {
     let o = yzOku(); if (!o.durum) return; let a = ymAktif(o); if (!a.k || _ym.oklar.length >= a.n) return;
-    _ym.oklar.push(p);
+    if (!_ym.oklar.length) _ym.yon = [];
+    _ym.oklar.push(p); _ym.yon[_ym.oklar.length - 1] = null; _ym.yer = null;
+    if (_ym.oklar.length >= a.n) { ymOtoIptal(); _ym.z = setTimeout(ymKaydet, 3000); } // son okun yönü için süre (v636; önce 1,4 sn)
+    yzCiz();
+}
+// 🧭 v636 Yön (isteğe bağlı): puandan sonra okun gittiği yöne dokun → son oka (ya da dokunulan ok kutusuna) yazılır. Sıradaki puana basmak yönü atlar.
+function ymYonOk() { let n = _ym.oklar.length; return !n ? -1 : _ym.yer != null && _ym.yer < n ? _ym.yer : n - 1; }
+function ymYon(y) {
+    let i = ymYonOk(), o = yzOku(); if (i < 0 || !o.durum) return; let a = ymAktif(o); if (!a.k || !_ym.oklar.length) return;
+    if (y === '●' && !/^(X|10)$/.test(_ym.oklar[i])) return;
+    _ym.yon[i] = _ym.yon[i] === y ? null : y; _ym.yer = null;
     if (_ym.oklar.length >= a.n) { ymOtoIptal(); _ym.z = setTimeout(ymKaydet, 1400); }
     yzCiz();
 }
-function ymSil() { ymOtoIptal(); if (_ym.oklar.length) { _ym.oklar.pop(); yzCiz(); } }
+function ymYer(i) { ymOtoIptal(); _ym.yer = ymYonOk() === i && _ym.yer != null ? null : i; yzCiz(); }
+function ymPedHTML() {
+    let i = ymYonOk(), p = _ym.oklar[i], ad = { '↖': 'sol üst', '↑': 'yukarı', '↗': 'sağ üst', '←': 'sol', '●': 'tam orta', '→': 'sağ', '↙': 'sol alt', '↓': 'aşağı', '↘': 'sağ alt' };
+    return '<div class="ym-ped" role="group" aria-label="Ok hangi yöne gitti?">' + Object.keys(YZ_YON).map(function (y) {
+        return '<button type="button" class="' + (i >= 0 && _ym.yon[i] === y ? 'sec' : '') + '" onclick="ymYon(\'' + y + '\')" aria-label="' + ad[y] + '" aria-pressed="' + (i >= 0 && _ym.yon[i] === y) + '"' + (i < 0 || (y === '●' && !/^(X|10)$/.test(p)) ? ' disabled' : '') + '>' + y + '</button>';
+    }).join('') + '</div>';
+}
+function ymSil() { ymOtoIptal(); if (_ym.oklar.length) { _ym.oklar.pop(); _ym.yon.length = _ym.oklar.length; _ym.yer = null; yzCiz(); } }
 function ymKaydet() {
     ymOtoIptal();
     let o = yzOku(), d = o.durum; if (!d) return; let a = ymAktif(o);
     if (!a.k || _ym.oklar.length < a.n) return;
     // Uygulamanın kayıt yolu: _yz.giris'i pencere açmadan kurup yzGirisKaydet. "Sıradakine geç" penceresi açmasın diye geçici kapalı.
-    let sir = _yz.siradaki;
-    _yz.giris = { k: a.k, seri: a.seri, id: d.id, oklar: _ym.oklar.slice(), okSay: a.n, konumlar: _ym.oklar.map(function () { return null; }), duzeltme: false };
+    let sir = _yz.siradaki, yuz = yzYuz(d), mak = yzMakaraliMi(a.k);
+    _yz.giris = { k: a.k, seri: a.seri, id: d.id, oklar: _ym.oklar.slice(), okSay: a.n, konumlar: _ym.oklar.map(function (p, i) { return _ym.yon[i] ? yzYonKonum(p, _ym.yon[i], yuz, mak, i) : null; }), duzeltme: false };
     _yz.siradaki = false;
     _ym.oklar = []; _ym.secili = null; _ym.k = null;
     try { yzGirisKaydet(); } finally { _yz.siradaki = sir; }
@@ -84,7 +101,7 @@ function ymSiraKartHTML(o, a, bek) {
         return '<section class="ym-sira tamam"><div class="ym-sira-ust"><div class="ym-sira-ad"><span class="ym-et yesil">' + (a.seri + 1) + '. SERİ TAMAM</span><b>' + n + ' sporcunun hepsi girildi</b></div></div><div class="ym-is">' + is + '</div></section>';
     }
     let r = (yzSiralama(o).find(function (x) { return x.k === a.k; }) || { toplam: 0 });
-    let slot = ''; for (let i = 0; i < a.n; i++) { let p = _ym.oklar[i]; slot += p ? '<span class="ym-ok ' + yzOkRenk(p) + '">' + ymEsc(p) + '</span>' : '<span class="ym-ok bos' + (i === _ym.oklar.length ? ' sira' : '') + '"></span>'; }
+    let slot = ''; for (let i = 0; i < a.n; i++) { let p = _ym.oklar[i]; slot += p ? '<button type="button" class="ym-ok ' + yzOkRenk(p) + (i === ymYonOk() ? ' yonde' : '') + '" onclick="ymYer(' + i + ')" aria-label="' + (i + 1) + '. ok ' + ymEsc(p) + ', yönünü seç">' + ymEsc(p) + (_ym.yon[i] ? '<i>' + _ym.yon[i] + '</i>' : '') + '</button>' : '<span class="ym-ok bos' + (i === _ym.oklar.length ? ' sira' : '') + '"></span>'; }
     let dolu = _ym.oklar.length >= a.n, seriTop = yzTop(_ym.oklar);
     let sonraki = (bek.filter(function (k) { return k !== a.k; })[0]) || null;
     return '<section class="ym-sira">'
@@ -92,8 +109,8 @@ function ymSiraKartHTML(o, a, bek) {
         + '<div class="ym-sira-ad"><span class="ym-et">' + (_ym.secili ? 'SEÇİLDİ' : 'SIRADA') + ' · HEDEF ' + ymEsc((d.hedefler || {})[a.k] || '') + ' · ' + (a.seri + 1) + '. SERİ</span><b>' + ymEsc(yzKAd(a.k)) + '</b></div>'
         + '<div class="ym-oklar">' + slot + '</div>'
         + '<div class="ym-top"><small>Toplam</small><b>' + (r.toplam + seriTop) + '</b></div></div>'
-        + '<div class="ym-tuslar' + (a.n > 6 ? ' cok' : '') + '">' + ymTuslarHTML(a) + '</div>'
-        + '<div class="ym-sira-alt"><span class="ym-ipucu">' + (dolu ? (_ym.z ? 'Kaydediyorum… değiştirmek için Geri al.' : 'Hazır — Kaydet.') : 'Son ok girilince kendiliğinden kaydeder ve sıradakine geçer. Klavye: X · 0 = 10 · 1–9 · M') + '</span>'
+        + '<div class="ym-giris"><div class="ym-tuslar' + (a.n > 6 ? ' cok' : '') + '">' + ymTuslarHTML(a) + '</div>' + ymPedHTML() + '</div>'
+        + '<div class="ym-sira-alt"><span class="ym-ipucu">' + (dolu ? (_ym.z ? 'Birazdan kaydediyorum. Son okun yönünü seçebilir ya da Geri al\'a basabilirsin.' : 'Hazır, Kaydet\'e bas.') : _ym.oklar.length ? (ymYonOk() + 1) + '. ok (' + ymEsc(_ym.oklar[ymYonOk()]) + ') nereye gitti? Yöne dokun ya da sıradaki puana geç.' : 'Önce puan, sonra istersen yön. Son ok girilince kendiliğinden kaydeder ve sıradakine geçer. Klavye: X · 0 = 10 · 1–9 · M') + '</span>'
         + '<button class="ym-ikinci" onclick="ymSil()"' + (_ym.oklar.length ? '' : ' disabled') + '>Geri al</button>'
         + '<button class="ym-ana" onclick="ymKaydet()"' + (dolu ? '' : ' disabled') + '>Kaydet' + (sonraki ? ' · sıradaki ' + ymEsc(yzKisaAd(yzKAd(sonraki))) : '') + '</button></div>'
         + '</section>';
@@ -158,7 +175,9 @@ function ymKlavye(e) {
     let t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     let m = document.getElementById('onay-modal'); if ((m && m.style.display !== 'none' && getComputedStyle(m).display !== 'none') || document.getElementById('ya-pencere')) return;
     let k = e.key, eslem = { x: 'X', X: 'X', m: 'M', M: 'M', '0': '10' };
-    if (eslem[k] || /^[1-9]$/.test(k)) { e.preventDefault(); ymTus(eslem[k] || k); }
+    let yk = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k];
+    if (yk && _ym.oklar.length) { e.preventDefault(); ymYon(yk); }
+    else if (eslem[k] || /^[1-9]$/.test(k)) { e.preventDefault(); ymTus(eslem[k] || k); }
     else if (k === 'Backspace') { e.preventDefault(); ymSil(); }
     else if (k === 'Enter') { if (_ym.oklar.length) { e.preventDefault(); ymKaydet(); } }
 }
@@ -215,8 +234,10 @@ function ymKlavye(e) {
         '.ym-ok{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-sizing:border-box}',
         '.ym-ok.bos{border:2px dashed var(--ym-cizgi)}.ym-ok.bos.sira{border-color:var(--ym-vurgu)}',
         '.ym-top{display:flex;flex-direction:column;align-items:flex-end;min-width:72px}.ym-top small{font-size:13px;color:var(--ym-soluk)}.ym-top b{font-size:30px;font-weight:900}',
-        '.ym-tuslar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}',
-        '@media (max-width:1100px){.ym-tuslar{grid-template-columns:repeat(6,minmax(0,1fr))}}',
+        '.ym-giris{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:stretch}.ym-tuslar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}',
+        '.ym-ped{display:grid;grid-template-columns:repeat(3,52px);grid-auto-rows:minmax(48px,1fr);gap:6px}.ym-ped button{border-radius:11px;border:1px solid var(--ym-vurgu);background:var(--ym-panel2);color:var(--ym-yazi);font-size:23px;font-weight:900;line-height:1;padding:0}.ym-ped button:disabled{opacity:.35;cursor:default;border-color:var(--ym-cizgi)}.ym-ped button.sec{background:var(--ym-vurgu);color:#1a0a00}',
+        'button.ym-ok{border:0;padding:0;position:relative}.ym-ok.yonde{outline:3px solid var(--ym-vurgu);outline-offset:2px}.ym-ok i{position:absolute;right:-5px;bottom:-6px;min-width:23px;height:23px;border-radius:12px;background:#141210;color:#fff;font-style:normal;font-size:15px;line-height:23px;text-align:center}',
+        '@media (max-width:760px){.ym-ped{grid-template-columns:repeat(3,48px)}.ym-tuslar{grid-template-columns:repeat(4,minmax(0,1fr))}}',
         '.ym-tus.yz-tus{min-height:56px;height:auto;margin:0;border-radius:13px;font-size:21px;font-weight:900;width:auto}',
         '.ym-tus:disabled{opacity:.35}',
         '.ym-sira-alt,.ym-is{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',

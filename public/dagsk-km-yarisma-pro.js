@@ -6666,7 +6666,7 @@ function yzAmCss() {
 (function () {
     if (typeof dagskEkYukle !== 'function') return;
     // v479: masa ekranı A · Sıradaki odaklı (dagsk-yarisma-masa.js, ym*) arti'nin yzTurHTML sarmalayıcısının üstüne biner → arti'den SONRA
-    dagskEkYukle('dagsk-yarisma-arti.js?v=5').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=1').catch(function () {}); }).then(function () {
+    dagskEkYukle('dagsk-yarisma-arti.js?v=5').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=2').catch(function () {}); }).then(function () {
         try { if (_yz.mod === 'siralama' && document.getElementById('km-icerik') && (typeof _kmAktifSekme === 'undefined' || _kmAktifSekme === 'yarisma')) yzCiz(); } catch (e) {}
     }).catch(function () {});
 })();
