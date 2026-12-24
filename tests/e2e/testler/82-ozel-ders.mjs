@@ -27,13 +27,14 @@ export default async function ({ log }) {
       return g + '|' + ad;
     });
     await p.waitForTimeout(300);
-    dogrula(await p.evaluate(() => /Sporla Gelişiyorum/.test(document.getElementById('icerik-ozelders').textContent)), 'sekme başlığı yok');
+    dogrula(await p.evaluate(() => /Özel ders/.test(document.getElementById('icerik-ozelders').textContent)), 'sekme başlığı yok');
     const [g, ad] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
     // önceki koşudan kalan kayıtlar sunucudan geri gelir (kayıt başına birleştirme) — öğrenciyi listeden çıkar, bugünü sıfırla
     await p.evaluate(async ([k, g, ad]) => { await ozdSenkron(); if (ozdOgr(k)) ozdYaz('ogr|' + k, Object.assign({}, ozdOgr(k), { aktif: false })); ozdYaz('ders|' + k + '|' + ozdBugun(), { g, ad, tarih: ozdBugun(), hareketler: ['top-sektir', 'tek-ayak'], kayitlar: [], not: '' }); _ozdSecili = null; ozdCiz(); }, [k, g, ad]);
-    await p.click('text=＋ Öğrenci ekle'); await p.waitForTimeout(200);
+    await p.click('.oza-ust button:has-text("Öğrenci ekle")'); await p.waitForTimeout(200);
     await p.fill('#ozd-ara', ad.split(' ')[0]); await p.waitForTimeout(200);
     await p.locator('.ozd-ara-satir', { hasText: ad }).first().click(); await p.waitForTimeout(300);
+    await p.click('.oza-sekme >> text=Bugün'); await p.waitForTimeout(150);
     dogrula(await p.evaluate(() => /Bugünün dersi/.test(document.getElementById('icerik-ozelders').textContent)), 'öğrenci sayfası açılmadı');
     // hareket seç (Denge › Uçak duruşu ekle) + hızlı puan
     await p.evaluate((k) => ozdHareketToggle(k, 'ucak'), k); await p.waitForTimeout(150);
@@ -43,7 +44,7 @@ export default async function ({ log }) {
     dogrula(d && d.hareketler.includes('ucak'), 'hareket eklenmedi');
     esit(JSON.stringify(d.kayitlar.filter((r) => r.h === 'ucak').map((r) => r.p).flat()), JSON.stringify(['8', 'X']), 'hızlı puanlar');
     // dün: daha düşük denge → gelişim ▲
-    await p.evaluate(([k, g, ad]) => { const dn = new Date(); dn.setDate(dn.getDate() - 1); const t = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0'); ozdYaz('ders|' + k + '|' + t, { g, ad, tarih: t, hareketler: ['ucak'], kayitlar: [{ id: 'dun', h: 'ucak', p: ['5', '6'], t: 1 }], not: '' }); ozdCiz(); }, [k, g, ad]);
+    await p.evaluate(([k, g, ad]) => { const dn = new Date(); dn.setDate(dn.getDate() - 1); const t = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0'); ozdYaz('ders|' + k + '|' + t, { g, ad, tarih: t, hareketler: ['ucak'], kayitlar: [{ id: 'dun', h: 'ucak', p: ['5', '6'], t: 1 }], not: '' }); ozaBolum('olcum'); }, [k, g, ad]);
     dogrula(await p.evaluate(() => [...document.querySelectorAll('.ozd-g')].some((e) => /Denge/.test(e.textContent) && /▲/.test(e.textContent))), 'gelişimde denge artışı (▲) görünmüyor');
 
     // 🎮 oyunlarla devam → özel konum + şerit + hareket modu; seri okçuluk kaydına yazılmaz
@@ -118,14 +119,14 @@ export default async function ({ log }) {
     esit(don.konum, yedek.konum, 'eski Karışık Sınıf konumu geri gelmedi'); esit(don.km, 'none', 'Karışık Sınıf kapanmadı'); dogrula(await p.evaluate(() => !document.getElementById('ozd-dinlen')), 'dinlenme sayacı özel ders dışında kaldı'); dogrula(don.aktif, 'özel ders sekmesine dönülmedi');
 
     // 🏋️ v344 dumbbell: kg seç → puanlanan tekrar o kg ile kaydedilir
-    await p.evaluate((k) => ozdHareketToggle(k, 'db-goblet'), k); await p.waitForTimeout(150);
+    await p.evaluate((k) => { ozaBolum('bugun'); ozdHareketToggle(k, 'db-goblet'); }, k); await p.waitForTimeout(150);
     await p.locator('.ozd-hs', { hasText: 'Goblet squat' }).locator('select.ozd-kg').selectOption('4'); await p.waitForTimeout(150);
     await p.locator('.ozd-hs', { hasText: 'Goblet squat' }).click(); await p.waitForTimeout(100);
     await p.locator('.ozd-pad button', { hasText: /^9$/ }).click(); await p.waitForTimeout(150);
     d = await p.evaluate((k) => ozdDers(k), k);
     const gb = d.kayitlar[d.kayitlar.length - 1]; esit(gb.h + '|' + gb.kg, 'db-goblet|4', 'dumbbell ağırlığı kayda yazılmadı');
     // 📏 v344 fiziksel test: dünkü 20 m sprint 4,5 sn → bugün 4,21 sn = gelişme (süre azaldı)
-    await p.evaluate(([k, g, ad]) => { const dn = new Date(); dn.setDate(dn.getDate() - 1); const t = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0'); ozdYaz('test|' + k + '|' + t, { g, ad, tarih: t, olcum: { 't-sprint20': 4.5 } }); ozdYaz('test|' + k + '|' + ozdBugun(), { g, ad, tarih: ozdBugun(), olcum: {} }); ozdCiz(); document.querySelector('.ozd-test').open = true; }, [k, g, ad]);
+    await p.evaluate(([k, g, ad]) => { const dn = new Date(); dn.setDate(dn.getDate() - 1); const t = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0'); ozdYaz('test|' + k + '|' + t, { g, ad, tarih: t, olcum: { 't-sprint20': 4.5 } }); ozdYaz('test|' + k + '|' + ozdBugun(), { g, ad, tarih: ozdBugun(), olcum: {} }); ozaBolum('olcum'); document.querySelector('.ozd-test').open = true; }, [k, g, ad]);
     await p.fill('.ozd-t-in[data-test="t-sprint20"]', '4,21');
     await p.click('text=Bugünkü ölçümleri kaydet'); await p.waitForTimeout(200);
     esit(await p.evaluate((k) => (ozdDepo()['test|' + k + '|' + ozdBugun()] || {}).olcum['t-sprint20'], k), 4.21, 'test ölçümü kaydedilmedi');

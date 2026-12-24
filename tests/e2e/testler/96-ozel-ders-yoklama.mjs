@@ -1,5 +1,5 @@
 // 📋 Özel Ders › Yoklama (2026-11-03, kullanıcı: "özel dersler için bir yoklama listesi oluştur"). Doğrulanan: ana sayfada
-// Yoklama düğmesi ve özet kartı; tarih başına Geldi/Gelmedi/Telafi/İptal (aynı düğmeye tekrar basmak kaldırır); o gün puan
+// Yoklama düğmesi (bugün işaretlenmemiş ders sayısıyla); tarih başına Geldi/Gelmedi/Telafi/İptal (aynı düğmeye tekrar basmak kaldırır); o gün puan
 // girilmiş ders otomatik "geldi"; ders saatinde günün adı geçen öğrenci "bu gün dersi var"; paket (geldi + telafi düşer);
 // aylık çizelge + ay özeti metni; 390 px'te taşma yok.
 import { sayfaAc, uygulamaAc, dogrula, esit } from '../yardimci.mjs';
@@ -23,13 +23,14 @@ export default async function ({ log }) {
       ozdYaz('ogr|' + k, { g, ad, aktif: true, saatler: gun.charAt(0).toLocaleUpperCase('tr-TR') + gun.slice(1) + ' 17:00', paket: '' });
       ['yok|' + k + '|' + t, 'yok|' + k + '|' + dun, 'yok|' + k + '|' + once].forEach((x) => { ozdYaz(x, {}); }); // durum alanı yok → elle işaret yok sayılır; sunucudaki eski koşu kaydını da ezer
       ozdYaz('ders|' + k + '|' + once, { g, ad, tarih: once, hareketler: ['ucak'], kayitlar: [{ id: 'y1', h: 'ucak', p: ['7'], t: 1 }], not: '' });
-      const d0 = ozdDepo(); delete d0['ders|' + k + '|' + t]; delete d0['ders|' + k + '|' + dun]; kyDepoYazYerel('ozel_ders', d0);
+      const d0 = ozdDepo(); delete d0['ders|' + k + '|' + t]; delete d0['ders|' + k + '|' + dun]; kyDepoYazYerel('ozel_ders', d0); [t, dun].forEach((x) => ozdYaz('ders|' + k + '|' + x, { g, ad, tarih: x, hareketler: [], kayitlar: [], not: '' })); // boş ve daha yeni kayıt: sunucudaki eski koşu dersi senkronla geri gelmesin
+     
       _ozdSecili = null; _ozdYoklama = false; ozdCiz();
       return { t, dun, once };
     }, k);
     dogrula(await p.locator('.ozd-bas-btn button', { hasText: 'Yoklama' }).isVisible(), 'Yoklama düğmesi yok');
-    dogrula(/Bugün 1 öğrencinin dersi var|Bugün \d+ öğrencinin dersi var/.test(await p.locator('.ozd-yok-ozet').innerText()), 'özet kartı bugünkü dersi göstermiyor');
-    await p.locator('.ozd-yok-ozet').click(); await p.waitForTimeout(200);
+    dogrula(+(await p.locator('.oza-say').innerText()) >= 1, 'Yoklama düğmesinde bugünkü ders sayısı yok');
+    await p.locator('.ozd-bas-btn button', { hasText: 'Yoklama' }).click(); await p.waitForTimeout(200);
     const satir = p.locator('.ozd-yok-s', { hasText: k.split('|')[1] }).first();
     dogrula(/bu gün dersi var/.test(await satir.innerText()), 'ders günü işareti yok');
     // bugün: Geldi → kayıt; tekrar bas → kaldır; sonra Telafi

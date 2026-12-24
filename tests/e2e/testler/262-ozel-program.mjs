@@ -12,7 +12,7 @@ export default async function ({ log }) {
       loggedInSporcu = null; aktifPlatform = 'egitmen'; tablariPlatformaGoreAyarla(); const ge = document.getElementById('giris-ekrani'); if (ge) ge.style.display = 'none'; sekmeAc('ozelders'); await ozdSenkron();
       window.kyDepoSenkron = () => Promise.resolve(); // test kayıtları sunucuya gitmesin
       const g = Object.keys(turnuvaDB).find((x) => turnuvaDB[x] && typeof turnuvaDB[x] === 'object' && Object.keys(turnuvaDB[x]).some((a) => turnuvaDB[x][a] && turnuvaDB[x][a].seriler && !turnuvaDB[x][a].pasif)), ad = Object.keys(turnuvaDB[g]).find((a) => turnuvaDB[g][a] && turnuvaDB[g][a].seriler && !turnuvaDB[g][a].pasif);
-      localStorage.setItem('dag_ozel_ders', '{}'); window.__yas = 10; window.kmSporcuYasi = () => window.__yas; ozdOgrenciEkle(g, ad); return g + '|' + ad;
+      localStorage.setItem('dag_ozel_ders', '{}'); window.__yas = 10; window.kmSporcuYasi = () => window.__yas; ozdOgrenciEkle(g, ad); ozaBolum('program'); return g + '|' + ad;
     });
     await p.waitForTimeout(300);
     // 1) hedef seçimi: sprint + güç hazır seçili, 10 yaşında ağırlık hedefi yok

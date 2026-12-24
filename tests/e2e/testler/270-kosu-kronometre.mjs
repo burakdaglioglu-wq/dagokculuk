@@ -7,7 +7,7 @@ export default async function ({ log }) {
     const k = await p.evaluate(async () => {
       loggedInSporcu = null; aktifPlatform = 'egitmen'; tablariPlatformaGoreAyarla(); const ge = document.getElementById('giris-ekrani'); if (ge) ge.style.display = 'none'; sekmeAc('ozelders'); await ozdSenkron(); window.kyDepoSenkron = () => Promise.resolve();
       const g = Object.keys(turnuvaDB).find((x) => turnuvaDB[x] && Object.keys(turnuvaDB[x]).some((a) => turnuvaDB[x][a] && turnuvaDB[x][a].seriler && !turnuvaDB[x][a].pasif)), ad = Object.keys(turnuvaDB[g]).find((a) => turnuvaDB[g][a] && turnuvaDB[g][a].seriler && !turnuvaDB[g][a].pasif);
-      localStorage.setItem('dag_ozel_ders', '{}'); localStorage.removeItem('dag_kro_m'); localStorage.removeItem('dag_kro_elle'); window.kmSporcuYasi = () => 10; ozdOgrenciEkle(g, ad); return g + '|' + ad; });
+      localStorage.setItem('dag_ozel_ders', '{}'); localStorage.removeItem('dag_kro_m'); localStorage.removeItem('dag_kro_elle'); window.kmSporcuYasi = () => 10; ozdOgrenciEkle(g, ad); ozaBolum('olcum'); return g + '|' + ad; });
     const kayit = () => p.evaluate((k) => ((ozdDepo()['kos|' + k + '|' + ozdBugun()] || {}).d || []).map((x) => x.s), k), dok = () => p.locator('.kro-buyuk').click();
     await p.click('text=Kronometreyi aç'); await p.waitForSelector('#kro'); await p.screenshot({ path: O + '1-ac.png' });
     // sesli start
@@ -21,7 +21,7 @@ export default async function ({ log }) {
     const v = await p.evaluate((k) => { const [g, ad] = ozdAyir(k); [[-28, 4.8], [-21, 4.61], [-14, 4.66], [-7, 4.42]].forEach((x) => ozdYaz('kos|' + k + '|' + ozdTarihEkle(ozdBugun(), x[0]), { g, ad, tarih: ozdTarihEkle(ozdBugun(), x[0]), d: [{ id: 'a' + x[0], m: 20, s: x[1] }] })); ozdCiz(); return ozdVeliMetni(k); }, k);
     dogrula(/20 metre: .* yeni rekor \(önceki 4,42\)/.test(v) && !/20 m sprint/.test(v), 'veli mesajı: ' + v); esit(await p.locator('.kro-gr .nk').count(), 5, 'grafikte 5 gün'); await p.locator('.kro-panel').scrollIntoViewIfNeeded(); await p.locator('.kro-panel').screenshot({ path: O + '4-panel.png' });
     // ders akışından
-    await p.click('text=Programı kur'); await p.waitForTimeout(200); await p.evaluate((k) => { ozpBaslat(k); ozpHazir(); while (_ozp.ad[_ozp.i].z !== 'cikis' && _ozp.i < 20) _ozp.i++; ozpCiz(); }, k); await p.waitForTimeout(300); await p.screenshot({ path: O + '5-akis.png' }); await p.click('.ozp-kro'); await p.waitForSelector('#kro'); await p.keyboard.press('Escape'); esit(await p.locator('#ozp-akis').count(), 1, 'ders sürüyor');
+    await p.evaluate(() => ozaBolum('program')); await p.click('text=Programı kur'); await p.waitForTimeout(200); await p.evaluate((k) => { ozpBaslat(k); ozpHazir(); while (_ozp.ad[_ozp.i].z !== 'cikis' && _ozp.i < 20) _ozp.i++; ozpCiz(); }, k); await p.waitForTimeout(300); await p.screenshot({ path: O + '5-akis.png' }); await p.click('.ozp-kro'); await p.waitForSelector('#kro'); await p.keyboard.press('Escape'); esit(await p.locator('#ozp-akis').count(), 1, 'ders sürüyor');
     const h = hatalar.filter((x) => !/exceeded the quota/.test(x)); esit(h.length, 0, 'sayfa hatası: ' + h.join(' | ')); log('sesli start · elle · rekor · silme · test · grafik · veli mesajı · ders akışı');
   } finally { try { await p.evaluate((y) => { y == null ? localStorage.removeItem('dag_ozel_ders') : localStorage.setItem('dag_ozel_ders', y); }, yedek); } catch (e) {} await ctx.close(); }
 }

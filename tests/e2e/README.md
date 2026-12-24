@@ -67,3 +67,4 @@ Her test kendi verisini benzersiz isimlerle oluşturur ve sonunda siler. Başar�
 | `101-km-yeniler` | Karışık Sınıf › Yeni özellikler: YENİ rozetleri, anlatım ekranı, Atış Ölçer ve Skor Gir geçişi, bitiş tarihi, 1280/390/360 taşma yok |
 
 Yeni bir özellik eklerken `testler/` altına aynı biçimde (varsayılan dışa aktarılan `async function ({ log })`) bir dosya ekle.
+| `272-ozel-ders-arayuz` | Özel ders yeni arayüzü (v632): sporcu kartı boş/dolu, "Pzt 16.30" okunur, gün/saat seçimi, sakatlık programı etkiler, geçmiş dersin veli mesajı, ders ekranında geçen dersin setleri + hareketi değiştir, 390 px |

@@ -13,7 +13,7 @@
      kaydına (_skorKaydetCekirdek) YAZMAZ, ozdSeriKaydet ile özel ders defterine yazar; klasman/yoklama/kuşak atlanır.
      Dock'ta hangi hareketin puanlandığı seçilir (ozdDokHTML). Puan = hareket değerlendirmesi: X mükemmel … M yapamadı.
    • Veri: meta 'ozel_ders' (kyDepo, kayıt başına LWW 't'):
-       'ogr|g|ad'          { g, ad, aktif, saatler, hedef, t }
+       'ogr|g|ad'          { g, ad, aktif, saatler, hedef, paket, paketBas, sakat, sakatNot, t }  (sayfa düzeni: dagsk-ozel-arayuz.js)
        'ders|g|ad|tarih'   { g, ad, tarih, hareketler:[id], kayitlar:[{id, h, p:[puan], t}], not, gonderildi, t }
        'hrk|id'            { id, ad, kat, grup, kg, t }  — eğitmenin eklediği hareket (kütüphanedekilere ek)
        'plan|g|ad'         6 haftalık program (v622, dagsk-ozel-program.js)
@@ -360,21 +360,7 @@ function ozdSekmeDoldur() {
 function ozdCiz() {
     const el = document.getElementById('icerik-ozelders'); if (!el) return;
     if (_ozdSecili && !ozdOgr(_ozdSecili)) _ozdSecili = null;
-    el.innerHTML = `<div class="ozd">${_ozdYoklama ? ozdYoklamaHTML() : _ozdSecili ? ozdOgrenciHTML(_ozdSecili) : ozdListeHTML()}</div>`;
-}
-function ozdListeHTML() {
-    const l = ozdOgrenciler();
-    const kart = (o) => {
-        const k = o.g + '|' + o.ad, ds = ozdDersler(k), son = ds[ds.length - 1], oz = son ? ozdDersOzet(son) : null, yas = typeof kmSporcuYasi === 'function' ? kmSporcuYasi(o.g, o.ad) : null;
-        return `<button class="ozd-kart" onclick="ozdAc('${ozdEsc(k).replace(/'/g, "\\'")}')"><span class="ozd-av">${ozdEsc(ozdIlkAd(o.ad).charAt(0))}</span>
-          <span class="ozd-kart-ic"><b>${ozdEsc(o.ad)}</b><small>${yas ? yas + ' yaş · ' : ''}${o.saatler ? '🗓️ ' + ozdEsc(o.saatler) : 'ders saati yazılmadı'}</small>
-          <small>${son ? `Son ders ${ozdTarihYazi(son.tarih)} · ort. ${ozdSayi(oz.ort)}` : 'Henüz ders yok'} · ${ds.length} ders</small></span><span class="ozd-ok">›</span></button>`;
-    };
-    return `<div class="ozd-bas"><div><h2>💪 Sporla Gelişiyorum</h2><p>Özel ders — koordinasyon, denge, güç… Hareketleri puanla, oyunlarda ilerlesin, veliye "bugün ne yaptık" gitsin.</p></div>
-      <div class="ozd-bas-btn"><button class="ozd-btn" onclick="ozdYoklamaAc()">📋 Yoklama</button><button class="ozd-btn ozd-ana" onclick="ozdOgrenciEkleAc()">＋ Öğrenci ekle</button></div></div>
-      <div id="ozd-ekle"></div>
-      ${l.length ? ozdYokOzetHTML(l) : ''}
-      ${l.length ? `<div class="ozd-kartlar">${l.map(kart).join('')}</div>` : '<div class="ozd-bos">Henüz özel ders öğrencisi yok.<br>“＋ Öğrenci ekle” ile aktif sporculardan seç (ör. Furkan).</div>'}`;
+    el.innerHTML = `<div class="ozd oza">${ozaSayfaHTML()}</div>`; // sayfa düzeni: dagsk-ozel-arayuz.js (v632)
 }
 function ozdOgrenciEkleAc() {
     const alan = document.getElementById('ozd-ekle'); if (!alan) return;
@@ -390,8 +376,8 @@ function ozdAraCiz() {
     l.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
     s.innerHTML = l.slice(0, 30).map((x) => `<button class="ozd-ara-satir" onclick="ozdOgrenciEkle('${ozdEsc(x.g).replace(/'/g, "\\'")}','${ozdEsc(x.ad).replace(/'/g, "\\'")}')">＋ ${ozdEsc(x.ad)} <small>${ozdEsc(x.g)}</small></button>`).join('') || '<div class="ozd-bos-k">Bulunamadı</div>';
 }
-function ozdOgrenciEkle(g, ad) { const k = g + '|' + ad; ozdYaz('ogr|' + k, Object.assign({}, ozdOgr(k) || {}, { g: g, ad: ad, aktif: true })); _ozdSecili = k; ozdCiz(); if (typeof showToast === 'function') showToast('💪 ' + ozdIlkAd(ad) + ' özel ders öğrencisi oldu', 'success'); }
-function ozdAc(k) { _ozdSecili = k; ozdCiz(); window.scrollTo && window.scrollTo(0, 0); }
+function ozdOgrenciEkle(g, ad) { const k = g + '|' + ad; ozdYaz('ogr|' + k, Object.assign({}, ozdOgr(k) || {}, { g: g, ad: ad, aktif: true })); _ozdSecili = k; _ozdYoklama = false; _ozaB = 'kart'; if (typeof _ozpSec !== 'undefined') _ozpSec = null; ozdCiz(); if (typeof showToast === 'function') showToast('💪 ' + ozdIlkAd(ad) + ' özel ders öğrencisi oldu', 'success'); }
+function ozdAc(k) { _ozdSecili = k; _ozdYoklama = false; if (typeof _ozpSec !== 'undefined') _ozpSec = null; ozdCiz(); window.scrollTo && window.scrollTo(0, 0); }
 function ozdGeri() { _ozdSecili = null; ozdCiz(); }
 function ozdAlanKaydet(k, alan, v) { const o = Object.assign({}, ozdOgr(k) || {}); o[alan] = String(v || '').slice(0, 200); ozdYaz('ogr|' + k, o); }
 function ozdOgrenciCikar(k) {
@@ -428,8 +414,7 @@ function ozdYokIsaretle(k, tarih, durum) {
 }
 // Ders saatlerinde bu günün adı geçiyor mu ("Salı 17:00 · Perşembe 17:00")
 function ozdGunDersVar(o, tarih) {
-    const gun = OZD_GUNLER[new Date(tarih + 'T12:00:00').getDay()], m = String(o.saatler || '').toLocaleLowerCase('tr-TR');
-    return new RegExp(gun + '(?![a-zçğıöşü])').test(m); // "cuma" ≠ "cumartesi", "pazar" ≠ "pazartesi"
+    const g = new Date(tarih + 'T12:00:00').getDay(); return ozaSaatler(o.saatler).some((x) => x.g === g); // "Pzt" gibi kısaltmalar da (v632)
 }
 // Bir öğrencinin aralıktaki işaretli (ya da puanlı dersi olan) günleri
 function ozdYokGunler(k, bas, son) {
@@ -451,13 +436,6 @@ function ozdPaketHTML(k) {
     const p = ozdPaket(k); if (!p) return '';
     return `<div class="ozd-paket${p.kalan <= 1 ? ' uyari' : ''}"><i style="--o:${Math.min(100, Math.round(p.kullanilan / p.adet * 100))}%"></i><span>📦 ${ozdPaketYazi(p)}</span></div>`;
 }
-// Ana sayfadaki kısa özet: bugün dersi olanlar, işaret durumu, bitmek üzere olan paketler
-function ozdYokOzetHTML(l) {
-    const t = ozdBugun(), bugun = l.filter((o) => ozdGunDersVar(o, t));
-    const isaretli = bugun.filter((o) => ozdYokDurum(o.g + '|' + o.ad, t).durum).length;
-    const bitecek = l.filter((o) => { const p = ozdPaket(o.g + '|' + o.ad); return p && p.kalan <= 1; });
-    return `<button class="ozd-yok-ozet" onclick="ozdYoklamaAc()"><b>📋 Yoklama</b><span>${bugun.length ? 'Bugün ' + bugun.length + ' öğrencinin dersi var · ' + isaretli + ' işaretlendi' : 'Bugün ders saati yazılı öğrenci yok — yine de işaretleyebilirsin'}${bitecek.length ? ' · ⚠️ ' + bitecek.map((o) => ozdEsc(ozdIlkAd(o.ad))).join(', ') + ' paketi bitiyor' : ''}</span><em>›</em></button>`;
-}
 function ozdYoklamaAc(tarih) { _ozdYoklama = true; _ozdYokTarih = tarih || _ozdYokTarih || ozdBugun(); _ozdYokAy = _ozdYokTarih.slice(0, 7); ozdCiz(); if (window.scrollTo) window.scrollTo(0, 0); }
 function ozdYoklamaKapat() { _ozdYoklama = false; ozdCiz(); }
 function ozdYokTarihSec(t) { if (!/^\d{4}-\d{2}-\d{2}$/.test(t || '')) return; _ozdYokTarih = t; _ozdYokAy = t.slice(0, 7); ozdCiz(); }
@@ -472,7 +450,7 @@ function ozdYoklamaHTML() {
           <span class="ozd-yok-dgm">${Object.keys(OZD_YOK).map((d) => `<button class="${y.durum === d ? 'aktif ' + d : ''}" onclick="ozdYokIsaretle('${ke}','${t}','${d}')" aria-pressed="${y.durum === d}" title="${OZD_YOK[d].ad}">${OZD_YOK[d].ikon}<small>${OZD_YOK[d].ad}</small></button>`).join('')}</span></div>`;
     };
     const say = { geldi: 0, gelmedi: 0, telafi: 0, iptal: 0, bos: 0 }; l.forEach((o) => { const y = ozdYokDurum(o.g + '|' + o.ad, t); say[y.durum || 'bos']++; });
-    return `<div class="ozd-ust"><button class="ozd-btn" onclick="ozdYoklamaKapat()">‹ Öğrenciler</button></div>
+    return `<div class="ozd-ust"><button class="ozd-btn" onclick="ozdYoklamaKapat()">‹ Geri</button></div>
       <div class="ozd-bas"><div><h2>📋 Özel ders yoklaması</h2><p>Gelen, gelmeyen, telafi ve iptal dersleri işaretle. Geçmiş günler için ‹ okuyla ya da takvimden gün seç, ya da aşağıdaki çizelgede kutuya dokun. O gün hareket puanı girdiysen otomatik "geldi" sayılır. Aynı düğmeye tekrar basmak işareti kaldırır.</p></div></div>
       <section class="ozd-panel">
         <div class="ozd-yok-tarih"><button class="ozd-btn" onclick="ozdYokTarihSec('${ozdTarihEkle(t, -1)}')" aria-label="Önceki gün">‹</button>
@@ -531,39 +509,6 @@ function ozdYokOzetMetni() {
 function ozdYokKopyala() {
     const t = ozdYokOzetMetni(), tamam = () => { if (typeof showToast === 'function') showToast('📋 Ay özeti kopyalandı', 'success'); };
     try { navigator.clipboard.writeText(t).then(tamam).catch(() => { prompt('Kopyala:', t); }); } catch (e) { prompt('Kopyala:', t); }
-}
-
-function ozdOgrenciHTML(k) {
-    const o = ozdOgr(k), sp = ozdSp(k), d = ozdBugunDers(k), oz = ozdDersOzet(d), s = ozdSeciliHareket(k), ke = ozdEsc(k).replace(/'/g, "\\'");
-    const yas = typeof kmSporcuYasi === 'function' ? kmSporcuYasi(o.g, o.ad) : null, oyunda = ozdHareketModu() && ozdKonumKisi() === k;
-    const satir = (id) => {
-        const h = ozdHareket(id), kt = OZD_KAT[h.kat] || OZD_KAT.koord, p = [].concat(...(d.kayitlar || []).filter((r) => r.h === id).map((r) => r.p));
-        const kg = h.kg ? `<select class="ozd-kg" title="Dumbbell ağırlığı" onclick="event.stopPropagation()" onchange="ozdKgSec('${ke}','${id}',this.value)"><option value="">🏋️ kg?</option>${[...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 32].concat(ozdKg(d, id) || []))].sort((a, b) => a - b).map((n) => `<option value="${n}"${ozdKg(d, id) === n ? ' selected' : ''}>🏋️ ${n} kg</option>`).join('')}</select>` : '';
-        return `<div class="ozd-hs${id === s ? ' aktif' : ''}" style="--r:${kt.renk}" onclick="ozdHareketSec('${ke}','${id}')"><span class="ozd-hs-ad">${kt.ikon} ${ozdEsc(h.ad)}<small>${kt.ad} · ${(OZD_GRUP[h.grup] || '').replace(/^\S+\s/, '')}</small></span>${kg}
-          <span class="ozd-hs-p">${p.map((v) => `<i class="${ozdDeger(v) >= 9 ? 'iyi' : ozdDeger(v) <= 4 ? 'zor' : ''}">${v}</i>`).join('') || '<em>puan yok</em>'}</span><b>${oz.h[id] != null ? ozdSayi(oz.h[id]) : ''}</b></div>`;
-    };
-    return `<div class="ozd-ust"><button class="ozd-btn" onclick="ozdGeri()">‹ Öğrenciler</button><button class="ozd-btn ozd-sil" onclick="ozdOgrenciCikar('${ke}')">Listeden çıkar</button></div>
-      <div class="ozd-kimlik"><span class="ozd-av ozd-av-b">${ozdEsc(ozdIlkAd(o.ad).charAt(0))}</span><div><h2>${ozdEsc(o.ad)}</h2><small>💪 Sporla Gelişiyorum${yas ? ' · ' + yas + ' yaş' : ''}${sp && sp.acilTelefon ? ' · 📱 veli telefonu var' : ' · ⚠️ veli telefonu yok'}</small></div></div>
-      <div class="ozd-iki">
-        <label>🗓️ Ders saatleri<input class="ozd-input" value="${ozdEsc(o.saatler || '')}" placeholder="ör. Salı 17:00 · Perşembe 17:00" onchange="ozdAlanKaydet('${ke}','saatler',this.value)"></label>
-        <label>🎯 Hedef<input class="ozd-input" value="${ozdEsc(o.hedef || '')}" placeholder="ör. koordinasyon ve denge" onchange="ozdAlanKaydet('${ke}','hedef',this.value)"></label>
-        <label>📦 Paket (kaç derslik)<input class="ozd-input" type="number" min="0" max="99" inputmode="numeric" value="${ozdEsc(o.paket || '')}" placeholder="ör. 8 — boşsa paket takibi yok" onchange="ozdAlanKaydet('${ke}','paket',this.value);ozdCiz()"></label>
-        <label>📅 Paket başlangıcı<input class="ozd-input" type="date" value="${ozdEsc(o.paketBas || '')}" onchange="ozdAlanKaydet('${ke}','paketBas',this.value);ozdCiz()"></label>
-      </div>
-      ${ozdPaketHTML(k)}
-      ${typeof ozpPanelHTML === 'function' ? ozpPanelHTML(k) : ''}
-      ${typeof kroPanelHTML === 'function' ? kroPanelHTML(k) : ''}
-      <section class="ozd-panel"><div class="ozd-p-bas"><h3>📋 Bugünün dersi <small>${ozdTarihYazi(d.tarih)}</small></h3>
-        <button class="ozd-btn ozd-oyun" onclick="ozdOyunaGec('${ke}')">🎮 ${oyunda ? 'Oyunlara dön' : 'Oyunlarla devam (TV)'}</button></div>
-        <p class="ozd-not">Bir harekete dokun → aşağıdan puan ver ya da oyunlarda puanla (oyunda her seri = 3 tekrar, oyun ilerler).</p>
-        <div class="ozd-hl">${d.hareketler.map(satir).join('') || '<div class="ozd-bos-k">Hareket seçilmedi — aşağıdan ekle</div>'}</div>
-        ${s ? `<div class="ozd-pad"><span>${ozdEsc(ozdHareket(s).ad)}:</span>${OZD_PUAN.map((v) => `<button onclick="ozdHizliPuan('${ke}','${v}')" title="${OZD_PUAN_AD[v]}" class="${v === 'X' ? 'x' : v === 'M' ? 'm' : ''}">${v}</button>`).join('')}<button class="geri" onclick="ozdSonPuanSil('${ke}')" title="Son puanı sil">↶</button></div>` : ''}
-        <details class="ozd-kutup"><summary>＋ Hareket ekle / çıkar</summary>${ozdKutuphaneHTML(k, d)}</details>
-      </section>
-      <section class="ozd-panel"><h3>📝 Ders notu</h3><textarea class="ozd-input ozd-ta" placeholder="Bugün neye dikkat ettik, nasıl hissetti…" onchange="ozdNotKaydet('${ke}',this.value)">${ozdEsc(d.not || '')}</textarea>
-        <button class="ozd-btn ozd-ana ozd-gonder" onclick="ozdVeliOnizle('${ke}')">📩 Veliye “Bugün ne yaptık?” gönder${d.gonderildi ? ' <small>✓ gönderildi</small>' : ''}</button></section>
-      ${ozdTestHTML(k)}
-      ${ozdGelisimHTML(k)}`;
 }
 
 /* ---------------- 📏 fiziksel test (sınav) ---------------- */
@@ -646,21 +591,21 @@ function ozdGelisimHTML(k) {
 }
 
 /* ---------------- veli mesajı ---------------- */
-function ozdVeliMetni(k) {
-    const d = ozdBugunDers(k), oz = ozdDersOzet(d), [, ad] = ozdAyir(k), o = ozdOgr(k) || {};
+function ozdVeliMetni(k, tarih) { // tarih: geçmiş ders (v632); yoksa bugün
+    const d = (tarih && ozdDers(k, tarih)) || ozdBugunDers(k), bg = d.tarih === ozdBugun(), oz = ozdDersOzet(d), [, ad] = ozdAyir(k), o = ozdOgr(k) || {};
     const onceki = ozdDersler(k).filter((x) => x.tarih < d.tarih && (x.kayitlar || []).length).pop(), oo = onceki ? ozdDersOzet(onceki) : null;
-    const s = ['🏹 *DAĞ SPOR KULÜBÜ* — 💪 Sporla Gelişiyorum', `📋 _${ozdIn(ozdIlkAd(ad))} bugünkü özel dersi_ — ${ozdTarihYazi(d.tarih)}`, ''];
+    const s = ['🏹 *DAĞ SPOR KULÜBÜ* — 💪 Sporla Gelişiyorum', `📋 _${ozdIn(ozdIlkAd(ad))} ${bg ? 'bugünkü ' : ''}özel dersi_ — ${ozdTarihYazi(d.tarih)}`, ''];
     const katlar = Object.keys(OZD_KAT).filter((x) => oz.kat[x] != null);
-    if (!katlar.length) s.push('Bugün hareketlerimizi çalıştık. 💪');
+    if (!katlar.length) s.push((bg ? 'Bugün h' : 'H') + 'areketlerimizi çalıştık. 💪');
     else {
-        s.push('*Bugün çalıştıklarımız:*');
+        s.push(bg ? '*Bugün çalıştıklarımız:*' : '*Çalıştıklarımız:*');
         katlar.forEach((x) => {
             const kt = OZD_KAT[x], h = Object.keys(oz.h).filter((id) => ozdHareket(id).kat === x).map((id) => ozdHareket(id).ad + (ozdKg(d, id) ? ' (' + ozdKg(d, id) + ' kg)' : '')).join(', ');
             const f = oo && oo.kat[x] != null ? oz.kat[x] - oo.kat[x] : null;
-            s.push(`${kt.ikon} ${kt.ad}: ${h} — ${ozdYildiz(oz.kat[x])}${f != null && Math.abs(f) >= 0.3 ? (f > 0 ? ' 📈 geçen derse göre gelişti' : ' (bugün biraz zorlandı)') : ''}`);
+            s.push(`${kt.ikon} ${kt.ad}: ${h} — ${ozdYildiz(oz.kat[x])}${f != null && Math.abs(f) >= 0.3 ? (f > 0 ? ' 📈 geçen derse göre gelişti' : ' (biraz zorlandı)') : ''}`);
         });
         const sira = Object.keys(oz.h).sort((a, b) => oz.h[b] - oz.h[a]), en = sira[0], zayif = sira.filter((id) => oz.h[id] < 7).slice(-2).reverse();
-        s.push('', `🌟 *Bugün en iyi:* ${ozdHareket(en).ad}`);
+        s.push('', `🌟 *${bg ? 'Bugün en' : 'En'} iyi:* ${ozdHareket(en).ad}`);
         const gel = zayif.length ? zayif : (sira.length > 1 ? [sira[sira.length - 1]] : []);
         if (gel.length) {
             s.push(`🎯 *Gelişeceğimiz alanlar:* ${gel.map((id) => ozdHareket(id).ad).join(', ')}`);
@@ -671,7 +616,7 @@ function ozdVeliMetni(k) {
     // 📏 bugün test yapıldıysa: ölçüm + öncekine göre
     const tb = (ozdDepo()['test|' + k + '|' + d.tarih] || {}).olcum || {}, tl = OZD_TESTLER.filter((t) => typeof tb[t.id] === 'number' && !(t.id === 't-sprint20' && ozdDepo()['kos|' + k + '|' + d.tarih]));
     if (tl.length) {
-        s.push('', '📏 *Bugünkü fiziksel test:*');
+        s.push('', bg ? '📏 *Bugünkü fiziksel test:*' : '📏 *Fiziksel test:*');
         tl.forEach((t) => { const g = ozdTestGecmis(k, t.id).filter((x) => x.tarih <= d.tarih), f = ozdTestFark(t, g); s.push(`• ${t.ad}: ${ozdTestYazi(t, tb[t.id])}${f && !f.ayni ? (f.iyi ? ' 📈 önceki teste göre gelişti' : ' (önceki test ' + ozdTestYazi(t, g[g.length - 2].v) + ')') : ''}`); });
     }
     if (typeof kroVeliSatir === 'function') s.push(...kroVeliSatir(k, d.tarih)); // ⏱️ dagsk-kronometre.js
@@ -681,20 +626,20 @@ function ozdVeliMetni(k) {
     s.push('', 'Görüşmek üzere! 🙌');
     return s.join('\n');
 }
-function ozdVeliOnizle(k) {
+function ozdVeliOnizle(k, tarih) {
     const sp = ozdSp(k), ke = ozdEsc(k).replace(/'/g, "\\'");
     let m = document.getElementById('ozd-modal'); if (m) m.remove();
     document.body.insertAdjacentHTML('beforeend', `<div id="ozd-modal" class="ozd-modal" onclick="if(event.target===this)this.remove()"><div class="ozd-modal-k">
-      <h3>📩 Veliye “Bugün ne yaptık?”</h3><p class="ozd-not">${sp && sp.acilTelefon ? 'WhatsApp veli numarasına açılır. Metni düzenleyebilirsin.' : '⚠️ Veli telefonu kayıtlı değil — WhatsApp kişi seçerek açılır. Metni düzenleyebilirsin.'}</p>
-      <textarea id="ozd-mesaj" class="ozd-input ozd-mesaj">${ozdEsc(ozdVeliMetni(k))}</textarea>
-      <div class="ozd-modal-alt"><button class="ozd-btn" onclick="document.getElementById('ozd-modal').remove()">Kapat</button><button class="ozd-btn" onclick="ozdKopyala()">📋 Kopyala</button><button class="ozd-btn ozd-wa" onclick="ozdWaGonder('${ke}')">💬 WhatsApp'ta gönder</button></div></div></div>`);
+      <h3>📩 Veliye ${tarih && tarih !== ozdBugun() ? ozdTarihYazi(tarih) + ' dersi' : '“Bugün ne yaptık?”'}</h3><p class="ozd-not">${sp && sp.acilTelefon ? 'WhatsApp veli numarasına açılır. Metni düzenleyebilirsin.' : '⚠️ Veli telefonu kayıtlı değil — WhatsApp kişi seçerek açılır. Metni düzenleyebilirsin.'}</p>
+      <textarea id="ozd-mesaj" class="ozd-input ozd-mesaj">${ozdEsc(ozdVeliMetni(k, tarih))}</textarea>
+      <div class="ozd-modal-alt"><button class="ozd-btn" onclick="document.getElementById('ozd-modal').remove()">Kapat</button><button class="ozd-btn" onclick="ozdKopyala()">📋 Kopyala</button><button class="ozd-btn ozd-wa" onclick="ozdWaGonder('${ke}','${tarih || ''}')">💬 WhatsApp'ta gönder</button></div></div></div>`);
 }
 function ozdKopyala() { const t = document.getElementById('ozd-mesaj'); if (!t) return; try { navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } if (typeof showToast === 'function') showToast('📋 Kopyalandı', 'success'); }
-function ozdWaGonder(k) {
+function ozdWaGonder(k, tarih) {
     const t = document.getElementById('ozd-mesaj'), sp = ozdSp(k); if (!t) return;
     let n = ''; try { n = sp && sp.acilTelefon && typeof telefonWaFormat === 'function' ? telefonWaFormat(sp.acilTelefon) : ''; } catch (e) { }
     window.open((n ? 'https://api.whatsapp.com/send?phone=' + n + '&text=' : 'https://api.whatsapp.com/send?text=') + encodeURIComponent(t.value), '_blank');
-    const d = JSON.parse(JSON.stringify(ozdBugunDers(k))); d.gonderildi = Date.now(); ozdYaz('ders|' + k + '|' + d.tarih, d);
+    const d = JSON.parse(JSON.stringify((tarih && ozdDers(k, tarih)) || ozdBugunDers(k))); d.gonderildi = Date.now(); ozdYaz('ders|' + k + '|' + d.tarih, d);
     const m = document.getElementById('ozd-modal'); if (m) m.remove(); ozdCiz();
 }
 

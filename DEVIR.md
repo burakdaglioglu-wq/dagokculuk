@@ -7580,3 +7580,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **Ortak seçimler** (`dagsk-km-kalici.js`, meta `km_kalici`): kuşak puanı, seçilen gölge ve Fırtına teknesi bütün cihazlarda aynı; eski yerel kayıtlardan tohumlanır. Kayıt başına en yeni kazanır (`KAYIT_BIRLESTIR`).
 - **Hız:** Dağ Tırmanışı'nda manzara kamera durunca tek resimde saklanır, karakter ışıltısı bir kez hazırlanır, yavaş cihazda çözünürlük düşer. Yavaşlatılmış ölçümde 6 → 45 kare/sn (16 çocuk).
 - Testler: yeni 269–271; 84, 96, 106, 252, 267 güncellendi.
+
+## v632 (2026-12-24) — 💪 Özel ders arayüzü baştan yenilendi (Sporcu kartı)
+
+- Kullanıcı: "özel ders arayüzünü tamamıyla değiştirmeliyiz, internetten referansları bul" → 3 taslaktan C ("C güzel"). Referanslar: Everfit, Trainary.
+- **`dagsk-ozel-arayuz.js`** (yeni, `oza*`): sayfa düzeni burada; hesap ve kayıt eski dosyalarda (`ozd*`, `ozp*`, `kro*`). `ozdListeHTML` ve `ozdOgrenciHTML` kalktı. Liste sayfası yok: sekme doğrudan bir öğrencinin kartıyla açılır (önce bugün dersi olan, sonra dikkat isteyen); birden çok öğrencide üstte şerit. Bölümler `_ozaB`: Kart, Bugün, Program, Ölçüm, Bilgiler (`ozaBolum`).
+- **Kart:** altı alan grafiği (son ders + ilk ders), seviye basamakları, sıradaki ders + Dersi başlat, dikkat satırları (paket, 2 haftadır gelmedi, sakatlık), en çok ölçülen 3 testin rekoru, son 4 ders. Geçmiş dersin veli mesajı da gönderilir (`ozdVeliMetni(k, tarih)`).
+- **Ders günleri** gün gün seçilir, kayıt yine `saatler` metni. `ozaSaatler` "Pzt 16.30" gibi kısaltmaları okur; eskiden yalnız tam gün adı tanınıyordu ve yoklama o günü kaçırıyordu.
+- **Kalıcı sakatlık** (`ogr.sakat`, `sakatNot`): `ozpAna` o bölgeyi yoran hareketi koymaz, ders başında seçili gelir.
+- **Ders ekranı:** her sette hedef / geçen ders / bugün (`ozpSetlerHTML`), "Değiştir" yalnız bugünkü dersin hareketini değiştirir (`ozpDegistir`). Renkler siyah, turuncu, gri.
+- Renkler yalnız bu sekmede (koyu temada nötr siyah); açık tema kendi renklerini kullanır.
+- Testler: yeni 272; 82, 96, 262, 264, 270 yeni bölümlere uyarlandı.

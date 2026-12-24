@@ -1,0 +1,49 @@
+// 💪 v632 özel ders yeni arayüzü (kullanıcı: taslaklardan "C güzel"): sekme doğrudan sporcu kartıyla açılır; boş ve dolu kart; ders günü kısaltmaları
+// ("Pzt 16.30"); gün/saat seçimi; kalıcı sakatlık programı ve ders başını etkiler; iki öğrencide şerit; geçmiş dersin veli mesajı; ders ekranında
+// geçen dersin setleri + hareketi değiştir; 390 px ve açık tema.
+import { sayfaAc, uygulamaAc, dogrula, esit } from '../yardimci.mjs';
+export default async function ({ log }) {
+  const { ctx, p, hatalar } = await sayfaAc({ genislik: 1440, yukseklik: 900 }), O = 'tests/e2e/_cikti/272-'; let yedek = null, k = null;
+  const tasma = () => p.evaluate(() => { const e = document.getElementById('icerik-ozelders'); return Math.max(document.documentElement.scrollWidth - innerWidth, e.scrollWidth - e.clientWidth); });
+  const boy = async (width, height) => { await p.setViewportSize({ width, height }); };
+  try {
+    await uygulamaAc(p); yedek = await p.evaluate(() => localStorage.getItem('dag_ozel_ders'));
+    k = await p.evaluate(() => {
+      Element.prototype.requestFullscreen = undefined; window.kyDepoSenkron = () => Promise.resolve(); loggedInSporcu = null; aktifPlatform = 'egitmen'; tablariPlatformaGoreAyarla(); const ge = document.getElementById('giris-ekrani'); if (ge) ge.style.display = 'none';
+      window.kmSporcuYasi = () => 10; localStorage.setItem('dag_ozel_ders', '{}'); sekmeAc('ozelders'); return 'minikler|FURKAN DENEME (ÖZEL DERS)';
+    });
+    dogrula(/Henüz özel ders öğrencisi yok/.test(await p.innerText('#icerik-ozelders')), 'boş durum yazısı');
+    // 1) kısaltılmış gün adları
+    const s = await p.evaluate(() => ['Pzt 16.30', 'Salı 17:00 · Perşembe 17:00', 'Cumartesi 9:15', 'Pzt, Çar 18.00', 'P.tesi 10.00', 'cuma', 'haftada iki', ''].map((x) => ozaSaatler(x).map((y) => y.g + '-' + y.s).join()));
+    esit(JSON.stringify(s), JSON.stringify(['1-16.30', '2-17.00,4-17.00', '6-09.15', '1-18.00,3-18.00', '1-10.00', '5-', '', '']), 'ders günü okuma');
+    // 2) az kayıtlı kart: çökmez, ne yapılacağını söyler
+    await p.evaluate((k) => { const [g, ad] = ozdAyir(k); ozdYaz('ogr|' + k, { g, ad, aktif: true, saatler: 'Pzt 16.30' }); [-1, -3, -10].forEach((n) => ozdYaz('ders|' + k + '|' + ozdTarihEkle(ozdBugun(), n), { g, ad, tarih: ozdTarihEkle(ozdBugun(), n), hareketler: ['squat', 'plank'], kayitlar: [] })); _ozdSecili = null; ozdCiz(); }, k); await p.waitForTimeout(500);
+    esit(await p.locator('h1.oza-ad').innerText(), 'Furkan', 'tek öğrencide doğrudan kart'); let t = await p.innerText('.oza-kart'); dogrula(/16\.30/.test(t) && /Program hazırla/.test(t) && /kayıt yok/.test(t) && /Henüz ölçüm yok/.test(t), 'boş kart: ' + t); await p.screenshot({ path: O + '1-bos.png' });
+    // 3) günler
+    await p.click('.oza-sekme >> text=Bilgiler'); await p.click('.oza-gun button:has-text("Çarşamba")'); await p.fill('.oza-gun input[aria-label="Çarşamba saati"]', '17:45'); await p.locator('.oza-gun input[aria-label="Çarşamba saati"]').dispatchEvent('change'); esit(await p.evaluate((k) => ozdOgr(k).saatler, k), 'Pazartesi 16.30 · Çarşamba 17.45', 'gün + saat yazıldı');
+    // 4) program + dolu kart
+    await p.click('.oza-sekme >> text=Program'); await p.click('text=Programı kur'); await p.waitForTimeout(200); const l0 = await p.locator('.ozp-ders li').allInnerTexts();
+    await p.click('.oza-sekme >> text=Bilgiler'); await p.click('.oza-sec button:has-text("Diz")'); await p.screenshot({ path: O + '2-bilgi.png' }); await p.click('.oza-sekme >> text=Program'); const l1 = await p.locator('.ozp-ders li').allInnerTexts(); dogrula(l1.length < l0.length, 'diz sakatlığı programı kısaltmadı: ' + l0.length + ' → ' + l1.length);
+    await p.click('.oza-sekme >> text=Kart'); dogrula(/Sakatlık: Diz/.test(await p.innerText('.oza-dikkat')), 'kartta sakatlık'); await p.click('.oza-basla'); await p.waitForSelector('#ozp-akis h1'); esit(await p.locator('#ozp-akis .agri').innerText(), 'Diz', 'ders başında seçili gelir'); await p.evaluate(() => ozpKapat());
+    await p.evaluate((k) => {
+      const [g, ad] = ozdAyir(k), b = ozdBugun(); ozdAlanKaydet(k, 'sakat', ''); ozdAlanKaydet(k, 'paket', '8'); localStorage.removeItem('dag_ozp_akis_' + k); ozpYaz(k, (q) => { q.bas = ozdTarihEkle(b, -8); });
+      [[-21, 4], [-14, 6], [-7, 7]].forEach((x, i) => { const t = ozdTarihEkle(b, x[0]); ozdYaz('ders|' + k + '|' + t, { g, ad, tarih: t, gonderildi: i === 1 ? 1 : 0, hareketler: [], akis: { seans: 'A', bitti: 1 }, kayitlar: ['squat', 'sprint-20', 'tek-ayak', 'top-sektir', 'one-egil', 'jumping'].map((h, j) => ({ id: h + i, h, p: [String(Math.min(9, x[1] + (j % 3)))], t: 1 })).concat([{ id: 'sq1' + i, h: 'squat', z: 'squat', b: 0, hd: 10, tk: 8, s: 'temiz', p: ['9'], t: 1 }, { id: 'sq2' + i, h: 'squat', z: 'squat', b: 0, hd: 10, tk: 7, s: 'zor', p: ['6'], t: 1 }]) }); ozdYaz('test|' + k + '|' + t, { g, ad, tarih: t, olcum: { 't-sprint20': 4.53 - i * .11, 't-uzun': 139 + i * 4, 't-plank': 32 + i * 7 } }); }); ozdCiz();
+    }, k); await p.waitForTimeout(300); await p.screenshot({ path: O + '3-dolu.png', fullPage: true }); t = await p.innerText('.oza-kart');
+    dogrula(/4,31/.test(t) && /0,22 sn hızlandı/.test(t) && /8 cm arttı/.test(t), 'rekorlar: ' + t); esit(await p.locator('.oza-radar .son').count() + await p.locator('.oza-radar .ilk').count(), 2, 'bugün + ilk ders grafiği'); esit(await p.locator('.oza-radar .yok').count(), 0, 'altı alan dolu'); esit(await p.locator('.oza-sv .simdi').count(), 1, 'seviye');
+    // 5) geçmiş dersin veli mesajı o derse yazılır
+    await p.locator('.oza-ders', { hasText: 'Veliye gönder' }).first().locator('.oza-link').click(); const m = await p.inputValue('#ozd-mesaj'); dogrula(/\*Çalıştıklarımız:\*/.test(m) && !/[Bb]ugün/.test(m), 'geçmiş ders mesajında bugün yazmaz: ' + m); await p.screenshot({ path: O + '4-veli.png' }); await p.click('.ozd-wa'); esit(await p.evaluate((k) => [!!ozdDers(k, ozdTarihEkle(ozdBugun(), -7)).gonderildi, !!ozdDers(k)].join(), k), 'true,' + await p.evaluate((k) => !!ozdDers(k), k), 'gönderildi geçmiş derse yazıldı');
+    // 6) ders ekranı: geçen dersin setleri + değiştir
+    for (const [gn, yk, ad] of [[1366, 768, 'tv'], [390, 844, 'tel']]) {
+      await boy(gn, yk); await p.evaluate((k) => { localStorage.removeItem('dag_ozp_akis_' + k); ozdYaz('ders|' + k + '|' + ozdBugun(), { g: ozdAyir(k)[0], ad: ozdAyir(k)[1], tarih: ozdBugun(), hareketler: [], akis: { seans: 'A' }, kayitlar: [] }); ozpBaslat(k); ozpHazir(); while (_ozp.ad[_ozp.i].z !== 'squat') _ozp.i++; ozpCiz(); }, k);
+      t = await p.innerText('.ozp-setler'); dogrula(/Geçen ders/.test(t) && /8/.test(t), 'geçen ders: ' + t); await p.click('.ozp-r.temiz'); await p.evaluate(() => ozpDinBit()); dogrula(/temiz/.test(await p.evaluate(() => document.querySelector('.ozp-setler>div span:last-child').textContent)), 'bugünkü set yazıldı'); await p.waitForTimeout(400); await p.screenshot({ path: O + '5-ders-' + ad + '.png' });
+      const dis = await p.evaluate(() => [...document.querySelectorAll('#ozp-akis button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map((b) => b.textContent)); esit(dis.join(), '', gn + ' px ders ekranında düğme dışarıda'); const ust = await p.evaluate(() => { const f = document.querySelector('.ozp-g'), a = document.querySelector('.ozp-a').getBoundingClientRect(); return [...f.querySelectorAll('.ozp-sag>*,.ozp-sol>*')].filter((x) => x.offsetHeight && x.getBoundingClientRect().bottom > a.top + 2).map((x) => x.className || x.tagName).join(); }); esit(ust, '', gn + ' px: alt düğmelerin altına giren var'); dogrula(await p.evaluate(() => document.querySelector('.ozp-fg').offsetHeight) > 120, 'figür çok küçük');
+      await p.click('.ozp-hb .ozp-yan'); await p.waitForTimeout(150); await p.screenshot({ path: O + '6-degis-' + ad + '.png' }); const yeni = await p.locator('.ozp-dl button').first().locator('b').innerText(); await p.locator('.ozp-dl button').first().click(); esit(await p.locator('#ozp-akis h1').innerText(), yeni, 'hareket değişti'); esit(await p.evaluate((k) => ozpKural(k, ozpPlan(k), _ozp.seans).includes('squat'), k), true, 'program değişmedi'); await p.evaluate(() => ozpKapat());
+    }
+    // 7) telefon: bütün bölümler + iki öğrenci şeridi + açık tema
+    await p.evaluate(() => { ozdYaz('ogr|minikler|ELİF ÖRNEK', { g: 'minikler', ad: 'ELİF ÖRNEK', aktif: true, saatler: 'Cuma 17.00' }); ozdCiz(); }); esit(await p.locator('.oza-serit button').count(), 2, 'şerit');
+    for (const b of ['kart', 'bugun', 'program', 'olcum', 'bilgi']) { await p.evaluate((b) => ozaBolum(b), b); await p.waitForTimeout(150); dogrula(await tasma() <= 1, '390 px taşma: ' + b + ' ' + await tasma()); await p.evaluate(() => { const e = document.getElementById('icerik-ozelders'); e.scrollTop = 0; }); await p.screenshot({ path: O + '7-tel-' + b + '.png' }); }
+    await p.click('.oza-serit button:has-text("Elif")'); esit(await p.locator('h1.oza-ad').innerText(), 'Elif', 'öğrenci değişti');
+    await boy(1440, 900); await p.evaluate((k) => { ozdAc(k); }, k); for (const b of ['bugun', 'program', 'olcum']) { await p.evaluate((b) => ozaBolum(b), b); await p.waitForTimeout(150); await p.screenshot({ path: O + '8-' + b + '.png' }); } await p.evaluate(() => { ozaBolum('kart'); document.body.classList.add('light-theme'); }); await p.waitForTimeout(200); await p.screenshot({ path: O + '9-acik.png' });
+    const h = hatalar.filter((x) => !/exceeded the quota/.test(x)); esit(h.length, 0, 'sayfa hatası: ' + h.join(' | ')); log('kart (boş/dolu) · kısaltılmış gün · gün seçimi · sakatlık · veli geçmiş ders · setler + değiştir · şerit · 390 px');
+  } finally { try { await p.evaluate(([y, k]) => { y == null ? localStorage.removeItem('dag_ozel_ders') : localStorage.setItem('dag_ozel_ders', y); localStorage.removeItem('dag_ozp_akis_' + k); }, [yedek, k]); } catch (e) {} await ctx.close(); }
+}

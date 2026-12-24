@@ -5,7 +5,7 @@ export default async function ({ log }) {
   const KAT = ['toast', 'onay-modal', 'seri-tamamlandi-modal', 'islem-yukleniyor-overlay', 'buyuk-hata'], var_ = () => p.evaluate((l) => l.filter((i) => !document.getElementById(i)).join(), KAT);
   try {
     await uygulamaAc(p); yedek = await p.evaluate(() => localStorage.getItem('dag_ozel_ders'));
-    await p.evaluate(() => { window.kyDepoSenkron = () => Promise.resolve(); localStorage.setItem('dag_ozel_ders', '{}'); egitmenOzelDersAc(); ozdOgrenciEkle('minikler', 'TEST DERS'); ozpKur(); });
+    await p.evaluate(() => { window.kyDepoSenkron = () => Promise.resolve(); localStorage.setItem('dag_ozel_ders', '{}'); egitmenOzelDersAc(); ozdOgrenciEkle('minikler', 'TEST DERS'); ozaBolum('program'); ozpKur(); });
     // 1) ortak pencereler: tam ekranda çizim yenilenince ve kapanınca duruyor
     await p.locator('.ozp-basla').click(); await p.waitForFunction(() => document.fullscreenElement && document.fullscreenElement.id === 'ozp-akis'); await p.waitForTimeout(300); esit(await var_(), '', 'tam ekranda');
     await p.click('text=Yorgunum'); await p.click('text=Başlayalım'); await p.waitForTimeout(200); esit(await var_(), '', 'çizim yenilenince pencereler silindi');
