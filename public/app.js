@@ -13305,7 +13305,7 @@
             else if(s==='seviye') kmEkCalistir('dagsk-km-gelisim.js', 'kmSeviyeCiz');
             else if(s==='lig') kmEkCalistir('dagsk-km-gelisim.js', 'kmLigCiz');
             else if(s==='kuvvet') kmEkCalistir('dagsk-km-gelisim.js', 'kmKuvvetCiz');
-            else if(s==='performans') kmEkCalistir('dagsk-km-gelisim.js', 'kmPerformansCiz');
+            else if(s==='performans') kmEkCalistir('dagsk-performans-takimi.js?v=1', 'ptGiris');
             else if(s==='evodev') kmEkCalistir('dagsk-km-gelisim.js', 'kmEvOdevCiz');
             else if(s==='makarali') kmEkCalistir('dagsk-km-gelisim.js', 'kmMakaraliCiz');
             else if(s==='formlab') kmEkCalistir('dagsk-km-formlab.js', 'kmFormLabCiz');

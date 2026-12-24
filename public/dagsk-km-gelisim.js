@@ -497,7 +497,15 @@ const GL_CSS_ADIM2 = [
 const GL_PERF_HEDEF = 400;
 function glPerfUyeler() { let d = kyDepoOku('performans_takimi'); return Object.keys(d).filter(k => d[k] && d[k].aktif && !d[k].sil).map(k => { let [g, ...r] = k.split('|'); return { g, ad: r.join('|') }; }).filter(k => turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]); }
 function glPerfMi(g, ad) { let o = kyDepoOku('performans_takimi')[g + '|' + ad]; return !!(o && o.aktif && !o.sil); }
-function glPerfHedef() { let o = kyDepoOku('antrenman_hedef').performans; return o && o.n > 0 ? o.n : GL_PERF_HEDEF; }
+// 12 haftalık program (v634): km_kalici 'perfplan|plan' {bas, gun, ok}. Haftalık ok = ilk hafta × oran; artış haftada en çok %10.
+const GL_PERF_PLAN_ORAN = [1, 1.07, 1.18, 1.29, 1.39, 1.5, 1.64, 1.79, 1.96, 1.57, 1.43, 0.64];
+function glPerfPlan() {
+    let p = kyDepoOku('km_kalici')['perfplan|plan']; if (!p || !p.bas) return null;
+    let b = p.bas.split('-').map(Number), fark = glHaftaBas(0) - new Date(b[0], b[1] - 1, b[2]);
+    return { bas: p.bas, gun: p.gun === 2 ? 2 : 3, ok: p.ok || 140, hafta: Math.round(fark / 6048e5) + 1 };
+}
+function glPerfOk(h) { let p = glPerfPlan(); return Math.round((p ? p.ok : 140) * GL_PERF_PLAN_ORAN[Math.max(1, Math.min(12, h)) - 1] / 5) * 5; }
+function glPerfHedef() { let p = glPerfPlan(); if (p && p.hafta >= 1 && p.hafta <= 12) return glPerfOk(p.hafta); let o = kyDepoOku('antrenman_hedef').performans; return o && o.n > 0 ? o.n : GL_PERF_HEDEF; }
 function glPerfDegis(kk) { let k = glKey(kk), d = kyDepoOku('performans_takimi'), a = !glPerfMi(k.g, k.ad); d[k.g + '|' + k.ad] = { aktif: a, t: Date.now() }; kyDepoYazYerel('performans_takimi', d); glSenk('performans_takimi'); kmPerformansCiz(); }
 function glPerfRaporMetni() {
     let L = glPerfUyeler(), hafta = glHaftaGunleri();
@@ -510,37 +518,7 @@ function glPerfRaporMetni() {
 }
 function glPerfRaporKopyala() { let t = glPerfRaporMetni(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast('Rapor kopyalandı 📋', 'success')).catch(() => prompt('Kopyala:', t)); }
 function glPerfRaporWa() { window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(glPerfRaporMetni()), '_blank'); }
-function kmPerformansCiz() {
-    glCss();
-    let el = document.getElementById('km-icerik'); if (!el) return;
-    if (!_gl.senkP) { _gl.senkP = true; Promise.all(['performans_takimi', 'antrenman_hedef', 'seviye_testi', 'spt_kayit', 'skorsuz_ok'].map(a => kyDepoSenkron(a, () => kyDepoOku(a), false).catch(() => {}))).then(() => { if (_kmAktifSekme === 'performans') kmPerformansCiz(); }); }
-    let L = glPerfUyeler(), q = (_gl.perfAra || '').toLocaleLowerCase('tr-TR');
-    let adaylar = [];
-    if (_gl.perfSec) GL_GRUPLAR.forEach(g => Object.keys(turnuvaDB[g] || {}).forEach(ad => { let sp = turnuvaDB[g][ad]; if (sp && !sp.pasif && (!q || ad.toLocaleLowerCase('tr-TR').includes(q))) adaylar.push({ g, ad }); }));
-    adaylar.sort((a, b) => glPerfMi(b.g, b.ad) - glPerfMi(a.g, a.ad) || a.ad.localeCompare(b.ad, 'tr'));
-    let gunAd = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
-    el.innerHTML = `<div class="gl">
-        <div class="gl-hero perf"><div class="gl-hero-m"><div class="gl-ust">KARIŞIK SINIF · PERFORMANS TAKIMI</div><div class="gl-baslik">Çekirdek grup, yüksek hedef</div><div class="gl-alt">Kore her kademede eleyip az sayıda sporcuya çok yükleniyor. Takımdakilerin haftalık hedefi <b>${glPerfHedef()} ok</b>; seriler yarışmadaki gibi <b>6 oklu</b> atılır.</div></div>
-            <div class="gl-hero-sayi"><b>${L.length}</b><small>takımda sporcu</small></div></div>
-        <div class="gl-butonlar" style="justify-content:flex-start"><button class="gl-btn${_gl.perfSec ? ' birincil' : ''}" onclick="_gl.perfSec=!_gl.perfSec; kmPerformansCiz()">👥 Üyeleri ${_gl.perfSec ? 'kapat' : 'seç'}</button>
-            <label class="gl-hedef-ayar" style="gap:6px">Haftalık hedef <input type="number" min="50" max="5000" step="50" value="${glPerfHedef()}" onchange="glHedefYaz('performans', this.value); kmPerformansCiz()" aria-label="Performans takımı haftalık hedef"></label>
-            ${L.length ? '<button class="gl-btn" onclick="glPerfRaporKopyala()">📋 Haftalık rapor</button><button class="gl-btn" onclick="glPerfRaporWa()">💬 WhatsApp</button>' : ''}</div>
-        ${_gl.perfSec ? `<div class="gl-kart"><input class="gl-ara" type="search" placeholder="🔍 Sporcu ara" value="${glEsc(_gl.perfAra || '')}" oninput="_gl.perfAra=this.value; kmPerformansCiz(); let e=document.querySelector('.gl-ara'); if(e){e.focus(); e.setSelectionRange(e.value.length,e.value.length);}" aria-label="Sporcu ara">
-            <div class="gl-perf-sec">${adaylar.slice(0, 60).map(k => `<button class="${glPerfMi(k.g, k.ad) ? 'aktif' : ''}" onclick="glPerfDegis('${glJs(k.g + '|' + k.ad)}')" aria-pressed="${glPerfMi(k.g, k.ad)}">${glPerfMi(k.g, k.ad) ? '⭐ ' : ''}${glEsc(k.ad)} <small>${GL_GRUP_AD[k.g] || k.g}</small></button>`).join('')}</div></div>` : ''}
-        <div class="gl-perf-izgara">${L.map(k => {
-            let y = glYuk(k), tl = glSporcuTestleri(k.g, k.ad), t = tl[tl.length - 1], t0 = tl.filter(x => t && x.tarih < t.tarih && x.m === t.m && x.hedef === t.hedef).pop(), spt = glSpt(k.g, k.ad).pop(), od = kyDepoOku('teknik_odak')[k.g + '|' + k.ad], d = glDurum(y.yuzde);
-            let fark = t && t0 ? glOrt(t) - glOrt(t0) : null;
-            return `<div class="gl-perf-kart"><div class="gl-sp-ust">${glAvatar(k.g, k.ad)}<span class="gl-sp-ad"><b>${glEsc(k.ad)}</b><small>${GL_GRUP_AD[k.g] || k.g}</small></span><span class="gl-durum ${d[0]}">%${y.yuzde}</span></div>
-                <div class="gl-yuk"><div class="gl-yuk-bar"><i class="k" style="width:${Math.min(100, y.kayitli / Math.max(y.hedef, y.top) * 100)}%"></i><i class="s" style="width:${Math.min(100, y.skorsuz / Math.max(y.hedef, y.top) * 100)}%"></i><span class="gl-yuk-hedef" style="left:${y.hedef / Math.max(y.hedef, y.top) * 100}%"></span></div><span class="gl-yuk-sayi"><b>${y.top}</b>/${y.hedef}</span></div>
-                <div class="gl-perf-olcu">
-                    <div><small>Günler</small><span class="gl-gunler">${y.gunler.map((v, i) => `<span class="${v ? 'var' : ''}">${gunAd[i]}</span>`).join('')}</span></div>
-                    <div><small>Seviye testi</small><b>${t ? glOrt(t).toFixed(2).replace('.', ',') : '–'}</b>${fark != null ? `<span class="${fark >= 0 ? 'artis' : 'dusus'}">${fark >= 0 ? '▲' : '▼'}${Math.abs(fark).toFixed(2).replace('.', ',')}</span>` : ''}</div>
-                    <div><small>SPT</small><b>${spt ? String(spt.sn).replace('.', ',') + ' sn' : '–'}</b></div>
-                </div>
-                ${od && od.hata && !od.sil ? `<div class="gl-perf-odak">🗣️ “${glEsc(od.cumle)}”</div>` : ''}
-            </div>`;
-        }).join('') || '<div class="gl-bos">Takım boş. "Üyeleri seç" ile 6-10 sporcu seçin — düzenli gelen, hedefi tutturan ve istekli olanlar.</div>'}</div></div>`;
-}
+// Ekran: dagsk-performans-takimi.js (v634, kmPerformansCiz oradan gelir)
 
 // ================================================================================================
 // 🏠 EVDE ÖDEV (adım 3b) — eğitmen ekranı. Görev tanımları + sporcunun "Yaptım" kartı app.js çekirdeğinde

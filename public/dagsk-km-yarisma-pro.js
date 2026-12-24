@@ -4001,7 +4001,7 @@ const YZ_SAHNE_DOSYA = 'dagsk-tv-sahne.js?v=8';
 const YZ_HATLAR_DOSYA = 'dagsk-tv-hatlar.js?v=6';
 const YZ_PERDE_DOSYA = 'dagsk-tv-perde.js?v=3'; // v470 🎬 İki perde (kullanıcı TV taslaklarından B'yi seçti) — yeni varsayılan
 const YZ_TV_GORUNUMLER = { perde: '🎬 İki perde', hatlar: '🎯 Hedef hatları', sahne: '🎭 Sahne', kartlar: '✨ Işıklı Kartlar', tablo: '📋 Tablo' };
-const YZ_KARTLAR_DOSYA = 'dagsk-tv-kartlar.js?v=6'; // v439 ✨ Işıklı Kartlar (kullanıcı 3 taslaktan 1'i seçti)
+const YZ_KARTLAR_DOSYA = 'dagsk-tv-kartlar.js?v=7'; // v439 ✨ Işıklı Kartlar (kullanıcı 3 taslaktan 1'i seçti)
 function yzTvGorunum() {
     try {
         if (!localStorage.getItem('dag_yz_tv_v418')) { localStorage.setItem('dag_yz_tv_v418', '1'); if (localStorage.getItem('dag_yz_tv_gorunum') !== 'tablo') localStorage.setItem('dag_yz_tv_gorunum', 'hatlar'); }
@@ -4041,7 +4041,9 @@ function yzTvDahaYenile() {
     [].slice.call(el.children).forEach(function (x) { if (x.classList.contains('yzb-daha') || x.classList.contains('yzb-daha-arka')) x.remove(); });
     let o = yzOku(); if (_yz.tvDaha && o.durum && o.durum.asama === 'tur') { yzTvBCss(); el.insertAdjacentHTML('beforeend', yzTvDahaHTML(o)); }
 }
-(function () { const asil = yzTvCiz; yzTvCiz = function () { const r = asil.apply(this, arguments); try { yzTvDahaYenile(); } catch (e) { } return r; }; })();
+(function () { const asil = yzTvCiz; yzTvCiz = function () { const r = asil.apply(this, arguments); try { yzTvDahaYenile(); } catch (e) { } if (window.yzUyariTv) yzUyariTv(); return r; }; })();
+// 🔴 v634 düşüş uyarısı (dagsk-yarisma-uyari.js): serileri kendi ortalamasının altına düşen sporcu TV'de kırmızı, eğitmen ekranında listede
+(function () { const asil = yzCiz; yzCiz = function () { const r = asil.apply(this, arguments); if (window.yzUyariMasa) yzUyariMasa(); return r; }; if (typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-yarisma-uyari.js?v=1').catch(function () {}); })();
 function yzTvDahaHTML(o) {
     let d = o.durum, f = yzFormat(d), seri = Math.min(d.seri, f.seri - 1), karma = typeof kmKarmaMi === 'function' && kmKarmaMi();
     // panelden bir iş seçilince panel kapanır (açılan pencere önde kalsın); sıralama/grup düğmeleri paneli açık tutar
@@ -4053,7 +4055,7 @@ function yzTvDahaHTML(o) {
         + bol('ARA', b('🎯 Kişisel hedefler', 'yzHedeflerAc()') + b('🎥 Video / ayna', 'yzVideoAc()') + (karma ? '' : ''))
         + bol('SÜRE', b('⏱ ' + yzSure(d) + ' sn', 'yzSureMenu()', '', 'Süreyi değiştir') + b('⛶ Büyük sayaç', 'yzDevSayacDegis()', yzDevAyar() ? 'ana' : '', 'Süre başlayınca üstte dev şerit'))
         + bol('SIRALAMA VE GRUPLAR', yzGorunumKontrolHTML(o, true))
-        + bol('EKRAN', Object.keys(YZ_TV_GORUNUMLER).map(function (g) { return b(YZ_TV_GORUNUMLER[g], "yzTvGorunumSec('" + g + "')", g === gor ? 'ana' : ''); }).join('') + (gor === 'tablo' ? b(yzTvTema() === 'kagit' ? '🌙 Koyu' : '☀️ Açık', 'yzTvTemaDegis()', '', 'Açık (Hedef Kâğıdı) / koyu') : '') + b('✕ TV\'yi kapat', 'yzTvKapat()'))
+        + bol('EKRAN', Object.keys(YZ_TV_GORUNUMLER).map(function (g) { return b(YZ_TV_GORUNUMLER[g], "yzTvGorunumSec('" + g + "')", g === gor ? 'ana' : ''); }).join('') + (gor === 'tablo' ? b(yzTvTema() === 'kagit' ? '🌙 Koyu' : '☀️ Açık', 'yzTvTemaDegis()', '', 'Açık (Hedef Kâğıdı) / koyu') : '') + (window.yzUyariAyar ? b('🔴 Düşüş uyarısı: ' + yzUyariAyarYazi(), 'yzUyariAyar()', '', 'Serileri düşen sporcunun adı kırmızı: Performans Takımı / Herkes / Kapalı') : '') + b('✕ TV\'yi kapat', 'yzTvKapat()'))
         + '</div>';
 }
 function yzTvBCss() {

@@ -7598,3 +7598,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **Seviye 1–5** (`SEV`): güç ×0,55 / 0,75 / 1 / 1,4 / 1,9 ve saldırı sıklığı. 3 = eski hâl. Üst çubuktaki "Devler" düğmesi "Seviye n · Dev n/10" oldu, seçim aynı pencerenin üstünde. Yarım kalan devin gücü aynı oranda uyarlanır (`gun()`, `st.sv`). Kayıt `km_kalici` → `cnseviye|<konum>` (salon başına, bütün cihazlarda ortak), yedek `dag_km_cn_seviye_<konum>`.
 - **Dokununca sıra:** `kimVar(x, y)` ekrandaki çocuğu bulur → `kmOyunSporcuSec`. Atış oynanırken değişmez; girilmiş oklar silinmez, seçilen çocuğa yazılır (bildirimde söylenir). En çok 16 çocuk görünür, kalanlar "Atan" kutusundan.
 - Test 273 yeni; 257 eksik sporcuyu kendisi ekler. 265 iki oyunda (gizlikelime, resimavi) düşüyor: başlangıç ekranı düğmeyi örtüyor, v632'de de aynı.
+
+## v634 (2026-12-24) — 🔴 Yarışmada düşüş uyarısı + 🏹 Performans Takımı tek ekran
+
+- Kullanıcı: "rutin atışı dışına çıkan sporcunun ismini büyük ve kırmızı göster; sürerse (eğitmeninden yardım al), hâlâ kötüyse kesin al" + 12 haftalık programın uygulamadaki yeri. Taslak → "Ekle".
+- **Uyarı** (`dagsk-yarisma-uyari.js`, `yzu*`): sporcu kendi ortalamasıyla karşılaştırılır (aynı mesafedeki son 30 seri + bu turun normal serileri, en az 6). Düşük = ortalama − 0,75 sapma (sapma en az 0,5). Üst üste 2/3/4 düşük seri = 1/2/3. basamak, normal seri = "Toparladı". Yalnız sıralama turunda. `yzTvCiz` ve `yzCiz` sarmalanır, 5 TV görünümü sonradan boyanır (`boya`).
+- TV'de varsayılan yalnız Performans Takımı; TV › Daha › "Düşüş uyarısı" ile Herkes / Kapalı (`km_kalici` → `yzuyari|tv`). Eğitmen ekranında (Sıradaki, ayrıntılı, telefon) "Serileri düşenler" listesi herkes için.
+- **Performans Takımı** (`dagsk-performans-takimi.js`, `pt*`): program (`km_kalici` → `perfplan|plan`, biten dersler `perfders|…`), günün dersi ilgili aracı açar, haftalık ok `glPerfOk` (artış en çok %10) Antrenman Yükü hedefini de belirler. Sporcu → son 28 günden beş sayı; kayıt yetmezse "Ölçülmedi" yazar. Zayıf sınırları (`SAYI`) kendi seçimimiz, sahada ayarlanmadı.
+- Işıklı Kartlar: geniş kartta sporcu adı 0 genişliğe düşüyordu, kart yüksekliği genişliğe bağlandı.
+- Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.

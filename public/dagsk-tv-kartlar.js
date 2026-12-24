@@ -295,7 +295,7 @@
         if (mod !== 'normal') liste = yzKarisikSira(d, liste).map(function (r) { return Object.assign({}, r, { gizli: true }); });
         let alan = kok.querySelector('.yzik-alan'), W = alan.clientWidth || innerWidth * 0.96, H = alan.clientHeight || innerHeight * 0.5, n = Math.max(1, liste.length);
         let sut = Math.max(1, Math.min(n, W > 1500 ? 4 : W > 1000 ? 3 : W > 640 ? 2 : 1)); while (sut < 6 && Math.ceil(n / sut) * 64 > H) sut++;
-        let sat = Math.ceil(n / sut), gap = Math.round(H * 0.018), kh = Math.max(46, Math.min(130, Math.floor((H - gap * (sat - 1)) / sat))), kw = (W - gap * (sut - 1)) / sut, fs = Math.round(kh * 0.24);
+        let sat = Math.ceil(n / sut), gap = Math.round(H * 0.018), kw = (W - gap * (sut - 1)) / sut, kh = Math.max(46, Math.min(130, Math.round(kw * 0.2), Math.floor((H - gap * (sat - 1)) / sat))), fs = Math.round(kh * 0.24);
         alan.querySelectorAll('.yzik-c').forEach(function (c) { if (!liste.some(function (r) { return r.k === c.getAttribute('data-k'); })) c.remove(); });
         liste.forEach(function (r, i) {
             let c = null; alan.querySelectorAll('.yzik-c').forEach(function (x) { if (x.getAttribute('data-k') === r.k) c = x; });
