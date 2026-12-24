@@ -68,3 +68,4 @@ Her test kendi verisini benzersiz isimlerle oluşturur ve sonunda siler. Başar�
 
 Yeni bir özellik eklerken `testler/` altına aynı biçimde (varsayılan dışa aktarılan `async function ({ log })`) bir dosya ekle.
 | `272-ozel-ders-arayuz` | Özel ders yeni arayüzü (v632): sporcu kartı boş/dolu, "Pzt 16.30" okunur, gün/saat seçimi, sakatlık programı etkiler, geçmiş dersin veli mesajı, ders ekranında geçen dersin setleri + hareketi değiştir, 390 px |
+| `273-canavar-seviye` | Canavar v633: 5 seviye (güç, saldırı sıklığı, yarım kalan dev, kalıcı), sahnedeki çocuğa dokununca sıra ona geçer, atış sürerken değişmez, 390 px |

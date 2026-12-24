@@ -21758,7 +21758,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🐉 Canavar 3B (v611, dagsk-km-canavarlar.js)
-        function kmOyunCanavarlarHazir() { return dagskEkYukle('dagsk-km-canavarlar.js?v=4'); }
+        function kmOyunCanavarlarHazir() { return dagskEkYukle('dagsk-km-kalici.js?v=1').catch(function() {}).then(function() { return dagskEkYukle('dagsk-km-canavarlar.js?v=5'); }); }
         function kmOyunSahneKurCanavarlar() { kmOyunCanavarlarHazir().then(function() { if(_kmOyunAktifTema === 'canavarlar' && document.getElementById('km-oyun-panel-canavarlar')) cnSahneKur(); }).catch(function() { showToast('Canavar yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncCanavarlar() { if(typeof cnGuncelle === 'function' && document.querySelector('#km-oyun-panel-canavarlar .cn-sahne')) cnGuncelle(); else kmOyunSahneKurCanavarlar(); }
         function kmOyunAnimateCanavarlar(s, i, kaydedilecek, done) { kmOyunCanavarlarHazir().then(function() { cnSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }

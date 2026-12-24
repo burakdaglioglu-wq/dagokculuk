@@ -7591,3 +7591,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **Ders ekranı:** her sette hedef / geçen ders / bugün (`ozpSetlerHTML`), "Değiştir" yalnız bugünkü dersin hareketini değiştirir (`ozpDegistir`). Renkler siyah, turuncu, gri.
 - Renkler yalnız bu sekmede (koyu temada nötr siyah); açık tema kendi renklerini kullanır.
 - Testler: yeni 272; 82, 96, 262, 264, 270 yeni bölümlere uyarlandı.
+
+## v633 (2026-12-24) — 🐉 Canavar: seviye + çocuğa dokununca sıra
+
+- Kullanıcı: "seviye koymanı istiyorum ben belirlerim, sporcunun üstüne tıkladığımda o sporcuya geçsin".
+- **Seviye 1–5** (`SEV`): güç ×0,55 / 0,75 / 1 / 1,4 / 1,9 ve saldırı sıklığı. 3 = eski hâl. Üst çubuktaki "Devler" düğmesi "Seviye n · Dev n/10" oldu, seçim aynı pencerenin üstünde. Yarım kalan devin gücü aynı oranda uyarlanır (`gun()`, `st.sv`). Kayıt `km_kalici` → `cnseviye|<konum>` (salon başına, bütün cihazlarda ortak), yedek `dag_km_cn_seviye_<konum>`.
+- **Dokununca sıra:** `kimVar(x, y)` ekrandaki çocuğu bulur → `kmOyunSporcuSec`. Atış oynanırken değişmez; girilmiş oklar silinmez, seçilen çocuğa yazılır (bildirimde söylenir). En çok 16 çocuk görünür, kalanlar "Atan" kutusundan.
+- Test 273 yeni; 257 eksik sporcuyu kendisi ekler. 265 iki oyunda (gizlikelime, resimavi) düşüyor: başlangıç ekranı düğmeyi örtüyor, v632'de de aynı.

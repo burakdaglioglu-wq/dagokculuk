@@ -7,7 +7,7 @@ export default async function ({ log }) {
   const O = 'tests/e2e/_cikti/257-'; let yedek = null;
   const A = () => p.evaluate(() => 'dag_km_canavarlar_' + (_kmAktifKonum || 'varsayilan'));
   const temiz = () => p.evaluate(() => ['dag_km_canavarlar_' + (_kmAktifKonum || 'varsayilan'), 'dag_km_cnilerleme_' + (_kmAktifKonum || 'varsayilan'), 'dag_km_cn_hiz'].forEach((a) => localStorage.removeItem(a)));
-  const sinif = (n) => p.evaluate((n) => { const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); })); _kmListe = t.slice(0, n); kmOyunListeDegisti && kmOyunListeDegisti(); }, n);
+  const sinif = (n) => p.evaluate((n) => { const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); })); _kmListe = t.slice(); const v = kmOyunListe().map((x) => ({ g: x.g, ad: x.ad })); t.splice(0, t.length, ...v); for (let i = 1; t.length < n; i++) { const ad = 'CN DENEME ' + i; turnuvaDB.kucukler[ad] = turnuvaDB.kucukler[ad] || JSON.parse(JSON.stringify(turnuvaDB[t[0].g][t[0].ad])); t.push({ g: 'kucukler', ad }); } _kmListe = t.slice(0, n); kmOyunListeDegisti && kmOyunListeDegisti(); }, n);
   const ser = (j, l) => p.evaluate(([j, l]) => { cnSeri(_kmOyunRosterCache[j], j, l, () => { window.__cnBitti = (window.__cnBitti || 0) + 1; }); }, [j, l]);
   const bekle = () => p.waitForFunction(() => !_cnIc.durum().kilit, null, { timeout: 30000 });
   const gec = async (j, l) => { await ser(j, l); await p.waitForTimeout(60); await p.evaluate(() => _cnIc.gec()); await bekle(); };
@@ -47,7 +47,7 @@ export default async function ({ log }) {
     await ayarla({ seri: 0 }); await p.locator('[data-cn="devler"]').click(); esit(await p.locator('[data-cn="devsec"]').count(), 10, 'Devler listesi'); dogrula(await p.evaluate(() => [...document.querySelectorAll('[data-cn="devsec"],.cn-pen [data-cn="kapat"]')].every((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.right - 6, r.top + r.height / 2); return b.contains(e); })), 'kartlar skor panelinin altında kalmaz'); await p.waitForTimeout(300); await p.screenshot({ path: O + '8b-devler.png' }); await p.locator('[data-cn="devsec"][data-i="8"]').click(); await p.waitForTimeout(1500); esit(await p.evaluate(() => _cnIc.durum().d.no + '/' + _cnIc.durum().d.kristal), '8/12', 'listeden Ejder seçilir');
     esit(await p.evaluate((a) => { const st = JSON.parse(localStorage.getItem(a)); st.tarih = '2020-01-01'; localStorage.setItem(a, JSON.stringify(st)); return _cnIc.gun().no; }, await A()), 8, 'ertesi gün kaldığı devden'); await p.evaluate(() => cnGuncelle());
     // kalabalık + 2. tur renkleri + kaynak sızıntısı yok
-    await sinif(20); await p.evaluate(() => kmOyunSporcuSec(17)); await p.waitForTimeout(1800); esit(await p.evaluate(() => _cnIc.durum().d.cocuk), 16, 'kalabalıkta 16 çocuk'); await p.screenshot({ path: O + '9-kalabalik.png' }); const b3 = await p.evaluate(() => _cnIc.durum().d);
+    await sinif(20); await p.evaluate(() => kmOyunSporcuSec(17)); await p.waitForTimeout(1800); esit(await p.evaluate(() => _cnIc.durum().d.cocuk), 16, 'kalabalıkta 16 çocuk'); esit(await p.evaluate(() => _cnIc.yerler().filter((k) => _cnIc.kimVar(k.x, k.y) !== k.key).length), 0, 'kalabalıkta da dokunulan çocuk bulunur (v633)'); await p.screenshot({ path: O + '9-kalabalik.png' }); const b3 = await p.evaluate(() => _cnIc.durum().d);
     const hep = []; for (const no of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 18]) { await ayarla({ no, kr: await p.evaluate((n) => _cnIc.krSay(n), no), can: 100, max: 100, bitti: false }); await p.waitForTimeout(1500); await p.screenshot({ path: O + '10-dev-' + no + '.png' }); hep.push(await p.evaluate(() => _cnIc.durum().d)); }
     const cek = [d, b1, b2, b3, ...hep].map((x) => x.cagri + ' çizim/' + Math.round(x.ucgen / 1000) + 'k'); log('bütçe: ' + cek.join(' · '));
     [d, b1, b2, b3, ...hep].forEach((x) => dogrula(x.cagri < 130 && x.ucgen < 160000, 'çizim bütçesi ' + x.cagri + '/' + x.ucgen));
@@ -59,7 +59,7 @@ export default async function ({ log }) {
     esit(hatalar.filter((h) => !/favicon|Failed to load resource/.test(h)).length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     log('kurallar · 10 dev + 2. tur renkleri · Devler listesi · ertesi gün · geri al · saldırı · son kristal · Geç · 20 kişi · 390 px');
   } finally {
-    try { await temiz(); if (yedek) await p.evaluate((y) => { _kmListe = JSON.parse(y); kmOyunListeDegisti && kmOyunListeDegisti(); }, yedek); } catch (e) {}
+    try { await temiz(); if (yedek) await p.evaluate((y) => { _kmListe = JSON.parse(y); kmOyunListeDegisti && kmOyunListeDegisti(); Object.keys(turnuvaDB.kucukler).forEach((ad) => { if (/^CN DENEME /.test(ad)) delete turnuvaDB.kucukler[ad]; }); }, yedek); } catch (e) {}
     await ctx.close();
   }
 }
