@@ -4043,7 +4043,7 @@ function yzTvDahaYenile() {
 }
 (function () { const asil = yzTvCiz; yzTvCiz = function () { const r = asil.apply(this, arguments); try { yzTvDahaYenile(); } catch (e) { } if (window.yzUyariTv) yzUyariTv(); return r; }; })();
 // 🔴 v634 düşüş uyarısı (dagsk-yarisma-uyari.js): serileri kendi ortalamasının altına düşen sporcu TV'de kırmızı, eğitmen ekranında listede
-(function () { const asil = yzCiz; yzCiz = function () { const r = asil.apply(this, arguments); if (window.yzUyariMasa) yzUyariMasa(); return r; }; if (typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-yarisma-uyari.js?v=1').catch(function () {}); })();
+(function () { const asil = yzCiz; yzCiz = function () { const r = asil.apply(this, arguments); if (window.yzUyariMasa) yzUyariMasa(); return r; }; if (typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-yarisma-uyari.js?v=2').catch(function () {}); })();
 function yzTvDahaHTML(o) {
     let d = o.durum, f = yzFormat(d), seri = Math.min(d.seri, f.seri - 1), karma = typeof kmKarmaMi === 'function' && kmKarmaMi();
     // panelden bir iş seçilince panel kapanır (açılan pencere önde kalsın); sıralama/grup düğmeleri paneli açık tutar

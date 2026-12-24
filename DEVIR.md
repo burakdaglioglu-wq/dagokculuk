@@ -7606,4 +7606,5 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - TV'de varsayılan yalnız Performans Takımı; TV › Daha › "Düşüş uyarısı" ile Herkes / Kapalı (`km_kalici` → `yzuyari|tv`). Eğitmen ekranında (Sıradaki, ayrıntılı, telefon) "Serileri düşenler" listesi herkes için.
 - **Performans Takımı** (`dagsk-performans-takimi.js`, `pt*`): program (`km_kalici` → `perfplan|plan`, biten dersler `perfders|…`), günün dersi ilgili aracı açar, haftalık ok `glPerfOk` (artış en çok %10) Antrenman Yükü hedefini de belirler. Sporcu → son 28 günden beş sayı; kayıt yetmezse "Ölçülmedi" yazar. Zayıf sınırları (`SAYI`) kendi seçimimiz, sahada ayarlanmadı.
 - Işıklı Kartlar: geniş kartta sporcu adı 0 genişliğe düşüyordu, kart yüksekliği genişliğe bağlandı.
+- **v635 ipucu:** "Serileri düşenler"de ada dokununca düşük serilerin okları + eğitmenin söyleyeceği cümle (`teshis`, cümle `KC_HATALAR`dan yaşa göre). En az 4 ok ve okların yarısının yeri gerekir, yoksa tahmin yok. Yatay ve dar grup → önce nişangâh. Yalnız eğitmen ekranında. Test 275. Maç karnesi taslağı onay bekliyor.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
