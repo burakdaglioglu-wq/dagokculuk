@@ -21850,7 +21850,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncCanavarlar() { if(typeof cnGuncelle === 'function' && document.querySelector('#km-oyun-panel-canavarlar .cn-sahne')) cnGuncelle(); else kmOyunSahneKurCanavarlar(); }
         function kmOyunAnimateCanavarlar(s, i, kaydedilecek, done) { kmOyunCanavarlarHazir().then(function() { cnSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🥚 Yumurta Baskını (v638, dagsk-km-baskin.js)
-        function kmOyunBaskinHazir() { return Promise.all([kmOyunKitHazir(), dagskEkYukle('dagsk-km-sahne3b.js?v=1'), dagskEkYukle('dagsk-km-kalici.js?v=1').catch(function() {})]).then(function() { return dagskEkYukle('dagsk-km-baskin.js?v=1'); }); }
+        function kmOyunBaskinHazir() { return Promise.all([kmOyunKitHazir(), dagskEkYukle('dagsk-km-sahne3b.js?v=1'), dagskEkYukle('dagsk-km-kalici.js?v=1').catch(function() {})]).then(function() { return dagskEkYukle('dagsk-km-baskin.js?v=2'); }); }
         function kmOyunSahneKurBaskin() { kmOyunBaskinHazir().then(function() { if(_kmOyunAktifTema === 'baskin' && document.getElementById('km-oyun-panel-baskin')) bsSahneKur(); }).catch(function() { showToast('Yumurta Baskını yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncBaskin() { if(typeof bsGuncelle === 'function' && document.querySelector('#km-oyun-panel-baskin .bs-kap')) bsGuncelle(); else kmOyunSahneKurBaskin(); }
         function kmOyunAnimateBaskin(s, i, kaydedilecek, done) { kmOyunBaskinHazir().then(function() { bsSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }

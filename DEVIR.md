@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v639 (2026-12-26) — 🥚 Yumurta Baskını: YAKALANDI / KAÇTI anı
+
+- Kullanıcı telefonda denedi, beğendi; "yakaladı mı yakalanmadı mı anlamıyorum, efekt olsun". Neden: puan yetmeyince bekçi çocuğu geçip gidiyordu, sonunda yalnız "az kaldı" yazıyordu.
+- Bekçi artık hep çocuğun arkasında (`bq = yol(bo)`). Sonunda ağır çekim + kalp atışı, sonra: puan yettiyse EV kalkanına çarpar, yeşil ekran, "🏃 KAÇTI!"; yetmediyse ağ düşer, kırmızı ekran, "✋ YAKALANDI!", bekçi yumurtayı başında yuvaya götürür.
+- `sonuc(iyi, b, k)` damga + `parla(iyi)` ekran rengi; baskının sonunda da `parla`. Kural ve puan değişmedi. Seri gösterisi yaklaşık 7–8 sn. Telefonda gösteri sırasında yalnız Geç düğmesi kalır.
+- Henüz kaydedilmemiş `ev` ve `az` seslerinin metni yeni duruma göre değişti. Test 278 genişledi.
+
 ## v638 (2026-12-26) — 🥚 Yumurta Baskını, 🏃 Hareketli Oyunlar, 👁️ Sakin Göz, sekmeli oyun seçimi, istasyon havuzu
 
 - Kullanıcı: "Canlı Hedef hariç hepsi; en az 10 dakika sürsün, çok özellikli olsun; hep ok atmak olmaz; oyun seçmek bütün hocalara zor geliyor; istasyonun havuzunu artıralım, ders başladıktan sonra da değiştirebileyim".
