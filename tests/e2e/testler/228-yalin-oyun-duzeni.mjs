@@ -24,26 +24,25 @@ export default async function ({ log }) {
     esit(await p.evaluate(() => _kmOyunAdilMi), true, 'sıralama Adil');
     // seçim ekranı
     await p.click('#km-oyun-degistir');
-    esit(await p.locator('.kmsc-kart:visible').count(), 12, '12 büyük kart (v583)'); await p.waitForTimeout(800); await p.screenshot({ path: 'tests/e2e/_cikti/228-ilk.png' });
+    esit(await p.locator('.kmsc-izgara .kmsc-kart:visible').count(), 12, '12 büyük kart (v583)'); esit(await p.locator('.kmsc-one .kmsc-kart').count(), 1, 'bugün için bir öneri (v638)'); esit(await p.locator('.kmsc-sek [role=tab]').count(), 8, 'sekiz sekme'); await p.waitForTimeout(800); await p.screenshot({ path: 'tests/e2e/_cikti/228-ilk.png' });
     const eski6 = await p.evaluate(() => { localStorage.setItem('dag_km_oyun_sabit', JSON.stringify({ l: ['canavar', 'zirve', 'motor'], t: 5 })); const l = kmSecSabit(); localStorage.removeItem('dag_km_oyun_sabit'); return l.join(); });
-    dogrula(eski6.startsWith('canavarlar,dojo,gizlikelime,resimavi,firtina,saha,zirve,motor,') && eski6.split(',').length === 12, 'eski 6’lı seçim korunur, yeniler ve popülerler eklenir: ' + eski6);
-    dogrula((await p.locator('#km-oyun-secici .dag-yeni:visible').count()) <= 1, 'en çok bir YENİ rozeti'); // v574: en yeni oyun 6 sabitte olmayabilir
-    dogrula(!(await p.isVisible('#kmsc-tum')), 'Tüm oyunlar kapalı başlar');
+    dogrula(eski6.startsWith('baskin,hareketli,canavarlar,dojo,gizlikelime,resimavi,firtina,saha,zirve,motor') && eski6.split(',').length === 12, 'eski 6’lı seçim korunur, yeniler ve popülerler eklenir: ' + eski6);
+    dogrula((await p.locator('.kmsc-izgara .dag-yeni:visible').count()) >= 1, 'yeni oyunlarda YENİ');
     const resim = await p.evaluate(async () => Promise.all(Object.values(KM_SEC_RESIM).map(async (u) => (await fetch(u)).headers.get('content-type'))));
     dogrula(resim.every((x) => /image/.test(x)), 'kart resimleri var: ' + resim);
-    await p.click('#kmsc-tum-btn');
-    esit(await p.locator('.kmsc-satir .dag-yeni:visible').count(), 1, 'Tüm oyunlarda tek YENİ rozeti');
-    const eksik = await p.evaluate(() => { const v = [...document.querySelectorAll('.kmsc-satir')].map((x) => x.dataset.oyun), h = Object.keys(KM_OYUN_TEMALAR).filter(kmOyunGorunurMu).concat(Object.keys(KM_SEC_DIGER)); return { n: v.length, tek: new Set(v).size, yok: h.filter((x) => !v.includes(x)), diger: /<h4>Diğer/.test(kmOyunSeciciKartlari()) }; });
-    esit(eksik.yok.length, 0, 'listede olmayan oyun: ' + eksik.yok); esit(eksik.n, eksik.tek, 'aynı oyun iki kez'); esit(eksik.diger, false, 'gruplanmamış oyun');
-    // 📌 dolu listede yerini sorar
-    await p.click('.kmsc-satir[data-oyun="zirve"] .kmsc-pin');
-    esit(await p.locator('.kmsc-yer button:visible').count(), 12, 'hangisinin yerine?');
-    await p.locator('.kmsc-yer button', { hasText: 'Canavar' }).click();
-    const l = await p.evaluate(() => kmSecSabit()); dogrula(l.length === 12 && l[0] === 'zirve' && !l.includes('canavarlar'), 'Canavar yerine Zirve (v607: Arena ilk 12 dışında): ' + l);
-    esit(yazilan.length, 1, 'kulüp geneline yazıldı'); esit(yazilan[0].l.join(), l.join(), 'yazılan liste');
-    await p.click('.kmsc-satir[data-oyun="zirve"] .kmsc-pin'); esit(await p.locator('.kmsc-bos').count(), 1, 'çıkarınca boş yer');
+    // sekmeler: hiçbir oyun kaybolmaz, hiçbir oyun iki tür sekmesinde yok
+    const v = []; for (const x of ['hareketli', '0', '1', '2', '3', '4']) { await p.click('[data-sekme="' + x + '"]'); esit(await p.getAttribute('[data-sekme="' + x + '"]', 'aria-selected'), 'true', 'sekme ' + x); v.push(...await p.evaluate(() => [...document.querySelectorAll('.kmsc-izgara .kmsc-kart')].map((k) => k.dataset.oyun))); }
+    const h = await p.evaluate(() => Object.keys(KM_OYUN_TEMALAR).filter(kmOyunGorunurMu).concat(Object.keys(KM_SEC_DIGER))); esit(h.filter((x) => !v.includes(x)).join(), '', 'sekmelerde olmayan oyun'); esit(v.length, new Set(v).size, 'aynı oyun iki sekmede');
+    await p.click('[data-sekme="yeni"]'); await p.waitForTimeout(400); await p.screenshot({ path: 'tests/e2e/_cikti/228-yeni.png' }); esit(await p.locator('.kmsc-izgara .dag-yeni').count(), 16, 'YENİ rozetleri (2 + hareketli + 13)');
+    await p.click('[data-sekme="hareketli"]'); await p.waitForTimeout(500); await p.screenshot({ path: 'tests/e2e/_cikti/228-hareketli.png' });
+    await p.fill('#kmsc-ara', 'fırtına'); dogrula(await p.locator('.kmsc-izgara [data-oyun="firtina"]').isVisible() && (await p.locator('.kmsc-izgara .kmsc-kart').count()) < 6, 'arama'); await p.fill('#kmsc-ara', 'zzz'); dogrula(/yok/.test(await p.textContent('#kmsc-govde')), 'bulunamadı yazısı'); await p.fill('#kmsc-ara', '');
+    // önizleme: ◀ ▶, 📌 dolu listede yerini sorar
+    await p.click('[data-sekme="2"]'); await p.click('.kmsc-izgara [data-oyun="zirve"]'); dogrula(await p.isVisible('.kmsc-basla'), 'BAŞLAT'); await p.waitForTimeout(700); await p.screenshot({ path: 'tests/e2e/_cikti/228-onizle.png' }); await p.click('.kmsc-ok.sag'); dogrula((await p.getAttribute('#kmsc-on', 'data-oyun')) !== 'zirve', 'sonraki oyun'); await p.click('.kmsc-ok.sol'); esit(await p.getAttribute('#kmsc-on', 'data-oyun'), 'zirve', 'geri');
+    await p.click('.kmsc-pin'); esit(await p.locator('.kmsc-yer button:visible').count(), 12, 'hangisinin yerine?'); await p.locator('.kmsc-yer button', { hasText: 'Canavar' }).click();
+    const l = await p.evaluate(() => kmSecSabit()); dogrula(l.length === 12 && l[2] === 'zirve' && !l.includes('canavarlar'), 'Canavar yerine Zirve: ' + l); esit(yazilan.length, 1, 'kulüp geneline yazıldı'); esit(yazilan[0].l.join(), l.join(), 'yazılan liste');
+    await p.click('.kmsc-izgara [data-oyun="zirve"]'); await p.click('.kmsc-pin'); esit(await p.evaluate(() => kmSecSabit().length), 11, 'çıkarınca 11'); await p.evaluate(() => kmSecOnizleKapat());
     // Zirve: takım seçimi menüde, menüyü kapatmaz, başlıkta görünür
-    await p.locator('.kmsc-satir[data-oyun="zirve"]').click(); await p.waitForTimeout(700);
+    await p.click('.kmsc-izgara [data-oyun="zirve"]'); await p.click('.kmsc-basla'); await p.waitForTimeout(700);
     dogrula(!(await p.isVisible('#km-oyun-secici')), 'oyun seçilince ekran kapanır');
     dogrula(!(await p.isVisible('#km-oyun-takim-toggle-row')), 'Bireysel/Takım satırı ekranda yok');
     await p.click('#km-oyun-diger > button'); await p.click('[data-takim="1"]');

@@ -12,8 +12,8 @@ export default async function ({ log }) {
     await uygulamaAc(p);
     await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
-    const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.saha && KM_OYUN_TEMALAR.saha.ad, secici: kmOyunSeciciKartlari().includes('Yarışma Sahası'), sabit: kmSecSabit().includes('saha'), yeni: KM_SEC_EN_YENI.id, sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_saha_'), ayarKalir: !KM_OYUN_SIFIR_ONEK.some((x) => 'dag_km_sh_ayar'.startsWith(x)), kabuk: kmOyun3BMi('saha') }));
-    esit(JSON.stringify(kur), JSON.stringify({ ad: 'Yarışma Sahası', secici: true, sabit: true, yeni: 'canavarlar', sifir: true, ayarKalir: true, kabuk: true }), 'tema + seçici');
+    const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.saha && KM_OYUN_TEMALAR.saha.ad, secici: kmOyunSeciciKartlari().includes('Yarışma Sahası'), sabit: kmSecSabit().includes('saha'), yeni: KM_SEC_YENI.idler[0], sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_saha_'), ayarKalir: !KM_OYUN_SIFIR_ONEK.some((x) => 'dag_km_sh_ayar'.startsWith(x)), kabuk: kmOyun3BMi('saha') }));
+    esit(JSON.stringify(kur), JSON.stringify({ ad: 'Yarışma Sahası', secici: true, sabit: true, yeni: "baskin", sifir: true, ayarKalir: true, kabuk: true }), 'tema + seçici');
     const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-saha.js?v=12'); const I = _shIc, st = { tur: 2, seri: { a: [['X', '9', 'M'], ['5']], b: [['10', '9']], c: [['10', '9'], ['5'], ['10']] } };
       return { n: ['x', '10', 9, 'm', '0', ''].map(I.norm).join(), s: I.siralama(st, ['a', 'b', 'c', 'd']).map((x) => x.k + x.top + '/' + x.yer + '/' + x.tur).join(), en: I.enAzTur(st, ['a', 'b', 'c']) }; });
     esit(saf.n, 'X,10,9,M,M,M', 'puan okuma'); esit(saf.s, 'a24/1/2,c24/1/2,b19/3/1,d0/4/0', 'eşitler aynı sırada, fazla tur sayılmaz'); esit(saf.en, 1, 'en az tur');

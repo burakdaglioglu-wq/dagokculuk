@@ -7610,6 +7610,19 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v638 (2026-12-26) — 🥚 Yumurta Baskını, 🏃 Hareketli Oyunlar, 👁️ Sakin Göz, sekmeli oyun seçimi, istasyon havuzu
+
+- Kullanıcı: "Canlı Hedef hariç hepsi; en az 10 dakika sürsün, çok özellikli olsun; hep ok atmak olmaz; oyun seçmek bütün hocalara zor geliyor; istasyonun havuzunu artıralım, ders başladıktan sonra da değiştirebileyim".
+- **Ortak 3B sahne** `dagsk-km-sahne3b.js` (`window.s3`): `s3.kur(kap, ayar)` → sahne, `W.aktor`, `W.koni`, `W.bak`, `W.kenar(sag, alt)`. Yeni 3B oyunlar bunu kullansın.
+- **Yumurta Baskını** `dagsk-km-baskin.js` (`bs*`, tema `baskin`): kural saf işlev `isle()`. Yuva eşikleri en çok puanın %40 / 60 / 78'i. Herkes atınca baskın, 3 seri savunma, 3 kalp = dost + yeni ada (5 ada). Günlük `dag_km_baskin_<konum>`, kalıcı `km_kalici` → `baskin|<konum>`.
+- **Hareketli Oyunlar** `dagsk-km-hareketli.js` (`hr*`, `hrAc(id)`): 13 oksuz oyun × 5 bölüm, 5/10/15 dk, 3 hazır ders sonu programı, "Ben söylerim". Dur-Geç ve Soru Baskını da bunun içinde. Sorular `dagsk-km-hareketli-soru.js`. Oyun eklenince app.js `KM_SEC_HR` listesine de yaz (test 279 adları karşılaştırır).
+- **Sakin Göz** `dagsk-km-sakin.js` (`sg*`, `sgAc()`): 5 adım, sınıf akışı ~11 dk; tek çocukta karne (`km_kalici` → `sakin|g|ad`). Çocuk okçularla yapılmış çalışma bulunamadı, ekranda da böyle yazıyor.
+- **Oyun seçimi** (app.js `kmSec*`): sekmeler, arama, bugün için öneri, görünen kartlar sırayla canlanır, dokununca önizleme + BAŞLAT. YENİ rozeti `KM_SEC_YENI` (her sürümde değiştir). Kayıtlı 12'li listeye yeni oyunlar bir kez başa eklenir (`s13`).
+- **İstasyon** `dagsk-km-istasyon.js?v=2`: 17 → 40 hareket, hazır setler, resimli seçim (kurulumda ve ders sürerken). Dumbbell: en küçüğü 9'dan küçük grup ağırlıksız, diğerleri yaşa göre 1–5 kg; kettlebell yalnız herkes 13+.
+- Hiçbiri sporcu kaydına yazmaz (Yumurta Baskını'nda normal seri kaydı dışında).
+- **Sesler eksik:** `public/ses/hareket` yalnız renkler + dur/geç/don/zıpla. Günlük Gemini TTS kotası dolunca kaldı: `node scripts/hareket-ses-toplu.mjs hareket baskin sakin`, sonra `node scripts/ses-metinle-bol.mjs <anahtarlar>`, modüllerde `SES_V` +1. Eksik ses sessiz geçilir, komut ekranda yazar.
+- Kart resmi ve klip: `node scripts/hareketli-klip.mjs [id]` (giriş gerekmez), `scripts/oyun-klip.mjs baskin`. Test 278–280 yeni; 228, 253, 263 güncellendi. Salonda ve çocuklarla denenmedi.
+
 ## v637 (2026-12-25) — ⛵ Fırtına Kupası donması: kayıt işleri ekranı durdurmaz
 
 - Kullanıcı: "Fırtına Kupası biraz donuyor". Asıl neden oyun değildi: her seriden ~1 sn sonra ana veri (7 MB) ana iş parçacığında sıkıştırılıyor, ayrıca 10 sn'de bir tam yedek hazırlanıyordu. 4× yavaş işlemci + tümleşik ekran kartı ölçümünde seri içindeki en uzun duraklama 1.817 → ~117 ms. **Bütün Karışık Sınıf oyunları yararlanır.**

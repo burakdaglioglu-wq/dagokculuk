@@ -1,0 +1,38 @@
+/* ❓ Soru Baskını soruları (v638). s: soru · c: [DOĞRU cevap, yanlış cevap] (ekranda yerleri karışır) · y: 0 herkes, 1 karışık+, 2 yalnız 9+
+   k: kolay | ok (okçuluk) | dunya | dy (doğru/yanlış: dogru true/false) · n: cevaptan sonra çıkan kısa bilgi.
+   Yalnız kesin bilgiler. Kulüp kuralı uydurulmaz; okçuluk bilgisi klasik yay ve World Archery salon/açık alan ölçüleri. */
+window.HR_SORU = [
+    // kolay
+    { k: 'kolay', y: 0, s: 'Hangisi uçar?', c: ['Kartal', 'Fil'] }, { k: 'kolay', y: 0, s: 'Hangisi suda yaşar?', c: ['Balık', 'Kedi'] }, { k: 'kolay', y: 0, s: 'Hangisi daha büyük?', c: ['Zürafa', 'Tavşan'] },
+    { k: 'kolay', y: 0, s: 'İki tane bir kaç eder?', c: ['İki', 'Üç'] }, { k: 'kolay', y: 0, s: 'Gece gökyüzünde hangisini görürüz?', c: ['Ay ve yıldızlar', 'Gökkuşağı'] }, { k: 'kolay', y: 0, s: 'Hangisi soğuktur?', c: ['Dondurma', 'Çorba'] },
+    { k: 'kolay', y: 0, s: 'Bir elinde kaç parmak var?', c: ['5', '7'] }, { k: 'kolay', y: 0, s: 'Hangisi bir spor?', c: ['Okçuluk', 'Uyumak'] }, { k: 'kolay', y: 0, s: 'Arı ne yapar?', c: ['Bal', 'Süt'] },
+    { k: 'kolay', y: 0, s: 'Muz ne renktir?', c: ['Sarı', 'Mor'] }, { k: 'kolay', y: 0, s: 'Spordan sonra en iyi içecek hangisi?', c: ['Su', 'Gazoz'] }, { k: 'kolay', y: 0, s: 'Hangisinin dört ayağı var?', c: ['Kaplan', 'Ördek'] },
+    { k: 'kolay', y: 0, s: 'Bir haftada kaç gün var?', c: ['7', '10'] }, { k: 'kolay', y: 0, s: 'Kurbağa nasıl gider?', c: ['Zıplayarak', 'Uçarak'] }, { k: 'kolay', y: 0, s: 'Arkadaşın düştü. Ne yaparsın?', c: ['Yardım ederim', 'Gülerim'] },
+    { k: 'kolay', y: 0, s: 'Üç, dört… sonra ne gelir?', c: ['Beş', 'Sekiz'] },
+    // okçuluk
+    { k: 'ok', y: 0, s: 'Hedefin tam ortası hangi renk?', c: ['Sarı', 'Mavi'] }, { k: 'ok', y: 0, s: 'Atış sürerken nerede bekleriz?', c: ['Çizginin gerisinde', 'Hedefin yanında'], n: 'Çizgiyi, yalnız eğitmen söyleyince geçeriz.' },
+    { k: 'ok', y: 0, s: 'Okları ne zaman toplarız?', c: ['Eğitmen söyleyince', 'Okum biter bitmez'] }, { k: 'ok', y: 0, s: 'Yayı oksuz çekip bırakmak doğru mu?', c: ['Hayır', 'Evet'], n: 'Oksuz bırakmak yaya zarar verebilir.' },
+    { k: 'ok', y: 0, s: 'Yayı kime doğru tutabilirsin?', c: ['Yalnız hedefe', 'Arkadaşıma'] }, { k: 'ok', y: 0, s: 'Hedefte en yüksek puan kaç?', c: ['10', '5'] },
+    { k: 'ok', y: 0, s: 'Ok kirişe hangi ucundan takılır?', c: ['Arka ucundan', 'Sivri ucundan'], n: 'Arkadaki çentikli parçaya arkalık (nock) denir.' }, { k: 'ok', y: 1, s: 'Okların konduğu çantaya ne denir?', c: ['Sadak', 'Kask'] },
+    { k: 'ok', y: 1, s: 'Okun arkasındaki tüyler ne işe yarar?', c: ['Düz uçmasını sağlar', 'Oku ağırlaştırır'] }, { k: 'ok', y: 1, s: 'Hedefteki X kaç puandır?', c: ['10', '12'], n: 'X, 10 puanın en iç halkasıdır.' },
+    { k: 'ok', y: 1, s: 'Kırmızı bölge kaç puan?', c: ['7 ve 8', '3 ve 4'] }, { k: 'ok', y: 1, s: 'Mavi bölge kaç puan?', c: ['5 ve 6', '9 ve 10'] }, { k: 'ok', y: 1, s: 'Parmaklarını kirişten koruyan parça hangisi?', c: ['Parmaklık', 'Dizlik'] },
+    { k: 'ok', y: 1, s: 'Kirişin çarpmasından ön kolu ne korur?', c: ['Kolluk', 'Eldiven'] }, { k: 'ok', y: 1, s: 'Atıştan önce omuzlar nasıl olmalı?', c: ['Aşağıda ve rahat', 'Kulaklara yakın'] },
+    { k: 'ok', y: 1, s: 'Yayı çeken el nereye gelir?', c: ['Çenenin altına', 'Dizin üstüne'], n: 'Her atışta aynı yere gelmesine çapa denir.' }, { k: 'ok', y: 1, s: 'Oku bıraktıktan sonra ne yaparız?', c: ['Bir an öyle kalırız', 'Hemen yere bakarız'], n: 'Buna atışı takip etmek denir.' },
+    { k: 'ok', y: 2, s: 'Olimpiyatta okçular kaç metreden atar?', c: ['70 metre', '18 metre'] }, { k: 'ok', y: 2, s: 'Salon yarışmalarında mesafe kaç metredir?', c: ['18 metre', '90 metre'] }, { k: 'ok', y: 2, s: 'Olimpiyat okçusu hangi yayla atar?', c: ['Klasik yay', 'Tatar yayı'] },
+    { k: 'ok', y: 2, s: 'Üç ok: 10, 9, 8. Toplam kaç?', c: ['27', '25'] }, { k: 'ok', y: 2, s: 'Ok hep sola gidiyorsa klasik yayda nişangâh nereye alınır?', c: ['Sola', 'Sağa'], n: 'Nişangâh okun gittiği yöne kaydırılır.' }, { k: 'ok', y: 2, s: 'Türkiye’ye 2020 Tokyo’da okçulukta altın madalya getiren sporcu?', c: ['Mete Gazoz', 'Naim Süleymanoğlu'] },
+    // doğru / yanlış
+    { k: 'dy', y: 0, dogru: true, s: 'Atış sırasında kimse çizginin önüne geçmez.' }, { k: 'dy', y: 0, dogru: false, s: 'Okla koşmak güvenlidir.', n: 'Ok elimizdeyken hep yürürüz.' }, { k: 'dy', y: 0, dogru: true, s: 'Hedefin ortası sarıdır.' },
+    { k: 'dy', y: 0, dogru: false, s: 'Penguenler uçabilir.', n: 'Penguenler kuştur ama uçamaz, çok iyi yüzer.' }, { k: 'dy', y: 0, dogru: true, s: 'Yunuslar suda yaşar ama hava solur.', n: 'Yunus balık değil, memelidir.' }, { k: 'dy', y: 0, dogru: false, s: 'Örümceğin altı bacağı vardır.', n: 'Örümceğin sekiz bacağı vardır.' },
+    { k: 'dy', y: 0, dogru: true, s: 'Isınmak spora hazırlanmamıza yardım eder.' }, { k: 'dy', y: 0, dogru: false, s: 'Güneş geceleri doğar.' }, { k: 'dy', y: 0, dogru: true, s: 'Kaybeden de kazananı tebrik edebilir.' },
+    { k: 'dy', y: 1, dogru: true, s: 'X ile 10 aynı puandır.' }, { k: 'dy', y: 1, dogru: false, s: 'Yarasa bir kuştur.', n: 'Yarasa uçabilen bir memelidir.' }, { k: 'dy', y: 1, dogru: true, s: 'Ahtapotun üç kalbi vardır.' },
+    { k: 'dy', y: 1, dogru: false, s: 'Nefesini hiç bırakmadan uzun uzun nişan almak daha iyidir.', n: 'Uzadıkça kaslar yorulur, el titrer.' }, { k: 'dy', y: 1, dogru: true, s: 'Baykuş başını çok geriye çevirebilir.' }, { k: 'dy', y: 1, dogru: true, s: 'İyi okçu her atışta aynı hareketleri yapar.' },
+    { k: 'dy', y: 1, dogru: false, s: 'Dünya düzdür.' }, { k: 'dy', y: 2, dogru: true, s: 'Okçuluk bir olimpiyat sporudur.' }, { k: 'dy', y: 2, dogru: false, s: 'Olimpiyatlar her yıl yapılır.', n: 'Yaz Olimpiyatları dört yılda bir yapılır.' },
+    { k: 'dy', y: 2, dogru: true, s: 'Işık sesten hızlıdır.', n: 'Bu yüzden şimşeği önce görür, sonra gök gürültüsünü duyarız.' }, { k: 'dy', y: 2, dogru: false, s: 'İnsanda 500 kemik vardır.', n: 'Yetişkin insanda 206 kemik vardır.' },
+    // dünya
+    { k: 'dunya', y: 0, s: 'En hızlı koşan hayvan hangisi?', c: ['Çita', 'İnek'] }, { k: 'dunya', y: 0, s: 'Tırtıl büyüyünce ne olur?', c: ['Kelebek', 'Kurbağa'] }, { k: 'dunya', y: 0, s: 'Hangisi ağaçta yetişir?', c: ['Elma', 'Havuç'] }, { k: 'dunya', y: 0, s: 'Kutup ayısı nerede yaşar?', c: ['Buzlu yerde', 'Çölde'] },
+    { k: 'dunya', y: 0, s: 'Hangisi yumurtadan çıkar?', c: ['Civciv', 'Köpek yavrusu'] }, { k: 'dunya', y: 0, s: 'Türkiye bayrağı hangi renktir?', c: ['Kırmızı beyaz', 'Mavi sarı'] }, { k: 'dunya', y: 1, s: 'Türkiye’nin başkenti neresi?', c: ['Ankara', 'İstanbul'] },
+    { k: 'dunya', y: 1, s: 'Dünyanın en büyük hayvanı hangisi?', c: ['Mavi balina', 'Fil'] }, { k: 'dunya', y: 1, s: 'Hangi gezegende yaşıyoruz?', c: ['Dünya', 'Mars'] }, { k: 'dunya', y: 1, s: 'Türkiye’nin en yüksek dağı hangisi?', c: ['Ağrı Dağı', 'Uludağ'] },
+    { k: 'dunya', y: 1, s: 'Su kaç derecede donar?', c: ['0', '50'] }, { k: 'dunya', y: 1, s: 'Altı kere iki kaç eder?', c: ['12', '10'] }, { k: 'dunya', y: 1, s: 'Bir futbol takımı sahaya kaç kişiyle çıkar?', c: ['11', '9'] }, { k: 'dunya', y: 1, s: 'Hangi hayvanın parmak izi insanınkine benzer?', c: ['Koala', 'Kaplumbağa'] },
+    { k: 'dunya', y: 2, s: 'Güneş sisteminin en büyük gezegeni?', c: ['Jüpiter', 'Venüs'] }, { k: 'dunya', y: 2, s: 'Bitkiler hangi gazı alıp oksijen verir?', c: ['Karbondioksit', 'Helyum'], n: 'Buna fotosentez denir.' }, { k: 'dunya', y: 2, s: 'Yedi kere sekiz kaç eder?', c: ['56', '54'] },
+    { k: 'dunya', y: 2, s: 'Kalp hangi işi yapar?', c: ['Kanı pompalar', 'Yemeği öğütür'] }, { k: 'dunya', y: 2, s: 'Dünyanın en büyük okyanusu?', c: ['Büyük Okyanus', 'Hint Okyanusu'] }
+];

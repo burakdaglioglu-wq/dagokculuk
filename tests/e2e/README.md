@@ -69,6 +69,9 @@ Her test kendi verisini benzersiz isimlerle oluşturur ve sonunda siler. Başar�
 Yeni bir özellik eklerken `testler/` altına aynı biçimde (varsayılan dışa aktarılan `async function ({ log })`) bir dosya ekle.
 | `272-ozel-ders-arayuz` | Özel ders yeni arayüzü (v632): sporcu kartı boş/dolu, "Pzt 16.30" okunur, gün/saat seçimi, sakatlık programı etkiler, geçmiş dersin veli mesajı, ders ekranında geçen dersin setleri + hareketi değiştir, 390 px |
 | `273-canavar-seviye` | Canavar v633: 5 seviye (güç, saldırı sıklığı, yarım kalan dev, kalıcı), sahnedeki çocuğa dokununca sıra ona geçer, atış sürerken değişmez, 390 px |
+| `280-sakin-goz` | Sakin Göz v638: ~10 dk akış, sorular, ritim, iki serinin yerleri, karne ve geçmiş, telefon, sporcu kaydı değişmez |
+| `279-hareketli-oyunlar` | Hareketli Oyunlar v638: 13 oyun açılır ve akar, kart resimleri, seçim ekranıyla aynı adlar, telefon, sporcu kaydı değişmez |
+| `278-yumurta-baskini` | Yumurta Baskını v638: kurallar (eşik, ısınma, çatlama, baskın, kalp, yeni ada), seri + geri al, Geç, koleksiyon ertesi gün durur, 5 ada, çizim bütçesi, yavaş işlemci, telefon |
 | `277-firtina-akici` | Fırtına Kupası v637: oyun gösterisi sürerken bütün veri hazırlanmaz / sıkıştırılmaz, yerel kayıt kayıpsız ve sayfa kapanırken hemen yazılır, tekneye ve ada dokununca sıra geçer |
 | `276-siradaki-yon` | Sıradaki ekranı: puan + yön kaydı, yönü atlama, ok kutusundan düzeltme, geri al, klavye, düşüş ipucuna yansır, 700 px taşma yok |
 | `275-dusus-ipucu` | Serileri düşenler › ada dokun: ok yerine göre teşhis (aşağı, yukarı, sağ/sol, dar grup, dağınık, yer yok), yaşa göre cümle, TV'de görünmez, 390 px |
