@@ -184,6 +184,7 @@
         }
         // küçük resim: asıl çizicinin ayrı hedefine çizilir (ikinci WebGL bağlamı açılmaz)
         let oS = null, oC, oT; const onbellek = {};
+        const onizleVar = (tur, renk, amb, onden) => onbellek[[tur, renk, amb, onden ? 1 : 0].join('|')] || '';
         function onizle(rn, tur, renk, amb, onden) {
             const a = [tur, renk, amb, onden ? 1 : 0].join('|'); if (onbellek[a]) return onbellek[a]; if (Object.keys(onbellek).length > 150) Object.keys(onbellek).forEach((x) => delete onbellek[x]); const W = 440, H = 360;
             if (!oS) {
@@ -196,7 +197,7 @@
             return (onbellek[a] = c.toDataURL('image/jpeg', 0.86));
         }
         function kapat() { govdeM.dispose(); Object.values(G).forEach((x) => x.dispose()); if (oT) oT.dispose(); if (oS) oS.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-        return { kur, onizle, kapat, zaman: (z) => { zaman.value = z; } };
+        return { kur, onizle, onizleVar, kapat, zaman: (z) => { zaman.value = z; } };
     }
     window.frTekneKit = { TEKNELER, RENKLER, AMBLEM, IZ, fabrika };
 })();

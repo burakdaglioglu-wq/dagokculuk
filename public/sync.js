@@ -328,6 +328,10 @@
   }
   async function fanOutMasterPayload(json) {
     const p = JSON.parse(json);
+    // v637: oyun ekranı açıkken binlerce kaydın özeti küçük parçalarla çıkarılır (ekran donmasın); başka yerde eskisi gibi tek seferde
+    const yavas = () => { try { return typeof window.dagOyunAcikMi === "function" && window.dagOyunAcikMi(); } catch (e) { return false; } };
+    let t0 = performance.now();
+    const nefes = () => (performance.now() - t0 < 8 || !yavas() ? null : new Promise((r) => { const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); t0 = performance.now(); r(); }; k.port2.postMessage(0); }));
     const deviceId = myDeviceId();
     const jobs = [];
     // Alan SIRASINDAN bağımsız: sunucudan birleştirilen kayıtların anahtar sırası değişebiliyor — aynı içerik
@@ -348,13 +352,15 @@
       const soz = sirayaAl(is).then(
         (r) => { if (!(r && r.__reddedildi)) { _gonderilenImza.set(anahtar, imza); imzaKaydet(); } return r; },
       ).finally(() => { const y = _yoldakiImza.get(anahtar); if (y && y.soz === soz) _yoldakiImza.delete(anahtar); });
+      soz.catch(() => {}); // sonuç aşağıda allSettled ile toplanır (araya nefes girince "yakalanmamış hata" görünmesin)
       _yoldakiImza.set(anahtar, { imza, soz });
       jobs.push(soz);
     };
 
-    ["buyukler", "yildizlar", "kucukler", "minikler"].forEach((g) => {
+    for (const g of ["buyukler", "yildizlar", "kucukler", "minikler"]) {
       const group = (p.turnuvaDB && p.turnuvaDB[g]) || {};
-      Object.keys(group).forEach((ad) => {
+      for (const ad of Object.keys(group)) {
+        const bekle = nefes(); if (bekle) await bekle;
         const sp = group[ad];
         const lastModified = sp.lastModified || Date.now();
         const gamification = {};
@@ -384,8 +390,8 @@
             .then((r) => (r && r.applied === false && r.reason === "deleted") ? { __reddedildi: true } : patch(`/api/athletes/${encodeURIComponent(g)}/${encodeURIComponent(ad)}`, { fields: alanlar, lastModified: lastModified + 1, deviceId }))
             .then((r) => (r && r.__reddedildi) ? r : patch(`/api/athletes/${encodeURIComponent(g)}/${encodeURIComponent(ad)}/gamification`, { ...oyunGovde, deviceId }))
         );
-      });
-    });
+      }
+    }
 
     // DÜZELTME (2026-09-11, DEVIR.md §9d): aidatDB burada ARTIK gönderilmiyor — her hücre değişikliği
     // zaten kendi kalıcı, tekrar-denemeli kuyruğuyla (app.js:5866 _aidatBekleyenPutler/_aidatDuesPut,
@@ -395,12 +401,13 @@
     // bir sporcunun aidatDB hücreleri zaten (ayrı, önceden var olan bir hata yüzünden) hiç
     // temizlenmiyordu — bu değişiklik o davranışı DEĞİŞTİRMEDİ, sadece tekrar gönderimi kaldırdı.
 
-    Object.keys(p.otomatikYoklamaDB || {}).forEach((tarih) => {
+    for (const tarih of Object.keys(p.otomatikYoklamaDB || {})) {
+      const bekle = nefes(); if (bekle) await bekle;
       Object.keys(p.otomatikYoklamaDB[tarih]).forEach((ad) => {
         const cell = p.otomatikYoklamaDB[tarih][ad];
         gonder("yok|" + tarih + "|" + ad, cell, () => post("/api/attendance/auto", { tarih, ad, grup: cell.grup ?? null, saat: cell.saat, elle: !!cell.elle, geldi: cell.geldi !== false, deviceId }));
       });
-    });
+    }
 
     (p.personelDB || []).forEach((person) => {
       gonder("psn|" + person.id, person, () => post("/api/personnel", { ...person, deviceId }));

@@ -32,10 +32,21 @@
     function paylasimli(k, kn) { kn = kn || konum(); return !!kn && typeof k === 'string' && k.indexOf('dag_km_') === 0 && k.slice(-(kn.length + 1)) === '_' + kn && !YEREL_KALAN.test(k); }
     function cihaz() { try { return (typeof _cihazId !== 'undefined' && _cihazId) || localStorage.getItem('dag_cihaz_id') || null; } catch (e) { return null; } }
     function depoAnahtar(kn) { return 'km_ortak_yerel_' + kn; }
-    function kaydet() { if (!O) return; try { orjSet.call(localStorage, depoAnahtar(O.konum), JSON.stringify({ son: O.son, s: O.s, bekleyen: O.bekleyen })); } catch (e) {} }
+    // v637: kayıt (yarım MB'yi aşabiliyor) her turda yeniden yazılıyordu; artık yalnız değişince ve oyun gösterisi sürmüyorken (en çok 20 sn bekler)
+    let _degisti = false, _kayitZ = null, _kayitIlk = 0;
+    function kaydetSessiz() {
+        if (_kayitZ || !_degisti) return; if (!_kayitIlk) _kayitIlk = Date.now();
+        let mesgulMu = false; try { mesgulMu = !!window.dagMesgulMu && window.dagMesgulMu(); } catch (e) {}
+        if (mesgulMu && Date.now() - _kayitIlk < 20000) { _kayitZ = setTimeout(function () { _kayitZ = null; kaydetSessiz(); }, 700); return; }
+        kaydet();
+    }
+    window.addEventListener('pagehide', function () { if (_degisti) kaydet(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && _degisti) kaydet(); });
+    function kaydet() { if (!O) return; clearTimeout(_kayitZ); _kayitZ = null; _kayitIlk = 0; _degisti = false; try { orjSet.call(localStorage, depoAnahtar(O.konum), JSON.stringify({ son: O.son, s: O.s, bekleyen: O.bekleyen })); } catch (e) {} }
     function hazirla() {
         let kn = konum(); if (!kn) return false;
         if (O && O.konum === kn) return true;
+        if (O && _degisti) kaydet(); // konum değişiyor: önceki konumun bekleyen kaydı yazılsın
         let d = null; try { d = JSON.parse(localStorage.getItem(depoAnahtar(kn)) || 'null'); } catch (e) {}
         O = { konum: kn, son: (d && d.son) || {}, s: (d && d.s) || 0, bekleyen: (d && d.bekleyen) || {}, ilk: !d };
         kirli = new Set(); bekleyenYenile = new Set();
@@ -67,13 +78,13 @@
                 gorulen[alt] = 1; let id = a + AYRAC + alt, e = O.son[id];
                 if (e && e.d === yeni[alt]) return;
                 let t = eskiZaman ? 1 : Math.max(simdi, e ? e.t + 1 : 0);
-                O.son[id] = { d: yeni[alt], t: t }; O.bekleyen[id] = { a: a, alt: alt, d: yeni[alt], t: t };
+                O.son[id] = { d: yeni[alt], t: t }; O.bekleyen[id] = { a: a, alt: alt, d: yeni[alt], t: t }; _degisti = true;
             });
             altlar(a).forEach(function (alt) {
                 if (gorulen[alt]) return; let id = a + AYRAC + alt, e = O.son[id];
                 if (!e || e.d === null) return;
                 let t = eskiZaman ? 1 : Math.max(simdi, e.t + 1);
-                O.son[id] = { d: null, t: t }; O.bekleyen[id] = { a: a, alt: alt, d: null, t: t };
+                O.son[id] = { d: null, t: t }; O.bekleyen[id] = { a: a, alt: alt, d: null, t: t }; _degisti = true;
             });
         });
     }
@@ -91,12 +102,12 @@
     function uzakUygula(girdiler, korunan) {
         let degisen = new Set();
         (girdiler || []).forEach(function (g) {
-            if (g.s > O.s) O.s = g.s;
+            if (g.s > O.s) { O.s = g.s; _degisti = true; }
             if (!paylasimli(g.a, O.konum)) return;
             let id = g.a + AYRAC + (g.alt || ''), e = O.son[id];
             if (e && g.t <= e.t) return;
             if (korunan && g.t <= 1 && korunan.has(g.a)) return;
-            O.son[id] = { d: g.d, t: g.t };
+            O.son[id] = { d: g.d, t: g.t }; _degisti = true;
             let b = O.bekleyen[id]; if (b && b.t <= g.t) delete O.bekleyen[id];
             degisen.add(g.a);
         });
@@ -125,7 +136,7 @@
             if (O.ilk) {
                 // İlk katılım: sunucudaki GERÇEK değişiklikler esas alınır. Bu cihazdaki kayıtlar en eski zamanla
                 // (t=1, "tohum") gönderilir — boşluk doldurur ama hiçbir gerçek değişikliğin üzerine yazamaz.
-                farkTopla(yerel, true); kirli.clear(); O.ilk = false;
+                farkTopla(yerel, true); kirli.clear(); O.ilk = false; _degisti = true;
             }
             if (degisen.size) yenile(degisen);
             let gidecek = Object.keys(O.bekleyen).map(function (id) { return O.bekleyen[id]; });
@@ -133,10 +144,10 @@
                 let parca = gidecek.slice(i, i + 300);
                 let p = await fetch('/api/km-ortak/' + encodeURIComponent(kn), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cihaz: cihaz(), girdiler: parca }) });
                 if (!p.ok) throw new Error('gönderme ' + p.status);
-                parca.forEach(function (g) { let id = g.a + AYRAC + g.alt, b = O.bekleyen[id]; if (b && b.t === g.t) delete O.bekleyen[id]; });
+                parca.forEach(function (g) { let id = g.a + AYRAC + g.alt, b = O.bekleyen[id]; if (b && b.t === g.t) { delete O.bekleyen[id]; _degisti = true; } });
             }
         } catch (e) { /* çevrimdışı/geçici hata: kuyruk kalıcı, sonraki turda yeniden denenir */ }
-        finally { kaydet(); calisiyor = false; if (tekrarGerek) zamanla(300); }
+        finally { kaydetSessiz(); calisiyor = false; if (tekrarGerek) zamanla(300); }
     }
 
     // ---- uzaktan gelen değişikliği ekrana yansıt

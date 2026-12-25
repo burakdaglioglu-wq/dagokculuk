@@ -7609,3 +7609,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v635 ipucu:** "Serileri düşenler"de ada dokununca düşük serilerin okları + eğitmenin söyleyeceği cümle (`teshis`, cümle `KC_HATALAR`dan yaşa göre). En az 4 ok ve okların yarısının yeri gerekir, yoksa tahmin yok. Yatay ve dar grup → önce nişangâh. Yalnız eğitmen ekranında. Test 275. Maç karnesi taslağı onay bekliyor.
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
+
+## v637 (2026-12-25) — ⛵ Fırtına Kupası donması: kayıt işleri ekranı durdurmaz
+
+- Kullanıcı: "Fırtına Kupası biraz donuyor". Asıl neden oyun değildi: her seriden ~1 sn sonra ana veri (7 MB) ana iş parçacığında sıkıştırılıyor, ayrıca 10 sn'de bir tam yedek hazırlanıyordu. 4× yavaş işlemci + tümleşik ekran kartı ölçümünde seri içindeki en uzun duraklama 1.817 → ~117 ms. **Bütün Karışık Sınıf oyunları yararlanır.**
+- `depo-sikistir.js`: sıkıştırma Web Worker'da (kurulamazsa eskisi gibi ana iş parçacığında), metne çevirme parçalı (`dagParcaliJSON`, çıktısı `JSON.stringify` ile aynı). `dagMesgulMu()` (oyun açık + `_kmOyunKilit`) doğruysa en çok 30 sn bekler. `pagehide` / gizlenme / `dagDepoBosalt` hemen yazar. Skor kaydı `dagDepoTembel(() => turnuvaDB)` kullanır; bekleyen değer `getItem` ile okunur.
+- `bulutaGonderKontrol`: oyun ekranı açıkken tam yedek yalnız `bekleyenGonderim` varken, gösteri dışında, en sık 45 sn'de bir (`oyundaMasterGonder`). Seriler eskisi gibi kendi kuyruğuyla hemen gider. `sync.js` fan-out oyun açıkken parçalı.
+- `dagsk-km-ortak.js`: `km_ortak_yerel_*` yalnız değişince ve gösteri dışında yazılır.
+- Oyun: gölgelendiriciler "Tekneler hazırlanıyor" kartının arkasında ısınır (`isin`; yeni nesne eklenirse kendiliğinden kapsar), piksel oranı 30 karenin ortancasına göre iner (işe yaramazsa geri alır), en çok ~1080p piksel; bulanık camlar kalktı; tekne yumuşak hızlanır; önizlemeler teker teker; bağlam kaybında sahne yeniden kurulur; tekneye / sıralamadaki ada dokununca sıra geçer.
+- Ölçüm: `GPU2=1 PROFIL=1 node tests/e2e/_firtina-olcum.mjs 4` (oturum gerekmez). Test 277 yeni; 252 "Yarışma" hattındaki sporcuyu saymaz. Salon bilgisayarında denenmedi.

@@ -17,7 +17,7 @@ export default async function ({ log }) {
       const kn = _kmAktifKonum || 'varsayilan'; ['dag_km_fr_' + kn, 'dag_km_fr_hiz', 'dag_km_fr_ayar', 'dag_km_fr_tekne', 'dag_km_kalici'].forEach((a) => localStorage.removeItem(a)); localStorage.setItem('dag_km_kural_firtina', bugunISO());
       localStorage.setItem('dag_km_fr_ayar', JSON.stringify({ boy: 'kisa' }));
       const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); }));
-      _kmListe = t.slice(0, 3); kmOyunListeDegisti && kmOyunListeDegisti(); kmOyunTemaSec('firtina');
+      _kmListe = t.slice(); const vr = kmOyunListe().map((x) => ({ g: x.g, ad: x.ad })); _kmListe = vr.slice(0, 3); kmOyunListeDegisti && kmOyunListeDegisti(); kmOyunTemaSec('firtina');
     });
     await p.waitForFunction(() => !!(window._frIc && _frIc.durum().d && _frIc.durum().d.n), null, { timeout: 40000, polling: 300 });
     await p.evaluate(() => { const d = document.querySelector('#km-oyun-wrap .km-oyun-dok'); if (d) { d.style.left = 'auto'; d.style.right = '12px'; d.style.top = 'auto'; d.style.bottom = '12px'; } }); await p.waitForTimeout(1500);

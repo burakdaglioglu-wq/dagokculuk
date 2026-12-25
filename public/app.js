@@ -7037,6 +7037,7 @@
         let _guvenlikYedegiSon = 0;
         function guvenlikYedegiAl() {
             if(Date.now() - _guvenlikYedegiSon < 10 * 60 * 1000) return;
+            if(window.dagOyunAcikMi()) return; // v637: oyun sırasında bütün veri yazılıp ekran donmasın; oyundan çıkınca ilk senkronda alınır
             try {
                 if(sporcuSayisi(turnuvaDB) > 0) {
                     _guvenlikYedegiSon = Date.now();
@@ -7052,7 +7053,8 @@
             } catch(e) { try { localStorage.removeItem('okculuk_yedek_son'); } catch(e2) {} }
         }
         function bulutDurum(txt, renk) { let el = document.getElementById('bulut-durum'); if(el) { el.innerText = txt; el.style.color = renk || 'var(--text-muted)'; } }
-        function bulutVeriJSON() { return JSON.stringify({ turnuvaDB, takimlarDB, antrenmanlarDB, ozelSiniflar, personelDB, personelYoklamaDB, elemeEslesmeleri, takimElemeEslesmeleri, aktifTur, aktifTakimTur, atisLog, rekorlarDB, otomatikYoklamaDB, aidatDB, kmYarismaGecmisi: _kmYarismaGecmisi, silinenler: silinenlerDB.map(s => ({ ad: s.ad, grup: s.grup, tarih: s.tarih, tasindi: s.tasindi || false })), iptalSeriler: iptalSerilerDB.slice(-800), resetZamani, minSurum: Math.max(kumeMinSurum, MIN_SURUM_GEREKSINIMI), geriYukleme: sonGeriYukleme }); }
+        function bulutVeriNesne() { return { turnuvaDB, takimlarDB, antrenmanlarDB, ozelSiniflar, personelDB, personelYoklamaDB, elemeEslesmeleri, takimElemeEslesmeleri, aktifTur, aktifTakimTur, atisLog, rekorlarDB, otomatikYoklamaDB, aidatDB, kmYarismaGecmisi: _kmYarismaGecmisi, silinenler: silinenlerDB.map(s => ({ ad: s.ad, grup: s.grup, tarih: s.tarih, tasindi: s.tasindi || false })), iptalSeriler: iptalSerilerDB.slice(-800), resetZamani, minSurum: Math.max(kumeMinSurum, MIN_SURUM_GEREKSINIMI), geriYukleme: sonGeriYukleme }; }
+        function bulutVeriJSON() { return JSON.stringify(bulutVeriNesne()); }
         // Grup bazlı JSON — sadece aktif grubun turnuvaDB'sini gönderir
 
         function bulutVeriyiUygula(p) {
@@ -7709,6 +7711,19 @@
                     .catch(() => showToast('Geri yükleme gönderilemedi — interneti kontrol et.', 'error'));
             }).catch(() => showToast('Yedek okunamadı.', 'error'));
         }
+        /* v637 (kullanıcı: "Fırtına Kupası donuyor"): 10 sn'de bir bütün kulüp verisi (birkaç MB) hazırlanıp karşılaştırılıyordu; oyun
+           gösterisinin ortasında ekran yarım saniyeyi aşan süre duruyordu. Oyun ekranı açıkken artık: yalnız değişiklik varsa, gösteri
+           sürmüyorken, en sık 45 sn'de bir ve küçük parçalarla. Skorlar bundan etkilenmez: her seri kendi kuyruğuyla hemen gider. */
+        window.dagOyunAcikMi = function() { try { return kmOyunAcikMi(); } catch(e) { return false; } };
+        window.dagMesgulMu = function() { try { return kmOyunAcikMi() && !!_kmOyunKilit; } catch(e) { return false; } };
+        let _oyunMasterSon = 0, _oyunMasterZ = null, _oyunMasterSuruyor = false;
+        function oyundaMasterGonder() {
+            if(!bekleyenGonderim || _oyunMasterSuruyor || _oyunMasterZ) return;
+            if(window.dagMesgulMu() || Date.now() - _oyunMasterSon < 45000) { _oyunMasterZ = setTimeout(function() { _oyunMasterZ = null; bulutaGonderKontrol(); }, 3000); return; }
+            _oyunMasterSuruyor = true; _oyunMasterSon = Date.now(); bekleyenGonderim = false; // hazırlanırken gelen yeni değişiklik bayrağı yeniden kaldırır
+            window.dagParcaliJSON(bulutVeriNesne()).then(function(json) { _masterGonder(json, true); })
+                .catch(function() { bekleyenGonderim = true; }).then(function() { _oyunMasterSuruyor = false; });
+        }
         function bulutaGonderKontrol() {
             if(eskiSurumMu()) { surumKilitBanner(); return; } // eski sürüm buluta yazamaz
             try { bayatVeriKontrol(); } catch(e) {}
@@ -7739,14 +7754,18 @@
             // taşınmadan yeni isim/grupla bir snapshot gitmesi PRIMARY KEY çakışması + hayalet kopya yaratır.
             if(_eskiTasimaKuyrugu.length > 0) return;
             // Master yedek (10sn'de bir tam snapshot)
+            if(window.dagOyunAcikMi() && window.dagParcaliJSON) { oyundaMasterGonder(); return; }
             let json = bulutVeriJSON();
             if(json === sonBulutJSON && !bekleyenGonderim) return;
+            _masterGonder(json);
+        }
+        function _masterGonder(json, oyunda) {
             let yerelSayi = sporcuSayisi(turnuvaDB);
             if(yerelSayi === 0 && jsonSporcuSayisi(sonBulutJSON) > 0) return;
-            if(Date.now() < _bulutFanOutSonrakiDeneme) return; // kalıcı bir hatadan sonra geri çekiliyor
+            if(Date.now() < _bulutFanOutSonrakiDeneme) { if(oyunda) bekleyenGonderim = true; return; } // kalıcı bir hatadan sonra geri çekiliyor
             dbBulut.collection('kulup').doc('master').set({ veri: json, guncelleme: Date.now() })
                 .then(() => {
-                    sonBulutJSON = json; bekleyenGonderim = false; guvenlikYedegiAl(); try { gunlukYedekKontrol(json); } catch(e) {}
+                    sonBulutJSON = json; if(!oyunda) bekleyenGonderim = false; guvenlikYedegiAl(); try { gunlukYedekKontrol(json); } catch(e) {}
                     _bulutFanOutBackoffMs = 10000; _bulutFanOutSonrakiDeneme = 0; _bulut401UyariGosterildi = false;
                 })
                 .catch((err) => {
@@ -21748,7 +21767,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurSaha() { kmOyunSahaHazir().then(function() { if(_kmOyunAktifTema === 'saha' && document.getElementById('km-oyun-panel-saha')) shSahneKur(); }).catch(function() { showToast('Yarışma Sahası yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncSaha() { if(typeof shGuncelle === 'function' && document.querySelector('#km-oyun-panel-saha .sh-sahne')) shGuncelle(); else kmOyunSahneKurSaha(); }
         // ⛵ Fırtına Kupası (v604, dagsk-km-firtina.js)
-        function kmOyunFirtinaHazir() { return Promise.all([dagskEkYukle('dagsk-km-firtina-tekne.js?v=3'), dagskEkYukle('dagsk-km-kalici.js?v=1')]).then(function() { return dagskEkYukle('dagsk-km-firtina.js?v=7'); }); }
+        function kmOyunFirtinaHazir() { return Promise.all([dagskEkYukle('dagsk-km-firtina-tekne.js?v=4'), dagskEkYukle('dagsk-km-kalici.js?v=1')]).then(function() { return dagskEkYukle('dagsk-km-firtina.js?v=8'); }); }
         function kmOyunSahneKurFirtina() { kmOyunFirtinaHazir().then(function() { if(_kmOyunAktifTema === 'firtina' && document.getElementById('km-oyun-panel-firtina')) frSahneKur(); }).catch(function() { showToast('Fırtına Kupası yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncFirtina() { if(typeof frGuncelle === 'function' && document.querySelector('#km-oyun-panel-firtina .fr-sahne')) frGuncelle(); else kmOyunSahneKurFirtina(); }
         function kmOyunAnimateFirtina(s, i, kaydedilecek, done) { kmOyunFirtinaHazir().then(function() { frSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -36684,7 +36703,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             try { sporcuPuanlariYenidenHesapla(grupData); } catch(e) {}
             grupData.lastModified = Date.now(); grupData.sonSkorZamani = Date.now();
             bekleyenGonderim = true;
-            try { localStorage.setItem('okculuk_premium_data', JSON.stringify(turnuvaDB)); } catch(e) { console.warn('Yerel hafıza dolu, seri yine de buluta gidiyor', e && e.name); } // v467: kota dolunca hata seriBulutaYaz'a hiç gelmiyordu, skor kayboluyordu
+            try { if(window.dagDepoTembel) window.dagDepoTembel(function() { return turnuvaDB; }); else localStorage.setItem('okculuk_premium_data', JSON.stringify(turnuvaDB)); } catch(e) { console.warn('Yerel hafıza dolu, seri yine de buluta gidiyor', e && e.name); } // v467: kota dolunca hata seriBulutaYaz'a hiç gelmiyordu, skor kayboluyordu
             seriBulutaYaz(seriDoc);
             // 🥚 Yumurta Yuvası (2026-10-11): her gerçek seri yumurtayı ısıtır — evre değiştiyse kutla (dagsk-km-yuva.js).
             try { if(typeof window.yuvaSeriSonrasi === 'function') setTimeout(function(){ try { window.yuvaSeriSonrasi(grup, sporcu); } catch(e) {} }, 0); } catch(e) {}
