@@ -1313,6 +1313,12 @@ function yzTvCiz() {
     let el = document.getElementById('yz-tv'); if (!el) return;
     let ham = localStorage.getItem(yzAnahtar()); _yz.tvHam = ham;
     let o = yzOku(), d = o.durum;
+    // 📡 v641 Yayın: bütün aşamaları kendisi çizer (dagsk-tv-yayin.js); false dönerse eski ekran + "Yayına dön"
+    if (yzTvGorunum() === 'yayin') {
+        if (typeof yzYayinCiz !== 'function') { yzYayinYukle(); if (!el.innerHTML) el.innerHTML = '<div class="yz-tv-bos"><div class="yz-tv-logo">DAĞ S.K.</div><div>Yayın hazırlanıyor…</div></div>'; return; }
+        if (yzYayinCiz(el, o)) { yzTimerBaslat(); return; }
+        setTimeout(function () { yyDonDugme(el); }, 0);
+    } else if (el.classList.contains('yy-acik')) { el.classList.remove('yy-acik'); el.innerHTML = ''; }
     if (!d || !d.asama || d.asama === 'kurulum') { el.innerHTML = '<button class="yz-tv-kapat" onclick="yzTvKapat()">✕ Kapat</button><div class="yz-tv-bos"><div class="yz-tv-logo">DAĞ S.K.</div><div>Tur henüz başlamadı</div><small>Tablette Yarışma → Sıralama Turu → Turu başlat</small></div>'; return; }
     if (d.asama === 'eleme' || (d.asama === 'bitti' && d.ayar.dogrudan && o.eleme)) { el.innerHTML = yzTvElemeHTML(o); yzTimerBaslat(); return; }
     if (d.asama === 'tur' && yzTvGorunum() === 'perde') {
@@ -2015,6 +2021,7 @@ function yzAnaTemaAc() {
         + YZ_ANA_TEMALAR.map(function (t) { return '<button type="button" class="yzt-sec' + (t.id === su ? ' aktif' : '') + '" onclick="yzAnaTemaSec(\'' + t.id + '\')"><span class="yzt-onizle" style="background:' + t.renk[0] + '"><i style="background:' + t.renk[1] + '"></i><i style="background:' + t.renk[1] + '"></i><em style="background:' + t.renk[2] + '"></em><u style="background:' + t.renk[3] + '"></u></span><b>' + (t.id === su ? '✓ ' : '') + t.ad + '</b><small>' + t.acik + '</small></button>'; }).join('')
         + '</div>'
         + '<div style="margin-top:16px"><b>📺 TV görünümü</b><div class="yz-alt" style="margin:4px 0 8px">TV ilk açıldığında İki perde gelir. Bu cihazda hatırlanır.</div><div class="yz-cipler">'
+        + '<button type="button" class="yz-cip' + (yzTvGorunum() === 'yayin' ? ' aktif' : '') + '" onclick="yzTvGorunumSec(\'yayin\')">📡 Yayın · spor yayını gibi, sporcu karakterleriyle; masa ekranı da değişir' + (typeof yeniRozet === 'function' ? yeniRozet('2027-02-05') : '') + '</button>'
         + '<button type="button" class="yz-cip' + (yzTvGorunum() === 'perde' ? ' aktif' : '') + '" onclick="yzTvGorunumSec(\'perde\')">🎬 İki perde · süre işlerken dev sayaç, bitince puan duvarı' + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-10') : '') + '</button>'
         + '<button type="button" class="yz-cip' + (yzTvGorunum() === 'hatlar' ? ' aktif' : '') + '" onclick="yzTvGorunumSec(\'hatlar\')">🎯 Hedef hatları · her hedef bir sütun, fotoğraflı</button>'
         + '<button type="button" class="yz-cip' + (yzTvGorunum() === 'sahne' ? ' aktif' : '') + '" onclick="yzTvGorunumSec(\'sahne\')">🎭 Sahne · son skoru gireni büyük gösterir</button>'
@@ -4000,22 +4007,36 @@ const YZ_SAHNE_DOSYA = 'dagsk-tv-sahne.js?v=8';
 // hatlar'a geçer (dag_yz_tv_v418); bilerek Tablo seçmiş olan Tablo'da kalır. Sahne ve Tablo seçilebilir kalır.
 const YZ_HATLAR_DOSYA = 'dagsk-tv-hatlar.js?v=6';
 const YZ_PERDE_DOSYA = 'dagsk-tv-perde.js?v=3'; // v470 🎬 İki perde (kullanıcı TV taslaklarından B'yi seçti) — yeni varsayılan
-const YZ_TV_GORUNUMLER = { perde: '🎬 İki perde', hatlar: '🎯 Hedef hatları', sahne: '🎭 Sahne', kartlar: '✨ Işıklı Kartlar', tablo: '📋 Tablo' };
+const YZ_YAYIN_DOSYA = 'dagsk-tv-yayin.js?v=1'; // v641 📡 Yayın (kullanıcı onaylı 4. taslak): TV + masa + eleme; seçim d.ayar.yayin ile bütün cihazlarda
+let _yzYayinSoz = null;
+function yzYayinYukle() {
+    if (_yzYayinSoz || typeof dagskEkYukle !== 'function') return; let ciz = function () { _yz.tvHam = null; yzCiz(); if (_yz.tv) yzTvCiz(); };
+    _yzYayinSoz = dagskEkYukle(YZ_YAYIN_DOSYA); _yzYayinSoz.then(ciz).catch(function () { _yzYayinSoz = null; try { localStorage.setItem('dag_yz_tv_gorunum', 'perde'); } catch (e) {} showToast('Yayın görünümü yüklenemedi, internet bağlantısını kontrol et', 'error'); });
+}
+function yzYayinIsaretle() { let g; try { g = localStorage.getItem('dag_yz_tv_gorunum'); } catch (e) {} if (g !== 'yayin') return; yzGuncelle(function (o) { if (o.durum && o.durum.ayar) o.durum.ayar.yayin = true; }); yzCiz(); }
+['yzBaslat', 'yzDogrudanBaslat'].forEach(function (n) { let asil = window[n]; window[n] = function () { let once = (yzOku().durum || {}).id, r = asil.apply(this, arguments); if ((yzOku().durum || {}).id !== once) yzYayinIsaretle(); return r; }; });
+(function () { let asil = yzElemeHTML; yzElemeHTML = function (o) { let h = asil.apply(this, arguments); if (yzTvGorunum() !== 'yayin') return h; if (typeof yyElemeHTML !== 'function') { yzYayinYukle(); return h; } return yyElemeHTML(o, h); }; })();
+const YZ_TV_GORUNUMLER = { yayin: '📡 Yayın', perde: '🎬 İki perde', hatlar: '🎯 Hedef hatları', sahne: '🎭 Sahne', kartlar: '✨ Işıklı Kartlar', tablo: '📋 Tablo' };
 const YZ_KARTLAR_DOSYA = 'dagsk-tv-kartlar.js?v=7'; // v439 ✨ Işıklı Kartlar (kullanıcı 3 taslaktan 1'i seçti)
 function yzTvGorunum() {
     try {
         if (!localStorage.getItem('dag_yz_tv_v418')) { localStorage.setItem('dag_yz_tv_v418', '1'); if (localStorage.getItem('dag_yz_tv_gorunum') !== 'tablo') localStorage.setItem('dag_yz_tv_gorunum', 'hatlar'); }
         if (!localStorage.getItem('dag_yz_tv_v470')) { localStorage.setItem('dag_yz_tv_v470', '1'); if (localStorage.getItem('dag_yz_tv_gorunum') !== 'tablo') localStorage.setItem('dag_yz_tv_gorunum', 'perde'); }
-        let g = localStorage.getItem('dag_yz_tv_gorunum'); return YZ_TV_GORUNUMLER[g] ? g : 'perde';
+        let g = localStorage.getItem('dag_yz_tv_gorunum'); g = YZ_TV_GORUNUMLER[g] ? g : 'perde';
+        let d = yzOku().durum; if (d && d.ayar && d.asama !== 'kurulum' && d.ayar.yayin != null) return d.ayar.yayin ? 'yayin' : g === 'yayin' ? 'perde' : g;
+        return g;
     } catch (e) { return 'perde'; }
 }
 function yzTvGorunumSec(g, sessiz) {
     if (!YZ_TV_GORUNUMLER[g]) g = 'perde';
     try { localStorage.setItem('dag_yz_tv_v418', '1'); localStorage.setItem('dag_yz_tv_v470', '1'); localStorage.setItem('dag_yz_tv_gorunum', g); } catch (e) {}
+    if (yzOku().durum) yzGuncelle(function (o) { if (o.durum && o.durum.ayar) o.durum.ayar.yayin = g === 'yayin'; });
+    if (g === 'yayin') { try { localStorage.removeItem('dag_yz_masa_genis'); } catch (e) {} } // 'Ayrıntılı ekran' seçiliyse masa da yayına dönsün
     if (sessiz) return;
     let m = document.getElementById('onay-modal'); if (m) m.style.display = 'none';
     _yz.tvDaha = false; let el = document.getElementById('yz-tv'); if (el) { el.classList.remove('yzs-acik', 'yzh-acik', 'yzk-acik', 'yzp-acik', 'yzb'); el.innerHTML = ''; _yz.tvHam = null; yzTvCiz(); }
-    showToast('TV: ' + YZ_TV_GORUNUMLER[g], 'success');
+    if (g === 'yayin' && window.yyEski && !el) yyEski(false); yzCiz();
+    showToast('Görünüm: ' + YZ_TV_GORUNUMLER[g], 'success');
 }
 function yzTvYanHTML(o, seri, bek, f) {
     let son = seri >= f.seri - 1, b = function (yazi, fn, cls, t) { return '<button class="yz-tv-k' + (cls ? ' ' + cls : '') + '" onclick="' + fn + '"' + (t ? ' title="' + t + '"' : '') + '>' + yazi + '</button>'; };
@@ -4043,7 +4064,7 @@ function yzTvDahaYenile() {
 }
 (function () { const asil = yzTvCiz; yzTvCiz = function () { const r = asil.apply(this, arguments); try { yzTvDahaYenile(); } catch (e) { } if (window.yzUyariTv) yzUyariTv(); return r; }; })();
 // 🔴 v634 düşüş uyarısı (dagsk-yarisma-uyari.js): serileri kendi ortalamasının altına düşen sporcu TV'de kırmızı, eğitmen ekranında listede
-(function () { const asil = yzCiz; yzCiz = function () { const r = asil.apply(this, arguments); if (window.yzUyariMasa) yzUyariMasa(); return r; }; if (typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-yarisma-uyari.js?v=2').catch(function () {}); })();
+(function () { const asil = yzCiz; yzCiz = function () { const r = asil.apply(this, arguments); if (window.yzUyariMasa) yzUyariMasa(); return r; }; if (typeof dagskEkYukle === 'function') dagskEkYukle('dagsk-yarisma-uyari.js?v=3').catch(function () {}); })();
 function yzTvDahaHTML(o) {
     let d = o.durum, f = yzFormat(d), seri = Math.min(d.seri, f.seri - 1), karma = typeof kmKarmaMi === 'function' && kmKarmaMi();
     // panelden bir iş seçilince panel kapanır (açılan pencere önde kalsın); sıralama/grup düğmeleri paneli açık tutar
@@ -6473,6 +6494,7 @@ function yzrTvHTML(t) {
     let RENK = [['komur', 'Kömür', 'Koyu gri, şeftali vurgu'], ['gece', 'Gece', 'Lacivert, skorbord sarısı'], ['kestane', 'Kestane', 'Kulüp turuncusu, koyu kahve']];
     return '<div class="yzr-bas"><h2 class="yzr-soru">TV\'de nasıl görünsün?</h2><p class="yzr-alt">Resme dokun. Bu cihazda hatırlanır; TV açıkken alttaki düğmelerden de değişir.</p></div>'
         + '<div class="yzr-blok"><h4>TV görünümü</h4><div class="yzr-izgara">'
+        + yzrKart('<img src="/yayin/kart.webp" alt="">', '📡 Yayın' + (typeof yeniRozet === 'function' ? yeniRozet('2027-02-05') : ''), 'Spor yayını gibi: tanıtım, canlı puan, sıralama, eleme ve şampiyon. Sporcu karakterleri görünür, masa ekranı da aynı görünüme geçer.', g === 'yayin', 'yzrTvSec(\'yayin\')')
         + yzrKart(YZR_RES.tv('perde'), '🎬 İki perde' + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-10') : ''), 'Süre işlerken dev sayaç ve hattakiler; süre bitince puan duvarı, son girenin hedefi, seri sonunda en çok gelişen.', g === 'perde', 'yzrTvSec(\'perde\')')
         + yzrKart(YZR_RES.tv('hatlar', renk), '🎯 Hedef hatları', 'Her hedef bir sütun: fotoğraf, toplam, “✓ girdi / bekliyor”. Çocuk kendini hedefinin altında bulur.', g === 'hatlar', 'yzrTvSec(\'hatlar\')')
         + yzrKart(YZR_RES.tv('sahne'), '🎭 Sahne', 'Son skoru gireni büyük hedefiyle gösterir, yanda sıralama.', g === 'sahne', 'yzrTvSec(\'sahne\')')
@@ -6507,7 +6529,7 @@ function yzrCss() {
         '.yzr-izgara.kucuk{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}',
         '.yzr-k{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:18px;overflow:hidden;border:2px solid var(--border-color);background:var(--bg-panel);color:var(--text-main);font:inherit;cursor:pointer;transition:border-color .15s}',
         '.yzr-k:hover{border-color:color-mix(in srgb,var(--accent-orange) 55%,transparent)}',
-        '.yzr-res{display:block;aspect-ratio:16/10;background:var(--bg-main);overflow:hidden}.yzr-res svg{display:block;width:100%;height:100%}',
+        '.yzr-res{display:block;aspect-ratio:16/10;background:var(--bg-main);overflow:hidden}.yzr-res svg,.yzr-res img{display:block;width:100%;height:100%;object-fit:cover}',
         '.yzr-yazi{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}.yzr-yazi b{font-size:15px;font-weight:800}.yzr-yazi small{color:var(--text-muted);font-size:12px;line-height:1.35}',
         '.yzr-izgara.kucuk .yzr-yazi b{font-size:14px}',
         '.yzr-k.aktif{border-color:var(--accent-orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-orange) 28%,transparent)}',
@@ -6667,7 +6689,7 @@ function yzAmCss() {
 (function () {
     if (typeof dagskEkYukle !== 'function') return;
     // v479: masa ekranı A · Sıradaki odaklı (dagsk-yarisma-masa.js, ym*) arti'nin yzTurHTML sarmalayıcısının üstüne biner → arti'den SONRA
-    dagskEkYukle('dagsk-yarisma-arti.js?v=5').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=2').catch(function () {}); }).then(function () {
+    dagskEkYukle('dagsk-yarisma-arti.js?v=5').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=3').catch(function () {}); }).then(function () {
         try { if (_yz.mod === 'siralama' && document.getElementById('km-icerik') && (typeof _kmAktifSekme === 'undefined' || _kmAktifSekme === 'yarisma')) yzCiz(); } catch (e) {}
     }).catch(function () {});
 })();

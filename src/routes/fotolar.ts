@@ -8,7 +8,8 @@ import { sporcuKodDogru } from "./sporcuGiris";
 //   GET  /api/foto/:anahtar     JPEG — izin 1 ise herkese (TV, Karışık Sınıf, oyunlar), değilse yalnız oturumla
 //   PUT  /api/foto/:anahtar     { veri?: dataURL | null, izin?: 1 | 0 | null } — oturum ister (index.ts genel yazma kapısı)
 interface FotoRow { anahtar: string; veri: string | null; izin: number | null; t: number; }
-const ANAHTAR = /^(s:(buyukler|yildizlar|kucukler|minikler)\|.{1,80}|p:[A-Za-z0-9_-]{1,60})$/;
+// 'k:' = sporcunun çizgi karakteri (v641, public/dagsk-karakter.js)
+const ANAHTAR = /^([sk]:(buyukler|yildizlar|kucukler|minikler)\|.{1,80}|p:[A-Za-z0-9_-]{1,60})$/;
 const VERI = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export function registerFotoRoutes(router: Router): void {

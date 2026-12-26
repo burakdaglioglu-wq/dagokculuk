@@ -2389,7 +2389,7 @@
         setInterval(function() { if(aidatKilitSureBak() && yoneticiSekmeAktif === 'aidat' && document.body.classList.contains('yon-acik')) { try { yoneticiSekme('aidat'); } catch(e) {} } }, 30000);
         ['pointerdown', 'keydown'].forEach(function(t) { document.addEventListener(t, function() { if(_aidatKilitAcikMi && yoneticiSekmeAktif === 'aidat' && document.body.classList.contains('yon-acik')) _aidatSon = Date.now(); }, true); });
         let _aidatSporcuEkleAcik = false;
-        let _aidatEkleCinsiyet = 'K';
+        let _aidatEkleCinsiyet = '';
         let _aidatSporcuEkleBekleyenEkstra = null; // isim çakışması onayı beklenirken form verisini geçici tutar
         let _aidatAramaFiltre = ''; // Aidat ekranına özel arama — genel egitmenAramaFiltre burada görünmediği için ayrı
         let _aidatIstatistikAcik = false;
@@ -4430,7 +4430,7 @@
                     }
                     let sp = turnuvaDB[g] && turnuvaDB[g][ad]; if(!sp) throw new Error('sporcu bulunamadı');
                     if('dogum' in d) { sp.dogumTarihi = d.dogum; if(d.dogum) sp.dogumYili = parseInt(d.dogum.slice(0, 4), 10); }
-                    if('cinsiyet' in d) sp.cinsiyet = d.cinsiyet;
+                    if('cinsiyet' in d) { sp.cinsiyet = d.cinsiyet; dagCinsYaz(g, ad, d.cinsiyet); }
                     if('yay' in d) sp.yay = d.yay;
                     if('katilma' in d) sp.katilmaTarihi = d.katilma || null;
                     let metin = { veli: 'acilKisi', tel: 'acilTelefon', meslek: 'aileMeslek', antrenman: 'antrenmanNotu', not: 'genelNot' };
@@ -5389,7 +5389,7 @@
 
         function aidatSporcuEkleToggle() {
             _aidatSporcuEkleAcik = !_aidatSporcuEkleAcik;
-            if(_aidatSporcuEkleAcik) _aidatEkleCinsiyet = 'K';
+            if(_aidatSporcuEkleAcik) _aidatEkleCinsiyet = '';
             egitmenRenderAidat();
             if(_aidatSporcuEkleAcik) setTimeout(() => { let el = document.getElementById('aidat-sporcu-ekle-alani'); if(el) el.scrollIntoView({behavior:'smooth'}); }, 100);
         }
@@ -5409,7 +5409,7 @@
                 <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">🎂 Doğum Tarihi:</div>
                 <input type="date" id="aidat-ekle-dogum" min="1950-01-01" max="${bugunISO()}" style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:8px; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); border-radius:8px;">
                 <div style="display:flex; gap:6px; margin-bottom:8px;">
-                    <button id="aidat-ekle-kiz-btn" onclick="aidatEkleCinsiyetSec('K')" style="flex:1; padding:9px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; border:1px solid #ec4899; background:rgba(236,72,153,0.15); color:#ec4899;">👧 Kız</button>
+                    <button id="aidat-ekle-kiz-btn" onclick="aidatEkleCinsiyetSec('K')" style="flex:1; padding:9px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; border:1px solid var(--border-color); background:var(--bg-panel); color:var(--text-muted);">👧 Kız</button>
                     <button id="aidat-ekle-erkek-btn" onclick="aidatEkleCinsiyetSec('E')" style="flex:1; padding:9px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; border:1px solid var(--border-color); background:var(--bg-panel); color:var(--text-muted);">👦 Erkek</button>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
@@ -5444,7 +5444,7 @@
             if(katilmaTarihi && katilmaTarihi > bugunISO()) return showToast('Katılma tarihi gelecekte olamaz.', 'error');
 
             _aidatSporcuEkleBekleyenEkstra = {
-                cinsiyet: _aidatEkleCinsiyet,
+                cinsiyet: _aidatEkleCinsiyet || dagCinsAd(ad) || null,
                 dogumTarihi: dogumTarihi || null,
                 acilKisi: (document.getElementById('aidat-ekle-acilkisi').value || '').trim() || null,
                 acilTelefon: (document.getElementById('aidat-ekle-acilTelefon').value || '').trim() || null,
@@ -5492,7 +5492,7 @@
             silinenlerDB = silinenlerDB.filter(s => !(s.grup === hedefGrup && s.ad === ad));
             silinenlerKaydet();
             turnuvaDB[hedefGrup][ad] = {
-                toplamSkor: 0, xAdet: 0, dogumYili: parseInt(yil) || null, cinsiyet: ekstra.cinsiyet || 'K', yay: 'Klasik',
+                toplamSkor: 0, xAdet: 0, dogumYili: parseInt(yil) || null, cinsiyet: ekstra.cinsiyet || dagCinsAd(ad) || null, yay: 'Klasik',
                 seriler: [], detayliOklar: [], lastModified: Date.now(),
                 dogumTarihi: ekstra.dogumTarihi || null, acilKisi: ekstra.acilKisi || null, acilTelefon: ekstra.acilTelefon || null,
                 katilmaTarihi: ekstra.katilmaTarihi || null, aileMeslek: ekstra.aileMeslek || null,
@@ -11829,7 +11829,7 @@
                         </select>
                     </div>
                     <div class="adm-grid-4" style="margin-bottom:8px;">
-                        <button id="yon-kiz-btn" onclick="yonCinsiyetSec('K')" class="adm-btn adm-btn-sm" style="font-weight:800;background:rgba(236,72,153,0.15);color:#ec4899;border-color:#ec4899;">👧 KADIN</button>
+                        <button id="yon-kiz-btn" onclick="yonCinsiyetSec('K')" class="adm-btn adm-btn-sm" style="font-weight:800;">👧 KADIN</button>
                         <button id="yon-erkek-btn" onclick="yonCinsiyetSec('E')" class="adm-btn adm-btn-sm" style="font-weight:800;">👦 ERKEK</button>
                         <button id="yon-klasik-btn" onclick="yonYaySec('Klasik')" class="adm-btn adm-btn-sm" style="font-weight:800;background:rgba(59,130,246,0.15);color:var(--neon-blue);border-color:var(--neon-blue);">🏹 KLASİK</button>
                         <button id="yon-makarali-btn" onclick="yonYaySec('Makaralı')" class="adm-btn adm-btn-sm" style="font-weight:800;">⚙️ MAKARALI</button>
@@ -12120,7 +12120,7 @@
             let sp = turnuvaDB[g] && turnuvaDB[g][ad]; if(!sp) return;
             let bitir = () => {
                 if(yeniTarih) { sp.dogumTarihi = yeniTarih; sp.dogumYili = parseInt(yeniTarih.slice(0, 4)); }
-                if(yeniCinsiyet === 'K' || yeniCinsiyet === 'E') sp.cinsiyet = yeniCinsiyet;
+                if((yeniCinsiyet === 'K' || yeniCinsiyet === 'E') && yeniCinsiyet !== sp.cinsiyet) dagCinsYaz(g, ad, yeniCinsiyet);
                 sp.lastModified = Date.now();
                 // Firestore'a direkt yaz — master güncelle
                 localStorage.setItem('okculuk_premium_data', JSON.stringify(turnuvaDB));
@@ -12224,7 +12224,7 @@
             showToast('✅ Geçmiş seri silindi', 'success');
         }
 
-        let _yonCinsiyet = 'K', _yonYay = 'Klasik';
+        let _yonCinsiyet = '', _yonYay = 'Klasik';
         function yonCinsiyetSec(c) {
             _yonCinsiyet = c;
             document.getElementById('yon-kiz-btn').style.background = c==='K'?'rgba(236,72,153,0.15)':'var(--bg-panel)';
@@ -12285,7 +12285,7 @@
             let _silinmisti = silinenlerDB.some(x => !x.tasindi && x.grup === hedefGrup && x.ad === ad); if(_silinmisti) _sporcuSunucudaGeriAl(hedefGrup, ad).then(() => { try { bulutaGonderKontrol(); } catch(e) {} }).catch(() => {});
             silinenlerDB = silinenlerDB.filter(s => !(s.grup === hedefGrup && s.ad === ad));
             silinenlerKaydet();
-            turnuvaDB[hedefGrup][ad] = { toplamSkor:0, xAdet:0, dogumYili:yil, cinsiyet:_yonCinsiyet, yay:_yonYay, seriler:[], detayliOklar:[], lastModified:Date.now() };
+            turnuvaDB[hedefGrup][ad] = { toplamSkor:0, xAdet:0, dogumYili:yil, cinsiyet:_yonCinsiyet || dagCinsAd(ad) || null, yay:_yonYay, seriler:[], detayliOklar:[], lastModified:Date.now() };
             // KALICI FIRESTORE YAZIMI — yönetici değişikliği anında buluta gider
             yoneticiKaydet();
             let adInput = document.getElementById('yon-sporcu-ad');
@@ -13278,7 +13278,7 @@
             _kmAktifSekme = s;
             try { kmOyunBayatSifirla(); } catch(e) {}
             if(typeof window.yuvaSeriSonrasi !== 'function' && typeof dagskEkYukle === 'function') { try { dagskEkYukle('dagsk-km-yuva.js').catch(function(){}); } catch(e) {} }
-            ['skor','lider','klasman','canli','yarisma','veli','disiplin','pozitif','oyunlar','reaksiyon','ritim','teknikanaliz','kasifkarti','fitness','kelime','parti','yuva','kurtarma','dersakisi','resmitur','okanaliz','baski','dersler','malzeme','durus','yoklamaanaliz','kocluk','milyonok','yuk','seviye','lig','kuvvet','performans','evodev','makarali','formlab'].forEach(function(k){
+            ['skor','lider','klasman','canli','yarisma','veli','disiplin','pozitif','oyunlar','reaksiyon','ritim','teknikanaliz','kasifkarti','fitness','kelime','parti','yuva','kurtarma','dersakisi','resmitur','okanaliz','baski','dersler','malzeme','durus','yoklamaanaliz','kocluk','milyonok','yuk','seviye','lig','kuvvet','performans','karakter','evodev','makarali','formlab'].forEach(function(k){
                 let btn = document.getElementById('kms-'+k);
                 if(btn) btn.classList.toggle('aktif', k === s);
             });
@@ -13325,6 +13325,7 @@
             else if(s==='lig') kmEkCalistir('dagsk-km-gelisim.js', 'kmLigCiz');
             else if(s==='kuvvet') kmEkCalistir('dagsk-km-gelisim.js', 'kmKuvvetCiz');
             else if(s==='performans') kmEkCalistir('dagsk-performans-takimi.js?v=1', 'ptGiris');
+            else if(s==='karakter') kmEkCalistir('dagsk-karakter.js?v=1', 'krkGiris');
             else if(s==='evodev') kmEkCalistir('dagsk-km-gelisim.js', 'kmEvOdevCiz');
             else if(s==='makarali') kmEkCalistir('dagsk-km-gelisim.js', 'kmMakaraliCiz');
             else if(s==='formlab') kmEkCalistir('dagsk-km-formlab.js', 'kmFormLabCiz');
@@ -13501,6 +13502,7 @@
             { id:'lig', ad:'Kulüp Ligi', grup:'sari', icon:'<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>' },
             { id:'kuvvet', ad:'Yay & Kuvvet', grup:'kirmizi', icon:'<path d="M6 4q10 8 0 16"/><path d="M6 4v16"/><path d="M14 8v8M18 10v4"/>' },
             { id:'performans', ad:'Performans Takımı', grup:'sari', icon:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/>' },
+            { id:'karakter', ad:'Sporcu Karakterleri', grup:'mavi', icon:'<circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.3 11.2q1.7 1.2 3.4 0"/><path d="M5 21c.6-4 3.4-6 7-6s6.4 2 7 6"/>' },
             { id:'evodev', ad:'Evde Ödev', grup:'yesil', icon:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>' },
             { id:'makarali', ad:'Makaralı Yol', grup:'mavi', icon:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M7 10v4a3 3 0 0 0 3 3h4M10 7h4a3 3 0 0 1 3 3v4"/>' },
             // Teknik Koçluk + Milyon Ok (2026-10-02) — kod: public/dagsk-km-kocluk.js
@@ -13563,7 +13565,7 @@
         // #km-arac-govde yenilenir, yazılan metin ve odak kaybolmaz.
         const KM_ARAC_GRUPLAR = [
             { ad:'Ders', alt:'Yoklama, akış, içerik', idler:['hareketli','istasyon','sakin','yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
-            { ad:'Skor & sıralama', alt:'Puanlar, maçlar, ligler', idler:['lider','klasman','canli','yarisma','onur','yarismaprogram','resmitur','lig','milyonok'] },
+            { ad:'Skor & sıralama', alt:'Puanlar, maçlar, ligler', idler:['lider','klasman','canli','yarisma','karakter','onur','yarismaprogram','resmitur','lig','milyonok'] },
             { ad:'Teknik & video', alt:'Duruşu gör, düzelt', idler:['kocluk','teknikanaliz','durus','okanaliz','ritim','atisolcer','okhizi','cokaci','videoders','videoanaliz'] },
             { ad:'Gelişim & kondisyon', alt:'Yük, test, kuvvet', idler:['yuk','seviye','kuvvet','fitness','performans','baski','makarali'] },
             { ad:'Oyun & motivasyon', alt:'Eğlence ve davranış', idler:['oyunlar','oyuntoren','onur','film3d','film','vitrin','reaksiyon','kasifkarti','pozitif','disiplin'] },
@@ -13607,7 +13609,7 @@
         // 🆕 KARIŞIK SINIF YENİLERİ (v640, kullanıcı: "yeni yaptıklarına yeni niye demedin"). TEK LİSTE: araç → rozetin son günü (dahil).
         // Yeni araç ya da büyük değişiklik çıkınca YALNIZ buraya yaz; ana ekran, Tüm araçlar, grup başlığı ve araç kutusu kendiliğinden gösterir.
         // Yeni OYUN ise KM_SEC_YENI'ye yazılır ('oyunlar' rozeti oradan gelir). 'son' sınıfı: sade düzende gizlenmeyen rozet.
-        const KM_YENI_ARAC = { hareketli: '2027-01-31', sakin: '2027-01-31', istasyon: '2027-01-31', performans: '2027-01-25', yarisma: '2027-01-25' };
+        const KM_YENI_ARAC = { hareketli: '2027-01-31', sakin: '2027-01-31', istasyon: '2027-01-31', performans: '2027-01-25', yarisma: '2027-02-05', karakter: '2027-02-05' };
         function kmYeniArac(id) { let b = id === 'oyunlar' ? KM_SEC_YENI.bitis : KM_YENI_ARAC[id]; return !!b && bugunISO() <= b; }
         function kmYeniAracRozet(id) { return kmYeniArac(id) ? yeniRozet(id === 'oyunlar' ? KM_SEC_YENI.bitis : KM_YENI_ARAC[id], 'son') : ''; }
         function kmYeniRozet(sinif) { return kmYeniMi() ? '<i class="km-yeni' + (sinif ? ' ' + sinif : '') + '">YENİ</i>' : ''; }
@@ -13686,7 +13688,7 @@
                 + '<button type="button" class="kg-adim kg-bitir" data-kg="bitir" onclick="kmDersiBitir()">' + bos + '<b>' + saat(slot && slot.bit) + 'Bitir</b><span>yoklama + özet</span></button>'
                 + '<div class="kg-alt"><button type="button" class="kg-mola" onclick="kmMolaAc()"><b>☕ MOLA</b><small>' + esc(kmMolaOzet()) + '</small></button>'
                 + '<button type="button" class="kg-ekle" onclick="ksAc(\'yoklama\',\'ekle\')">' + ikon('<path d="M12 5v14M5 12h14"/>', 26) + 'Sporcu ekle</button></div>'
-                + '<div class="kg-alt kg-kucuk"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar' + (KM_TUM_GRUPLAR.some(function(g) { return g.idler.some(kmYeniArac); }) ? kmYeniAracRozet('hareketli') || kmYeniAracRozet('performans') : '') + '</button></div>';
+                + '<div class="kg-alt kg-kucuk"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar' + (KM_TUM_GRUPLAR.some(function(g) { return g.idler.some(kmYeniArac); }) ? kmYeniAracRozet('karakter') || kmYeniAracRozet('hareketli') || kmYeniAracRozet('performans') : '') + '</button></div>';
         }
         function kmAracIzgaraCiz() {
             let izgara = document.getElementById('km-arac-izgara'); if(!izgara) return;
@@ -13776,7 +13778,7 @@
         let _kmTumAcik = false, _kmTumdanMi = false, _kmGrupAcik = {};
         const KM_TUM_GRUPLAR = [
             { id:'ders', ad:'Ders', alt:'Hareketli oyunlar, istasyon, plan', idler:['hareketli','istasyon','sakin','yoklamaanaliz','dersakisi','dersler','malzeme','evodev','veli'] },
-            { id:'yarisma', ad:'Yarışma ekleri', alt:'Program, resmi tur, onur köşesi', idler:['yarismaprogram','resmitur','onur'] },
+            { id:'yarisma', ad:'Yarışma ekleri', alt:'Karakterler, program, resmi tur', idler:['karakter','yarismaprogram','resmitur','onur'] },
             { id:'siralama', ad:'Sıralama', alt:'Liderlik, klasman, lig', idler:['lider','klasman','canli','lig','milyonok'] },
             { id:'video', ad:'Video', alt:'Kamera, ders, analiz, film', idler:['videoders','videoanaliz','cokaci','durus','film3d','film'] },
             { id:'teknik', ad:'Teknik', alt:'Koçluk, ok analizi, ölçüm', idler:['kocluk','teknikanaliz','okanaliz','ritim','atisolcer','okhizi'] },
@@ -18784,13 +18786,14 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             return (ad || '??').slice(0, 2).toUpperCase();
         }
         function kmOyunRosterYenile() {
+            dagCinsHazirla();
             _kmOyunRosterCache = kmOyunListe().map(function(item) {
                 let d = kmOyunDurumAl(item.g, item.ad);
                 let sp = turnuvaDB[item.g] && turnuvaDB[item.g][item.ad];
                 // cinsiyet — SADECE Zirve'nin gerçek karakter ataması (2026-09-12) okuyor, başka
                 // hiçbir tema/ekran bu alanı kullanmıyor — ekleme saf katkısal (mevcut hiçbir okuma
                 // yeri etkilenmiyor).
-                return { g: item.g, ad: item.ad, kisa: kmOyunKisaAd(item.ad), frac: d.frac, toplamSkor: d.toplamSkor, foto: (sp && sp.fotoUrl) || null, cinsiyet: (sp && sp.cinsiyet) || null };
+                return { g: item.g, ad: item.ad, kisa: kmOyunKisaAd(item.ad), frac: d.frac, toplamSkor: d.toplamSkor, foto: (sp && sp.fotoUrl) || null, cinsiyet: dagCins(item.g, item.ad) || null };
             });
             // Takım Modu açıksa (ve futbol değilse) taze kurulan cache'teki HERKESİN frac'ı, kişisel
             // kayıtları değil, PAYLAŞILAN takım frac'ını göstersin — sayfa yenilense/tema değişse bile.
@@ -21837,7 +21840,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncKup() { if(typeof kbGuncelle === 'function' && document.querySelector('#km-oyun-panel-kup .kb-sahne')) kbGuncelle(); else kmOyunSahneKurKup(); }
         function kmOyunAnimateKup(s, i, kaydedilecek, done) { kmOyunKupHazir().then(function() { kbSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🏹 Yarışma Sahası (v582, dagsk-km-saha.js) — aynı kabuk, 3B
-        function kmOyunSahaHazir() { return dagskEkYukle('dagsk-km-saha.js?v=12'); }
+        function kmOyunSahaHazir() { return dagskEkYukle('dagsk-km-saha.js?v=13'); }
         function kmOyunSahneKurSaha() { kmOyunSahaHazir().then(function() { if(_kmOyunAktifTema === 'saha' && document.getElementById('km-oyun-panel-saha')) shSahneKur(); }).catch(function() { showToast('Yarışma Sahası yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncSaha() { if(typeof shGuncelle === 'function' && document.querySelector('#km-oyun-panel-saha .sh-sahne')) shGuncelle(); else kmOyunSahneKurSaha(); }
         // ⛵ Fırtına Kupası (v604, dagsk-km-firtina.js)
@@ -21876,7 +21879,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // v522 (kullanıcı: "bütün oyunlardan şu kısmı kaldır, çok saçma, gereksiz yer kaplıyor"): Sınıf Yolculuğu kartı + şeridi KALDIRILDI.
         function kmYolculukCiz() { }
         function kmYolculukSeri(s, kaydedilecek, seriId) { }
-        function kmOyunZombiHazir() { return dagskEkYukle('dagsk-km-zombi.js?v=8'); }
+        function kmOyunZombiHazir() { return dagskEkYukle('dagsk-km-zombi.js?v=9'); }
         function kmOyunSahneKurZombi() { kmOyunZombiHazir().then(function() { if(_kmOyunAktifTema === 'zombi' && document.getElementById('km-oyun-panel-zombi')) zbSahneKur(); }).catch(function() { showToast('Zombi Salgını yüklenemedi. İnternet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncZombi() { if(typeof zbGuncelle === 'function' && document.getElementById('zb-icerik')) zbGuncelle(); else kmOyunSahneKurZombi(); }
         function kmOyunAnimateZombi(s, i, kaydedilecek, done) { kmOyunZombiHazir().then(function() { zbSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -23311,6 +23314,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             { no: 88, ad: 'Kunduz', src: '/hayvankarakter/yeni2/kunduz.webp', oran: 460 / 435, yeni: 4 },
             { no: 89, ad: 'Uykucu Tembel Hayvan', src: '/hayvankarakter/yeni2/uykucu-tembel.webp', oran: 460 / 271, yeni: 4 }
         ];
+        // v641 (kullanıcı: "erkek isimli olanlar kadın karakter olmasın, sınıfta alay konusu oluyor") — bu figürler erkek çocuğa ne atanır ne sunulur
+        var KM_OYUN_KIZ_FIGUR = [11, 28, 33, 34, 38, 39, 40, 48, 51, 59, 68, 72];
+        function kmOyunFigurUygun(no, cins) { return cins !== 'E' || KM_OYUN_KIZ_FIGUR.indexOf(no) === -1; }
         function kmOyunHayvanMi(no) { return no <= KM_OYUN_HAYVAN_SAYISI || (no >= 13 && no <= 26) || (no >= 74 && no <= 89); }
         var KM_OYUN_KARAKTER_GRUPLAR = [['hayvan', '🐾 Hayvanlar'], ['okcu', '🏹 Okçular'], ['ninja', '🥷 Ninjalar'], ['korsan', '🏴‍☠️ Korsanlar'], ['macera', '⛰️ Maceracılar'], ['uzay', '🚀 Uzay'], ['dino', '🦖 Dinozorlar'], ['kahraman', '🦸 Kahramanlar']];
         function kmOyunKarakterGrup(k) { return k.grup || (k.no >= 10 && k.no <= 12 ? 'macera' : 'hayvan'); }
@@ -23325,7 +23331,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         let _kmOyunHayvanKarakterMap = null, _kmOyunHayvanKarakterYuklenenKonum = null;
         function kmOyunHayvanKarakterAnahtari() { return 'dag_km_oyun_hayvan_' + (_kmAktifKonum || 'varsayilan'); }
         function kmOyunHayvanKarakterYukle() {
-            if(_kmOyunHayvanKarakterYuklenenKonum !== _kmAktifKonum) {
+            if(!_kmOyunHayvanKarakterMap || _kmOyunHayvanKarakterYuklenenKonum !== _kmAktifKonum) {
                 try { let raw = localStorage.getItem(kmOyunHayvanKarakterAnahtari()); _kmOyunHayvanKarakterMap = raw ? JSON.parse(raw) : {}; } catch(e) { _kmOyunHayvanKarakterMap = {}; }
                 _kmOyunHayvanKarakterYuklenenKonum = _kmAktifKonum;
             }
@@ -23334,8 +23340,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHayvanKarakterAta(s) {
             kmOyunHayvanKarakterYukle();
             let key = s.g + '|' + s.ad;
-            let mevcut = _kmOyunHayvanKarakterMap[key];
-            if(typeof mevcut === 'number' && mevcut >= 1 && mevcut <= KM_OYUN_KARAKTERLER.length) return mevcut;
+            let cins = dagCins(s.g, s.ad), ortak = dagOyunKar(s.g, s.ad), mevcut = ortak && ortak <= KM_OYUN_KARAKTERLER.length && kmOyunFigurUygun(ortak, cins) ? ortak : _kmOyunHayvanKarakterMap[key];
+            if(typeof mevcut === 'number' && mevcut >= 1 && mevcut <= KM_OYUN_KARAKTERLER.length && kmOyunFigurUygun(mevcut, cins)) return mevcut;
             let no = kmOyunRastgeleKarakter();
             _kmOyunHayvanKarakterMap[key] = no;
             kmOyunHayvanKarakterKaydet();
@@ -23345,7 +23351,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // seçilmemişse fotoğraf kalır, fotoğraf yoksa baş harf yerine havuzdaki karakter. Yetişkin modunda (Yükseliş) yok.
         function kmOyunKarakterElleAnahtari() { return 'dag_km_oyun_hayvan_elle_' + (_kmAktifKonum || 'varsayilan'); }
         function kmOyunKarakterElleOku() { try { return JSON.parse(localStorage.getItem(kmOyunKarakterElleAnahtari()) || '{}') || {}; } catch(e) { return {}; } }
-        function kmOyunKarakterElleMi(s) { return !!kmOyunKarakterElleOku()[s.g + '|' + s.ad]; }
+        function kmOyunKarakterElleMi(s) { return !!(dagOyunKar(s.g, s.ad) || kmOyunKarakterElleOku()[s.g + '|' + s.ad]); }
         function kmOyunKarakterYuz(s) {
             if(!s || !s.g || !s.ad || _kmOyunAktifTema === 'yukselis') return '';
             if(s.foto && !kmOyunKarakterElleMi(s)) return '';
@@ -23387,7 +23393,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // Düello Arena kendi okçularını kullanır
         function kmOyunArenaKarakterSecAc(i) {
             let s = _kmOyunRosterCache[i]; if(!s) return;
-            let mevcut = _kmOyunArenaKarakterAta(s), hepsi = KM_OYUN_ARENA_KARAKTERLER_KADIN.concat(KM_OYUN_ARENA_KARAKTERLER_ERKEK, [KM_OYUN_ARENA_KARAKTER_NOTR]);
+            let mevcut = _kmOyunArenaKarakterAta(s), hepsi = (dagCins(s.g, s.ad) === 'E' ? [] : KM_OYUN_ARENA_KARAKTERLER_KADIN).concat(KM_OYUN_ARENA_KARAKTERLER_ERKEK, [KM_OYUN_ARENA_KARAKTER_NOTR]);
             kmOyunKarakterSecKapat();
             let m = document.createElement('div'); m.id = 'km-oyun-karakter-modal'; m.className = 'km-oyun-karakter-modal';
             m.innerHTML = '<div class="km-oyun-karakter-kutu km-kar-buyuk"><div class="km-oyun-karakter-baslik"><span>🏹 ' + esc(s.ad) + ' — okçu seç</span><button onclick="kmOyunKarakterSecKapat()" title="Kapat" aria-label="Kapat">✕</button></div><div class="km-oyun-karakter-izgara">'
@@ -23442,7 +23448,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             m.innerHTML = `<div class="km-oyun-karakter-kutu km-kar-buyuk">
                 <div class="km-oyun-karakter-baslik"><span>🎭 ${esc(s.ad)} — karakter seç ${typeof yeniRozet === 'function' ? yeniRozet() : ''}</span><button onclick="kmOyunKarakterSecKapat()" title="Kapat">✕</button></div>
                 <div class="km-kar-vitrin"><img src="${mk.src}" alt=""><div><small>Şu an</small><b>${esc(mk.ad)}</b><span>Yeni karakterine dokun</span></div><button onclick="kmOyunKarakterSec(${i}, 0)">🎲 Rastgele</button></div>
-                ${KM_OYUN_KARAKTER_GRUPLAR.map(function(gr) { let l = KM_OYUN_KARAKTERLER.filter(function(k) { return kmOyunKarakterGrup(k) === gr[0]; }); return `<div class="km-oyun-karakter-grup">${gr[1]} <small>${l.length}</small>${typeof yeniRozet !== 'function' ? '' : l.some(function(k) { return k.yeni === 4; }) ? yeniRozet('2027-01-15') : l.some(function(k) { return k.yeni === 3; }) ? yeniRozet() : ''}</div><div class="km-oyun-karakter-izgara">${l.map(function(k) { return `<button class="km-oyun-karakter-sec${k.no === mevcut ? ' secili' : ''}" onclick="kmOyunKarakterSec(${i}, ${k.no})"><img src="${k.src}" alt="" loading="lazy"><span>${esc(k.ad)}</span></button>`; }).join('')}</div>`; }).join('')}
+                ${KM_OYUN_KARAKTER_GRUPLAR.map(function(gr) { let l = KM_OYUN_KARAKTERLER.filter(function(k) { return kmOyunKarakterGrup(k) === gr[0] && kmOyunFigurUygun(k.no, dagCins(s.g, s.ad)); }); return `<div class="km-oyun-karakter-grup">${gr[1]} <small>${l.length}</small>${typeof yeniRozet !== 'function' ? '' : l.some(function(k) { return k.yeni === 4; }) ? yeniRozet('2027-01-15') : l.some(function(k) { return k.yeni === 3; }) ? yeniRozet() : ''}</div><div class="km-oyun-karakter-izgara">${l.map(function(k) { return `<button class="km-oyun-karakter-sec${k.no === mevcut ? ' secili' : ''}" onclick="kmOyunKarakterSec(${i}, ${k.no})"><img src="${k.src}" alt="" loading="lazy"><span>${esc(k.ad)}</span></button>`; }).join('')}</div>`; }).join('')}
             </div>`;
             m.addEventListener('click', function(ev) { if(ev.target === m) kmOyunKarakterSecKapat(); });
             (document.getElementById('km-oyun-wrap') || document.body).appendChild(m);
@@ -23475,7 +23481,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             kmOyunHayvanKarakterYukle();
             if(!no) no = kmOyunRastgeleKarakter();
             _kmOyunHayvanKarakterMap[s.g + '|' + s.ad] = no;
-            kmOyunHayvanKarakterKaydet();
+            kmOyunHayvanKarakterKaydet(); dagOyunKarYaz(s.g, s.ad, no); // v641: seçim bütün cihazlarda aynı
             try { let el = kmOyunKarakterElleOku(); el[s.g + '|' + s.ad] = 1; localStorage.setItem(kmOyunKarakterElleAnahtari(), JSON.stringify(el)); } catch(e) {}
             kmOyunKarakterSecKapat();
             try { sesCal(900, 0.06); } catch(e) {}
@@ -24571,7 +24577,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHazineKarakterAta(s) {
             _kmOyunHazineKarakterYukle();
             let mevcut = _kmOyunHazineKarakterMap[s.ad];
-            if(typeof mevcut === 'string' && KM_OYUN_HAZINE_KARAKTER_EN[mevcut]) return mevcut;
+            if(typeof mevcut === 'string' && KM_OYUN_HAZINE_KARAKTER_EN[mevcut] && !(s.cinsiyet !== 'K' && KM_OYUN_HAZINE_KARAKTERLER_KADIN.indexOf(mevcut) !== -1)) return mevcut;
             let havuz = s.cinsiyet === 'K' ? KM_OYUN_HAZINE_KARAKTERLER_KADIN : (s.cinsiyet === 'E' ? KM_OYUN_HAZINE_KARAKTERLER_ERKEK : null);
             let karakter;
             if(havuz) {
@@ -31622,7 +31628,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function _kmOyunArenaKarakterAta(s) {
             _kmOyunArenaKarakterYukle();
             let mevcut = _kmOyunArenaKarakterMap[s.ad];
-            if(typeof mevcut === 'string' && KM_OYUN_ARENA_KARAKTER_EN[mevcut]) return mevcut;
+            if(typeof mevcut === 'string' && KM_OYUN_ARENA_KARAKTER_EN[mevcut] && !(s.cinsiyet === 'E' && KM_OYUN_ARENA_KARAKTERLER_KADIN.indexOf(mevcut) !== -1)) return mevcut;
             let havuz = s.cinsiyet === 'K' ? KM_OYUN_ARENA_KARAKTERLER_KADIN : (s.cinsiyet === 'E' ? KM_OYUN_ARENA_KARAKTERLER_ERKEK : null);
             let karakter;
             if(havuz) {
@@ -32174,7 +32180,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmArenaKarakterSeciciHTML() {
             let s = _kmOyunRosterCache[_kmArenaKarakterSecili]; if(!s) return '';
             let simdiki = _kmOyunArenaKarakterAta(s);
-            let hepsi = KM_OYUN_ARENA_KARAKTERLER_KADIN.concat(KM_OYUN_ARENA_KARAKTERLER_ERKEK, [KM_OYUN_ARENA_KARAKTER_NOTR]);
+            let hepsi = (dagCins(s.g, s.ad) === 'E' ? [] : KM_OYUN_ARENA_KARAKTERLER_KADIN).concat(KM_OYUN_ARENA_KARAKTERLER_ERKEK, [KM_OYUN_ARENA_KARAKTER_NOTR]);
             return `<div class="km-arena-karakter-secici"><div class="km-arena-kur-etiket">🎭 ${esc(kmOyunIlkAd(s.ad))} için karakter</div><div class="km-arena-karakter-liste">${hepsi.map(function(id) { return `<button class="km-arena-karakter-btn${id === simdiki ? ' secili' : ''}" onclick="kmArenaKarakterSec('${id}')">${kmArenaKarakterResim(id, 58)}</button>`; }).join('')}</div></div>`;
         }
         function kmArenaEslesmeEtiket(e) {

@@ -258,6 +258,7 @@
     function spriteOf(k, r) {
         const an = k + '|' + r; if (_spr.has(an)) return _spr.get(an);
         const h = karma(k), g = hexMi(r) ? r : '#3B82F6', o = { g, solgun: solgun(g), ten: TEN[h % TEN.length], sac: SAC[(h >> 3) % SAC.length], stil: (h >> 6) % 6 };
+        { const i = k.indexOf('|'), c = i > 0 ? dagCins(k.slice(0, i), k.slice(i + 1)) : 'x'; if (c !== 'x') { const l = c === 'K' ? [1, 3] : [0, 2, 4, 5]; o.stil = l[(h >> 6) % l.length]; } } // v641: örgü ve at kuyruğu yalnız kızlarda
         const yap = (f) => { const cv = document.createElement('canvas'); cv.width = 52; cv.height = 36; const c = cv.getContext('2d'); f(c, 0, 0, o); f(c, 26, 1, o); return cv.toDataURL('image/png'); };
         const s = { n: yap(kareSaglam), z: yap(kareZombi) }; _spr.set(an, s); return s;
     }

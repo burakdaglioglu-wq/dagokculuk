@@ -137,6 +137,7 @@
         kmKalici.yaz('yzuyari', { tv: { v: y } }); showToast('TV\'de düşüş uyarısı: ' + AYAR[y], 'success'); if (_yz.tv) yzTvCiz();
     };
     window.yzUyariAyarYazi = () => AYAR[ayar()];
+    window.yzUyariDurum = (o, hepsi) => { const r = {}; try { const D = durumlar(o); Object.keys(D).forEach((k) => { if (hepsi || tvde(k)) r[k] = D[k].sev; }); } catch (e) { } return r; }; // yayın görünümü (v641)
     window.yzUyariTest = { hesap, durumlar, ayar, teshis };
     // bazı TV görünümleri kendi kendine yeniden çizilir (perde, sahne): saniyede bir eksik boyayı tamamla
     setInterval(() => { if (typeof _yz !== 'undefined' && _yz.tv && !document.hidden && !document.getElementById('yz-tv')?.classList.contains('yzb')) guvenli(tv); }, 1000);

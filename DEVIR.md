@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v641 (2026-12-27) — 📡 Yayın görünümü, 🎭 Sporcu Karakterleri, kız/erkek karakter düzeltmesi
+
+- **Yayın görünümü** `dagsk-tv-yayin.js`: yarışmada seçilebilen ek görünüm (kurulum kartı ya da TV görünümü › 📡 Yayın). Eskiler durur, varsayılan değişmedi. Seçim `durum.ayar.yayin` ile ortak: masada seçilince TV de geçer. Sahneler: kurma, tanıtım, atış, puan, sıralama, mola, eşleşme, düello, şampiyon. Masa ekranı yalnız 600 px üstünde; telefonda sıralama turu eski. Puan yolu değişmedi. Videolar `public/yayin/` (önbelleğe alınmaz).
+- **Sporcu Karakterleri** `dagsk-karakter.js` + `-analiz` + `3b` (Tüm araçlar › Yarışma): izinli fotoğraf cihazda incelenir, formalı 3B karakter çizilir; resim fotolar `k:grup|ad`, ayar `km_kalici` `karakter|…`. `dagsk-karakter3b.js` üretilir (`_reklam/yarisma-yayin/motor-paketle.cjs`), elle değiştirme.
+- **Kız/erkek** — kullanıcı: "erkek isimli olanlar kadın karakter olmasın, sınıfta alay konusu oluyor". `POST /api/athletes` `cinsiyet`i hiç geçirmiyor, her senkronda NULL yazıyordu (canlıda 151 kaydın 148'i boştu); formlar da "Kız" seçili açılıyordu. Artık saklanır, boş gönderim silmez, formlar seçimsiz açılır.
+- `dagsk-cinsiyet.js`: `dagCins(g, ad)` = eğitmenin seçimi (`km_kalici` `cins|…`) → isimden → kayıt → '' (bilinmiyor = nötr). **İnsan figürü çizen her yeni oyun bunu sorsun.** Yeni kız figürü `KM_OYUN_KIZ_FIGUR` listesine girer. Erkeğe kız figürü atanmaz ve sunulmaz: ortak havuz, arena, hazine, zombi, saha, 3B karakter.
+- Oyun karakteri seçimi artık bütün cihazlarda aynı (`dagOyunKar`, `oyunkar|…`); eğitmen Sporcu Karakterleri'nden de değiştirir.
+- Test 281–283 yeni. Salonda, gerçek TV'de ve çocuklarla denenmedi.
+
 ## v640 (2026-12-26) — Karışık Sınıf'ta YENİ etiketleri
 
 - Kullanıcı: "yeni yaptıklarına yeni niye demedin". İki neden: `KM_YENI_BITIS` 5 Aralık'ta, `DAG_YENI_VARSAYILAN` 23 Aralık'ta dolmuştu; ayrıca `styles.css` sade düzende Tüm araçlar'daki bütün rozetleri gizliyordu.

@@ -185,7 +185,8 @@ function ymKlavye(e) {
 (function () {
     let asilTur = yzTurHTML;
     yzTurHTML = function (o) {
-        if (ymMi(o)) { setTimeout(function () { ymBarTik(); if (!_ym.bar) _ym.bar = setInterval(ymBarTik, 250); try { yzTimerBaslat(); } catch (e) {} }, 0); return ymHTML(o) + '<div class="ya-bar-bosluk"></div>'; }
+        let yyn = yzTvGorunum() === 'yayin' && !ymEskiMi() && ymGenis() && !o.durum.ayar.dogrudan; // yayın minik turunda da masada
+        if (ymMi(o) || yyn) { setTimeout(function () { ymBarTik(); if (!_ym.bar) _ym.bar = setInterval(ymBarTik, 250); try { yzTimerBaslat(); } catch (e) {} }, 0); if (yyn && !window.yyMasaHTML) yzYayinYukle(); return (yyn && window.yyMasaHTML ? yyMasaHTML(o) : ymHTML(o)) + '<div class="ya-bar-bosluk"></div>'; }
         let geri = ymUygun(o) ? '<button class="ya-hat-ayr ust" onclick="ymSec()">Sade masa ekranına dön (Sıradaki)</button>' : '';
         return geri + asilTur.apply(this, arguments);
     };

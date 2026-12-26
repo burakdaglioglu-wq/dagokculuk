@@ -177,10 +177,10 @@ export async function createAthlete(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(grup, ad) DO UPDATE SET
        kod = excluded.kod, dogumYili = excluded.dogumYili, sinif = excluded.sinif,
-       yay = excluded.yay, cinsiyet = excluded.cinsiyet, lastModified = excluded.lastModified
+       yay = excluded.yay, cinsiyet = COALESCE(excluded.cinsiyet, athletes.cinsiyet), lastModified = excluded.lastModified
      WHERE excluded.lastModified > athletes.lastModified
        AND (athletes.kod IS NOT excluded.kod OR athletes.dogumYili IS NOT excluded.dogumYili OR athletes.sinif IS NOT excluded.sinif
-            OR athletes.yay IS NOT excluded.yay OR athletes.cinsiyet IS NOT excluded.cinsiyet)`
+            OR athletes.yay IS NOT excluded.yay OR athletes.cinsiyet IS NOT COALESCE(excluded.cinsiyet, athletes.cinsiyet))`
   )
     .bind(
       target.grup,

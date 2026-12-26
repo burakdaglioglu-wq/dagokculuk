@@ -1300,7 +1300,7 @@
         if (!at.some((x) => kimlik(x) === _grSec)) _grSec = kimlik(siradaki() || at[0]); const g = grOf(_grSec), sc = (el('sh-pen') && el('sh-pen').firstChild) ? el('sh-pen').firstChild.scrollTop : 0;
         _vitTut = true; pen('<h3>🧢 Okçu görünümü</h3><div class="sec sh-grk">' + at.map((y) => '<button type="button" class="tkc" data-sh="grk" data-k="' + esc(kimlik(y)) + '" aria-pressed="' + (kimlik(y) === _grSec) + '">' + esc(ilkAd(y.ad)) + '</button>').join('') + '</div>'
             + '<div class="sec sh-grt" role="tablist">' + GR_TAB.map((t) => '<button type="button" role="tab" data-sh="grt" data-t="' + t[0] + '" aria-pressed="' + (t[0] === _grTab) + '">' + t[1] + '</button>').join('') + '</div>'
-            + (_grTab === 'odul' ? odulSekme() : GR_SEC.filter((q) => q[4] === _grTab).map((q) => '<div class="sec sh-gr"><small>' + q[1] + '</small>' + q[3].map((v) => grDug(q, v, g)).join('') + '</div>').join('')
+            + (_grTab === 'odul' ? odulSekme() : GR_SEC.filter((q) => q[4] === _grTab).map((q) => '<div class="sec sh-gr"><small>' + q[1] + '</small>' + q[3].filter((v) => grUy(q[0], v[0])).map((v) => grDug(q, v, g)).join('') + '</div>').join('')
                 + '<div class="sec"><button type="button" data-sh="grz">🎲 Karışık</button></div><p class="rek">🔒 olanlar ödülle açılır (🏆 Ödüller). Görünüm bu cihazda saklanır.</p>'), 'yan'); _vitTut = false;
         const k = el('sh-pen'); if (k && k.firstChild && sc) k.firstChild.scrollTop = sc;
         if (D) { _vit = true; D.esitle(2, [null, null, kisiYer(kisi(_grSec))], []); D.vitrin(2); }
@@ -1310,7 +1310,9 @@
         if (!_grSec) return; if (kilitli(_grSec, a, v)) { const o = ODUL.find((q) => q[0] === a + ':' + v), n = odSt(_grSec)[o[3]]; bant('🔒 ' + o[1] + ': ' + o[4] + ' ' + OLCU[o[3]] + ' (şimdi ' + Math.min(n, o[4]) + ')', 2.4); return; }
         const g = grOf(_grSec); g[a] = a === 'kolluk' ? +v : v; grYaz(g);
     }
-    function grRast() { if (!_grSec) return; const g = grOf(_grSec); GR_SEC.forEach((q) => { const l = q[3].filter((v) => !kilitli(_grSec, q[0], v[0])); g[q[0]] = l[Math.floor(Math.random() * l.length)][0]; }); if (Math.random() < 0.7) g.goz = 'yok'; if (Math.random() < 0.5) g.boya = 'yok'; grYaz(g); }
+    // v641: erkek çocuğa kız saçı / etek ne sunulur ne rastgele gelir
+    const grUy = (a, v) => { const i = _grSec.indexOf('|'); return !((a === 'stil' && ['at', 'topuz', 'uzun', 'iki'].indexOf(v) >= 0) || (a === 'alt' && v === 'etek')) || dagCins(_grSec.slice(0, i), _grSec.slice(i + 1)) !== 'E'; };
+    function grRast() { if (!_grSec) return; const g = grOf(_grSec); GR_SEC.forEach((q) => { const l = q[3].filter((v) => !kilitli(_grSec, q[0], v[0]) && grUy(q[0], v[0])); g[q[0]] = l[Math.floor(Math.random() * l.length)][0]; }); if (Math.random() < 0.7) g.goz = 'yok'; if (Math.random() < 0.5) g.boya = 'yok'; grYaz(g); }
     function grHepsi() { if (!_grSec) return; const m = oku(A_ODL) || {}, x = m[_grSec] = m[_grSec] || {}; x.hepsi = !x.hepsi; yaz(A_ODL, m); gorunumAc(); }
     function shSeri(s, i, kaydedilecek, done) {
         penKapat(); if (!s) { done(); return; } if (_bitir) { const b = _bitir; if (D) D.atla(); b(); }

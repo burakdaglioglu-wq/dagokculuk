@@ -55,6 +55,7 @@ export function registerAthleteRoutes(router: Router): void {
       dogumYili?: number | null;
       sinif?: string | null;
       yay?: string | null;
+      cinsiyet?: string | null;
       lastModified?: number;
       deviceId?: string;
     }>(request);
@@ -67,6 +68,8 @@ export function registerAthleteRoutes(router: Router): void {
       dogumYili: body.dogumYili,
       sinif: body.sinif,
       yay: body.yay,
+      // v641: eskiden hiç geçirilmiyordu → her senkronda NULL yazılıyordu (oyun karakterleri kız/erkek bilmiyordu)
+      cinsiyet: body.cinsiyet === "K" || body.cinsiyet === "E" ? body.cinsiyet : null,
       lastModified: body.lastModified ?? Date.now(),
     });
     if (!result.applied) return json({ applied: false, reason: result.reason }, { status: 409 });
