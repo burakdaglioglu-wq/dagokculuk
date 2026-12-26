@@ -2889,7 +2889,7 @@
         .ks-yalin #km-arac-govde .km-arac-grup-bas b { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ks-soluk); }
         .ks-yalin #km-arac-govde .km-arac-yazi b { font-size: 14px; }
         .ks-yalin #km-arac-govde .km-arac-yazi small { font-size: 12px; }
-        .ks-yalin #km-arac-govde .km-yeni, .ks-yalin #km-arac-govde .dag-yeni { display: none; } /* YENİ yalnız en son yenilikte — eski araçlarda kalkar */
+        .ks-yalin #km-arac-govde .km-yeni, .ks-yalin #km-arac-govde .dag-yeni:not(.son) { display: none; } /* YENİ yalnız en son yenilikte — eski araçlarda kalkar */
         .ks-eski-duzen { align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--ks-soluk); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
         html body #karisik-platform.ks-skor { background: var(--ks-zemin) !important; }
         #karisik-platform.ks-skor > div:first-child { background: var(--ks-zemin) !important; border-bottom-color: var(--ks-cizgi) !important; }

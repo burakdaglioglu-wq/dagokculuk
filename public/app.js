@@ -13604,6 +13604,12 @@
         const DAG_YENI_VARSAYILAN = '2026-12-23';
         function yeniRozet(bitis, ek) { return bugunISO() <= (bitis || DAG_YENI_VARSAYILAN) ? '<i class="dag-yeni' + (ek ? ' ' + ek : '') + '" title="Yeni eklendi">YENİ</i>' : ''; }
         window.yeniRozet = yeniRozet;
+        // 🆕 KARIŞIK SINIF YENİLERİ (v640, kullanıcı: "yeni yaptıklarına yeni niye demedin"). TEK LİSTE: araç → rozetin son günü (dahil).
+        // Yeni araç ya da büyük değişiklik çıkınca YALNIZ buraya yaz; ana ekran, Tüm araçlar, grup başlığı ve araç kutusu kendiliğinden gösterir.
+        // Yeni OYUN ise KM_SEC_YENI'ye yazılır ('oyunlar' rozeti oradan gelir). 'son' sınıfı: sade düzende gizlenmeyen rozet.
+        const KM_YENI_ARAC = { hareketli: '2027-01-31', sakin: '2027-01-31', istasyon: '2027-01-31', performans: '2027-01-25', yarisma: '2027-01-25' };
+        function kmYeniArac(id) { let b = id === 'oyunlar' ? KM_SEC_YENI.bitis : KM_YENI_ARAC[id]; return !!b && bugunISO() <= b; }
+        function kmYeniAracRozet(id) { return kmYeniArac(id) ? yeniRozet(id === 'oyunlar' ? KM_SEC_YENI.bitis : KM_YENI_ARAC[id], 'son') : ''; }
         function kmYeniRozet(sinif) { return kmYeniMi() ? '<i class="km-yeni' + (sinif ? ' ' + sinif : '') + '">YENİ</i>' : ''; }
         const KM_ARAC_ANAHTAR = { // arama: sporcuların/eğitmenlerin kullanacağı kelimeler
             formlab: 'video kamera çapa çene altı bırakış analiz form yapay zeka çizim', skor: 'puan ok seri', yoklamaanaliz: 'geldi gelmedi devam',
@@ -13627,7 +13633,7 @@
             let aranan = (a.ad + ' ' + durum + ' ' + (KM_ARAC_ANAHTAR[a.id] || '')).toLocaleLowerCase('tr');
             return '<button type="button" class="km-arac" data-ara="' + esc(aranan) + '" onclick="kmAracSec(\'' + a.id + '\')">'
                 + '<span class="km-arac-ikon" style="color:' + renk + '; background:color-mix(in srgb, ' + renk + ' 16%, transparent);">' + kmAracSvg(a.icon, 18) + '</span>'
-                + '<span class="km-arac-yazi"><b>' + esc(a.ad) + (a.id === 'atisolcer' || a.id === 'okhizi' || a.id === 'cokaci' || a.id === 'videoanaliz' || a.id === 'videoders' || a.id === 'yarismaprogram' || a.id === 'film' || a.id === 'film3d' ? kmYeniRozet() : '') + (a.id === 'onur' ? yeniRozet('2027-01-15') : a.id === 'istasyon' ? yeniRozet('2027-01-23') : a.id === 'hareketli' || a.id === 'sakin' ? yeniRozet('2027-01-31') : '') + '</b>' + (durum ? '<small>' + esc(durum) + '</small>' : '') + '</span></button>';
+                + '<span class="km-arac-yazi"><b>' + esc(a.ad) + (a.id === 'atisolcer' || a.id === 'okhizi' || a.id === 'cokaci' || a.id === 'videoanaliz' || a.id === 'videoders' || a.id === 'yarismaprogram' || a.id === 'film' || a.id === 'film3d' ? kmYeniRozet() : '') + (a.id === 'onur' ? yeniRozet('2027-01-15') : kmYeniAracRozet(a.id)) + '</b>' + (durum ? '<small>' + esc(durum) + '</small>' : '') + '</span></button>';
         }
         // v373 SADE ANA EKRAN: Yarışma (turuncu, "Yeni yarışma" + TV), Oyun (son oyun kaldığı yerden), Form Lab, Skor Gir satırı;
         // altta Yeni sınıf · Yeni sporcu · Diğer araçlar. "Diğer araçlar" eski aramalı gruplu ızgarayı (#km-arac-govde) açar —
@@ -13675,12 +13681,12 @@
                 + '<button type="button" class="kg-adim' + (isinma ? ' bitti' : '') + '" data-kg="isinma" onclick="kmIsinmaDegis()" aria-pressed="' + isinma + '">' + (isinma ? tik : bos) + '<b>Isınma</b><span>' + (isinma ? 'bitti' : 'dokun: bitti') + '</span></button>'
                 + '<div class="kg-atis" data-kg="atis"><div class="kg-atis-bas"><b>Atış</b>' + (simdiYok ? '' : '<span class="kg-simdi">ŞİMDİ</span>') + '</div>'
                 + '<button type="button" class="kg-skor" data-ana="skor" onclick="kmAracSec(\'skor\')"><small>' + esc(skorAlt || ((_kmListe || []).length + ' sporcu')) + '</small><span><b>Skor gir</b>' + ikon('<path d="M5 12h14M13 6l6 6-6 6"/>', 40) + '</span></button>'
-                + '<div class="kg-iki"><button type="button" data-ana="oyunlar" onclick="' + (sonTh ? 'kmAnaSonOyunAc()' : 'kmAracSec(\'oyunlar\')') + '">' + ikon(IK_OYUN, 24) + '<span><b>Oyun</b><small>' + esc(sonTh ? sonTh.ad : 'Sınıfça oyna') + '</small></span></button>'
-                + '<button type="button" data-ana="yarisma" onclick="kmAracSec(\'yarisma\')">' + ikon(IK_KUPA, 24) + '<span><b>Yarışma</b><small>' + esc(yAlt) + '</small></span></button></div></div>'
+                + '<div class="kg-iki"><button type="button" data-ana="oyunlar" onclick="' + (sonTh ? 'kmAnaSonOyunAc()' : 'kmAracSec(\'oyunlar\')') + '">' + ikon(IK_OYUN, 24) + '<span><b>Oyun' + kmYeniAracRozet('oyunlar') + '</b><small>' + esc(sonTh ? sonTh.ad : 'Sınıfça oyna') + '</small></span></button>'
+                + '<button type="button" data-ana="yarisma" onclick="kmAracSec(\'yarisma\')">' + ikon(IK_KUPA, 24) + '<span><b>Yarışma' + kmYeniAracRozet('yarisma') + '</b><small>' + esc(yAlt) + '</small></span></button></div></div>'
                 + '<button type="button" class="kg-adim kg-bitir" data-kg="bitir" onclick="kmDersiBitir()">' + bos + '<b>' + saat(slot && slot.bit) + 'Bitir</b><span>yoklama + özet</span></button>'
                 + '<div class="kg-alt"><button type="button" class="kg-mola" onclick="kmMolaAc()"><b>☕ MOLA</b><small>' + esc(kmMolaOzet()) + '</small></button>'
                 + '<button type="button" class="kg-ekle" onclick="ksAc(\'yoklama\',\'ekle\')">' + ikon('<path d="M12 5v14M5 12h14"/>', 26) + 'Sporcu ekle</button></div>'
-                + '<div class="kg-alt kg-kucuk"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar</button></div>';
+                + '<div class="kg-alt kg-kucuk"><button type="button" onclick="kmKarmaYarismayaGec(true)">TV ekranı</button><button type="button" data-ana="tum" onclick="kmTumAc()">Tüm araçlar' + (KM_TUM_GRUPLAR.some(function(g) { return g.idler.some(kmYeniArac); }) ? kmYeniAracRozet('hareketli') || kmYeniAracRozet('performans') : '') + '</button></div>';
         }
         function kmAracIzgaraCiz() {
             let izgara = document.getElementById('km-arac-izgara'); if(!izgara) return;
@@ -13854,7 +13860,7 @@
             return (son.length ? '<section class="km-arac-grup" data-grup="hizli"><div class="km-arac-grup-bas"><b>Son kullandıkların</b></div>' + liste(son) + '</section>' : '')
                 + '<section class="km-arac-grup" data-grup="ana" hidden>' + liste(KM_ARAC_ANA_SIRA) + '</section>' // ana ekrandaki dört kart: yalnız aramada görünür
                 + KM_TUM_GRUPLAR.map(function(g) {
-                    return '<section class="km-arac-grup ks-acar" data-grup="' + g.id + '"><button type="button" class="ks-acar-bas" aria-expanded="false" onclick="kmGrupDegis(\'' + g.id + '\')"><b>' + g.ad + '</b><span>' + g.alt + '</span><em>' + g.idler.length + '</em><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' + liste(g.idler) + '</section>';
+                    return '<section class="km-arac-grup ks-acar" data-grup="' + g.id + '"><button type="button" class="ks-acar-bas" aria-expanded="false" onclick="kmGrupDegis(\'' + g.id + '\')"><b>' + g.ad + (g.idler.some(kmYeniArac) ? kmYeniAracRozet(g.idler.filter(kmYeniArac)[0]) : '') + '</b><span>' + g.alt + '</span><em>' + g.idler.length + '</em><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' + liste(g.idler) + '</section>';
                 }).join('')
                 + '<p class="km-arac-yok" id="km-arac-yok" hidden>Bu adla bir araç yok. Başka bir kelime dene.</p>'
                 + '<button type="button" class="ks-eski-duzen" onclick="kmDuzenSec(true)">Eski düzene dön</button>';
@@ -20900,7 +20906,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             return `<div class="km-oyun-topbar">
                     <div style="display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap;">
                         <h3 class="km-oyun-baslik" id="km-oyun-baslik">${th.ikon} ${th.ad}</h3><span id="km-oyun-mod-not"></span>
-                        <button ${g} id="km-oyun-degistir" onclick="kmOyunSeciciAc()" aria-label="Oyun değiştir">🔀 <span class="km-uzun">Oyun değiştir</span></button>
+                        <button ${g} id="km-oyun-degistir" onclick="kmOyunSeciciAc()" aria-label="Oyun değiştir">🔀 <span class="km-uzun">Oyun değiştir</span>${kmYeniAracRozet('oyunlar')}</button>
                         ${kmKarmaMi() ? '<button class="km-oyun-tam-btn aktif" onclick="kmKarmaYarismayaGec(true)" title="Yarışma hattı — TV skor tablosu">📺 Yarışma TV</button>' : ''}
                     </div>
                     <div class="km-oyun-topbar-sag">

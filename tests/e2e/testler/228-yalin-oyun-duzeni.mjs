@@ -19,7 +19,7 @@ export default async function ({ log }) {
     esit(await p.locator('.km-oyun-mn-bas:visible').allTextContents().then((x) => x.join()), 'Sınıf,Ses ve süre,Oyun', 'menü başlıkları');
     dogrula(!(await p.isVisible('#km-oyun-takim-toggle-row')), 'Canavar\'da Bireysel/Takım yok');
     await p.mouse.click(400, 500); await p.waitForTimeout(150); dogrula(!(await p.isVisible('.km-oyun-diger-menu')), 'dışarı dokununca kapanır');
-    esit(await p.locator('#km-oyun-wrap .dag-yeni:visible').count(), 0, 'oyun içinde YENİ rozeti yok');
+    esit(await p.locator('#km-oyun-wrap .dag-yeni:visible').count(), await p.locator('#km-oyun-degistir .dag-yeni:visible').count(), 'oyun içinde YENİ yalnız Oyun değiştir düğmesinde (v640)'); esit(await p.evaluate(() => kmYeniArac('oyunlar')), (await p.locator('#km-oyun-degistir .dag-yeni:visible').count()) === 1, 'yeni oyun varken düğmede YENİ');
     dogrula(!(await p.isVisible('.km-oyun-rail-diger')) && !(await p.isVisible('.km-oyun-lider-puan-btn')), 'sağda ikinci yeniden başlat ve sekmeler yok');
     esit(await p.evaluate(() => _kmOyunAdilMi), true, 'sıralama Adil');
     // seçim ekranı
