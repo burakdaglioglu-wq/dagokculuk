@@ -7610,6 +7610,17 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v650 (2026-12-27) — 🏯 Ninja Kalesi
+
+- Kullanıcı: "diğer oyunları da geliştir" dizisinin devamı, "Ninja olsun". Eski `ninja` (Ay Işığı Kalesi) silinmedi, `KM_OYUN_GIZLI` içinde; kayıtlı seçimler yeni oyuna taşınır.
+- `dagsk-km-ninjakale-sahne.js` (yeni, `nkS3`; altyapı `dagsk-km-sahne3b.js`): 6 oda, her birinin kendi bekçisi (samuray, taş aslan, davulcu rakun, Tengu, boş zırh, Kale Beyi). Oklar fenerleri söndürür; altı fener sönünce sınıf karanlıkta bekçiyi sarar, Ay parçasını alır, sıradaki odaya geçer.
+- Kurallar `dagsk-km-ninjakale.js` içinde: her seri biraz ses çıkarır, zayıf ok ve ıska daha çok; gürültü dolunca alarm (sınıf kutu/çalı/fıçı/kaya olur, bir kısım ilerleme geri gider, en çok son kazancın yarısı). Sarı oklar 💨 duman biriktirir, duman bir alarmı önler (üst üste iki kez değil). Kimse elenmez, suç çocuğa yazılmaz.
+- 4 zorluk (`dag_km_ninjakalezor_*`), kalınan oda kalıcı (`dag_km_ninjakaleyer_*`, `kmKalici` ile cihazlar arası).
+- Denge (benzetim, oda başına tur; küçük/orta/iyi atan): Kolay ≈1/0,65/0,5 · Normal ≈1,55/0,95/0,7 · Zor ≈2,5/1,3/0,95 · Usta ≈4–4,6/2/1,3.
+- WebGL yoksa oyun yazı ve göstergelerle sürer, 3B sahne görünmez.
+- Seçim ekranının ilk 12'sine girdi (3. kart), yerini Motor Gösterisi verdi (bütün oyunlarda duruyor). Kayıtlı anlatıcı `public/ses/ninjakale` (6 kayıt).
+- Test 289 (yeni); 228 uyarlandı. Çocuklarla ve televizyonda denenmedi.
+
 ## v649 (2026-12-27) — 🤧 Hapşırık 3B
 
 - Kullanıcı: "diğer oyunları da geliştirelim, bunlardan biri de Hapşırık".

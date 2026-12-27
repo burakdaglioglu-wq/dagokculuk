@@ -7,16 +7,16 @@ import fs from 'fs';
 import path from 'path';
 import { uygulamaAc } from '../tests/e2e/yardimci.mjs';
 
-const TUM = ['baskin', 'canavarlar', 'dojo', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'resimavi', 'zombi', 'blok', 'dedektif', 'hayalet', 'arena', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita'];
+const TUM = ['ninjakale', 'baskin', 'canavarlar', 'dojo', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'resimavi', 'zombi', 'blok', 'dedektif', 'hayalet', 'arena', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita'];
 const KODLA = process.argv[2] === '--kodla'; // yalnız son kaydı yeniden kırp/kodla
 const IDLER = !KODLA && process.argv[2] ? process.argv[2].split(',') : TUM;
 const CIKTI = 'public/oyunlar/klip', GECICI = 'tests/e2e/_cikti/klip';
 fs.mkdirSync(CIKTI, { recursive: true }); fs.mkdirSync(GECICI, { recursive: true });
 const W = 1280, H = 720;
 // oyun başına kırpma, sayfa pikseli (1280x720): [orta x, orta y, genişlik] — yükseklik = genişlik × 6.8/16 (kartın oranı)
-const KIRP = { baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [640, 385, 960], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
+const KIRP = { ninjakale: [650, 440, 980], baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [640, 385, 960], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
 
-const ATLA_SN = { hapsirik: 4.3 };
+const ATLA_SN = { hapsirik: 4.3, ninjakale: 2.5 };
 async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: GECICI, size: { width: W, height: H } } });
@@ -57,6 +57,8 @@ for (const id of IDLER) {
     if (id === 'gizlikelime') { await p.evaluate(() => { const k = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_gizlikelime_' + k); localStorage.removeItem('dag_km_gk_ayar_' + k); gkGuncelle(true); }); await p.waitForTimeout(1500); }
     // Hapşırık: hapşırmak üzere olan ejder; klip tam hapşırık anını gösterir (ATLA_SN)
     if (id === 'hapsirik') { await p.evaluate(() => { const s = hpsAnlik(); s.tip = 'ejder'; s.gidik = s.gerekli - 2; s.sahte = true; s.biber = 0; hpsGeriYukle(s); const c = document.createElement('style'); c.textContent = '.hp3-ust,.hp3-sol,.hp3-yazi{visibility:hidden!important}'; document.head.appendChild(c); }); await p.waitForTimeout(2500); }
+    // Ninja Kalesi: gürültü dolu, bekçi uyanır, sınıf kutu/çalı olur
+    if (id === 'ninjakale') { await p.evaluate(() => { _nkIc.bolumeGit(0); const s = nkAnlik(); s.gur = 99; s.dum = 0; s.kar = s.gerek * .2; nkGeriYukle(s); const c = document.createElement('style'); c.textContent = '.nk-ust,.nk-sol,.nk-yazi,.nk-gec,.nk-ust2{visibility:hidden!important}'; document.head.appendChild(c); }); await p.waitForTimeout(2500); }
     if (id === 'arena') { const tb = p.locator('button:visible', { hasText: /TURU BAŞLAT/i }).first(); if (await tb.isVisible().catch(() => false)) { await tb.click(); await p.waitForTimeout(3000); } }
     const kutu = await p.evaluate(() => { const w = document.getElementById('km-oyun-wrap'); let r = null; (w ? [...w.querySelectorAll('canvas')] : []).forEach((c) => { const q = c.getBoundingClientRect(); if (q.width * q.height > (r ? r.width * r.height : 20000)) r = q; }); if (!r && w) r = w.getBoundingClientRect(); if (!r || r.width < 50) r = { x: 0, y: 0, width: innerWidth, height: innerHeight }; return { x: r.x, y: r.y, w: r.width, h: r.height }; });
     const bas = (Date.now() - t0) / 1000;

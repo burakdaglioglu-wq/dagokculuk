@@ -13578,7 +13578,7 @@
             yarisma: { baslik:'Yarışma', aciklama:'Sıralama turu, süre, eleme, TV', renk:'#B07A00' },
         };
         const KM_ARAC_ANA_SIRA = ['skor', 'formlab', 'oyunlar', 'yarisma'];
-        function kmAnaSonOyun() { try { let t = localStorage.getItem('dagsk_km_son_oyun'); if(t === 'canavar') t = 'canavarlar'; return t && KM_OYUN_TEMALAR[t] && kmOyunGorunurMu(t) ? t : null; } catch(e) { return null; } }
+        function kmAnaSonOyun() { try { let t = localStorage.getItem('dagsk_km_son_oyun'); if(t === 'canavar') t = 'canavarlar'; if(t === 'ninja') t = 'ninjakale'; return t && KM_OYUN_TEMALAR[t] && kmOyunGorunurMu(t) ? t : null; } catch(e) { return null; } }
         function kmAnaSonOyunAc() { let t = kmAnaSonOyun(); kmAracSec('oyunlar'); if(t) setTimeout(function() { try { kmOyunTemaSec(t); } catch(e) {} }, 60); }
         function kmAnaYarismaDurum() {
             try { if(typeof yzOku !== 'function') return null; let d = yzOku().durum; if(!d || !d.asama || d.asama === 'kurulum') return null; if(d.asama === 'bitti') return 'Son tur bitti · sonuçlar hazır'; if(d.asama === 'eleme') return 'Eleme maçları sürüyor'; let f = yzFormat(d); return '🎯 Tur sürüyor · seri ' + (Math.min(d.seri, f.seri - 1) + 1) + '/' + f.seri; } catch(e) { return null; }
@@ -15240,7 +15240,7 @@
             yildiz: { mesafe: '18-30 m', ok: 6, not: 'Hedef kağıdı analizi: grup nerede toplanıyor?' },
             buyuk: { mesafe: '30-70 m', ok: 6, not: 'Yarışma ritmi: sayaçla atış, seri ortalaması takip.' }
         };
-        const KM_DA_OYUN = { minik: ['hapsirik', 'resimavi', 'akvaryum'], kucuk: ['zombi', 'blok', 'hapsirik'], yildiz: ['arena', 'ninja', 'kelime'], buyuk: ['yukselis', 'arena', 'parkur'] }; // v563: balon/pist gizlendi
+        const KM_DA_OYUN = { minik: ['hapsirik', 'resimavi', 'akvaryum'], kucuk: ['zombi', 'blok', 'hapsirik'], yildiz: ['arena', 'ninjakale', 'kelime'], buyuk: ['yukselis', 'arena', 'parkur'] }; // v563: balon/pist gizlendi
         const KM_DA_SOGUMA = [
             { ikon: '🤝', ad: 'Omuz çapraz germe', doz: '20 sn × her kol', not: 'Kol göğüs önünden karşıya, diğer el dirseği çeker.' },
             { ikon: '💪', ad: 'Triseps germe', doz: '20 sn × her kol', not: 'El sırta, diğer el dirseği aşağı bastırır.' },
@@ -15709,6 +15709,12 @@
 @media (min-width:861px){ #km-oyun-wrap[data-tema="canavarlar"] .km-oyun-scene{ --km-rail-w:0px !important; } }
 #km-oyun-wrap[data-tema="canavarlar"] #km-oyun-panel-canavarlar{ right:0; padding:0; }
 #km-oyun-wrap[data-tema="canavarlar"]{ --bg:#17181a; --panel:#222428; --panel-hi:#2e3136; --line:#43464c; --ink:#ffffff; --ink-dim:#d6d8dc; --ink-faint:#b4b8be; --a1:#ff7a1a; --a2:#ff5a4d; --a3:#6fc3ff; --a4:#4ade80; --a5:#ffd93b; }
+/* 🏯 Ninja Kalesi (v650): kendi HUD'u var (dagsk-km-ninjakale.js) */
+#km-oyun-wrap[data-tema="ninjakale"] #km-oyun-rightpanel, #km-oyun-wrap[data-tema="ninjakale"] #km-oyun-rail-sekme, #km-oyun-wrap[data-tema="ninjakale"] .km-oyun-sirada{ display:none !important; }
+#km-oyun-wrap[data-tema="ninjakale"] .km-oyun-scene{ --km-rail-w:0px !important; background:#141a42; }
+@media (min-width:861px){ #km-oyun-wrap[data-tema="ninjakale"] .km-oyun-scene{ --km-rail-w:0px !important; } }
+#km-oyun-wrap[data-tema="ninjakale"] #km-oyun-panel-ninjakale{ right:0; padding:0; }
+#km-oyun-wrap[data-tema="ninjakale"]{ --bg:#17181a; --panel:#222428; --panel-hi:#2e3136; --line:#43464c; --ink:#ffffff; --ink-dim:#d6d8dc; --ink-faint:#b4b8be; --a1:#ff7a1a; --a2:#ff5a4d; --a3:#6fc3ff; --a4:#4ade80; --a5:#ffd93b; }
 /* 🥚 Yumurta Baskını (v638): kendi HUD'u var (dagsk-km-baskin.js) */
 #km-oyun-wrap[data-tema="baskin"] #km-oyun-rightpanel, #km-oyun-wrap[data-tema="baskin"] #km-oyun-rail-sekme, #km-oyun-wrap[data-tema="baskin"] .km-oyun-sirada{ display:none !important; }
 #km-oyun-wrap[data-tema="baskin"] .km-oyun-scene{ --km-rail-w:0px !important; background:#0b1220; }
@@ -15856,6 +15862,7 @@
 #km-oyun-wrap[data-tema="firtina"] #km-oyun-panel-firtina,
 #km-oyun-wrap[data-tema="dojo"] #km-oyun-panel-dojo,
 #km-oyun-wrap[data-tema="canavarlar"] #km-oyun-panel-canavarlar,
+#km-oyun-wrap[data-tema="ninjakale"] #km-oyun-panel-ninjakale,
 #km-oyun-wrap[data-tema="baskin"] #km-oyun-panel-baskin,
 #km-oyun-wrap[data-tema="hazineharita"] #km-oyun-panel-hazineharita,
 #km-oyun-wrap[data-tema="abordaj"] #km-oyun-panel-abordaj,
@@ -18356,7 +18363,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // adil değil, ekranda bozuk). Kod duruyor; düzeltilene kadar seçicide, önerilerde ve son oyunda görünmez.
         // v563 (2026-12-17): kullanım verisine göre kullanıcı seçti ('Kullanılmayan özellikler' sayfası) — hiç ya da aylardır oynanmayan 8 oyun.
         // Kod ve kayıtlar duruyor; seçicide, önerilerde, Ders Akışı'nda ve son oyunda görünmez.
-        const KM_OYUN_GIZLI = ['canavar', 'tahta', 'timsah', 'bomba', 'pist', 'futboltakim', 'kehanet', 'fener', 'balon', 'monopoly', 'hedef', 'futbol'];
+        const KM_OYUN_GIZLI = ['canavar', 'ninja', 'tahta', 'timsah', 'bomba', 'pist', 'futboltakim', 'kehanet', 'fener', 'balon', 'monopoly', 'hedef', 'futbol'];
         // 🏝️ Hazine Adası 3B oyunları (v420, dagsk-km-hazine3d.js): kendi mekaniği olan üç tema, aynı 3B sahne.
         var KM_H3 = ['filo', 'kacis', 'topsavasi'];
         // 🥷 Gölge Yolu 3B (v421, dagsk-km-ninja3d.js): Çatı Koşusu (bireysel) + Ejder Kulesi (hep birlikte), 5 bölümlük ilerleme.
@@ -18366,7 +18373,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // 🗺️ Macera 3B (v504, dagsk-km-macera3d.js): Hazine Haritası + Abordaj + Bekçinin Gözü — taslak görülünce "TAMAM YAYINLA BUNU".
         var KM_M3 = ['hazineharita', 'abordaj', 'bekcigozu'];
         // 🏍️ Piksel Motor Gösterisi (v519, dagsk-km-motor.js): 8-bit, her ok bir atlayış — 3B değil ama aynı kabuk kuralları (kendi HUD'u, takım modu yok).
-        var KM_PX = ['motor', 'kirma', 'parkur', 'kup', 'saha', 'firtina', 'dojo', 'canavarlar', 'baskin']; // 🥋 v542 Kırma Ustası (dagsk-km-kirma.js) aynı kabuk
+        var KM_PX = ['motor', 'kirma', 'parkur', 'kup', 'saha', 'firtina', 'dojo', 'canavarlar', 'baskin', 'ninjakale']; // 🥋 v542 Kırma Ustası (dagsk-km-kirma.js) aynı kabuk
         function kmOyun3BMi(t) { return KM_H3.indexOf(t) !== -1 || KM_N3.indexOf(t) !== -1 || KM_Z3.indexOf(t) !== -1 || KM_M3.indexOf(t) !== -1 || KM_PX.indexOf(t) !== -1; }
         function kmOyunGorunurMu(tid) { return KM_OYUN_GIZLI.indexOf(tid) === -1; }
         const KM_OYUN_TEMALAR = {
@@ -18500,6 +18507,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 surprizler: [] },
             baskin: { ad: 'Yumurta Baskını', ikon: '🥚', renkler: ['#ffb02e', '#7ddc6a', '#ff6fd0', '#38d0ff', '#ff7a2a', '#b06bff', '#5ee39b', '#ff6fae', '#8ea0ff', '#ffd45a'], aciklama: 'Yuvanı seç, yumurtayı kap, bekçi yetişmeden eve koş. Sınıfın okları yumurtaları ısıtır, yavrular sınıfın adasında kalır. Bekçi baskına gelince herkes yuvayı birlikte korur. Üç kez korunursa bekçi dost olur, yeni adaya geçilir.', btn: '🏹 Oku at', finish: '', cp: '', birim: 'puan', bitis: '',
                 surprizler: [] },
+            ninjakale: { ad: 'Ninja Kalesi', ikon: '🏯', renkler: ['#ff5d5d', '#4fb8ff', '#ffd23f', '#5ee39b', '#c77dff', '#ff9a3a', '#ff8ac8', '#7de8e0', '#a5b4ff', '#ffc09a'], aciklama: 'Bütün sınıf gece kaleye gizlice girer. Her ok bir ninja yıldızı: altı feneri söndürün, karanlıkta hep birlikte sızın, Ay Taşı parçasını alın. Iska gürültü çıkarır; gürültü dolunca bekçi uyanır, herkes çömelip kutu olur. Gelecek ders kaldığınız bölümden sürer.', btn: '🌟 Yıldızı at', finish: '', cp: '', birim: 'fener', bitis: '',
+                surprizler: [] },
             canavarlar: { ad: 'Canavar', ikon: '🐉', renkler: ['#b06bff', '#ff7a2a', '#38d0ff', '#ffd45a', '#5ee39b', '#ff6fae', '#8ea0ff', '#ffb02e', '#35d6a0', '#e08bff'], aciklama: 'On dev kötü bir büyünün etkisinde; her biri bir öncekinden güçlü ve ayrı bir yerde. Bütün sınıf birlikte kristalleri kırar, dev kurtulur ve dost olur. Gelecek ders kaldığınız devden sürer. 10 ve X bir kristali hemen kırar. EĞİL ya da ZIPLA çıkınca herkes birlikte yapar.', btn: '🏹 Oku at', finish: '', cp: '', birim: 'güç', bitis: '',
                 surprizler: [] },
             dojo: { ad: 'Gölge Dojo', ikon: '🥋', renkler: ['#ff5a3c', '#2fa8ff', '#ffb02e', '#35d6a0', '#ff6fae', '#8fe04a', '#e08bff', '#8ea0ff', '#ffd45a', '#5fd8e8'], aciklama: 'Gölge hayvanlar karşı karşıya: her ok bir hamle, karşı tarafın gücünü azaltır. 1-1’den 4-4’e takım ya da bireysel. Şiddet yok: sonunda selam verilir. Herkes eşit sayıda atınca karar verilir.', btn: '🥋 Hamle yap', finish: '', cp: '', birim: 'güç', bitis: '',
@@ -18549,7 +18558,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // (çok günlüktü), takım/çoklu takım ilerlemesi, Kale, Akvaryum, Fener, Halat, 81 İl, Hapşırık, Canavar seferi, Kurtarma,
         // Ok Partisi, Kelime, Kayıp Ada, kovalayıcı. Yumurta Yuvası (sp.oyun.yuva), gerçek skorlar, kuşak, karakter/amblem
         // seçimleri ve takım kurulumları DOKUNULMAZ. Damga her kayıtta (_skorKaydetCekirdek), kontrol ekran açılırken.
-        const KM_OYUN_SIFIR_ONEK = ['dag_km_baskin_', 'dag_km_canavarlar_', 'dag_km_dojo_', 'dag_km_motor_', 'dag_km_kirma_', 'dag_km_parkur_', 'dag_km_kup_', 'dag_km_saha_', 'dag_km_oyun_', 'dag_km_takim_', 'dag_km_cokludurum_', 'dag_km_akvaryum_', 'dag_km_fener_', 'dag_km_halat_', 'dag_km_dedektif_', 'dag_km_yanardag_', 'dag_km_resimavi_', 'dag_km_gizlikelime_', 'dag_km_hayalet_', 'dag_km_hapsirik_', 'dag_km_blok_', 'dag_km_zombi_', 'dag_km_h3_filo_', 'dag_km_h3_kacis_', 'dag_km_h3_topsavasi_', 'dag_km_n3_catikosu_', 'dag_km_n3_ejderkule_', 'dag_km_z3_', 'dag_km_m3_', 'dag_km_tahta_', 'dag_km_timsah_', 'dag_km_bomba_', 'dag_km_il_', 'dag_km_kale_', 'dag_km_canavar_', 'dag_km_kurtarma_', 'dag_km_parti_', 'dag_km_kelime_', 'dag_km_zirve_gunluk_', 'dag_km_ninja_tapinak_', 'dag_km_dag_ip_', 'dag_km_gr_', 'dag_km_sisharita_gunluk_', 'dag_km_sisharita_kesif_'];
+        const KM_OYUN_SIFIR_ONEK = ['dag_km_ninjakale_', 'dag_km_baskin_', 'dag_km_canavarlar_', 'dag_km_dojo_', 'dag_km_motor_', 'dag_km_kirma_', 'dag_km_parkur_', 'dag_km_kup_', 'dag_km_saha_', 'dag_km_oyun_', 'dag_km_takim_', 'dag_km_cokludurum_', 'dag_km_akvaryum_', 'dag_km_fener_', 'dag_km_halat_', 'dag_km_dedektif_', 'dag_km_yanardag_', 'dag_km_resimavi_', 'dag_km_gizlikelime_', 'dag_km_hayalet_', 'dag_km_hapsirik_', 'dag_km_blok_', 'dag_km_zombi_', 'dag_km_h3_filo_', 'dag_km_h3_kacis_', 'dag_km_h3_topsavasi_', 'dag_km_n3_catikosu_', 'dag_km_n3_ejderkule_', 'dag_km_z3_', 'dag_km_m3_', 'dag_km_tahta_', 'dag_km_timsah_', 'dag_km_bomba_', 'dag_km_il_', 'dag_km_kale_', 'dag_km_canavar_', 'dag_km_kurtarma_', 'dag_km_parti_', 'dag_km_kelime_', 'dag_km_zirve_gunluk_', 'dag_km_ninja_tapinak_', 'dag_km_dag_ip_', 'dag_km_gr_', 'dag_km_sisharita_gunluk_', 'dag_km_sisharita_kesif_'];
         function kmOyunSonAnahtari() { return 'dag_km_oyun_son_' + (_kmAktifKonum || 'varsayilan'); }
         function kmOyunDamgala() { try { localStorage.setItem(kmOyunSonAnahtari(), String(Date.now())); } catch(e) {} }
         function kmOyunBayatSifirla() {
@@ -19287,6 +19296,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else if(tid === 'firtina') kmOyunResyncFirtina();
             else if(tid === 'dojo') kmOyunResyncDojo();
             else if(tid === 'canavarlar') kmOyunResyncCanavarlar();
+            else if(tid === 'ninjakale') kmOyunResyncNinjakale();
             else if(tid === 'baskin') kmOyunResyncBaskin();
             else if(KM_H3.indexOf(tid) !== -1) kmOyunResyncH3(tid);
             else if(tid === 'akvaryum') kmOyunResyncAkvaryum();
@@ -19342,6 +19352,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else if(tid === 'firtina') kmOyunSahneKurFirtina();
             else if(tid === 'dojo') kmOyunSahneKurDojo();
             else if(tid === 'canavarlar') kmOyunSahneKurCanavarlar();
+            else if(tid === 'ninjakale') kmOyunSahneKurNinjakale();
             else if(tid === 'baskin') kmOyunSahneKurBaskin();
             else if(KM_H3.indexOf(tid) !== -1) kmOyunSahneKurH3(tid);
             else if(tid === 'akvaryum') kmOyunSahneKurAkvaryum();
@@ -19599,7 +19610,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // tablosunun üstü — sıradaki sporcu zaten sağ kartta). Koç Canavar'dayken açıkça "Alt Orta"yı seçerse
         // (cihaza özel 'dokcnvorta' bayrağı) ya da Sağ/serbest konum kullanıyorsa ona dokunulmaz.
         // Kayıp Ada (2026-09-29): kamera sıradaki sporcuyu ortalıyor, ortadaki panel onu örtüyordu → varsayılan SAĞ.
-        const KM_OYUN_DOK_VARSAYILAN = { baskin: 'sag', canavarlar: 'sag', dojo: 'sag', gizlikelime: 'sol', dedektif: 'sol', yanardag: 'sol', resimavi: 'sol', hayalet: 'sol', canavar: 'sol', hapsirik: 'sol', blok: 'sag', zombi: 'sag', tahta: 'sag', timsah: 'sag', bomba: 'sag', filo: 'sag', kacis: 'sag', topsavasi: 'sag', catikosu: 'sag', ejderkule: 'sag', otobus: 'sag', siginak: 'sag', kapinobeti: 'sag', hazineharita: 'sag', abordaj: 'sag', bekcigozu: 'sag', motor: 'sag', kirma: 'sag', parkur: 'sag', kup: 'sag', saha: 'sag', akvaryum: 'sol', kale: 'sol', fener: 'sol', il: 'sag', sisharita: 'sag' };
+        const KM_OYUN_DOK_VARSAYILAN = { ninjakale: 'sol', baskin: 'sag', canavarlar: 'sag', dojo: 'sag', gizlikelime: 'sol', dedektif: 'sol', yanardag: 'sol', resimavi: 'sol', hayalet: 'sol', canavar: 'sol', hapsirik: 'sol', blok: 'sag', zombi: 'sag', tahta: 'sag', timsah: 'sag', bomba: 'sag', filo: 'sag', kacis: 'sag', topsavasi: 'sag', catikosu: 'sag', ejderkule: 'sag', otobus: 'sag', siginak: 'sag', kapinobeti: 'sag', hazineharita: 'sag', abordaj: 'sag', bekcigozu: 'sag', motor: 'sag', kirma: 'sag', parkur: 'sag', kup: 'sag', saha: 'sag', akvaryum: 'sol', kale: 'sol', fener: 'sol', il: 'sag', sisharita: 'sag' };
         function kmOyunDokOrtaBayrak() { return kmOyunDokAyarAnahtari(_kmOyunAktifTema === 'canavar' ? 'cnvorta' : _kmOyunAktifTema + 'orta'); }
         function kmOyunDokEtkinKonum() {
             let v = KM_OYUN_DOK_VARSAYILAN[_kmOyunAktifTema];
@@ -20002,6 +20013,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             try { if(_kmOyunAktifTema === 'firtina' && typeof frGuncelle === 'function') frGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'dojo' && typeof djGuncelle === 'function') djGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'canavarlar' && typeof cnGuncelle === 'function') cnGuncelle(); } catch(e) {}
+            try { if(_kmOyunAktifTema === 'ninjakale' && typeof nkGuncelle === 'function') nkGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'baskin' && typeof bsGuncelle === 'function') bsGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'akvaryum' && typeof akvGuncelle === 'function') akvGuncelle(); } catch(e) {}
             try { if(_kmOyunAktifTema === 'kale' && typeof kaleGuncelle === 'function') kaleGuncelle(); } catch(e) {}
@@ -20993,7 +21005,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 ${yalin ? '' : kmOyunTakimSatiriHTML()}
                 <div class="km-oyun-cp-rail" id="km-oyun-cp-rail" style="display:none;"></div>
                 <div class="km-oyun-scene" id="km-oyun-sahne">
-                    ${kmOyunPanelHTML('motor')}${kmOyunPanelHTML('kirma')}${kmOyunPanelHTML('parkur')}${kmOyunPanelHTML('kup')}${kmOyunPanelHTML('saha')}${kmOyunPanelHTML('firtina')}${kmOyunPanelHTML('dojo')}${kmOyunPanelHTML('canavarlar')}${kmOyunPanelHTML('baskin')}${kmOyunPanelHTML('zirve')}${kmOyunPanelHTML('yildiz')}${kmOyunPanelHTML('hazine')}${kmOyunPanelHTML('pist')}${kmOyunPanelHTML('ninja')}${kmOyunPanelHTML('monopoly')}${kmOyunPanelHTML('dag')}${kmOyunPanelHTML('balon')}${kmOyunPanelHTML('hedef')}${kmOyunPanelHTML('futbol')}${kmOyunPanelHTML('futboltakim')}${kmOyunPanelHTML('arena')}${kmOyunPanelHTML('sisharita')}${kmOyunPanelHTML('kehanet')}${kmOyunPanelHTML('gizlikelime')}${kmOyunPanelHTML('kule')}${kmOyunPanelHTML('canavar')}${kmOyunPanelHTML('hapsirik')}${kmOyunPanelHTML('blok')}${kmOyunPanelHTML('zombi')}${kmOyunPanelHTML('tahta')}${kmOyunPanelHTML('timsah')}${kmOyunPanelHTML('bomba')}${kmOyunPanelHTML('filo')}${kmOyunPanelHTML('kacis')}${kmOyunPanelHTML('topsavasi')}${kmOyunPanelHTML('catikosu')}${kmOyunPanelHTML('ejderkule')}${kmOyunPanelHTML('otobus')}${kmOyunPanelHTML('siginak')}${kmOyunPanelHTML('kapinobeti')}${kmOyunPanelHTML('hazineharita')}${kmOyunPanelHTML('abordaj')}${kmOyunPanelHTML('bekcigozu')}${kmOyunPanelHTML('akvaryum')}${kmOyunPanelHTML('kale')}${kmOyunPanelHTML('fener')}${kmOyunPanelHTML('halat')}${kmOyunPanelHTML('il')}${kmOyunPanelHTML('dedektif')}${kmOyunPanelHTML('yanardag')}${kmOyunPanelHTML('resimavi')}${kmOyunPanelHTML('hayalet')}${kmOyunPanelHTML('yukselis')}
+                    ${kmOyunPanelHTML('motor')}${kmOyunPanelHTML('kirma')}${kmOyunPanelHTML('parkur')}${kmOyunPanelHTML('kup')}${kmOyunPanelHTML('saha')}${kmOyunPanelHTML('firtina')}${kmOyunPanelHTML('dojo')}${kmOyunPanelHTML('canavarlar')}${kmOyunPanelHTML('ninjakale')}${kmOyunPanelHTML('baskin')}${kmOyunPanelHTML('zirve')}${kmOyunPanelHTML('yildiz')}${kmOyunPanelHTML('hazine')}${kmOyunPanelHTML('pist')}${kmOyunPanelHTML('ninja')}${kmOyunPanelHTML('monopoly')}${kmOyunPanelHTML('dag')}${kmOyunPanelHTML('balon')}${kmOyunPanelHTML('hedef')}${kmOyunPanelHTML('futbol')}${kmOyunPanelHTML('futboltakim')}${kmOyunPanelHTML('arena')}${kmOyunPanelHTML('sisharita')}${kmOyunPanelHTML('kehanet')}${kmOyunPanelHTML('gizlikelime')}${kmOyunPanelHTML('kule')}${kmOyunPanelHTML('canavar')}${kmOyunPanelHTML('hapsirik')}${kmOyunPanelHTML('blok')}${kmOyunPanelHTML('zombi')}${kmOyunPanelHTML('tahta')}${kmOyunPanelHTML('timsah')}${kmOyunPanelHTML('bomba')}${kmOyunPanelHTML('filo')}${kmOyunPanelHTML('kacis')}${kmOyunPanelHTML('topsavasi')}${kmOyunPanelHTML('catikosu')}${kmOyunPanelHTML('ejderkule')}${kmOyunPanelHTML('otobus')}${kmOyunPanelHTML('siginak')}${kmOyunPanelHTML('kapinobeti')}${kmOyunPanelHTML('hazineharita')}${kmOyunPanelHTML('abordaj')}${kmOyunPanelHTML('bekcigozu')}${kmOyunPanelHTML('akvaryum')}${kmOyunPanelHTML('kale')}${kmOyunPanelHTML('fener')}${kmOyunPanelHTML('halat')}${kmOyunPanelHTML('il')}${kmOyunPanelHTML('dedektif')}${kmOyunPanelHTML('yanardag')}${kmOyunPanelHTML('resimavi')}${kmOyunPanelHTML('hayalet')}${kmOyunPanelHTML('yukselis')}
                     <div class="km-oyun-sirada" id="km-oyun-sirada"></div>
                     <div class="km-oyun-zirve-hud" id="km-oyun-zirve-hud" style="display:none;"></div>
                     <div id="km-oyun-zirve-kar" style="position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:5; display:none;"></div>
@@ -21268,6 +21280,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             yol: { ad: '🏝️ Yol oyunları', not: 'Yalnız "Yol oyunları heyecanı" Heyecanlı ya da Korkutucu iken', liste: [
                 ['kovalayan', '👾', 'Arkadan kovalayan'], ['kapi', '🚧', 'Sarı kapılar'], ['konusma', '💬', 'Karakterler konuşsun']] },
             hapsirik: { ad: '🤧 Hapşırık', liste: [['rastgele', '🔀', 'Sıra rastgele (turda herkes bir kez · çocuğa dokunup seçebilirsin)'], ['gizli', '🤫', 'Gizli hassas nokta'], ['sahte', '😮', '"…hıh. Geçti!" şakası'], ['biber', '🌶️', 'Karabiber (sınıfın sarı okları doldurur)'], ['don', '👁️', '"Donun!": yaratık ara ara gözünü açar, 3 saniye kimse kıpırdamaz'], ['gorev', '👐', 'Bekleyenlere küçük görev'], ['anlatici', '🗣️', 'Anlatıcı sesi']] },
+            ninjakale: { ad: '🏯 Ninja Kalesi', liste: [['alarm', '🔔', 'Gürültü ve alarm (dolunca herkes çömelir)'], ['duman', '💨', 'Duman bombası (sınıfın sarı okları hazırlar, alarmı önler)'], ['gorev', '🤫', 'Bekleyenlere küçük görev'], ['anlatici', '🗣️', 'Anlatıcı sesi']] },
             zombi: { ad: '🧟 Zombi Salgını', liste: [['kral', '👑', 'Baş zombi yaklaşır (panzehir oku onu geri iter)'], ['bomba', '💡', 'Işık Bombası (sınıfın panzehir okları doldurur)'], ['olay', '🏃', 'Özel zombiler: koşucu, şişko, zırhlı'], ['ikili', '🤝', 'İkili kurtarma: art arda atan iki çocuğun toplamı yeterse bir zombi kurtulur'], ['konus', '💬', 'Zombiler komik sözler söylesin'], ['dalga', '🌊', 'Zombi kalmazsa yeni dalga gelsin'], ['ozel', '⚡', 'Özel atış (her 5 atışta bir, mavi yeter)'], ['ozel_goz', '🙈', 'Özel atış: gözler kapalı (yakın mesafe, koç yanında)'], ['ozel_uc', '⏱️', 'Özel atış: 3 saniyede bırak'], ['ozel_heykel', '🗿', 'Özel atış: 5 saniye tut'], ['ozel_sessiz', '🤫', 'Özel atış: sessiz atış'], ['ozel_sayar', '🎤', 'Özel atış: sınıf geri sayar'], ['kasaba', '🏘️', 'Az kişide adsız kasabalılar (6 kişiden az)'], ['sesAd', '🗣️', 'Anlatıcı sesi'], ['ortam', '🚁', 'Arka plan sesi (rüzgâr, helikopter)']] },
             tahta: { ad: '🗺️ Dev Tahta', not: 'Kare türleri yeni oyunda, kartlar hemen geçerli', liste: [['dev', '🗿', 'Son karede Dev Taş: ilk takım bitişe varınca bütün takımlar birlikte yıkar'], ['kart', '🃏', 'Her elde kural kartı'], ['toplama', '🦀', 'Hedefe giderken yürüyüş kartı'], ['hareket', '🏃', 'Hareket kareleri (takım görevi)'], ['firtina', '🌪️', 'Fırtına kareleri (2 geri)'], ['ceza', '🐍', 'Ceza şansı: yılan kareleri, kötü sürpriz, kara bulut'], ['piyon', '👟', 'Piyon salonda zıplasın (koni yolu)']] },
             timsah: { ad: '🐊 Uyuyan Dev', liste: [['sans', '🔀', 'Şans olayları (ördek, dal, hapşırık · ay, balık sürüsü)'], ['kapma', '🐟', 'Uyanınca kovadan balık kapsın'], ['gerilim', '💓', 'Kalp atışı ve kızaran ekran (metre %70 üstü)']] },
@@ -21561,18 +21574,18 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         // 6 sabit oyun — kulüp geneli (meta 'km_oyun_sabit' {l, t}, yeni t kazanır), yerel yedekli.
         // v583: ilk ekran 12 kart — yeni yapılanlar + son günlerde en çok açılanlar (km_ortak dag_km_temagecmisi_*)
-        const KM_SEC_VARSAYILAN = ['baskin', 'hareketli', 'canavarlar', 'dojo', 'gizlikelime', 'resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi'], KM_SEC_EN_COK = 12, KM_SEC_YENILER = ['canavarlar', 'dojo', 'gizlikelime', 'resimavi', 'firtina', 'saha'];
+        const KM_SEC_VARSAYILAN = ['baskin', 'hareketli', 'ninjakale', 'canavarlar', 'dojo', 'gizlikelime', 'resimavi', 'firtina', 'saha', 'kup', 'parkur', 'zombi'], KM_SEC_EN_COK = 12, KM_SEC_YENILER = ['canavarlar', 'dojo', 'gizlikelime', 'resimavi', 'firtina', 'saha'];
         // v638 (12-26, kullanıcı: "yeni ibaresi de olsun, dikkat çeker"): YENİ rozeti son sürümde gelen oyunlarda; yeni sürümde bu liste DEĞİŞİR (eskiler çıkar)
-        const KM_SEC_YENI = { bitis: '2027-02-15', idler: ['baskin', 'hareketli', 'zombi', 'hapsirik'].concat(['posta', 'mat', 'harf', 'hafiza', 'trafik', 'donusum', 'arkadas', 'ritim', 'timsah', 'xox', 'vucut', 'lav'].map((x) => 'hr-' + x)) };
+        const KM_SEC_YENI = { bitis: '2027-02-15', idler: ['baskin', 'hareketli', 'zombi', 'hapsirik', 'ninjakale'].concat(['posta', 'mat', 'harf', 'hafiza', 'trafik', 'donusum', 'arkadas', 'ritim', 'timsah', 'xox', 'vucut', 'lav'].map((x) => 'hr-' + x)) };
         const KM_SEC_HR = [["renkkos","🔴","Renk Koş","Söylenen renkteki kukaya koş, süre bitmeden dokun.","5+","Tepki hızı, koşu, renk hafızası"],["durgec","🚦","Dur-Geç","Yeşilde kıpırda, kırmızıda heykel ol. Sonra kural tersine döner!","5+","Kendini durdurma, dinleme"],["lav","🌋","Yer Lav!","Yer lav oluyor! Süre bitmeden renkli adaya çık.","5+","Hızlı karar, denge, yer paylaşma"],["mat","🔢","Koşan Matematik","Soruyu çöz, doğru sayının rengine koş!","5+","Sayı sayma, toplama, hızlı düşünme"],["harf","🔤","Harf Avı","Resme bak, aranan harfin rengine koş!","6+","Harf ve hece bilgisi, okuma"],["timsah","🐊","Timsah Nehri","Kurala uyan yürüyerek geçer, ötekiler timsahtan kaçar!","5+","Dinleme, kendini tanıma, kaçma"],["hafiza","🧠","Ne Kayboldu?","Resimleri aklında tut, kaybolanın rengine koş!","5+","Hafıza, dikkat"],["trafik","🚦","Küçük Şoförler","Herkes bir araba: ışıklara ve işaretlere uy!","5+","Trafik kuralları, dinleme"],["donusum","♻️","Geri Dönüşüm Koşusu","Atık hangi kutuya gider? Doğru renge koş!","5+","Çevre bilgisi, sınıflandırma"],["sasirtma","🌀","Şaşırtmaca","Kırmızı deyince maviye koş! Kulağın seni kandırıyor.","6+","Dikkat, düşünüp hareket etme"],["arkadas","💛","İyi Arkadaş","Bir olay çıkar: iyi arkadaş ne yapar? O tarafa git!","5+","Paylaşma, yardımlaşma, duygular"],["soru","❓","Soru Baskını","Cevabı biliyorsan o tarafa koş! 5 soruda bir Altın Ok.","6+","Okçuluk bilgisi, birlikte karar"],["xox","⭕","Koşan XOX","Koş, takımının eşyasını bir kareye bırak, üçünü yan yana diz!","6+","Strateji, takım olma, koşu"],["ritim","🥁","Ritim Orkestrası","Alkış, ayak, diz: ritmi dinle, sınıfça tekrar et!","5+","Ritim, hafıza, birlikte hareket"],["vucut","👃","Dokun Bakalım","Söylenen yerine dokun: burun, diz, sağ omuz…","4+","Vücudunu tanıma, sağ-sol"],["grup","👫","Kaç Kişi?","Kaç kişi denirse o kadar kişi bir araya gelir.","5+","Arkadaşlık, sayma, birlikte karar"],["heykel","🗿","Heykel","Müzik çalınca dans et, durunca heykel ol.","5+","Denge, beden kontrolü, neşe"],["kovala","🐺","Ebe Kovala","Ebeler kovalar. Yakalanan 5 zıplar, oyuna döner.","5+","Dayanıklılık, kaçma, alan bilgisi"],["devir","🔺","Devir Kaldır","Bir takım kukaları devirir, öteki takım kaldırır.","5+","Çeviklik, eğilip kalkma, takım"],["hayvan","🐸","Hayvan Yarışı","Takımlarla bayrak yarışı: hayvan gibi git, koşarak dön.","5+","Kuvvet, takım olma"],["kaptan","🧢","Kaptan Diyor Ki","\"Kaptan diyor ki\" derse yap, demezse kıpırdama!","5+","Dinleme, dikkat"],["posta","💌","Postacı Geliyor","Mektup açılır: içinde yazan hareketi sınıfça yaparız.","5+","Kuvvet, koordinasyon"],["yon","🧭","Yön Ustası","Okun gösterdiği yöne zıpla. Hız gittikçe artar.","5+","Tepki hızı, sağ-sol bilgisi"]]; // [id, ikon, ad, tek cümle, yaş, ne geliştirir] — dagsk-km-hareketli.js ile aynı
         const KM_SEC_DIGER = { // oyun motorunun dışında kendi ekranı olanlar
             kelime: { ikon: '🔤', ad: 'Kelime Hedefi' }, yuva: { ikon: '🥚', ad: 'Yumurta Yuvası' }, kurtarma: { ikon: '🔓', ad: 'Hayvan Kurtarma' }, parti: { ikon: '🎉', ad: 'Ok Partisi' },
             sakin: { ikon: '👁️', ad: 'Sakin Göz', renkler: ['#24427c', '#0b1030'] }, hareketli: { ikon: '🏃', ad: 'Hareketli Oyunlar', renkler: ['#ff7a12', '#1c78ff'] }
         };
         KM_SEC_HR.forEach(function(x, i) { KM_SEC_DIGER['hr-' + x[0]] = { ikon: x[1], ad: x[2], renkler: [['#ee2436', '#ff7a12'], ['#1c78ff', '#17b34f'], ['#9447ff', '#ee2436'], ['#17b34f', '#ffd11a']][i % 4] }; });
-        const KM_SEC_RESIM = { baskin: '/oyunlar/baskin.webp', sakin: '/oyunlar/sakin.webp', hareketli: '/oyunlar/hareket/renkkos.webp?v=1', canavarlar: '/oyunlar/canavarlar.webp', dojo: '/oyunlar/dojo.webp', firtina: '/oyunlar/firtina.webp?v=4', blok: '/oyunlar/ilk-kasim.webp', arena: '/oyunlar/arena.webp', gizlikelime: '/oyunlar/gizlikelime.webp?v=2', saha: '/oyunlar/saha.webp?v=2', kup: '/oyunlar/kup.webp', resimavi: '/oyunlar/resimavi.webp?v=4', zombi: '/oyunlar/zombi.webp?v=2', dedektif: '/oyunlar/dedektif.webp?v=2', hayalet: '/oyunlar/hayalet.webp', motor: '/oyunlar/motor.webp', parkur: '/oyunlar/parkur.webp', zirve: '/oyunlar/zirve.webp', ninja: '/oyunlar/ninja.webp', yildiz: '/oyunlar/yildiz.webp', hapsirik: '/oyunlar/hapsirik.webp', hazine: '/vitrin/hazine.webp', balon: '/vitrin/balon.webp', sisharita: '/vitrin/sisharita.webp' };
+        const KM_SEC_RESIM = { ninjakale: '/oyunlar/ninjakale.webp', baskin: '/oyunlar/baskin.webp', sakin: '/oyunlar/sakin.webp', hareketli: '/oyunlar/hareket/renkkos.webp?v=1', canavarlar: '/oyunlar/canavarlar.webp', dojo: '/oyunlar/dojo.webp', firtina: '/oyunlar/firtina.webp?v=4', blok: '/oyunlar/ilk-kasim.webp', arena: '/oyunlar/arena.webp', gizlikelime: '/oyunlar/gizlikelime.webp?v=2', saha: '/oyunlar/saha.webp?v=2', kup: '/oyunlar/kup.webp', resimavi: '/oyunlar/resimavi.webp?v=4', zombi: '/oyunlar/zombi.webp?v=2', dedektif: '/oyunlar/dedektif.webp?v=2', hayalet: '/oyunlar/hayalet.webp', motor: '/oyunlar/motor.webp', parkur: '/oyunlar/parkur.webp', zirve: '/oyunlar/zirve.webp', ninja: '/oyunlar/ninja.webp', yildiz: '/oyunlar/yildiz.webp', hapsirik: '/oyunlar/hapsirik.webp', hazine: '/vitrin/hazine.webp', balon: '/vitrin/balon.webp', sisharita: '/vitrin/sisharita.webp' };
         const KM_SEC_GRUP = [
-            ['Hep birlikte', 'bütün sınıf aynı tarafta', { baskin: 'Yumurtayı kap, bekçi yetişmeden eve koş.', canavarlar: 'Büyülü devleri kurtarın, dostunuz olsunlar.', blok: 'Her çocuk bir süper kahraman, 8 dev canavar.', parkur: 'Her ok bir engel, düşmanları uçurun, devi yenin.', kup: 'Küpleri patlatın, seviye atlayın, devleri yenin.', motor: 'Her ok bir motor atlayışı.', kirma: 'Puan kadar katman kırılır.', kale: 'Goblinler gelmeden kaleyi koruyun.', hapsirik: 'Yaratığı gıdıklayın, hapşırsın.', akvaryum: 'Her ok bir deniz canlısı.', hayalet: 'Konaktaki hayaletleri kavanoza koyun.', yanardag: 'Ejder yumurtalarını lavdan kurtarın.', zombi: 'İyi atış bir arkadaşını kurtarır.', otobus: 'Zombilerden otobüsle kaçın.', siginak: 'Gürültü yapmadan malzeme toplayın.', kapinobeti: 'Doğru kapıyı zombilerden koruyun.', hazineharita: 'Yolu bekleyenler seçer, hazineyi bulun.', abordaj: 'Korsan gemisini parça parça durdurun.', bekcigozu: 'Fener dönünce bekleyenler heykel olur.', ejderkule: 'Muhafızları yenip kuleyi çıkın.', kacis: 'Korsanlar yetişmeden adaya varın.', topsavasi: 'Her ok bir gülle, korsanı batırın.', kule: 'Yıkmadan en yüksek kuleyi örün.', futboltakim: 'Sınıfça hedef gol sayısına ulaşın.', fener: 'Her ok fener yakar, bayrak yükselir.', kurtarma: 'Halkanın rengi kafesin kilidini açar.' }],
+            ['Hep birlikte', 'bütün sınıf aynı tarafta', { ninjakale: 'Fenerleri söndürün, karanlıkta kaleye sızın.', baskin: 'Yumurtayı kap, bekçi yetişmeden eve koş.', canavarlar: 'Büyülü devleri kurtarın, dostunuz olsunlar.', blok: 'Her çocuk bir süper kahraman, 8 dev canavar.', parkur: 'Her ok bir engel, düşmanları uçurun, devi yenin.', kup: 'Küpleri patlatın, seviye atlayın, devleri yenin.', motor: 'Her ok bir motor atlayışı.', kirma: 'Puan kadar katman kırılır.', kale: 'Goblinler gelmeden kaleyi koruyun.', hapsirik: 'Yaratığı gıdıklayın, hapşırsın.', akvaryum: 'Her ok bir deniz canlısı.', hayalet: 'Konaktaki hayaletleri kavanoza koyun.', yanardag: 'Ejder yumurtalarını lavdan kurtarın.', zombi: 'İyi atış bir arkadaşını kurtarır.', otobus: 'Zombilerden otobüsle kaçın.', siginak: 'Gürültü yapmadan malzeme toplayın.', kapinobeti: 'Doğru kapıyı zombilerden koruyun.', hazineharita: 'Yolu bekleyenler seçer, hazineyi bulun.', abordaj: 'Korsan gemisini parça parça durdurun.', bekcigozu: 'Fener dönünce bekleyenler heykel olur.', ejderkule: 'Muhafızları yenip kuleyi çıkın.', kacis: 'Korsanlar yetişmeden adaya varın.', topsavasi: 'Her ok bir gülle, korsanı batırın.', kule: 'Yıkmadan en yüksek kuleyi örün.', futboltakim: 'Sınıfça hedef gol sayısına ulaşın.', fener: 'Her ok fener yakar, bayrak yükselir.', kurtarma: 'Halkanın rengi kafesin kilidini açar.' }],
             ['Karşılıklı', 'yarışarak oynanır', { dojo: 'Gölge hayvanlar: her ok bir hamle. 1-1’den 4-4’e.', saha: 'Gerçek yarışma: seyirci, spiker, süre, kürsü. 10–70 metre.', arena: '1’e 1, 2’ye 2 ya da canavara karşı düello.', halat: 'İki takım halat çeker.', il: 'Takımlar haritada il kapar.', parti: 'Parti tahtası, her tur bir mini oyun.' }],
             ['Yol yarışı', 'herkes kendi yolunda ilerler', { firtina: 'Tekneni seç, fırtınada yarış: her tur yeni hava, rüzgâr kapıları.', zirve: 'Her seri zirveye bir adım.', yildiz: 'Roketin Dünya’dan Mars’a gider.', hazine: 'Teknen hazine adasına gider.', ninja: 'Çatıdan çatıya kaleye koş.', dag: 'Kayalıklardan tepeye tırman.', balon: 'Balonun bulutların üstüne çıkar.', pist: 'Arabana gaz ver, bayrağa var.', monopoly: 'Piyonun tahtada kare kare ilerler.', sisharita: 'Sis açılır, dinozorları ilk sen bul.', filo: 'Herkesin kendi gemisi var.', catikosu: 'Ninjan koşar, kuşağı yükselir.' }],
             ['Kelime ve bulmaca', 'düşünerek oynanır', { gizlikelime: 'Şov tabelasında gizli kelime: her iyi ok bir harf çevirir.', kelime: 'Skor harf kazandırır, kelimeyi tamamla.', dedektif: 'İpuçlarını açın, hırsızı bulun.', resimavi: 'Gölgede kim saklanıyor? Her iyi ok bir ışık yakar.', kehanet: 'Atmadan önce puanını tahmin et.' }],
@@ -21581,10 +21594,10 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         ];
         KM_SEC_HR.forEach(function(x) { KM_SEC_GRUP[KM_SEC_GRUP.length - 1][2]['hr-' + x[0]] = x[3]; KM_SEC_RESIM['hr-' + x[0]] = '/oyunlar/hareket/' + x[0] + '.webp?v=2'; });
         function kmSecOge(id) { let t = KM_SEC_DIGER[id] || (KM_OYUN_TEMALAR[id] && kmOyunGorunurMu(id) ? KM_OYUN_TEMALAR[id] : null); if(!t) return null; let k = ''; KM_SEC_GRUP.forEach(function(g) { if(g[2][id]) k = g[2][id]; }); return { id: id, ikon: t.ikon, ad: t.ad, kisa: k || t.aciklama || '', renkler: t.renkler || ['#ff8a3d', '#7c5cff'] }; }
-        function kmSecSabitHam() { try { let v = JSON.parse(localStorage.getItem('dag_km_oyun_sabit') || 'null'); if(v && Array.isArray(v.l)) { v.l = v.l.map(function(x) { return x === 'canavar' ? 'canavarlar' : x; }); if(!v.s13) v = { l: (v.s12 ? ['baskin', 'hareketli'] : ['baskin', 'hareketli'].concat(KM_SEC_YENILER)).concat(v.l, KM_SEC_VARSAYILAN).filter(function(x, i, a) { return a.indexOf(x) === i; }).slice(0, KM_SEC_EN_COK), t: v.t || 0 }; return v; } } catch(e) {} return { l: KM_SEC_VARSAYILAN.slice(), t: 0 }; }
+        function kmSecSabitHam() { try { let v = JSON.parse(localStorage.getItem('dag_km_oyun_sabit') || 'null'); if(v && Array.isArray(v.l)) { v.l = v.l.map(function(x) { return x === 'canavar' ? 'canavarlar' : x === 'ninja' ? 'ninjakale' : x; }); if(!v.s13) v = { l: (v.s12 ? ['baskin', 'hareketli'] : ['baskin', 'hareketli'].concat(KM_SEC_YENILER)).concat(v.l, KM_SEC_VARSAYILAN).filter(function(x, i, a) { return a.indexOf(x) === i; }).slice(0, KM_SEC_EN_COK), t: v.t || 0 }; if(!v.s14 && v.l.indexOf('ninjakale') === -1) { let l = v.l.slice(), m = l.indexOf('motor'); if(l.length >= KM_SEC_EN_COK) l.splice(m !== -1 ? m : l.length - 1, 1); l.splice(Math.min(2, l.length), 0, 'ninjakale'); v = Object.assign({}, v, { l: l }); } return v; } } catch(e) {} return { l: KM_SEC_VARSAYILAN.slice(), t: 0 }; }
         function kmSecSabit() { return kmSecSabitHam().l.filter(function(id, i, a) { return kmSecOge(id) && a.indexOf(id) === i; }).slice(0, KM_SEC_EN_COK); }
         function kmSecSabitYaz(l) {
-            let v = JSON.stringify({ l: l, t: Date.now(), s12: 1, s13: 1 }); try { localStorage.setItem('dag_km_oyun_sabit', v); } catch(e) {}
+            let v = JSON.stringify({ l: l, t: Date.now(), s12: 1, s13: 1, s14: 1 }); try { localStorage.setItem('dag_km_oyun_sabit', v); } catch(e) {}
             try { fetch('/api/meta/km_oyun_sabit', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ value: v }) }).catch(function() {}); } catch(e) {}
             kmOyunSeciciCiz();
         }
@@ -21611,7 +21624,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmSecRozet(id) { return KM_SEC_YENI.idler.indexOf(id) >= 0 && typeof yeniRozet === 'function' ? ' ' + yeniRozet(KM_SEC_YENI.bitis) : ''; }
         // v605: kartın üstüne fare gelince oyundan 3 sn'lik sessiz klip (scripts/oyun-klip.mjs üretir; yalnız üstüne gelince yüklenir)
-        const KM_SEC_KLIP = ['baskin', 'sakin', 'hareketli'].concat(KM_SEC_HR.map(function(x) { return 'hr-' + x[0]; }), ['canavarlar', 'dojo', 'resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi', 'blok', 'dedektif', 'hayalet', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita']), KM_SEC_KLIP_SURUM = 12;
+        const KM_SEC_KLIP = ['ninjakale', 'baskin', 'sakin', 'hareketli'].concat(KM_SEC_HR.map(function(x) { return 'hr-' + x[0]; }), ['canavarlar', 'dojo', 'resimavi', 'firtina', 'saha', 'kup', 'parkur', 'motor', 'zombi', 'blok', 'dedektif', 'hayalet', 'gizlikelime', 'zirve', 'ninja', 'yildiz', 'hapsirik', 'hazine', 'balon', 'sisharita']), KM_SEC_KLIP_SURUM = 13;
         function kmSecKlip(k, ac) {
             let r = k && k.querySelector('.kmsc-resim'); if(!r) return;
             let v = r.querySelector('video');
@@ -21860,6 +21873,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurDojo() { kmOyunDojoHazir().then(function() { if(_kmOyunAktifTema === 'dojo' && document.getElementById('km-oyun-panel-dojo')) djSahneKur(); }).catch(function() { showToast('Gölge Dojo yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
+        // 🏯 Ninja Kalesi (v650, dagsk-km-ninjakale.js); 3B sahne yüklenmezse yalnız üst şerit ve yazılarla oynanır
+        function kmOyunNinjakaleHazir() { return Promise.all([kmOyunKitHazir(), dagskEkYukle('dagsk-km-sahne3b.js?v=1').then(function() { return dagskEkYukle('dagsk-km-ninjakale-sahne.js?v=1'); }).catch(function() {}), dagskEkYukle('dagsk-km-kalici.js?v=1').catch(function() {})]).then(function() { return dagskEkYukle('dagsk-km-ninjakale.js?v=1'); }); }
+        function kmOyunSahneKurNinjakale() { kmOyunNinjakaleHazir().then(function() { if(_kmOyunAktifTema === 'ninjakale' && document.getElementById('km-oyun-panel-ninjakale')) nkSahneKur(); }).catch(function() { showToast('Ninja Kalesi yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
+        function kmOyunResyncNinjakale() { if(typeof nkGuncelle === 'function' && document.getElementById('nk')) nkGuncelle(); else kmOyunSahneKurNinjakale(); }
+        function kmOyunAnimateNinjakale(s, i, kaydedilecek, done) { kmOyunNinjakaleHazir().then(function() { nkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🐉 Canavar 3B (v611, dagsk-km-canavarlar.js)
         function kmOyunCanavarlarHazir() { return dagskEkYukle('dagsk-km-kalici.js?v=1').catch(function() {}).then(function() { return dagskEkYukle('dagsk-km-canavarlar.js?v=5'); }); }
         function kmOyunSahneKurCanavarlar() { kmOyunCanavarlarHazir().then(function() { if(_kmOyunAktifTema === 'canavarlar' && document.getElementById('km-oyun-panel-canavarlar')) cnSahneKur(); }).catch(function() { showToast('Canavar yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
@@ -22055,6 +22073,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else if(_kmOyunAktifTema === 'firtina') ilerlemeDeger = String(typeof frSporcu === 'function' ? frSporcu(s.g, s.ad) : 0) + ' mil';
             else if(_kmOyunAktifTema === 'dojo') ilerlemeDeger = String(typeof djSporcu === 'function' ? djSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'canavarlar') ilerlemeDeger = String(typeof cnSporcu === 'function' ? cnSporcu(s.g, s.ad) : '-');
+            else if(_kmOyunAktifTema === 'ninjakale') ilerlemeDeger = String(typeof nkSporcu === 'function' ? nkSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'baskin') ilerlemeDeger = String(typeof bsSporcu === 'function' ? bsSporcu(s.g, s.ad) : '-');
             else if(_kmOyunAktifTema === 'kirma') ilerlemeDeger = String(typeof krSporcu === 'function' ? krSporcu(s.g, s.ad) : 0);
             else if(KM_H3.indexOf(_kmOyunAktifTema) !== -1) ilerlemeDeger = String(typeof h3Sporcu === 'function' ? h3Sporcu(_kmOyunAktifTema, s.g, s.ad) : 0);
@@ -22241,6 +22260,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             else if(_kmOyunAktifTema === 'firtina') { try { if(typeof frGuncelle === 'function') frGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'dojo') { try { if(typeof djGuncelle === 'function') djGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'canavarlar') { try { if(typeof cnGuncelle === 'function') cnGuncelle(); } catch(e) {} }
+            else if(_kmOyunAktifTema === 'ninjakale') { try { if(typeof nkGuncelle === 'function') nkGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'baskin') { try { if(typeof bsGuncelle === 'function') bsGuncelle(); } catch(e) {} }
             else if(_kmOyunAktifTema === 'kirma') { try { if(typeof krGuncelle === 'function') krGuncelle(); } catch(e) {} }
             else if(KM_H3.indexOf(_kmOyunAktifTema) !== -1) { try { if(typeof h3Guncelle === 'function') h3Guncelle(_kmOyunAktifTema); } catch(e) {} }
@@ -23380,7 +23400,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let l = (_kmOyunRosterCache || []).map(function(s, i) { return { s: s, i: i }; }).filter(function(x) { return turnuvaDB[x.s.g] && turnuvaDB[x.s.g][x.s.ad]; });
             if(!l.length) { showToast('Listede sporcu yok', 'info'); return; }
             let eski = document.getElementById('km-kl'), kay = 0; if(eski) { kay = eski.firstElementChild.scrollTop; eski.remove(); }
-            let not = _kmOyunAktifTema === 'dojo' ? ' Gölge savaşçın da karakterine benzer.' : ['canavarlar', 'blok', 'arena', 'yukselis'].indexOf(_kmOyunAktifTema) === -1 && (kmOyun3BMi(_kmOyunAktifTema) || ['ninja', 'zombi'].indexOf(_kmOyunAktifTema) !== -1) ? (KM_PX.indexOf(_kmOyunAktifTema) !== -1 || _kmOyunAktifTema === 'zombi' ? ' Sahnedeki figür değişmez; karakter Skor Gir kutusunda görünür.' : ' Sahnedeki figür değişmez; karakter çocuğun adının yanında görünür.') : '';
+            let not = _kmOyunAktifTema === 'dojo' ? ' Gölge savaşçın da karakterine benzer.' : ['canavarlar', 'ninjakale', 'blok', 'arena', 'yukselis'].indexOf(_kmOyunAktifTema) === -1 && (kmOyun3BMi(_kmOyunAktifTema) || ['ninja', 'zombi'].indexOf(_kmOyunAktifTema) !== -1) ? (KM_PX.indexOf(_kmOyunAktifTema) !== -1 || _kmOyunAktifTema === 'zombi' ? ' Sahnedeki figür değişmez; karakter Skor Gir kutusunda görünür.' : ' Sahnedeki figür değişmez; karakter çocuğun adının yanında görünür.') : '';
             let m = document.createElement('div'); m.id = 'km-kl'; m.className = 'km-oyun-karakter-modal';
             m.innerHTML = '<div class="km-oyun-karakter-kutu km-kar-buyuk"><div class="km-oyun-karakter-baslik"><span>🎭 Karakterini seç</span><button onclick="kmOyunKarakterListeKapat()" title="Kapat" aria-label="Kapat">✕</button></div><p class="km-kl-not">Adına dokun, istediğin karakteri seç.' + not + '</p><div class="km-kl-izgara">'
                 + l.map(function(x) { return '<button type="button" data-kl="' + x.i + '" class="km-oyun-karakter-sec' + (x.i === _kmOyunAktifIndex ? ' secili' : '') + '" onclick="kmOyunKarakterSecAc(' + x.i + ')">' + kmOyunKarakterResimHTML(x.s, x.i) + '<span>' + esc(kmOyunIlkAd(x.s.ad)) + '</span></button>'; }).join('') + '</div></div>';
@@ -29922,7 +29942,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             if(_kmOyunAktifTema === 'zirve') { let zd = kmOyunDurumAl(s.g, s.ad); if(yeniGorev) zd.zirveGorev = null; artis = kmZirveSeriDegerlendir(s, zd, kaydedilecek.map(function(k) { return String(k.puan); }), artis); } else _kmZirveSeriSon = null;
             // ⚙️ Oyun Ayarları — yol oyunlarının uzunluğu (Standart = 1). Kendi mekaniği olan temalara (futbol, arena,
             // kehanet, gizli kelime, kule, canavar, yükseliş) dokunmaz. Ninja kapısı/çukurlar bu artışla aşağıda değerlendirilir.
-            if(artis > 0 && ['futbol', 'futboltakim', 'arena', 'kehanet', 'gizlikelime', 'kule', 'canavar', 'hapsirik', 'blok', 'zombi', 'tahta', 'timsah', 'bomba', 'filo', 'kacis', 'topsavasi', 'catikosu', 'ejderkule', 'otobus', 'siginak', 'kapinobeti', 'hazineharita', 'abordaj', 'bekcigozu', 'motor', 'kirma', 'parkur', 'kup', 'saha', 'firtina', 'dojo', 'canavarlar', 'baskin', 'akvaryum', 'kale', 'fener', 'halat', 'il', 'yukselis', 'dedektif', 'yanardag', 'resimavi', 'hayalet'].indexOf(_kmOyunAktifTema) === -1) artis *= (kmOyunAyar().yolCarpan || 1);
+            if(artis > 0 && ['futbol', 'futboltakim', 'arena', 'kehanet', 'gizlikelime', 'kule', 'canavar', 'hapsirik', 'blok', 'zombi', 'tahta', 'timsah', 'bomba', 'filo', 'kacis', 'topsavasi', 'catikosu', 'ejderkule', 'otobus', 'siginak', 'kapinobeti', 'hazineharita', 'abordaj', 'bekcigozu', 'motor', 'kirma', 'parkur', 'kup', 'saha', 'firtina', 'dojo', 'canavarlar', 'ninjakale', 'baskin', 'akvaryum', 'kale', 'fener', 'halat', 'il', 'yukselis', 'dedektif', 'yanardag', 'resimavi', 'hayalet'].indexOf(_kmOyunAktifTema) === -1) artis *= (kmOyunAyar().yolCarpan || 1);
             _kmOyunSonSeriOklar = kaydedilecek.map(function(k) { return String(k.puan); });
             // Sensei'nin Sınavı (2026-09-25) — Ninja'da tapınağa girecek seri %70+ olmalı; değilse ninja kapıda
             // (KM_NINJA_KAPI_FRAC) bekler, sonraki seride yeniden dener. Asla geri gitmez, gerçek skora dokunmaz.
@@ -30076,6 +30096,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 fr: (_kmOyunAktifTema === 'firtina' && typeof frAnlik === 'function') ? frAnlik() : null,
                 dojo: (_kmOyunAktifTema === 'dojo' && typeof djAnlik === 'function') ? djAnlik() : null,
                 canavarlar: (_kmOyunAktifTema === 'canavarlar' && typeof cnAnlik === 'function') ? cnAnlik() : null,
+                ninjakale: (_kmOyunAktifTema === 'ninjakale' && typeof nkAnlik === 'function') ? nkAnlik() : null,
                 baskin: (_kmOyunAktifTema === 'baskin' && typeof bsAnlik === 'function') ? bsAnlik() : null,
                 kr: (_kmOyunAktifTema === 'kirma' && typeof krAnlik === 'function') ? krAnlik() : null,
                 akvaryum: (_kmOyunAktifTema === 'akvaryum' && typeof akvAnlik === 'function') ? akvAnlik() : null,
@@ -30303,6 +30324,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 else if(_kmOyunAktifTema === 'firtina') kmOyunAnimateFirtina(s, i, kaydedilecek, bitirOrtak);
                 else if(_kmOyunAktifTema === 'dojo') kmOyunAnimateDojo(s, i, kaydedilecek, bitirOrtak);
                 else if(_kmOyunAktifTema === 'canavarlar') kmOyunAnimateCanavarlar(s, i, kaydedilecek, bitirOrtak);
+                else if(_kmOyunAktifTema === 'ninjakale') kmOyunAnimateNinjakale(s, i, kaydedilecek, bitirOrtak);
                 else if(_kmOyunAktifTema === 'baskin') kmOyunAnimateBaskin(s, i, kaydedilecek, bitirOrtak);
                 else if(_kmOyunAktifTema === 'kirma') kmOyunAnimateKirma(s, i, kaydedilecek, bitirOrtak);
                 else if(KM_H3.indexOf(_kmOyunAktifTema) !== -1) kmOyunAnimateH3(_kmOyunAktifTema, s, i, kaydedilecek, bitirOrtak);
@@ -30521,6 +30543,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 if(g.fr && typeof frGeriYukle === 'function') frGeriYukle(g.fr);
                 if(g.dojo && typeof djGeriYukle === 'function') djGeriYukle(g.dojo);
                 if(g.canavarlar && typeof cnGeriYukle === 'function') cnGeriYukle(g.canavarlar);
+                if(g.ninjakale && typeof nkGeriYukle === 'function') nkGeriYukle(g.ninjakale);
                 if(g.baskin && typeof bsGeriYukle === 'function') bsGeriYukle(g.baskin);
                 if(g.akvaryum && typeof akvGeriYukle === 'function') akvGeriYukle(g.akvaryum);
                 if(g.kale && typeof kaleGeriYukle === 'function') kaleGeriYukle(g.kale);
