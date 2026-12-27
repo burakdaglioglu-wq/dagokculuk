@@ -15,7 +15,7 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     await p.evaluate(() => { const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); })); window.__tum = t; localStorage.removeItem('dag_km_an_kapali'); });
     const temalar = await p.evaluate(() => KM_AN_TEMALAR.slice());
-    esit(temalar.length, 12, 'an katmanı 12 oyunda');
+    esit(temalar.length, 11, 'an katmanı 11 oyunda (v648: Zombi kendi 3B sahnesinde)');
     // ŞİMDİ şeridi her oyunda
     for (const t of temalar) {
       await p.evaluate((t) => kmOyunTemaSec(t), t);
@@ -100,7 +100,7 @@ export default async function ({ log }) {
     esit(st.faz, 'oyun', 'v424: bir gemi batınca oyun bitmez'); dogrula(st.adim >= 2, 'iyi sınıf 1 turda en az 2 gemi batırmalı (adim ' + st.adim + ')'); esit(st.kayip, null, 'kayıp yok');
 
     // diğer oyunlarda an çıkıyor mu (zombi, bomba)
-    for (const t of ['zombi', 'bomba', 'ejderkule']) {
+    for (const t of ['timsah', 'bomba', 'ejderkule']) {
       await p.evaluate(([t]) => { _kmListe = window.__tum.slice(0, 18); kmOyunListeDegisti && kmOyunListeDegisti(); kmOyunTemaSec(t); }, [t]);
       await p.waitForTimeout(2500);
       await p.evaluate(() => document.querySelectorAll('button').forEach((b) => { if (/^(Devam|Kapat)$/.test(b.textContent.trim()) && b.offsetParent) b.click(); }));
@@ -115,7 +115,7 @@ export default async function ({ log }) {
     dogrula(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '390 px yana taşıyor');
     await p.screenshot({ path: O + 'telefon.png' });
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
-    log('12 oyunda ŞİMDİ şeridi · an (ad, oklar, oyun dili) · An kapat · Top Savaşı barut + karşı ateş + yaklaşma + kayıp + rövanş + zafer · zombi/bomba/ejderkule anı · 390 px');
+    log('11 oyunda ŞİMDİ şeridi · an (ad, oklar, oyun dili) · An kapat · Top Savaşı barut + karşı ateş + yaklaşma + kayıp + rövanş + zafer · zombi/bomba/ejderkule anı · 390 px');
   } finally {
     try {
       await p.evaluate((y) => { const kn = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_h3_topsavasi_' + kn); localStorage.removeItem('dag_km_h3sefer_topsavasi_' + kn); localStorage.removeItem('dag_km_an_kapali'); if (y) { _kmListe = JSON.parse(y); kmOyunListeDegisti && kmOyunListeDegisti(); } }, yedek);

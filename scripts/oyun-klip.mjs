@@ -14,13 +14,13 @@ const CIKTI = 'public/oyunlar/klip', GECICI = 'tests/e2e/_cikti/klip';
 fs.mkdirSync(CIKTI, { recursive: true }); fs.mkdirSync(GECICI, { recursive: true });
 const W = 1280, H = 720;
 // oyun başına kırpma, sayfa pikseli (1280x720): [orta x, orta y, genişlik] — yükseklik = genişlik × 6.8/16 (kartın oranı)
-const KIRP = { baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [540, 600, 900], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
+const KIRP = { baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
 
 async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: GECICI, size: { width: W, height: H } } });
 const tk = process.env.DAGSK_TEST_TOKEN; if (!tk) throw new Error('DAGSK_TEST_TOKEN gerekli');
-await ctx.addInitScript((t) => { try { localStorage.setItem('dag_oturum', t); localStorage.setItem('dag_yolculuk_ders_basi', '0'); localStorage.setItem('dag_km_an_kapali', '1'); if (window.speechSynthesis) window.speechSynthesis.speak = () => {}; } catch (e) {} window.__testParaAcik = true; }, tk);
+await ctx.addInitScript((t) => { try { localStorage.setItem('dag_oturum', t); localStorage.setItem('dag_yolculuk_ders_basi', '0'); localStorage.setItem('dag_km_an_kapali', '1'); if (window.speechSynthesis) window.speechSynthesis.speak = () => {}; } catch (e) {} window.__testParaAcik = true; window.__zb3 = 1; }, tk);
 await ctx.route('**/api/**', (r) => { const m = r.request().method(); if (m === 'GET') return r.continue(); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
 const p = await ctx.newPage(); const t0 = Date.now();
 p.on('dialog', (d) => d.accept());

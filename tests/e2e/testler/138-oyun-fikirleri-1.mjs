@@ -26,9 +26,9 @@ export default async function ({ log }) {
     const idx = () => p.evaluate(() => _kmOyunRosterCache.map((x, j) => (turnuvaDB[x.g] && turnuvaDB[x.g][x.ad]) ? j : -1).filter((j) => j >= 0));
     const n24 = Math.min(24, tum);
 
-    // ── 12 📜 kural kartları: Zombi 24 çocuk
+    // ── 12 📜 kural kartları: 24 çocuk (v648: Zombi kendi 3B sahnesinde anlatır, burada Uyuyan Dev)
     await p.evaluate(() => { window.__anTest = true; Object.keys(localStorage).filter((a) => a.indexOf('dag_km_kural_') === 0).forEach((a) => localStorage.removeItem(a)); });
-    await ac('zombi', n24);
+    await ac('timsah', n24);
     await p.waitForSelector('.an-kural', { timeout: 20000 }); await p.waitForTimeout(4800);
     esit(await p.locator('.an-kural .an-kart').count(), 3, '3 kural kartı');
     esit(await p.locator('.an-kural .an-kart.on').count(), 3, 'kartlar sırayla açıldı');
@@ -39,11 +39,12 @@ export default async function ({ log }) {
     await p.setViewportSize({ width: 1366, height: 768 });
     await p.locator('.an-kural button', { hasText: 'Başlayalım' }).click();
     esit(await p.locator('.an-kural').count(), 0, 'Başlayalım kapatır');
-    await p.evaluate(() => { kmOyunTemaSec('zombi'); }); await p.waitForTimeout(600);
+    await p.evaluate(() => { kmOyunTemaSec('timsah'); }); await p.waitForTimeout(600);
     esit(await p.locator('.an-kural').count(), 0, 'aynı gün ikinci kez kendiliğinden açılmaz');
     await p.locator('#an-kural-dug').click(); await p.waitForTimeout(300);
     esit(await p.locator('.an-kural').count(), 1, '📜 Kural düğmesi tekrar açar');
     await p.evaluate(() => { anKuralKapat(); window.__anTest = false; });
+    await ac('zombi', n24); await p.waitForFunction(() => window._zbIc, null, { timeout: 30000 });
 
     // ── 3 🤝 Zombi ikili kurtarma: saf + oyunda
     const saf = await p.evaluate(() => { const I = _zbIc, h = ['a', 'b', 'c', 'd'];

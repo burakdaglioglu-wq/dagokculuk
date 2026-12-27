@@ -1,10 +1,10 @@
 // Hareketli Oyunlar / Yumurta Baskını / Sakin Göz sesleri (v638) — Gemini TTS "Fenrir". Metinler modüllerdeki /*SOZ*/{…}/*SOZ_SON*/ haritasından okunur.
-//   node scripts/hareket-ses-gemini.mjs hareket|baskin|sakin [--yeniden=anahtar,anahtar]   → public/ses/<ad>/<anahtar>.mp3 (var olan atlanır)
+//   node scripts/hareket-ses-gemini.mjs hareket|baskin|sakin|zombi [--yeniden=anahtar,anahtar]   → public/ses/<ad>/<anahtar>.mp3 (var olan atlanır)
 // Her satır AYRI istek (toplu okutma yanlış yerden bölünüyordu). Uzun çıkan kayıt reddedilir (model talimatı okumuş demektir).
 // Anahtar: GEMINI_API_KEY ya da ~/.dagsk-gemini-key (yazdırılmaz). Sonra modüldeki SES_V +1.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process';
 const KEY = (process.env.GEMINI_API_KEY || fs.readFileSync(path.join(os.homedir(), '.dagsk-gemini-key'), 'utf8')).trim();
-const DOSYA = { hareket: 'public/dagsk-km-hareketli.js', baskin: 'public/dagsk-km-baskin.js', sakin: 'public/dagsk-km-sakin.js' }, ad = process.argv[2], yeniden = ((process.argv.find((a) => a.startsWith('--yeniden=')) || '').split('=')[1] || '').split(',');
+const DOSYA = { zombi: 'public/dagsk-km-zombi.js', hareket: 'public/dagsk-km-hareketli.js', baskin: 'public/dagsk-km-baskin.js', sakin: 'public/dagsk-km-sakin.js' }, ad = process.argv[2], yeniden = ((process.argv.find((a) => a.startsWith('--yeniden=')) || '').split('=')[1] || '').split(',');
 const TARZ = { sakin: 'YÖNETMEN NOTU (bunu okuma): Sevilen bir okçuluk antrenörü çocukla alçak sesle, çok sakin ve yavaş konuşuyor; huzur veren, sıcak, yumuşak bir ses. Bağırma. Yalnızca METİN altındaki sözü bir kez söyle.' }[ad] || 'YÖNETMEN NOTU (bunu okuma): Sevilen, enerjik bir beden eğitimi öğretmeni salonda çocuklara oyun oynatıyor. Neşeli, sıcak, net ve canlı; komutları kısa ve güçlü söyler. Reklam sesi değil. Yalnızca METİN altındaki sözü bir kez söyle.';
 const src = fs.readFileSync(DOSYA[ad], 'utf8'), SOZ = Function('return ' + /\/\*SOZ\*\/([\s\S]*?)\/\*SOZ_SON\*\//.exec(src)[1])(), D = 'public/ses/' + ad; fs.mkdirSync(D, { recursive: true });
 const MODEL = (process.env.GEMINI_TTS_MODEL || 'gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts').split(','); let mi = 0;

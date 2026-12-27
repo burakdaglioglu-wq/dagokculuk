@@ -141,7 +141,8 @@ export default async function ({ log }) {
     const epik = await p.evaluate(async () => {
       kmOyunTemaSec('canavar'); await new Promise((r) => setTimeout(r, 400));
       const okcu = document.querySelectorAll('#km-cnv-parti .km-cnv-okcu').length, yay = document.querySelectorAll('#km-cnv-parti .km-cnv-kahraman-yay').length;
-      kmCanavarKarsiSaldiri(_kmCanavar.aktif); await new Promise((r) => setTimeout(r, 300));
+      window._kmCnvKomutZorla = 'kalkan'; // v514: komut rastgele (kalkan, eğil, zıpla)
+      kmCanavarKarsiSaldiri(_kmCanavar.aktif); await new Promise((r) => setTimeout(r, 1400));
       const kalkan = [...document.querySelectorAll('#km-cnv-parti .km-cnv-kalkan-k')].filter((k) => k.getAttribute('opacity') === '1').length;
       return { kam: !!document.getElementById('km-cnv-kam'), kor: document.querySelectorAll('#km-cnv-epik .km-cnv-kor').length, okcu, yay, kalkan };
     });

@@ -7610,6 +7610,16 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v648 (2026-12-27) — 🧟 Zombi Salgını 3B
+
+- Kullanıcı: "diğer oyunları da geliştir, zombiyi de yeni nesil ve ilgi çekici olsun".
+- `dagsk-km-zombi-sahne.js` (yeni, `zbS3`; altyapı `dagsk-km-sahne3b.js`): 6 gece (Köprü → Lunapark → Okul → Orman → Liman → Şato), her birinin kendi baş zombisi var ve barikata doğru yürür. Çocuklar kendi karakteriyle durur; ısırılanın aynı karakteri zombi olur.
+- Kurallar `dagsk-km-zombi.js` içinde: sınıfın panzehir okları 💡 Işık Bombası'nı doldurur (`bombaAdim`: en eski iki zombi kurtulur, baş zombi yolun yarısı geri). Özel zombiler (`olayAdim`): koşucu, şişko, zırhlı. Kazanınca sıradaki gece, kaybedince aynı gece (`dag_km_zombiyer_*`, `kmKalici` ile cihazlar arası).
+- Denge (benzetim, 16 çocuk, 3 ok, orta isabet): Kolay ≈%100, Normal ≈%98, Zor ≈%51, Kâbus ≈%12 kazanma.
+- Eski 2B görünüm duruyor: WebGL yoksa, hareket azaltma açıksa ya da ⋯ › sade görünüm seçilirse. Playwright'ta varsayılan 2B; 3B testi `window.__zb3 = 1` ister.
+- Tarayıcı sesi yerine kayıtlı anlatıcı (`public/ses/zombi`, 11 kayıt). Zombi `KM_AN_TEMALAR` ve `KM_GR_TEMALAR` dışına çıktı (kendi sahnesi anlatıyor).
+- Test 287 (yeni); 131, 138, 170 uyarlandı. 07'deki kalkan denetimi v514'ten beri eskiydi (komut rastgele ve 1 sn sonra görünür), düzeltildi. Çocuklarla ve televizyonda denenmedi.
+
 ## v647 (2026-12-27) — 🏰 Kale Savunması: krallık seferi
 
 - Kullanıcı: "Kale savunması oyununu da geliştir". Eski ekranın sorunu: düz mor fon, minik düşmanlar, okçuların ve kapının skor panelinin arkasında kalması.

@@ -15,6 +15,9 @@
        Türler ayrı ayrı kapatılabilir (KM_OYUN_ICERIK 'ozel_<tip>'), hepsi 'ozel'.
      · AZ KİŞİ: atan <6 ise ekrana adsız KASABALILAR eklenir (kalabalık 8); onlar atmaz ama ısırılır/kurtarılır, sonuçta sayılır. Tek sporcu 3 tur atar.
      · SES: katmanlı homurtu, ağır ısırık, parlayan panzehir, helikopter/rüzgâr arka planı (oyun açıkken), özel atışta ad söylenir (speechSynthesis tr-TR).
+   v648 (2026-12-27; kullanıcı: "zombiyi de yeni nesil ve ilgi çekici olsun"): 3B sahne (dagsk-km-zombi-sahne.js). Çocuklar kendi karakterleriyle; ısırılan aynı karakterin zombi hâline döner.
+     Temel kural AYNI. Eklenenler: 🗺️ 6 gece (kazanınca sıradaki yer, kalıcı) + her yerin baş zombisi; 💡 Işık Bombası (sınıfın bütün panzehir okları doldurur);
+     özel zombiler (koşucu / şişko / zırhlı: birkaç çocuk birlikte durdurur). WebGL yoksa eski 2B görünüm aynı kurallarla açılır. Robot sesli okuma kalktı, kayıtlı ses geldi.
    KABUK: skor girişi Oyunlar'ın dock'u. zbSahneKur · zbGuncelle · zbSeri(s, i, kaydedilecek, done) · zbAnlik · zbGeriYukle · zbSporcu · zbAyarUygula · zbFinalZorla.
    Durum 'dag_km_zombi_<konum>' km-ortak ile cihazlara gider, 12 saat kuralıyla sıfırlanır (KM_OYUN_SIFIR_ONEK).
    ================================================================================================ */
@@ -44,8 +47,8 @@
     const MODLAR = {
         kolay: { ik: '🙂', ad: 'Kolay', grup: 'zorluk', bas: 1 / 8, her: 2, ek: 0, ikili: 0, kisa: 'Az zombi, 2 atışta bir ısırık' },
         normal: { ik: '🧟', ad: 'Normal', grup: 'zorluk', bas: 1 / 6, her: 1, ek: 0, ikili: 0, kisa: 'Her atıştan sonra bir ısırık' },
-        zor: { ik: '😈', ad: 'Zor', grup: 'zorluk', bas: 1 / 4, her: 1, ek: .25, ikili: 3, kisa: 'Çok zombi, bazen ÇİFT ısırık · 3 iyi ok = 2 kişi kurtulur' },
-        kabus: { ik: '💀', ad: 'Kâbus', grup: 'zorluk', bas: 1 / 3, her: 1, ek: .3, ikili: 3, kisa: 'Kalabalığın üçte biri zombi başlar · sık çift ısırık' },
+        zor: { ik: '😈', ad: 'Zor', grup: 'zorluk', bas: 1 / 4, her: 1, ek: .4, ikili: 3, adim: 2.6, bomba: 1, kacan: 2, kisa: 'Çok zombi, bazen ÇİFT ısırık · 3 iyi ok = 2 kişi kurtulur' },
+        kabus: { ik: '💀', ad: 'Kâbus', grup: 'zorluk', bas: 1 / 3, her: 1, ek: .6, ikili: 3, adim: 3.2, bomba: 1, kacan: 2, kisa: 'Kalabalığın üçte biri zombi başlar · sık çift ısırık' },
         korku: { ik: '👻', ad: 'Korkutucu', grup: 'eglence', kural: 'zor', kisa: 'Karanlık gece, kızıl sis, ani çığlıklar · Zor kuralı' },
         dost: { ik: '🧸', ad: 'Dostane', grup: 'eglence', kural: 'kolay', kisa: 'Sevimli zombiler ısırmaz, sarılır · Kolay kuralı' }
     };
@@ -62,9 +65,11 @@
     const KRAL_ADIM = 2;
     function kralYol(n) { return Math.max(6, Math.min(16, Math.round(n * 0.9))); }
     function kralIsirik(st) { const m = modOf(st); return m === 'kolay' ? 1 : (m === 'zor' || m === 'kabus' || m === 'korku') ? 3 : 2; }
-    function kralAdim(st, pz, herkes, haric, secici) {
+    // v648: 6 oklu seride adım ve ısırık şansı da büyür (yoksa oyun kolaylaşıyordu); Zor/Kâbus'ta baş zombi hızlıdır. Kesirli adım birikir (st.kral.k).
+    function kralHiz(st, ok) { const a = (kuralOf(st).adim || KRAL_ADIM) * Math.max(1, (ok || 3) / 3 * .9) + ((st.kral && st.kral.k) || 0), t = Math.floor(a + 1e-9); if (st.kral) st.kral.k = +(a - t).toFixed(3); return t; }
+    function kralAdim(st, pz, herkes, haric, secici, adim) {
         st.kral = st.kral || { d: 0, gel: 0 }; const yol = kralYol(herkes.length), once = Math.min(st.kral.d || 0, yol);
-        st.kral.d = Math.max(0, Math.min(yol, once + KRAL_ADIM - pz));
+        st.kral.d = Math.max(0, Math.min(yol, once + (adim || KRAL_ADIM) - pz));
         const r = { once: once, d: st.kral.d, yol: yol, vardi: false, isirilan: [] };
         if (st.kral.d >= yol) {
             r.vardi = true; st.kral.d = 0; st.kral.gel = (st.kral.gel || 0) + 1;
@@ -75,7 +80,7 @@
     }
     // Seri sonucu: { iyilesen: [...], isirilan: [...], dalga: bool }. secici(dizi) rastgele seçim (test sabitler).
     function adimHesapla(st, key, puanlar, esik, herkes, secici, dalgaAcik, zar) {
-        const kr = kuralOf(st); zar = zar || Math.random;
+        const kr = kuralOf(st), ek = Math.min(.95, (kr.ek || 0) + (st.ekIsirik || 0)); zar = zar || Math.random;
         const r = { iyilesen: [], isirilan: [], dalga: false, panzehir: panzehirSay(puanlar, esik) };
         let hak = r.panzehir > 0 ? 1 : 0; // bir seride en çok bir kişi: oyunu tek çocuk bitiremesin (v411 Zor/Kâbus: 3 iyi ok = süper panzehir, 2 kişi)
         if (hak && kr.ikili && r.panzehir >= kr.ikili) { hak = 2; r.super = true; }
@@ -88,7 +93,7 @@
             if (z === 0) { if (dalgaAcik && herkes.length > 1) { r.dalga = true; const a = herkes.filter((k) => !r.iyilesen.includes(k)); const k = secici(a.length ? a : herkes); if (k) { r.isirilan.push(k); st.zombi[k] = 1; st.zamani[k] = st.seri; st.isirik[k] = (st.isirik[k] || 0) + 1; } } }
             else {
                 let bos = herkes.filter((k) => !st.zombi[k] && !r.iyilesen.includes(k));
-                const sayi = isirikSay(z) + (kr.ek && zar() < kr.ek ? 1 : 0); if (sayi > 1) r.cift = true;
+                const sayi = isirikSay(z) + (ek && zar() < ek ? 1 : 0); if (sayi > 1) r.cift = true;
                 for (let i = sayi; i > 0 && bos.length; i--) { // en az ısırılan öncelikli: hep aynı çocuk zombi olmasın
                     const en = Math.min(...bos.map((k) => st.isirik[k] || 0)), k = secici(bos.filter((x) => (st.isirik[x] || 0) === en));
                     st.zombi[k] = 1; st.zamani[k] = st.seri; st.isirik[k] = (st.isirik[k] || 0) + 1; r.isirilan.push(k); bos = bos.filter((x) => x !== k);
@@ -111,13 +116,45 @@
         }
         st.ikili = n ? { k: key, top: top, n: n } : null; return r;
     }
+    /* v648 — yerler (kazanınca sıradakine geçilir), ışık bombası, özel zombiler. Hepsi saf; haric = bu seride zaten durumu değişen çocuklar. */
+    const YERLER = [
+        { ad: 'Köprü', de: 'Köprüde', ik: '🌉', boss: 'Tamirci Zombi', bi: '👷', son: 'Köprü geçildi!' },
+        { ad: 'Lunapark', de: 'Lunaparkta', ik: '🎡', boss: 'Dondurmacı Zombi', bi: '🍦', son: 'Lunapark kurtuldu!' },
+        { ad: 'Okul Bahçesi', de: 'Okulda', ik: '🏫', boss: 'Aşçı Zombi', bi: '👨‍🍳', son: 'Okul kurtuldu!' },
+        { ad: 'Karanlık Orman', de: 'Ormanda', ik: '🌲', boss: 'Oduncu Zombi', bi: '🪓', son: 'Ormandan çıktınız!' },
+        { ad: 'Liman', de: 'Limanda', ik: '⚓', boss: 'Kaptan Zombi', bi: '🏴‍☠️', son: 'Liman kurtuldu!' },
+        { ad: 'Kralın Şatosu', de: 'Şatoda', ik: '🏰', boss: 'Zombi Kralı', bi: '👑', son: 'Zombi Kralı yenildi!' }
+    ];
+    const bombaSinir = (n, ok) => Math.max(5, Math.round(n * 0.85 * ((ok || 3) / 3)));
+    const eskiZombiler = (st, herkes, haric) => herkes.filter((k) => st.zombi[k] && !haric.includes(k)).sort((a, b) => (st.zamani[a] || 0) - (st.zamani[b] || 0));
+    const iyilestir = (st, l) => { l.forEach((k) => { delete st.zombi[k]; delete st.zamani[k]; }); return l; };
+    function bombaAdim(st, pz, herkes, haric, ok) {
+        const sinir = bombaSinir(herkes.length, ok); st.sarj = (st.sarj || 0) + pz; if (st.sarj < sinir) return null;
+        st.sarj = Math.min(sinir - 1, st.sarj - sinir); const l = iyilestir(st, eskiZombiler(st, herkes, haric).slice(0, herkes.length < 12 ? 1 : (kuralOf(st).bomba || 2))), yol = kralYol(herkes.length);
+        if (st.kral) st.kral.d = Math.max(0, (st.kral.d || 0) - Math.ceil(yol / 2)); st.bombaSay = (st.bombaSay || 0) + 1; return { iyilesen: l, d: st.kral ? st.kral.d : 0, yol };
+    }
+    // koşucu ve zırhlı durdurulamazsa BİR kişi ısırılır; şişko yalnız fırsattır (patlarsa 2 kişi kurtulur). Can, seri başına ok sayısıyla ölçeklenir.
+    const OLAYLAR = { kosucu: { ad: '🏃 KOŞUCU', can: 2, sure: 3, kur: 1 }, sisko: { ad: '🎈 ŞİŞKO', can: 3, sure: 3, kur: 2 }, zirhli: { ad: '🛡️ ZIRHLI', can: 4, sure: 4, kur: 1 } }, OLAY_SIRA = ['kosucu', 'sisko', 'zirhli'], OLAY_ARALIK = 6;
+    function olayAdim(st, pz, herkes, haric, secici, kalanSeri, ok) {
+        const r = { sonuc: null, iyilesen: [], isirilan: [], tip: null, yeni: null }; let o = st.olay;
+        if (o) {
+            r.tip = o.tip; o.can -= pz; o.kalan--; const q = OLAYLAR[o.tip];
+            if (o.can <= 0) { r.sonuc = 'yenildi'; r.iyilesen = iyilestir(st, eskiZombiler(st, herkes, haric).slice(0, q.kur)); st.olay = null; }
+            else if (o.kalan <= 0) { r.sonuc = 'kacti'; st.olay = null; if (o.tip !== 'sisko') { let bos = herkes.filter((k) => !st.zombi[k] && !haric.includes(k)); for (let i = kuralOf(st).kacan || 1; i > 0 && bos.length; i--) { const en = Math.min(...bos.map((k) => st.isirik[k] || 0)), k = secici(bos.filter((x) => (st.isirik[x] || 0) === en)); st.zombi[k] = 1; st.zamani[k] = st.seri; st.isirik[k] = (st.isirik[k] || 0) + 1; r.isirilan.push(k); bos = bos.filter((x) => x !== k); } } }
+        } else if (st.seri % OLAY_ARALIK === 2) { const t = OLAY_SIRA[(st.olayNo || 0) % 3], q = OLAYLAR[t]; if (kalanSeri >= q.sure) { st.olayNo = (st.olayNo || 0) + 1; st.olay = { tip: t, can: Math.max(1, Math.round(q.can * (ok || 3) / 3)), kalan: q.sure, sure: q.sure, no: st.olayNo }; r.yeni = t; } }
+        return r;
+    }
     const rastgele = (l) => l[Math.floor(Math.random() * l.length)];
 
     /* ---- durum ---- */
     let _st = null, _ham = null, _kn = null, _z = [], _kilit = false, _kur = '';
     const modAnahtar = () => 'dag_km_zombimod_' + konum();
     function sonMod() { try { const m = localStorage.getItem(modAnahtar()); return MODLAR[m] ? m : 'normal'; } catch (e) { return 'normal'; } }
-    function yeniOyun(mod) { return { tarih: bugun(), mod: MODLAR[mod] ? mod : sonMod(), zombi: {}, zamani: {}, isirik: {}, atan: {}, kurtardi: {}, seri: 0, kral: { d: 0, gel: 0 }, faz: 'oyun', basladi: false, finalAdlar: null, kazandi: null }; }
+    const yerAnahtar = () => 'dag_km_zombiyer_' + konum();
+    function yerOku() { let y = null; try { const k = window.kmKalici && kmKalici.al('zombiyer', konum()); y = k || JSON.parse(localStorage.getItem(yerAnahtar()) || 'null'); } catch (e) { } return { no: y && y.no >= 0 ? y.no % YERLER.length : 0, tur: (y && y.tur) || 1 }; }
+    function yerYaz(no, tur) { const y = { no: no, tur: tur }; try { localStorage.setItem(yerAnahtar(), JSON.stringify(y)); } catch (e) { } try { if (window.kmKalici) kmKalici.yaz('zombiyer', { [konum()]: y }); } catch (e) { } }
+    const yerOf = (st) => YERLER[(st && st.yer) || 0] || YERLER[0];
+    function yeniOyun(mod) { const y = yerOku(); return { yer: y.no, yt: y.tur, sarj: 0, olay: null, olayNo: 0, tarih: bugun(), mod: MODLAR[mod] ? mod : sonMod(), zombi: {}, zamani: {}, isirik: {}, atan: {}, kurtardi: {}, seri: 0, kral: { d: 0, gel: 0 }, faz: 'oyun', basladi: false, finalAdlar: null, kazandi: null }; }
     function durum() {
         let ham = null; try { ham = localStorage.getItem(anahtar()); } catch (e) { }
         if (_kn !== konum() || ham !== _ham || !_st) { try { _st = JSON.parse(ham || 'null'); } catch (e) { _st = null; } _kn = konum(); _ham = ham; }
@@ -138,12 +175,13 @@
     function salginBaslat(st) {
         const l = kalabalik(); if (!l.length) return [];
         const z = [], kalan = l.slice();
-        for (let i = Math.min(Math.max(1, Math.floor((l.length - 1) / 2)), Math.max(kasabalilar().length ? 2 : 1, baslangicSay(l.length, st))); i > 0 && kalan.length; i--) { const k = rastgele(kalan); z.push(k); st.zombi[k] = 1; st.zamani[k] = 0; kalan.splice(kalan.indexOf(k), 1); }
+        for (let i = Math.min(Math.max(1, Math.floor((l.length - 1) / 2)), Math.max(kasabalilar().length ? 2 : 1, baslangicSay(l.length, st) + (l.length > 9 ? Math.floor((st.yer || 0) / 3) : 0))); i > 0 && kalan.length; i--) { const k = rastgele(kalan); z.push(k); st.zombi[k] = 1; st.zamani[k] = 0; kalan.splice(kalan.indexOf(k), 1); }
         st.basladi = true; return z;
     }
     function bitir(st) {
         const l = atabilenler();
-        st.finalAdlar = l.map((s) => ilkAd(s.ad)); st.kazandi = kazandi(zombiSay(st), kalabalik().length); st.faz = 'son';
+        st.finalAdlar = l.map((s) => ilkAd(s.ad)); st.kazandi = kazandi(zombiSay(st), kalabalik().length); st.faz = 'son'; st.olay = null;
+        if (st.kazandi) { const y = (st.yer || 0) + 1; if (y >= YERLER.length) yerYaz(0, (st.yt || 1) + 1); else yerYaz(y, st.yt || 1); }
         l.forEach((s) => { const sp = typeof turnuvaDB !== 'undefined' && turnuvaDB[s.g] && turnuvaDB[s.g][s.ad]; if (!sp) return; const o = typeof rfxOyunStat === 'function' ? rfxOyunStat(sp) : (sp.oyun = sp.oyun || {}); o.zombi = o.zombi || {}; o.zombi.oyun = (o.zombi.oyun || 0) + 1; if (st.kazandi) o.zombi.kurtulus = (o.zombi.kurtulus || 0) + 1; sp.lastModified = Date.now(); });
         try { if (typeof oyVeriKaydet === 'function') oyVeriKaydet(); } catch (e) { }
     }
@@ -172,8 +210,23 @@
     function cinlama(notalar, gec, gur) { const a = ac(); if (!a) return; try { const t = a.currentTime + (gec || 0); notalar.forEach((f, i) => { const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 2.01; o.connect(g); o2.connect(g); g.connect(a.destination); zarf(g, t + i * .07, .005, .05, .9, gur || .15); o.start(t + i * .07); o2.start(t + i * .07); o.stop(t + i * .07 + 1.1); o2.stop(t + i * .07 + 1.1); }); const n = gurBuf(a, .8), fl = a.createBiquadFilter(), g = a.createGain(); fl.type = 'highpass'; fl.frequency.value = 6000; n.connect(fl); fl.connect(g); g.connect(a.destination); zarf(g, t, .02, .2, .5, .1); n.start(t); } catch (e) { } }
     function davul(gec, gur) { const a = ac(); if (!a) return; try { const t = a.currentTime + (gec || 0), o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(40, t + .3); o.connect(g); g.connect(a.destination); zarf(g, t, .004, .04, .35, gur || .8); o.start(t); o.stop(t + .45); } catch (e) { } }
     function akor(liste, gec, uzun) { const a = ac(); if (!a) return; try { const t0 = a.currentTime + (gec || 0); liste.forEach(([f, d], j) => { [1, 1.5, 2].forEach((m) => { const o = a.createOscillator(), g = a.createGain(), fl = a.createBiquadFilter(); o.type = m === 1 ? 'sawtooth' : 'triangle'; o.frequency.value = f * m; fl.type = 'lowpass'; fl.frequency.value = 2400; o.connect(fl); fl.connect(g); g.connect(a.destination); const son = j === liste.length - 1; zarf(g, t0 + d, .02, son ? (uzun || .9) : .12, .5, m === 1 ? .08 : .045); o.start(t0 + d); o.stop(t0 + d + 2.2); }); }); } catch (e) { } }
-    // Konuşma: çocuğun adı (özel atışta). tr-TR ses yoksa sessiz geçer.
-    function konus(metin) { if (!sesAcik() || !ic('sesAd')) return; try { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; u.rate = .95; u.pitch = .85; const v = speechSynthesis.getVoices().find((x) => /^tr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { } }
+    // Kayıtlı sesler (Gemini "Fenrir", scripts/hareket-ses-gemini.mjs zombi): /ses/zombi/<anahtar>.mp3
+    const SES_V = 1, SOZ_SES = /*SOZ*/{
+        "kural": "Zombi salgını! Bazı arkadaşlarımız zombi oldu. İyi atış panzehirdir, bir arkadaşını kurtarır. Hadi, hep birlikte şehri kurtaralım!",
+        "basla": "Zombiler geliyor! Yaylar hazır!",
+        "ozel": "Özel atış! Hazır mısın?",
+        "bomba": "Işık bombası geliyor!",
+        "kosucu": "Dikkat, koşucu zombi! Hep birlikte durdurun!",
+        "sisko": "Şişko zombi geldi! Patlatın onu!",
+        "zirhli": "Zırhlı zombi! Panzehir okları zırhı kırar!",
+        "bas": "Baş zombi barikata vardı!",
+        "kazandi": "Başardınız! Güneş doğuyor, herkes kurtuldu!",
+        "kaybetti": "Barikat yıkıldı! Ama bu iş bitmedi. Rövanşa hazır mısınız?",
+        "sehir": "İnanılmaz! Zombi Kralı yenildi, bütün şehir kurtuldu!"
+    }/*SOZ_SON*/;
+    let _sesEl = null;
+    function soyle(k) { if (!sesAcik() || !SOZ_SES[k] || !ic('sesAd')) return; try { if (_sesEl) _sesEl.pause(); _sesEl = new Audio('/ses/zombi/' + k + '.mp3?v=' + SES_V); const p = _sesEl.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+    function sesKes() { try { if (_sesEl) _sesEl.pause(); } catch (e) { } }
     const SES = {
         ok: () => { gurultu(.22, .1, 0, 2400, 'bandpass'); ton(660, .12, 0, 'sine', .04); },
         kurtar: () => cinlama([784, 988, 1175, 1568, 1976]),
@@ -202,7 +255,7 @@
     }
     function ortamDur() { const o = _ortamSes; if (!o) return; _ortamSes = null; try { const t = AC.currentTime; o.ana.gain.cancelScheduledValues(t); o.ana.gain.setValueAtTime(o.ana.gain.value || .5, t); o.ana.gain.exponentialRampToValueAtTime(0.0001, t + .6); o.kaynak.forEach((x) => { try { x.stop(t + .7); } catch (e) { } }); } catch (e) { } }
     // gizli sekmede requestAnimationFrame durur, dongu çalışmaz: arka plan sesi burada kesilir
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { ortamDur(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { ortamDur(); sesKes(); } });
 
     /* ---- çizim: kalabalık bir kez kurulur, sınıflar ve konumlar değişir (animasyon ve performans için) ---- */
     const panel = () => $('km-oyun-panel-zombi');
@@ -418,9 +471,10 @@
     }
     function aktifIndeks() { return typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : -1; }
     function guncelle() {
-        const kok = $('zb-icerik'); if (!kok) return; const st = durum();
+        const kok = $('zb-icerik') || $('zb-uc'); if (!kok) return; const st = durum();
         if (st.faz === 'son' && (_finalOynuyor || _kilit)) return; // final sahnesi oynuyor, kabuk erken çağırsa da kesilmesin
         modSahne(st);
+        if (D3 || $('zb-uc')) return guncelle3(st);
         if (st.faz === 'son') { if (!_gok) _gok = { tip: st.kazandi ? 'safak' : 'kizil', t0: 0 }; if (azHareket()) canliCiz(performance.now()); return sonCiz(st); }
         _gok = null;
         if (!$('zb-oyun')) oyunIskelet();
@@ -467,10 +521,10 @@
     function ozelGoster(st, akt) {
         const im = st.ozel.key + '|' + st.ozel.seri; if (_ozelGosterilen === im) return; _ozelGosterilen = im;
         const o = OZEL.find((x) => x[0] === st.ozel.tip) || OZEL[0], sa = document.querySelector('.zb-sahne'); if (!sa) return;
-        ozelKapa(); const d = document.createElement('div'); d.id = 'zb-ozel'; d.className = 'zb-ozel'; d.setAttribute('role', 'alert');
+        ozelKapa(); const d = document.createElement('div'); d.id = 'zb-ozel'; if (D3) d.classList.add('uc'); d.className = 'zb-ozel'; d.setAttribute('role', 'alert');
         d.innerHTML = '<div class="zb-oz-ust">⚡ ÖZEL ATIŞ ⚡</div><div class="zb-oz-ik">' + o[1] + '</div><div class="zb-oz-ad">' + esc(buyuk(ilkAd(akt.ad))) + '</div><div class="zb-oz-gorev">' + esc(o[2]) + '</div><div class="zb-oz-kolay"><i></i>Maviye vursan panzehir!</div><div class="zb-oz-alt">Dokun, kapanır</div>';
         d.onclick = () => ozelKapa(); sa.appendChild(d);
-        SES.ozel(); setTimeout(() => konus(ilkAd(akt.ad) + '! Özel atış! ' + o[2]), 1200);
+        SES.ozel(); setTimeout(() => soyle('ozel'), 1200);
         sonra(() => ozelKapa(), 8000);
     }
     function ozelKapa() { const d = $('zb-ozel'); if (d) d.remove(); }
@@ -481,7 +535,7 @@
     function modOner(st) { const m = modOf(st); if (!st.kazandi) return m; if (m === 'korku') return 'kabus'; if (m === 'dost') return 'normal'; const i = MOD_SIRA.indexOf(m); return MOD_SIRA[Math.min(MOD_SIRA.length - 1, i + 1)]; }
     const modKart = (m, secili, ek) => { const o = MODLAR[m]; return '<button type="button" class="zb-ms-kart' + (secili ? ' secili' : '') + '" data-zbmod="' + m + '" data-g="' + m + '"><b><i>' + o.ik + '</i>' + esc(o.ad) + (ek || '') + '</b><span>' + esc(o.kisa) + '</span></button>'; };
     function modSec() {
-        modKapa(); const kok = $('zb-oyun'); if (!kok) return; const m = modOf(durum()), d = document.createElement('div'); d.id = 'zb-modsec'; d.className = 'zb-modsec'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Mod seç');
+        modKapa(); const kok = $('zb-oyun') || $('zb-uc'); if (!kok) return; const m = modOf(durum()), d = document.createElement('div'); d.id = 'zb-modsec'; d.className = 'zb-modsec'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Mod seç');
         const grup = (g) => Object.keys(MODLAR).filter((k) => MODLAR[k].grup === g).map((k) => modKart(k, k === m)).join('');
         d.innerHTML = '<div class="zb-ms-kutu"><div class="zb-ms-bas"><h3>Mod seç</h3><button type="button" class="zb-kucuk" id="zb-ms-kapa" aria-label="Kapat">✕</button></div><small>ZORLUK</small><div class="zb-ms-izgara">' + grup('zorluk') + '</div><small>EĞLENCE</small><div class="zb-ms-izgara">' + grup('eglence') + '</div><p class="zb-ms-not">Seçince yeni salgın başlar. Sporcu serileri silinmez.</p></div>';
         kok.appendChild(d);
@@ -489,7 +543,7 @@
     function modKapa() { const d = $('zb-modsec'); if (d) d.remove(); }
     function modUygula(m) {
         if (!MODLAR[m]) return; modKapa(); try { localStorage.setItem(modAnahtar(), m); } catch (e) { }
-        const st = durum(), f = () => { zamanTemizle(); duyuruKapa(); ozelKapa(); _ozelGosterilen = ''; _kilit = false; _gok = null; _st = yeniOyun(m); kaydet(); _kur = ''; $('zb-icerik').innerHTML = ''; guncelle(); };
+        const st = durum(), f = () => { zamanTemizle(); duyuruKapa(); ozelKapa(); _ozelGosterilen = ''; _kilit = false; _gok = null; _st = yeniOyun(m); kaydet(); _kur = ''; if ($('zb-uc')) return kur3(); $('zb-icerik').innerHTML = ''; guncelle(); };
         if (st.faz === 'oyun' && st.seri > 0 && typeof onayIste === 'function' && !document.fullscreenElement) onayIste('Yeni salgın <b>' + MODLAR[m].ik + ' ' + esc(MODLAR[m].ad) + '</b> modunda başlasın mı?<br><small>Bu salgın biter. Sporcu serileri silinmez.</small>', f, 'Başlat', 'Vazgeç'); else f();
     }
     function oyunIskelet() {
@@ -501,6 +555,7 @@
         kalabalikKur();
     }
     function sonCiz(st) {
+        if ($('zb-uc')) return son3(st);
         const k = st.kazandi, l = st.finalAdlar || [], n = l.length, z = st.sonZ != null ? st.sonZ : zombiSay(st);
         const sinif = liste().map((s, i) => '<span class="zb-son-kisi' + (k ? '' : ' zombi') + '" style="--g:' + (i % 7) + '">' + kisiHtml(kimlik(s), renk(i)) + '</span>').join('');
         $('zb-icerik').innerHTML = '<div class="zb-son ' + (k ? 'kazandi' : 'kaybetti') + '" id="zb-son"><span class="zb-et">Herkes attı</span><h2>' + (k ? 'SALGIN DURDU!' : dostMu(st) ? 'ÇATI DÜŞTÜ! ZOMBİ PARTİSİ!' : 'ÇATI DÜŞTÜ!') + '</h2><p class="zb-sonuc"><b>' + (n - z) + '</b> sağlam · <b>' + z + '</b> zombi</p><p class="zb-cumle">' + (k ? 'Helikopter geldi, hep birlikte kurtuldunuz. Panzehir son zombilere de yetti.' : dostMu(st) ? 'Zombiler herkese sarıldı, çatıda dans var! Rövanş?' : 'Bir dahaki sefere hep birlikte. Rövanş?') + '</p><div class="zb-adlar"><small>Bu salgında savaşanlar</small><span>' + l.map(esc).join(' · ') + '</span></div><button type="button" class="zb-buyuk" id="zb-yeni-son">Yeni salgın</button>' + (function () { const on = modOner(st), m = modOf(st); return '<div class="zb-son-mod"><small>' + MODLAR[m].ik + ' Bu salgın: ' + esc(MODLAR[m].ad) + ' · Rövanş hangi modda?' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</small><div class="zb-ms-izgara">' + Object.keys(MODLAR).map((x) => modKart(x, x === on, x === on && on !== m ? ' <em>↑ daha zor</em>' : '')).join('') + '</div></div>'; })() + '<div class="zb-son-kal" aria-hidden="true">' + sinif + '</div></div>';
@@ -569,6 +624,7 @@
     function npcTemizle() { _npc.forEach((n) => n.remove()); _npc = []; }
     // Final sahnesi: kazanınca güneş doğar, son zombiler de iyileşir; kaybedince barikat yıkılır, herkes zombi. Sonra sonuç ekranı.
     function finalSahne(st, sonrasi) {
+        ozelKapa(); if (D3) { _finalOynuyor = true; const f0 = () => { _finalOynuyor = false; sonrasi(); }, no = _kurNo; (st.kazandi ? SES.zafer : SES.yenilgi)(); soyle(st.kazandi ? (st.yer === YERLER.length - 1 ? 'sehir' : 'kazandi') : 'kaybetti'); yazi3(st.kazandi ? 'GÜNEŞ DOĞUYOR!' : dostMu(st) ? 'HERKESE SARILDILAR!' : 'BARİKAT YIKILDI!', st.kazandi ? 'Panzehir herkese yetti' : 'Zombi dansı başladı', st.kazandi ? 'iyi' : 'kotu', 2600); D3.final(st.kazandi).then(() => { if (no === _kurNo) f0(); }); return; }
         const k = st.kazandi, kp = $('zb-kalabalik'); _gok = { tip: k ? 'safak' : 'kizil', t0: performance.now() }; (k ? SES.zafer : SES.yenilgi)();
         if (!kp || azHareket()) { _finalOynuyor = false; return sonrasi(); }
         _finalOynuyor = true;
@@ -604,10 +660,15 @@
         if (!st.basladi) salginBaslat(st);
         const key = kimlik(s), puanlar = (kaydedilecek || []).map((k) => puan(k.puan)), ozel = ozelBu(st, key), esik = ozel ? 5 : esikOf(ortalama(s)), herkes = kalabalik();
         ozelKapa();
+        const bas = Object.assign({}, st.zombi), okN = Math.max(1, puanlar.length), kalanSeri = atabilenler().reduce((t, x) => t + Math.max(0, turSay() - (st.atan[kimlik(x)] || 0)), 0) - 1;
+        st.ekIsirik = okN >= 5 && kuralOf(st).her === 1 ? .35 : 0;
         const r = adimHesapla(st, key, puanlar, esik, herkes, rastgele, ic('dalga')), dost = dostMu(st), korku = modOf(st) === 'korku';
         const ik = ic('ikili') ? ikiliHesapla(st, key, puanlar, herkes, r.isirilan) : null;
         if (ik && ik.ikili) { ik.ikili.forEach((x) => { st.kurtardi[x] = (st.kurtardi[x] || 0) + 1; }); }
-        const kr = ic('kral') ? kralAdim(st, r.panzehir, herkes, r.iyilesen.concat(r.isirilan).concat(ik && ik.kurtulan ? [ik.kurtulan] : []), rastgele) : null;
+        const dokunulan = r.iyilesen.concat(r.isirilan).concat(ik && ik.kurtulan ? [ik.kurtulan] : []);
+        const ol = ic('olay') ? olayAdim(st, r.panzehir, herkes, dokunulan, rastgele, kalanSeri, okN) : null; if (ol) dokunulan.push(...ol.iyilesen, ...ol.isirilan);
+        const bm = ic('bomba') ? bombaAdim(st, r.panzehir, herkes, dokunulan, okN) : null; if (bm) dokunulan.push(...bm.iyilesen);
+        const kr = ic('kral') ? kralAdim(st, r.panzehir, herkes, dokunulan, rastgele, kralHiz(st, okN)) : null;
         if (ozel) { st.ozelOlan = st.ozelOlan || {}; st.ozelOlan[key] = 1; st.ozel = null; }
         st.atan[key] = (st.atan[key] || 0) + 1;
         if (r.iyilesen.length) st.kurtardi[key] = (st.kurtardi[key] || 0) + 1;
@@ -616,11 +677,12 @@
         kaydet();
         if (!panel()) return bit();
         const adi = (ozel ? '⚡ ' : '') + buyuk(ilkAd(s.ad)), adOf = (k) => kasabaliMi(k) ? 'BİR KASABALI' : buyuk(ilkAd(k.slice(k.indexOf('|') + 1)));
+        if (D3) return seri3({ st, s, key, puanlar, esik, bas, r, ik, ol, bm, kr, final, ozel, herkes }, bit, done);
         if (!$('zb-oyun')) oyunIskelet();
         // kalabalık önce iyileşeni gösterir, ısırık sonra gelir
         const goster = (zombiler) => { document.querySelectorAll('#zb-kalabalik .zb-kisi').forEach((b) => b.classList.toggle('zombi', !!zombiler[b.getAttribute('data-k')])); yerlesim(zombiler); const zs = herkes.filter((k) => zombiler[k]).length, bar = $('zb-bar'); if ($('zb-z')) $('zb-z').textContent = zs; if ($('zb-s')) $('zb-s').textContent = herkes.length - zs; if (bar) bar.style.width = (herkes.length ? zs / herkes.length * 100 : 0) + '%'; };
         const ara = Object.assign({}, st.zombi); r.isirilan.forEach((k) => delete ara[k]); if (kr) kr.isirilan.forEach((k) => delete ara[k]); if (!r.iyilesen.length) goster(ara);
-        const araKral = Object.assign({}, st.zombi); if (kr) kr.isirilan.forEach((k) => delete araKral[k]);
+        if (ol) ol.isirilan.forEach((k) => delete ara[k]); const araKral = Object.assign({}, st.zombi); if (kr) kr.isirilan.forEach((k) => delete araKral[k]);
         let bek = 0;
         if (r.iyilesen.length) {
             const h = r.iyilesen[0]; r.iyilesen.forEach((x) => okUcur(key, x)); SES.ok();
@@ -637,9 +699,11 @@
             const a0 = ik.ikili[0], a1 = ik.ikili[1], ka = Object.assign({}, st.zombi); if (kr) kr.isirilan.forEach((k) => delete ka[k]);
             sonra(() => { okUcur(a0, ik.kurtulan); okUcur(a1, ik.kurtulan); SES.ok(); isaretle(a0, 'ikili', 1400); isaretle(a1, 'ikili', 1400); }, bek);
             sonra(() => { goster(ka); isaretle(ik.kurtulan, 'kurtuldu', 1000); const m = kisiMerkez(ik.kurtulan); if (m) patla(m.x, m.y, ['#FFD86B', '#9BEA5A', '#FFFFFF', '#7FD3FF'], 36); SES.kurtar(); cinlama([1047, 1319, 1568], .1, .09);
-                duyur('🤝 İKİLİ PANZEHİR! ' + adOf(a0) + ' + ' + adOf(a1) + ' (' + ik.toplam + ' puan) → ' + adOf(ik.kurtulan) + ' KURTULDU!', 'iyi'); konus(ilkAd(adOf(a0)) + ' ve ' + ilkAd(adOf(a1)) + ' birlikte kurtardı!'); }, bek + 350);
+                duyur('🤝 İKİLİ PANZEHİR! ' + adOf(a0) + ' + ' + adOf(a1) + ' (' + ik.toplam + ' puan) → ' + adOf(ik.kurtulan) + ' KURTULDU!', 'iyi'); }, bek + 350);
             bek += 2000;
         }
+        if (ol && (ol.sonuc || ol.yeni)) { sonra(() => { goster(st.zombi); if (ol.sonuc === 'yenildi') { SES.kurtar(); duyur(OLAYLAR[ol.tip].ad + ' DURDURULDU!' + (ol.iyilesen.length ? ' ' + ol.iyilesen.map(adOf).join(', ') + ' KURTULDU!' : ''), 'iyi'); } else if (ol.isirilan.length) { SES.isir(); duyur(OLAYLAR[ol.tip].ad + ' GEÇTİ! ' + ol.isirilan.map(adOf).join(', ') + ' ISIRILDI!', 'kotu'); } else if (ol.yeni) duyur(OLAYLAR[ol.yeni].ad + ' GELİYOR! ' + st.olay.can + ' panzehir oku durdurur', 'kotu'); }, bek); bek += 1500; }
+        if (bm) { sonra(() => { goster(st.zombi); SES.boom(); SES.kurtar(); duyur('💡 IŞIK BOMBASI! ' + (bm.iyilesen.length ? bm.iyilesen.map(adOf).join(', ') + ' KURTULDU!' : 'BAŞ ZOMBİ GERİ KAÇTI!'), 'iyi'); }, bek); bek += 1700; }
         if (kr) { // Kral: önce şeritte adım (itildiyse AYYY), vardıysa çatıya atlar ve ısırır
             const geri = kr.d < kr.once && !kr.vardi;
             sonra(() => { kralCiz(kr.vardi ? kr.yol : kr.d, kr.yol, geri ? 'geri' : 'adim'); if (geri) { SES.ay(); kralBalon(sozSec(SOZ.kralAy)); } else if (kr.vardi || kr.yol - kr.d <= 3) { SES.kral(); kralBalon(dost ? sozSec(SOZ.kralSaril) : sozSec(SOZ.kral)); } else hirilti(.15); }, bek); bek += 800;
@@ -662,16 +726,129 @@
         if (kalan > 0 && typeof onayIste === 'function' && !document.fullscreenElement) onayIste('Salgın şimdi bitsin mi?<br><small>' + kalan + ' çocuk henüz atmadı. Sonuçta herkesin adı görünür.</small>', f, 'Hep birlikte bitir', 'Bekle'); else f();
     }
     function nasil() {
-        const m = 'Ekrandakiler bu sınıf. Birkaç kişi zombi başlar.<br>Atış iyiyse panzehir olur: bir zombi kurtulur, zombi çocuk önce kendini kurtarır. "İyi atış" çocuğun kendi seviyesine göre: yeni başlayana mavi, ortaya kırmızı, iyiye sarı.<br>Her atıştan sonra zombiler bir kişiyi ısırır.<br>Herkes atınca sağlam çoğunluktaysa salgın durur.<br><br><b>👑 Zombi Kralı</b>: köprüden yürür, her seride 2 adım gelir; her panzehir oku onu 1 adım geri iter. Çatıya varırsa ' + kralIsirik(durum()) + ' kişiyi ısırır ve köprüye döner.<br><br><b>Modlar</b> (alttaki Mod düğmesi):<br>' + Object.keys(MODLAR).map((k) => MODLAR[k].ik + ' <b>' + MODLAR[k].ad + '</b>: ' + MODLAR[k].kisa).join('<br>');
+        if (D3) return nasil3(); const m = 'Ekrandakiler bu sınıf. Birkaç kişi zombi başlar.<br>Atış iyiyse panzehir olur: bir zombi kurtulur, zombi çocuk önce kendini kurtarır. "İyi atış" çocuğun kendi seviyesine göre: yeni başlayana mavi, ortaya kırmızı, iyiye sarı.<br>Her atıştan sonra zombiler bir kişiyi ısırır.<br>Herkes atınca sağlam çoğunluktaysa salgın durur.<br><br><b>👑 Zombi Kralı</b>: köprüden yürür, her seride 2 adım gelir; her panzehir oku onu 1 adım geri iter. Çatıya varırsa ' + kralIsirik(durum()) + ' kişiyi ısırır ve köprüye döner.<br><br><b>Modlar</b> (alttaki Mod düğmesi):<br>' + Object.keys(MODLAR).map((k) => MODLAR[k].ik + ' <b>' + MODLAR[k].ad + '</b>: ' + MODLAR[k].kisa).join('<br>');
         if (typeof onayIste === 'function' && !document.fullscreenElement) onayIste(m, () => { }, 'Tamam', 'Kapat');
     }
     function yeniSor() {
-        const f = () => { zamanTemizle(); _kilit = false; _gok = null; _st = yeniOyun(); kaydet(); _kur = ''; $('zb-icerik').innerHTML = ''; guncelle(); };
+        const f = () => { zamanTemizle(); _kilit = false; _gok = null; _st = yeniOyun(); kaydet(); _kur = ''; if ($('zb-uc')) return kur3(); $('zb-icerik').innerHTML = ''; guncelle(); };
         if (durum().faz !== 'oyun' || !durum().seri) return f();
         if (typeof onayIste === 'function' && !document.fullscreenElement) onayIste('Yeni salgın başlasın mı?<br><small>Sporcu serileri silinmez.</small>', f, 'Yeni salgın', 'Vazgeç'); else f();
     }
+    /* ================================================================ v648 3B görünüm: sahne dagsk-km-zombi-sahne.js, burada üst şerit + kartlar */
+    let D3 = null, _kurNo = 0, _olc3 = 0, _bitti3 = false, _yz3 = 0, _c3 = null;
+    const webgl3 = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } };
+    function ucMu() { try { if (navigator.webdriver && !window.__zb3) return false; if (localStorage.getItem('dag_zb_2b') === '1' || azHareket()) return false; } catch (e) { } return !!(window.s3 && window.zbS3 && window.kmKit) && webgl3(); }
+    function kapat3() { _kurNo++; clearInterval(_olc3); if (D3) { try { D3.kapat(); } catch (e) { } } D3 = null; _bitti3 = false; }
+    const resim3 = (s, i) => { try { return window.s3.resim(s, i); } catch (e) { return '/hayvankarakter/yeni2/kaplan.webp'; } };
+    const KASABA_RESIM = ['parcalar/hayvan-3.png', 'parcalar/hayvan-2.png', 'parcalar/hayvan-5.png', 'parcalar/hayvan-9.png', 'parcalar/hayvan-4.png', 'parcalar/hayvan-1.png', 'yeni/kedi.webp'];
+    function kisiler3() { const l = atabilenler(), say = {}; l.forEach((s) => { const a = ilkAd(s.ad); say[a] = (say[a] || 0) + 1; }); return l.map((s, i) => ({ k: kimlik(s), ad: ilkAd(s.ad), src: resim3(s, i) })).concat(kasabalilar().map((k, i) => ({ k, ad: 'Kasabalı', src: '/hayvankarakter/' + KASABA_RESIM[i % 7] }))); }
+    const olay3 = (o) => (o ? { tip: o.tip, can: o.can, kalan: o.kalan, sure: o.sure, no: o.no, ad: OLAYLAR[o.tip].ad } : null);
+    const boss3 = (st) => (ic('kral') ? { d: (st.kral && st.kral.d) || 0, yol: kralYol(kalabalik().length) } : null);
+    let _sus3 = false; function esitle3(st) { if (!D3 || _sus3) return; const a = liste()[aktifIndeks()]; D3.esitle({ kisiler: kisiler3(), zombi: Object.assign({}, st.zombi), aktif: a && st.faz === 'oyun' && atabilenler().includes(a) ? kimlik(a) : null, boss: st.faz === 'oyun' ? boss3(st) : null, olay: st.faz === 'oyun' ? olay3(st.olay) : null }); }
+    function yazi3(b, k, sinif, ms) { const e = $('zb3-yazi'); if (!e) return; e.innerHTML = '<b>' + esc(b) + '</b>' + (k ? '<span>' + esc(k) + '</span>' : ''); e.className = 'zb3-yazi ' + (sinif || ''); void e.offsetWidth; e.classList.add('ac'); clearTimeout(_yz3); _yz3 = setTimeout(() => { e.classList.remove('ac'); }, ms || 1700); }
+    const HEDEF3 = { 9: ['#ffd23f', 'sarıya vur'], 7: ['#ef4444', 'kırmızı ya da sarı'], 5: ['#38a3e8', 'mavi ya da içi'] };
+    // sayaçlar: seri oynarken ara değerler gelsin diye ayrı (z: zombi eşlemi, b: baş zombi, sarj)
+    function sayac3(z, d, sarj) { const h = kalabalik(), n = h.length, zs = h.filter((k) => z[k]).length, yol = kralYol(n), yaz = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) { e.textContent = v; e.classList.remove('zip'); void e.offsetWidth; e.classList.add('zip'); } }; yaz('zb-z', zs); yaz('zb-s', n - zs); const b = $('zb-bar'); if (b) b.style.width = (n ? zs / n * 100 : 0) + '%'; const u = $('zb3-ust'); if (u) u.classList.toggle('tehlike', n > 0 && zs >= n - zs);
+        if (d != null) { const y = $('zb3-byol'); if (y) { y.style.setProperty('--q', Math.min(100, d / yol * 100) + '%'); y.parentNode.classList.toggle('yakin', yol - d <= 3); } const t = $('zb3-badim'); if (t) t.textContent = d >= yol ? 'Barikatta!' : (yol - d) + ' adım'; }
+        if (sarj != null) { const s = bombaSinir(n, okSayi3()), e = $('zb3-sarj'); if (e) { e.style.setProperty('--q', Math.min(1, sarj / s)); e.querySelector('b').textContent = Math.max(0, s - sarj); } } }
+    const okSayi3 = () => { try { return _kmOyunOkSayisi || 3; } catch (e) { return 3; } };
+    function guncelle3(st) {
+        const kok = $('zb-uc'); if (!kok) return; kok.classList.toggle('oynuyor', _kilit); const ul = $('zb3-ust'); if (!ul) return;
+        if (st.faz === 'son') { if (_finalOynuyor || _kilit) return; esitle3(st); if (D3 && !_bitti3) { _bitti3 = true; D3.final(st.kazandi, true); } if (!$('zb-son')) son3(st); return; }
+        if (!st.basladi && atabilenler().length) { const z = salginBaslat(st); kaydet(); if (z.length && !_kilit) { yazi3('SALGIN BAŞLADI!', z.map((k) => kasabaliMi(k) ? 'bir kasabalı' : ilkAd(k.slice(k.indexOf('|') + 1))).join(', ') + ' zombi oldu', 'kotu', 3200); if (dostMu(st)) SES.saril(); else SES.isir(); soyle('basla'); } }
+        const Y = yerOf(st), n = atabilenler().length, a = atanSay(st), mo = MODLAR[modOf(st)], akt = liste()[aktifIndeks()]; esitle3(st);
+        const im = [st.yer, modOf(st), a, n, _kilit, ic('kral')].join(); if (ul._im !== im) { ul._im = im;
+            ul.innerHTML = '<button type="button" class="yer" id="zb3-harita"><b>' + Y.ik + ' ' + esc(Y.ad) + '</b><small>Gece ' + ((st.yer || 0) + 1) + ' / ' + YERLER.length + ' · <span id="zb3-at"></span></small></button>'
+                + '<div class="zb3-say"><div class="zb3-sat"><span class="z"><b id="zb-z"></b> zombi</span><div class="zb3-cubuk"><i id="zb-bar"></i><u></u></div><span class="s"><b id="zb-s"></b> sağlam</span></div>'
+                + (ic('kral') ? '<div class="zb3-bas"><span>' + Y.bi + ' ' + esc(Y.boss) + '</span><div class="zb3-byol" id="zb3-byol"><i></i></div><b id="zb3-badim"></b></div>' : '') + '</div>'
+                + (_kilit ? '<button type="button" class="ana" id="zb3-gec">⏭ Geç</button>' : '<button type="button" id="zb-mod-btn">' + mo.ik + ' ' + esc(mo.ad) + '</button><button type="button" id="zb-nasil" aria-label="Nasıl oynanır">❓</button><button type="button" id="zb3-menu" aria-label="Diğer">⋯</button>'); }
+        if (!_kilit) sayac3(st.zombi, (st.kral && st.kral.d) || 0, st.sarj || 0);
+        const sj = $('zb3-sarj'); if (sj) sj.hidden = !ic('bomba'); const at = $('zb3-at'); if (at) at.textContent = n === 1 ? 'Tur ' + Math.min(turSay(), (st.atan[kimlik(atabilenler()[0])] || 0) + 1) + ' / ' + turSay() : a + ' / ' + n + ' attı';
+        if (!_kilit) ozelKarar(st);
+        const esik = (s) => (ozelBu(st, kimlik(s)) ? 5 : esikOf(ortalama(s)));
+        kmKit.kim($('zb3-kim'), { goster: !!akt && !_kilit, tema: 'zombi', alt: (s) => { const h = HEDEF3[esik(s)]; return '<i class="zb3-nok" style="background:' + h[0] + '"></i>' + (st.zombi[kimlik(s)] ? '🧟 ' : '') + h[1]; }, secAc: sec3, sonra: () => guncelle() });
+    }
+    function pen3(h, sinif) { penKapa3(); const u = $('zb-uc'); if (!u) return null; const d = document.createElement('div'); d.className = 'zb3-pen ' + (sinif || ''); d.id = 'zb3-pen'; d.innerHTML = '<div>' + h + '<button type="button" class="zb3-tamam" data-kapa="1">Tamam</button></div>'; u.appendChild(d); return d; }
+    function penKapa3() { const d = $('zb3-pen'); if (d) d.remove(); }
+    function sec3() { const st = durum(), d = pen3(kmKit.secHTML((s) => (st.atan[kimlik(s)] || 0) >= turSay(), (s) => (st.zombi[kimlik(s)] ? '🧟' : ''), 'zombi')); if (d) kmKit.secBagla(d, () => { penKapa3(); guncelle(); }); }
+    function harita3() { const st = durum(), y = st.yer || 0; pen3('<h2>🗺️ Şehir haritası</h2><p>Bir geceyi kazanınca sıradaki yere geçersiniz. Sınıf bir sonraki derste kaldığı yerden sürer.' + ((st.yt || 1) > 1 ? ' Bu ' + st.yt + '. sefer.' : '') + '</p><div class="zb3-har">' + YERLER.map((q, i) => '<button type="button" data-yer="' + i + '" class="' + (i < y ? 'gecti' : i === y ? 'simdi' : '') + '"><i>' + q.ik + '</i><b>' + esc(q.ad) + '</b><small>' + q.bi + ' ' + esc(q.boss) + '</small><em>' + (i < y ? '✓ kurtuldu' : i === y ? 'buradasınız' : '') + '</em></button>').join('') + '</div><p class="ince">Eğitmen: başka bir geceye dokununca orada yeni salgın başlar.</p>'); }
+    function yerSec3(i) { const st = durum(); penKapa3(); if (i === st.yer) return; const f = () => { yerYaz(i, st.yt || 1); zamanTemizle(); ozelKapa(); _kilit = false; _st = yeniOyun(modOf(st)); kaydet(); kur3(); }; if (st.faz === 'oyun' && st.seri > 0 && typeof onayIste === 'function' && !document.fullscreenElement) onayIste('<b>' + YERLER[i].ik + ' ' + esc(YERLER[i].ad) + '</b> gecesi başlasın mı?<br><small>Bu salgın biter. Sporcu serileri silinmez.</small>', f, 'Başlat', 'Vazgeç'); else f(); }
+    function menu3() { const st = durum(), a = atanSay(st), n = atabilenler().length; pen3('<h2>Zombi Salgını</h2><div class="zb3-men"><button type="button" id="zb3-m-har">🗺️ Şehir haritası</button><button type="button" id="zb-yeni-btn">↻ Baştan başla</button>' + (a > 0 && a < n ? '<button type="button" id="zb-bitir">🏁 Hep birlikte bitir<small>' + (n - a) + ' çocuk atmadan sonuç görünür</small></button>' : '') + '<button type="button" id="zb3-m-2b">🖼️ Sade görünüm<small>Bilgisayar zorlanıyorsa eski iki boyutlu ekran</small></button></div>'); }
+    function nasil3() { soyle('kural'); const Y = yerOf(durum()); pen3('<h2>🧟 Zombi Salgını</h2><p class="zb3-koc">📣 “İyi atış panzehirdir: bir arkadaşını kurtarır!”</p><ol><li><b>Panzehir:</b> Hedef herkese göre. Yeni başlayana mavi, ortaya kırmızı, iyiye sarı. Kartta yazar.</li><li><b>Kurtar:</b> Panzehir vuran bir zombiyi iyileştirir. Zombi olan çocuk önce kendini kurtarır.</li><li><b>Dikkat:</b> Her atıştan sonra zombiler birini ' + (dostMu(durum()) ? 'sarar' : 'ısırır') + '. Isırılan oyundan çıkmaz, sırası gelince atar.</li><li><b>💡 Işık Bombası:</b> Sınıfın bütün panzehir okları doldurur. Dolunca helikopter atar.</li><li><b>' + Y.bi + ' ' + esc(Y.boss) + ':</b> Her seride yaklaşır, panzehir oku onu geri iter. Barikata varırsa ' + kralIsirik(durum()) + ' kişiyi ısırır.</li><li><b>Özel zombiler:</b> Üstünde kalp yazar. Birkaç çocuk birlikte durdurur.</li></ol><p>Herkes atınca <b>sağlamlar çoğunluktaysa</b> güneş doğar, sıradaki geceye geçersiniz.</p>'); }
+    function son3(st) {
+        const u = $('zb-uc'); if (!u || $('zb-son')) return; penKapa3(); const k = st.kazandi, l = st.finalAdlar || [], n = kalabalik().length, z = st.sonZ != null ? st.sonZ : zombiSay(st), Y = yerOf(st), sy = yerOku(), S = YERLER[sy.no], m = modOf(st), on = modOner(st), d = document.createElement('div'), bit = k && (st.yer || 0) === YERLER.length - 1;
+        _bitti3 = true; d.id = 'zb-son'; d.className = 'zb3-son ' + (k ? 'kazandi' : 'kaybetti');
+        d.innerHTML = '<div><small>' + Y.ik + ' ' + esc(Y.ad) + ' · herkes attı</small><h2>' + (bit ? 'ŞEHİR KURTULDU!' : k ? esc(Y.son) : dostMu(st) ? 'Zombi partisi!' : 'Barikat yıkıldı!') + '</h2><p><b class="s">' + (n - z) + '</b> sağlam · <b class="z">' + z + '</b> zombi' + (st.bombaSay ? ' · 💡 ' + st.bombaSay + ' ışık bombası' : '') + '</p>'
+            + (k ? '<div class="zb3-yol">' + YERLER.map((q, i) => '<span class="' + (i <= (st.yer || 0) ? 'ok' : i === (st.yer || 0) + 1 ? 'sira' : '') + '">' + q.ik + '</span>').join('<i></i>') + '</div>' : '') + '<p class="ad">' + esc(l.join(' · ')) + '</p>'
+            + '<div class="zb3-dug"><button type="button" class="ana" id="zb-yeni-son">' + (k ? '▶ Sıradaki gece: ' + S.ik + ' ' + esc(S.ad) : '⚔️ Rövanş: ' + Y.ik + ' ' + esc(Y.ad)) + '</button><button type="button" id="zb-mod-btn">' + MODLAR[m].ik + ' ' + esc(MODLAR[m].ad) + (on !== m ? ' · daha zoru var' : '') + '</button></div></div>';
+        const yz = $('zb3-yazi'); if (yz) { clearTimeout(_yz3); yz.className = 'zb3-yazi'; yz.innerHTML = ''; }
+        u.appendChild(d); const ul = $('zb3-ust'); if (ul) { ul.innerHTML = ''; ul._im = ''; } kmKit.kim($('zb3-kim'), { goster: false }); const sj = $('zb3-sarj'); if (sj) sj.hidden = true; const at = $('zb3-at'); if (at) at.textContent = '';
+    }
+    function alan3() {
+        const k = $('zb-uc'); if (!k) { clearInterval(_olc3); ortamDur(); if (D3) { const d = D3; D3 = null; try { d.kapat(); } catch (e) { } } return; } const r = k.getBoundingClientRect(); if (!r.width) { ortamDur(); return; } const d = document.querySelector('#km-oyun-wrap .km-oyun-dok'), q = d && d.offsetParent ? d.getBoundingClientRect() : null; let sag = 0, alt = 0;
+        if (q && q.width > 20 && q.height > 20) { if (q.width < r.width * .6) { if (q.left > r.left + r.width * .35) sag = Math.max(0, r.right - q.left); } else alt = Math.max(0, Math.min(r.height * .7, r.bottom - q.top)); } k.style.setProperty('--sag', sag + 'px'); k.style.setProperty('--alt', alt + 'px'); if (D3) D3.kenar(sag, alt);
+        if (document.hidden || _bitti3 || !sesAcik() || !ic('ortam')) ortamDur(); else if (AC && AC.state === 'running') ortamBaslat();
+    }
+    function kur3(sus) {
+        const p = panel(); if (!p) return; kapat3(); zamanTemizle(); duyuruKapa(); _ozelGosterilen = ''; _kilit = false; css3(); kmKit.css(); const st = durum(), no = _kurNo;
+        p.innerHTML = '<div class="zb-sahne uc" data-mod="' + modOf(st) + '"><div class="zb3" id="zb-uc"><div class="zb3-tema"></div><div class="zb3-ust" id="zb3-ust"></div><div class="zb3-sol"><div class="zb3-kim" id="zb3-kim"></div><div class="zb3-alt2"><div class="zb3-sarj" id="zb3-sarj" title="Işık Bombası"><i>💡</i><span><b></b> panzehir oku<br>ışık bombasına</span></div></div></div><div class="zb3-yazi" id="zb3-yazi" aria-live="polite"></div><div class="zb3-yuk" id="zb3-yuk"><span>' + yerOf(st).ik + '</span>' + esc(yerOf(st).ad) + ' hazırlanıyor…</div></div></div>';
+        const k = $('zb-uc'); p.onclick = tik3; guncelle(); clearInterval(_olc3); _olc3 = setInterval(alan3, 600);
+        window.s3.hazir().then(() => new Promise((r) => setTimeout(r, 40))).then(() => { if (no !== _kurNo || !k.isConnected) return; D3 = window.zbS3.kur(k, { yer: durum().yer || 0, mod: modOf(durum()), kopunca: () => { if ($('zb-uc')) kur3(1); }, ses: { vur: () => { gurultu(.12, .16, 0, 1800, 'bandpass'); ton(880, .1, 0, 'triangle', .06); }, bos: () => gurultu(.1, .1, 0, 500), gum: () => SES.boom(), bomba: () => { SES.boom(); cinlama([1047, 1319, 1568, 2093], .15, .12); } } }); alan3(); guncelle(); })
+            .catch((e) => { try { console.warn('zombi 3B', e); } catch (x) { } if (no === _kurNo) { try { localStorage.setItem('dag_zb_2b', '1'); } catch (x) { } zbSahneKur(); try { localStorage.removeItem('dag_zb_2b'); } catch (x) { } } }).then(() => { const y = $('zb3-yuk'); if (y && no === _kurNo) y.remove(); });
+        try { const an = 'dag_km_kural_zombi3'; if (sus !== 1 && localStorage.getItem(an) !== bugun() && (!navigator.webdriver || window.__zb3 === 'kural')) { localStorage.setItem(an, bugun()); nasil3(); } } catch (e) { }
+    }
+    function tik3(e) {
+        const b = e.target.closest ? e.target.closest('button') : null;
+        if (!b) { if (e.target.id === 'zb3-pen') { sesKes(); return penKapa3(); } if (D3 && e.target.tagName === 'CANVAS') { if (_kilit) return; const r = $('zb-uc').getBoundingClientRect(), k = D3.kimVar(e.clientX - r.left, e.clientY - r.top), j = k ? liste().findIndex((s) => kimlik(s) === k) : -1; if (j >= 0) { D3.zipla(k); if (j !== aktifIndeks() && durum().faz === 'oyun') { kmKit.sec(j); guncelle(); } } } return; }
+        if (b.dataset.zbmod) return modUygula(b.dataset.zbmod); if (b.dataset.yer) return yerSec3(+b.dataset.yer); if (b.dataset.kapa) { sesKes(); return penKapa3(); }
+        const m = { 'zb3-harita': harita3, 'zb3-m-har': harita3, 'zb-mod-btn': modSec, 'zb-ms-kapa': modKapa, 'zb-nasil': nasil3, 'zb3-menu': menu3, 'zb-yeni-btn': () => { penKapa3(); yeniSor(); }, 'zb-yeni-son': yeniSor, 'zb-bitir': () => { penKapa3(); zbFinalZorla(); }, 'zb3-gec': () => { if (D3) D3.atla(); }, 'zb3-m-2b': () => { try { localStorage.setItem('dag_zb_2b', '1'); } catch (x) { } zbSahneKur(); } }[b.id]; if (m) m();
+    }
+    // bir serinin 3B oynatılması: hesap zbSeri'de bitti, burada ara durumlar sahneye verilir
+    function seri3(X, bit, done) {
+        const { st, s, key, puanlar, esik, bas, r, ik, ol, bm, kr, final, ozel } = X, dost = dostMu(st), ad = ilkAd(s.ad), adOf = (k) => (kasabaliMi(k) ? 'Bir kasabalı' : ilkAd(k.slice(k.indexOf('|') + 1))), cik = (z, l) => { const o = Object.assign({}, z); l.forEach((k) => delete o[k]); return o; }, gir = (z, l) => { const o = Object.assign({}, z); l.forEach((k) => { o[k] = 1; }); return o; };
+        penKapa3(); _sus3 = true; try { guncelle3(Object.assign({}, st, { faz: 'oyun' })); } finally { _sus3 = false; } const z1 = cik(bas, r.iyilesen), z2 = ik && ik.kurtulan ? cik(z1, [ik.kurtulan]) : z1, z3a = ol ? cik(z2, ol.iyilesen) : z2, z3 = ol ? gir(z3a, ol.isirilan) : z3a, z4 = bm ? cik(z3, bm.iyilesen) : z3, z5 = gir(z4, r.isirilan), son = Object.assign({}, st.zombi), yol = kralYol(X.herkes.length), sinir = bombaSinir(X.herkes.length, puanlar.length);
+        const hedefler = r.iyilesen.slice(); if (st.olay || (ol && ol.tip)) hedefler.push('olay'); hedefler.push('boss');
+        const P = { key, bas, z1, z2, z3, z4, z5, son, oklar: puanlar.map((p) => ({ p, iyi: p >= esik })), hedefler, iyilesen: r.iyilesen, isirilan: r.isirilan, ikili: ik && ik.ikili ? { a: ik.ikili[0], b: ik.ikili[1], kurtulan: ik.kurtulan } : null, olay: ol && ol.tip ? ol : ol && ol.yeni ? { sonuc: null, isirilan: [], iyilesen: [] } : null, olayYeni: olay3(st.olay), bomba: bm ? { iyilesen: bm.iyilesen, boss: bm.d / yol } : null, boss: kr ? { h: kr.vardi ? 1 : kr.d / yol, geri: kr.d < kr.once && !kr.vardi, vardi: kr.vardi, isirilan: kr.isirilan } : null };
+        let sj = bm ? null : (st.sarj || 0) - r.panzehir, dolu = bm ? sinir - r.panzehir : sj; sayac3(bas, kr ? kr.once : 0, Math.max(0, dolu)); const iyi3 = (l) => l.map(adOf).join(' ve ');
+        const geri = (t, x) => {
+            if (t === 'ok') { SES.ok(); if (x.iyi) { dolu++; sayac3(bas, null, Math.min(sinir, dolu)); } }
+            else if (t === 'iyilesti') { SES.kurtar(); sayac3(z1); const h = r.iyilesen; yazi3(h[0] === key && h.length === 1 ? ad + ' iyileşti!' : iyi3(h.filter((k) => k !== key).length ? h.filter((k) => k !== key) : h) + ' kurtuldu!', h[0] === key && h.length === 1 ? 'Kendi panzehirini vurdu' : ad + (ozel ? ' özel atışla' : '') + ' kurtardı', 'iyi'); }
+            else if (t === 'ikili') { SES.kurtar(); sayac3(z2); yazi3(adOf(ik.kurtulan) + ' kurtuldu!', '🤝 ' + adOf(P.ikili.a) + ' + ' + adOf(P.ikili.b) + ' birlikte: ' + ik.toplam + ' puan', 'iyi'); }
+            else if (t === 'olay') { if (ol.sonuc === 'yenildi') { SES.boom(); SES.kurtar(); sayac3(z3a); yazi3(OLAYLAR[ol.tip].ad.replace(/^\S+ /, '') + ' durduruldu!', ol.iyilesen.length ? iyi3(ol.iyilesen) + ' kurtuldu' : 'Hep birlikte!', 'iyi'); } else if (ol.yeni) { SES.kral(); yazi3(OLAYLAR[ol.yeni].ad + ' GELİYOR!', st.olay.can + ' panzehir oku · ' + st.olay.sure + ' atıcı', 'kotu', 2300); soyle(ol.yeni); } }
+            else if (t === 'olayisir') { if (dost) SES.saril(); else SES.isir(); sayac3(z3); yazi3(OLAYLAR[ol.tip].ad.replace(/^\S+ /, '') + ' barikatı geçti!', iyi3(ol.isirilan) + ' zombi oldu', 'kotu'); }
+            else if (t === 'bombaGel') { yazi3('💡 IŞIK BOMBASI!', 'Bütün sınıf doldurdu', 'iyi', 2100); soyle('bomba'); sayac3(z3, null, sinir); }
+            else if (t === 'bomba') { sayac3(z4, bm.d, st.sarj || 0); if (bm.iyilesen.length) yazi3(iyi3(bm.iyilesen) + ' kurtuldu!', 'Baş zombi geri kaçtı', 'iyi'); }
+            else if (t === 'saldiri') { if (!dost) SES.atla(); }
+            else if (t === 'isirdi') { if (dost) SES.saril(); else { SES.isir(); if (modOf(st) === 'korku') SES.ciglik(); } const o = $('zb-uc'); if (o) { o.classList.remove('isirik'); void o.offsetWidth; o.classList.add('isirik'); } sayac3(z5); yazi3(adOf(x) + (dost ? ' sarıldı!' : ' ısırıldı!'), r.dalga ? 'Yeni dalga geldi' : '', 'kotu', 1300); }
+            else if (t === 'boss') { sayac3(z5, kr.vardi ? yol : kr.d); if (P.boss.geri) SES.ay(); else if (kr.vardi) { SES.kral(); yazi3(yerOf(st).bi + ' ' + buyuk(yerOf(st).boss), 'barikata vardı!', 'kotu', 2000); soyle('bas'); } else if (yol - kr.d <= 3) SES.kral(); }
+            else if (t === 'bossIsir') { SES.isir(); sayac3(son); if (kr.isirilan.length) yazi3(kr.isirilan.map(adOf).join(', '), dost ? 'baş zombi sarıldı' : 'zombi oldu, baş zombi geri döndü', 'kotu', 1900); }
+        };
+        const no = _kurNo; D3.oynat(P, geri).catch((e) => { try { console.warn('zombi 3B seri', e); } catch (x) { } }).then(() => { if (no !== _kurNo) return bit(); if (final) { esitle3(Object.assign({}, st, { faz: 'oyun' })); return finalSahne(st, () => { _kilit = false; sonCiz(st); try { done(); } catch (e) { } if (panel()) guncelle(); }); } bit(); });
+    }
+    function css3() {
+        if ($('zb3-css')) return; const s = document.createElement('style'); s.id = 'zb3-css'; const F = '"Lilita One","Baloo 2",system-ui,sans-serif'; if (!$('ddk-font')) { const l = document.createElement('link'); l.id = 'ddk-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Special+Elite&display=swap'; document.head.appendChild(l); }
+        s.textContent = `.zb3{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:Nunito,system-ui,sans-serif;--sag:0px;--alt:0px;--z:rgba(12,16,34,.86)}.zb3 button{font:inherit;cursor:pointer}.zb3 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.zb3-tema{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 170px 30px rgba(4,4,20,.62)}.zb3.isirik .zb3-tema{animation:zb3I .6s ease-out}@keyframes zb3I{0%{box-shadow:inset 0 0 130px 24px rgba(140,255,60,.7)}}[data-mod=korku] .zb3-tema{box-shadow:inset 0 0 230px 80px rgba(60,0,4,.9)}[data-mod=dost] .zb3-tema{box-shadow:inset 0 0 150px 20px rgba(255,120,200,.4)}[data-mod=dost] .zb3.isirik .zb3-tema{animation:none}
+.zb3-ust{position:absolute;z-index:4;left:12px;right:12px;top:10px;display:flex;gap:8px;align-items:stretch}.zb3-ust>button{min-height:52px;border:0;border-radius:16px;background:var(--z);color:#fff;font-weight:900;font-size:16px;padding:0 14px;white-space:nowrap}.zb3-ust .yer{text-align:left;line-height:1.1}.zb3-ust .yer b{display:block;font:400 clamp(17px,1.6vw,26px)/1.1 ${F}}.zb3-ust .yer small{font-size:13px;color:#c9d2f0}.zb3-ust>button.ana{background:#ffd23f;color:#231a00}
+.zb3-say{flex:1;min-width:0;background:var(--z);border-radius:16px;padding:6px 16px;display:flex;flex-direction:column;gap:5px;justify-content:center}.zb3-sat{display:flex;align-items:center;gap:12px;font-weight:900;font-size:clamp(14px,1.15vw,19px)}.zb3-sat span{white-space:nowrap}.zb3-sat b{font:400 clamp(28px,2.9vw,50px)/.9 ${F};display:inline-block}.zb3-sat .z{color:#a8f05a}.zb3-sat .s{color:#8fd6ff}[data-mod=dost] .zb3-sat .z{color:#ffaad8}.zb3-sat b.zip{animation:zb3Z .45s cubic-bezier(.2,1.8,.4,1)}@keyframes zb3Z{0%{transform:scale(1.9)}}
+.zb3-cubuk{position:relative;flex:1;height:clamp(14px,1.5vw,24px);border-radius:99px;background:#3a8fd0;overflow:hidden}.zb3-cubuk i{display:block;height:100%;background:#8edb3f;transition:width .5s}[data-mod=dost] .zb3-cubuk i{background:#ff8cc6}.zb3-cubuk u{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff}.tehlike .zb3-say{box-shadow:0 0 0 3px #ff4d5e}
+.zb3-bas{display:flex;align-items:center;gap:10px;font-weight:900;font-size:clamp(13px,1vw,17px);color:#ffb3ba;white-space:nowrap}.zb3-byol{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.16)}.zb3-byol i{display:block;height:100%;border-radius:9px;width:var(--q,0%);background:#ff4d5e;transition:width .6s}.zb3-bas.yakin b{color:#fff;background:#e0253a;border-radius:8px;padding:0 8px}
+.zb3-sol{position:absolute;z-index:3;left:12px;top:104px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}.zb3-sol>*{pointer-events:auto}.zb3-kim{font-size:clamp(5.4px,.6vw,9.4px);width:41em}.zb3-kim[hidden]{display:none}.zb3-nok{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-right:.35em;vertical-align:-.06em;border:2px solid #fff}.zb3-alt2{display:flex;gap:8px;align-items:center}
+.zb3-sarj{display:flex;align-items:center;gap:9px;background:var(--z);border-radius:99px;padding:5px 16px 5px 5px;font-weight:800;font-size:13.5px;line-height:1.15;--q:0}.zb3-sarj[hidden]{display:none}.zb3-sarj i{font-style:normal;font-size:23px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1a2340 58%,transparent 60%),conic-gradient(#ffe14a calc(var(--q)*360deg),rgba(255,255,255,.2) 0);transition:background .3s}.zb3-sarj b{font:400 20px/1 ${F};color:#ffe14a}
+.zb3-yazi{position:absolute;z-index:5;left:0;right:var(--sag);top:17%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}.zb3-yazi.ac{opacity:1;animation:zb3Y .38s cubic-bezier(.2,1.5,.4,1)}@keyframes zb3Y{0%{transform:scale(.55)}}.zb3-yazi b{display:block;font:400 clamp(32px,4.9vw,92px)/1 ${F};text-shadow:0 .05em 0 #0c1022,0 0 .35em rgba(6,8,24,.95)}.zb3-yazi span{display:inline-block;margin-top:.35em;font-weight:900;font-size:clamp(16px,1.7vw,30px);background:var(--z);border-radius:99px;padding:.18em .9em}.zb3-yazi.iyi b{color:#d6ff7a}.zb3-yazi.kotu b{color:#ff8f7a}
+.zb3-yuk{position:absolute;inset:0;z-index:6;display:grid;place-content:center;text-align:center;font-weight:900;font-size:20px;background:#0c1022}.zb3-yuk span{font-size:64px}
+.zb3-pen{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(5,8,22,.66);padding:12px calc(var(--sag) + 12px) calc(var(--alt) + 12px) 12px}.zb3-pen>div{max-height:100%;overflow:auto;background:#fff8e6;color:#2a2014;border-radius:22px;padding:18px 22px;max-width:780px;width:100%;box-sizing:border-box}.zb3-pen h2{margin:0 0 8px;font:400 30px/1.1 ${F}}.zb3-pen p,.zb3-pen li{font-size:16px;font-weight:700;line-height:1.4;margin:0 0 6px}.zb3-pen ol{padding-left:1.2em;margin:8px 0}.zb3-koc{color:#8a3a00}.zb3-pen .ince{font-size:14px;color:#6b5a40}.zb3-tamam{position:sticky;bottom:0;display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:#ff7a1a;color:#231000;font-weight:900!important;font-size:18px!important}
+.zb3-har{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.zb3-har button{border:4px solid transparent;border-radius:16px;background:#e3d8bd;color:#2a2014;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}.zb3-har i{font-style:normal;font-size:38px;line-height:1}.zb3-har b{font:400 19px/1.1 ${F}}.zb3-har small{font-weight:800;font-size:13px}.zb3-har em{font-style:normal;font-weight:900;font-size:13px;min-height:1.2em}.zb3-har .gecti{background:#bfe8a0}.zb3-har .simdi{border-color:#ff7a1a;background:#ffe2a8}
+.zb3-men{display:grid;gap:8px}.zb3-men button{min-height:54px;border:0;border-radius:14px;background:#e9dcbc;color:#2a2014;font-weight:900;font-size:17px;text-align:left;padding:8px 16px}.zb3-men small{display:block;font-size:13px;font-weight:700}
+.zb3-son{position:absolute;z-index:7;left:0;right:var(--sag);top:14px;display:flex;justify-content:center;padding:0 14px;pointer-events:none}.zb3-son>div{pointer-events:auto;text-align:center;background:var(--z);border-radius:24px;padding:12px 26px 16px;max-width:900px}.zb3-son small{font-weight:900;font-size:15px;color:#c9d2f0}.zb3-son h2{margin:0;font:400 clamp(30px,3.7vw,66px)/1 ${F};color:#ffe14a}.zb3-son.kaybetti h2{color:#a8f05a}.zb3-son p{margin:6px 0;font-weight:900;font-size:clamp(16px,1.5vw,24px)}.zb3-son p b{font:400 1.5em/1 ${F}}.zb3-son .s{color:#8fd6ff}.zb3-son .z{color:#a8f05a}.zb3-son .ad{max-height:2.6em;overflow:hidden;line-height:1.3;font-size:clamp(12.5px,.95vw,16px);font-weight:800;color:#dfe5fa}
+.zb3-yol{display:flex;align-items:center;justify-content:center;margin:6px 0}.zb3-yol span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:rgba(255,255,255,.12);filter:grayscale(1);opacity:.6}.zb3-yol span.ok{background:#3f9e4a;filter:none;opacity:1}.zb3-yol span.sira{background:#ff7a1a;filter:none;opacity:1;animation:zb3N 1s infinite alternate}.zb3-yol i{width:20px;height:5px;background:rgba(255,255,255,.25)}@keyframes zb3N{to{transform:scale(1.16)}}
+.zb3-dug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.zb3-dug button{min-height:56px;border:0;border-radius:16px;padding:0 20px;font-weight:900;font-size:17px;background:rgba(255,255,255,.16);color:#fff}.zb3-dug .ana{background:#ff7a1a;color:#231000;font-size:clamp(18px,1.6vw,24px)}
+.zb3 .zb-modsec{padding-right:calc(var(--sag) + 8px);padding-bottom:calc(var(--alt) + 8px)}
+@media (max-width:860px){.zb3-ust{flex-wrap:wrap;gap:6px;left:8px;right:8px;top:8px}.zb3-ust>button{min-height:44px;font-size:14px;padding:0 11px}.zb3-ust .yer{flex:1}.zb3-say{order:9;flex:0 0 100%;box-sizing:border-box;padding:5px 12px}.zb3-sol{top:150px;left:8px}.zb3-kim{font-size:5px}.zb3-kim .kk-sonra{display:none}.zb3-kim{width:auto}.zb3-sarj span{font-size:0}.zb3-sarj b{font-size:18px}.zb3-sarj{padding-right:12px}.zb3-sarj i{width:40px;height:40px}.zb3-yazi{top:33%}.zb3-pen>div{padding:14px}.zb3-son .ad{display:none}.zb3-son>div{padding:10px 14px}.zb3-yol span{width:36px;height:36px;font-size:18px}.zb3-yol i{width:10px}}`;
+        document.head.appendChild(s);
+    }
     function zbSahneKur() {
-        const p = panel(); if (!p) return; css(); zamanTemizle(); _kilit = false; _kur = '';
+        const p = panel(); if (!p) return; css(); zamanTemizle(); _kilit = false; _kur = ''; if (ucMu()) return kur3(); kapat3();
         p.innerHTML = '<div class="zb-sahne"><canvas id="zb-zemin" aria-hidden="true"></canvas><canvas id="zb-canli" aria-hidden="true"></canvas><div class="zb-tema" id="zb-tema" aria-hidden="true"></div><div id="zb-icerik"></div><canvas id="zb-efekt" aria-hidden="true"></canvas></div>'; _fx = []; _okEf = []; _npc = []; _sah = { w: 0, h: 0, bar: 0, ufuk: 0, anahtar: '' };
         p.onclick = (e) => {
             const t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
@@ -746,11 +923,11 @@
     window.zbGuncelle = guncelle;
     window.zbSeri = zbSeri;
     window.zbAnlik = () => JSON.parse(JSON.stringify(durum()));
-    window.zbGeriYukle = (k) => { if (!k) return; zamanTemizle(); duyuruKapa(); ozelKapa(); _ozelGosterilen = ''; _kilit = false; _st = k; _kn = konum(); kaydet(); if ($('zb-icerik')) { if (k.faz === 'oyun' && !$('zb-oyun')) $('zb-icerik').innerHTML = ''; guncelle(); } };
+    window.zbGeriYukle = (k) => { if (!k) return; zamanTemizle(); duyuruKapa(); ozelKapa(); _ozelGosterilen = ''; _kilit = false; _st = k; _kn = konum(); kaydet(); { const y = yerOku(); if (k.yer != null && k.faz === 'oyun' && (y.no !== k.yer || y.tur !== (k.yt || 1))) yerYaz(k.yer, k.yt || 1); } if ($('zb-uc')) { if (D3) D3.atla(); if (k.faz === 'oyun' && ($('zb-son') || _bitti3)) kur3(1); else guncelle(); } else if ($('zb-icerik')) { if (k.faz === 'oyun' && !$('zb-oyun')) $('zb-icerik').innerHTML = ''; guncelle(); } };
     window.zbSporcu = (g, ad) => (durum().kurtardi || {})[g + '|' + ad] || 0;
     window.zbAyarUygula = () => { if ($('zb-icerik')) guncelle(); };
     window.zbFinalZorla = zbFinalZorla;
     window.zbDurum = durum;
-    window._zbIc = { ikiliHesapla, ikiliEsik, esikOf, panzehirSay, baslangicSay, isirikSay, kazandi, adimHesapla, ISIRIK_ARALIK, MODLAR, kuralOf, kralAdim, kralYol, kralIsirik, KRAL_ADIM };
+    window._zbIc = { kralHiz, YERLER, OLAYLAR, bombaAdim, bombaSinir, olayAdim, salginBaslat, yerOku, yerYaz, D: () => D3, kilit: () => _kilit, ikiliHesapla, ikiliEsik, esikOf, panzehirSay, baslangicSay, isirikSay, kazandi, adimHesapla, ISIRIK_ARALIK, MODLAR, kuralOf, kralAdim, kralYol, kralIsirik, KRAL_ADIM };
     window.zbModSec = modUygula;
 })();

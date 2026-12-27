@@ -81,7 +81,7 @@ export default async function ({ log }) {
     // 10) ayar: kapat → şerit "kapalı", seri sonu dokunmaz; aç
     await p.click('#gr-ayar-dug'); await p.click('.gr-menu button[data-sv="kapat"]'); dogrula(/kapalı/.test(await p.textContent('#gr-serit')), 'kapalı'); const ts = (await D('canavar')).turSeri; await seri(11, ['0', '0', '0']); esit((await D('canavar')).turSeri, ts, 'kapalıyken sayılmaz'); await p.click('#gr-ac');
     // 11) diğer oyunlar: şerit çıkar; başka oyunda çıkmaz
-    for (const t of ['zombi', 'blok', 'dedektif', 'hayalet']) { await p.evaluate((t) => kmOyunTemaSec(t), t); await p.waitForFunction(() => document.getElementById('gr-serit') && document.getElementById('gr-serit').classList.contains('ac'), null, { timeout: 30000 }); await p.waitForTimeout(1200); await foto('gr-' + t); }
+    for (const t of ['blok', 'dedektif', 'hayalet']) { await p.evaluate((t) => kmOyunTemaSec(t), t); await p.waitForFunction(() => document.getElementById('gr-serit') && document.getElementById('gr-serit').classList.contains('ac'), null, { timeout: 30000 }); await p.waitForTimeout(1200); await foto('gr-' + t); }
     // 11b) v472: Yanardağ, Kale Savunması, Ninja — şerit + gerçek seri girişi kancayı çalıştırır (tur sayılır, öfke dolar)
     for (const [t, dus] of [['yanardag', 'LAV CANAVARI'], ['kale', 'DÜŞMAN ORDUSU'], ['ninja', 'BEKÇİLER']]) {
       await kur(t, 12);
