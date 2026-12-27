@@ -1,5 +1,5 @@
 // 🕵️ Dedektif Okçular 3.0 (v466, 2026-11-24; kullanıcı: "iyi gidiyor ama tekrar ediyor; önce zor, sonra karmaşık zor; animasyonlar ve farklı karakterler").
-// 5 vaka türü tek çözümlü · 5 seviye · sorgu/ortak/yalancı oynanış · örtü hamleleri · kapı/balon finali · albüm · üst seviye · geri al · telefon.
+// 5 vaka türü tek çözümlü · 6 seviye · sorgu/ortak/yalancı oynanış · örtü hamleleri · kapı/balon finali · albüm · üst seviye · geri al · telefon.
 import { sayfaAc, uygulamaAc, karisikSinifArac, dogrula, esit } from '../yardimci.mjs';
 
 export default async function ({ log }) {
@@ -29,7 +29,7 @@ export default async function ({ log }) {
       if (c.length !== 1 || c[0] !== v.h) r.push(ad + ' çözüm ' + c.length); v.ipucu.forEach((q) => { if (!ddkMetinTest(q) || /undefined|null/.test(ddkMetinTest(q))) r.push('metin ' + JSON.stringify(q)); });
     } return r; });
     esit(sorun.length, 0, 'üretim: ' + sorun.slice(0, 4).join(' | '));
-    esit(await p.locator('.ddk-zorsec button').count(), 5, '5 seviye'); esit(await p.locator('.ddk-zarflar .z-tip').count(), 3, 'zarflarda vaka türü');
+    esit(await p.locator('.ddk-zorsec button').count(), 6, '6 seviye'); esit(await p.locator('.ddk-zarflar .z-tip').count(), 3, 'zarflarda vaka türü');
     esit(await p.evaluate(() => new Set([...document.querySelectorAll('.z-tip')].map((e) => e.textContent)).size), 3, 'Normal: 3 zarf 3 ayrı tür');
 
     // 2) sorgu: iyi ok bir şüpheliyi konuşturur

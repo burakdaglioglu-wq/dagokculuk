@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v645 (2026-12-27) — 🏃 Dedektif kovalamaca 2.0 + 👑 Usta seviyesi
+
+- Kullanıcı (kovalamaca fotoğrafı): "bu kısım olmadı sanki". Sahne artık bütün eni doldurur; kamera Komiser Baykuş'la koşar (`kovGor`, `kovAra`: ara kapandıkça ikisi büyür), 6 mekânın gökyüzü + iki kayan katmanı bir kez çizilir (`kovArkaAl`), üstte yol çizgisi: kaç atlayış, kaç seri sonra kaçar.
+- Denge (benzetim, karışık sınıf): Efsane'de hırsız 2 seri sonra kaçıyordu, yakalama ≈%18 idi. Yol uzunluğu seviyeye göre (`kovUzun` 7/7/8/9/11/10), hırsız 4 önde (Usta 5): Zor ≈%85, Karmaşık ≈%81, Efsane ≈%69, Usta ≈%39. Kapı/balon finali 9+ seviyelerde 3 seri.
+- **👑 Usta** (`DZ.usta`, Efsane'nin üstü, seçenek): 9+, ortak/yalancı/sorgu, 19 kilit, yanlış suçlama 5 seri, `geri`: iyi ok gelmeyen seri açılan kilidin bir noktasını geri kapatır. Diğer seviyelerin kilit/seri kuralları aynı. Bütün ipuçlarını açma (benzetim): iyi atan sınıf ≈%40 (sorguda ≈%20), karışık sınıf ≈%5; ipuçlarının bir kısmıyla da suçlanabilir → yalnız iyi atan gruplar için.
+- Test 285 (yeni), 153, 164, 193. Çocuklarla denenmedi.
+
 ## v644 (2026-12-27) — ⚡ Toplu skor girişi; kolay yol / zor yol sorusu kalktı
 
 - Kullanıcı (Dedektif, kalabalık sınıf): "skorları girerken çok zaman geçiyor". Neden: her seriden sonra pad 5–6 sn kilitliydi. Artık dock'ta **⚡ Toplu gir** (`dagsk-km-toplu.js`, `kt*`): bütün çocuklar tek listede, üç ok dolunca sıradakine geçer, klavye çalışır (1–9, 0 = 10, X, M, Enter), atmayan boş kalır, taslak 1 saat saklanır.
