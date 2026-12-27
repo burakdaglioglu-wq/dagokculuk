@@ -16908,6 +16908,8 @@
 /* Tam genişlik + skor pad'inin HEMEN altında (2026-09-01, "sag tarafa mousla gidene kadar zaman
    geciyor") — koç son oku pad'den seçtiği anda fare zaten bu butonun üstüne yakın oluyor. */
 .km-oyun-ilerlet-btn{ font-family:var(--font-display); font-weight:800; font-size:14px; letter-spacing:.02em; color:#04081c; background:linear-gradient(120deg,var(--a1),var(--a4) 55%,var(--a2)); border:none; border-radius:12px; padding:15px 18px; cursor:pointer; white-space:nowrap; width:100%; box-shadow:0 4px 16px color-mix(in srgb, var(--a1) 30%, transparent); transition:transform .1s, box-shadow .1s; }
+.km-oyun-gonder-row{ display:flex; gap:8px; } .km-oyun-gonder-row .km-oyun-ilerlet-btn{ flex:1; min-width:0; } .km-oyun-toplu-btn{ flex:none; min-height:44px; border:1.5px solid var(--a1); border-radius:12px; background:transparent; color:var(--ink, #fff); font-family:var(--font-display); font-weight:800; font-size:14px; padding:0 12px; cursor:pointer; white-space:nowrap; } #km-oyun-wrap #km-oyun-govde .km-oyun-toplu-btn .dag-yeni, #km-oyun-wrap.km-tam .km-oyun-toplu-btn .dag-yeni{ display:inline-block !important; margin-left:5px; }
+#km-oyun-wrap[data-tema="arena"] .km-oyun-toplu-btn, #km-oyun-wrap[data-tema="kehanet"] .km-oyun-toplu-btn{ display:none; }
 .km-oyun-ilerlet-btn:not(:disabled):hover{ transform:translateY(-1px); box-shadow:0 6px 20px color-mix(in srgb, var(--a1) 40%, transparent); }
 .km-oyun-ilerlet-btn:not(:disabled):active{ transform:translateY(0) scale(.99); }
 .km-oyun-ilerlet-btn:disabled{ opacity:.35; cursor:default; box-shadow:none; }
@@ -21086,7 +21088,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                                 </div>
                             </div>
                             <div class="km-oyun-futbol-dok-liste" id="km-oyun-futbol-dok-liste"></div>
-                            <button class="km-oyun-ilerlet-btn" id="km-oyun-ilerlet-btn" onclick="kmOyunIlerlet()" disabled>${th.btn}</button>
+                            <div class="km-oyun-gonder-row"><button class="km-oyun-ilerlet-btn" id="km-oyun-ilerlet-btn" onclick="kmOyunIlerlet()" disabled>${th.btn}</button><button type="button" class="km-oyun-toplu-btn" id="km-oyun-toplu-btn" onclick="kmOyunTopluAc()" title="Bütün çocukların skorunu tek ekranda gir">⚡ Toplu gir${yeniRozet('2027-01-31', 'son')}</button></div>
                         </div>
                     </div>
                 </div>
@@ -21740,7 +21742,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // 🏰 Kale Savunması — kabuk teması; durum + çizim public/dagsk-km-kale.js'te (ilk açılışta tembel yüklenir).
         // 🇹🇷 Fener Alayı — kabuk teması; durum + çizim public/dagsk-km-fener.js'te (ilk açılışta tembel yüklenir).
         // 🪢 Dev Halat Çekme / 🗺️ 81 İl — kabuk temaları; durum + çizim kendi dosyalarında (ilk açılışta tembel yüklenir).
-        function kmOyunDedektifHazir() { return dagskEkYukle('dagsk-km-dedektif-kadro.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dedektif-sahne.js?v=1'); }).then(function() { return dagskEkYukle('dagsk-km-dedektif.js?v=9'); }); }
+        function kmOyunDedektifHazir() { return dagskEkYukle('dagsk-km-dedektif-kadro.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dedektif-sahne.js?v=1'); }).then(function() { return dagskEkYukle('dagsk-km-dedektif.js?v=10'); }); }
         function kmOyunSahneKurDedektif() { kmOyunDedektifHazir().then(function() { if(_kmOyunAktifTema === 'dedektif' && document.getElementById('km-oyun-panel-dedektif')) ddkSahneKur(); }).catch(function() { showToast('Dedektif Okçular yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncDedektif() { if(typeof ddkGuncelle === 'function' && document.getElementById('ddk-cv')) ddkGuncelle(); else kmOyunSahneKurDedektif(); }
         function kmOyunAnimateDedektif(s, i, kaydedilecek, done) { kmOyunDedektifHazir().then(function() { ddkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -21775,11 +21777,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"
         const KM_AN_TEMALAR = ['topsavasi', 'kacis', 'filo', 'catikosu', 'ejderkule', 'zombi', 'tahta', 'timsah', 'bomba', 'blok', 'canavar', 'hapsirik'];
-        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=17'); }
+        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=18'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
         const KM_GR_TEMALAR = ['canavar', 'blok', 'zombi', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
-        function kmOyunGerilimHazir() { return dagskEkYukle('dagsk-km-gerilim.js?v=8'); }
+        function kmOyunGerilimHazir() { return dagskEkYukle('dagsk-km-gerilim.js?v=9'); }
         // v472: Ninja'nın 'Takım' modu = bütün sınıf tek takım (hep birlikte) → katman çalışır; 'Klan' (takımlar yarışır) → kapalı
         function kmOyunGerilimTazele(t) { let el = document.getElementById('gr-serit'); if(KM_GR_TEMALAR.indexOf(t) === -1 || (_kmOyunTakimModu && _kmOyunCokluMu)) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof grTazele === 'function') { grTazele(t); return; } kmOyunGerilimHazir().then(function() { if(_kmOyunAktifTema === t && typeof grTazele === 'function') grTazele(t); }).catch(function() {}); }
         const KM_OYUN_HY_TEMALAR = ['hazine', 'zirve', 'yildiz', 'pist', 'ninja', 'dag', 'balon'];
@@ -29792,6 +29794,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // da çağrılıyor.
             kmOyunPadCiz();
         }
+        // ⚡ Toplu skor girişi (v644, dagsk-km-toplu.js): herkesin okları tek ekranda, skorlar hemen kayda, seriler oyunda hızlı oynar
+        function kmOyunTopluAc() { dagskEkYukle('dagsk-km-toplu.js?v=1').then(function() { window.ktAc(); }).catch(function() { showToast('Toplu giriş yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function kmOyunIlerlet() {
             if(_kmOyunSeriGirisleri.length < _kmOyunOkSayisi || _kmOyunKilit) return;
             if(!_kmOyunRosterCache.length) return;
@@ -29812,7 +29816,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // 💪 Sporla Gelişiyorum (v343): özel ders konumunda ('ozel_…') puan = hareket değerlendirmesi — okçuluk kaydına
             // DEĞİL özel ders defterine yazılır (dagsk-ozel-ders.js ozdSeriKaydet); klasman/yoklama/kuşak atlanır.
             let ozdMod = typeof ozdHareketModu === 'function' && ozdHareketModu();
-            let sonuc = ozdMod ? ozdSeriKaydet(s.g, s.ad, kaydedilecek) : _skorKaydetCekirdek(s.g, s.ad, kaydedilecek);
+            let topluSonuc = window._kmTopluSonuc || null; window._kmTopluSonuc = null; // ⚡ toplu girişte seri zaten kaydedildi, ikinci kez yazılmaz
+            let sonuc = topluSonuc ? topluSonuc : ozdMod ? ozdSeriKaydet(s.g, s.ad, kaydedilecek) : _skorKaydetCekirdek(s.g, s.ad, kaydedilecek);
             // Geri kalan tüm kayıt/animasyon akışı — hem normal yolda senkron, hem limit uzatma onayı
             // sonrası onayIste()'nin ASENKRON geri çağrısından çağrılabiliyor diye ayrı bir fonksiyona
             // alındı. `sonuc`/`s`/`i`/`kaydedilecek` closure'dan okunuyor (aşağıda `sonuc` yeniden
@@ -30312,7 +30317,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // yerine kısa bir gerilim perdesi (davul tıkırtısı + nabız atan ikon) gösterilip SONRA normal
             // animasyon/kutlama akışı başlıyor. Pad zaten _kmOyunKilit=true ile kilitli, ekstra kilit gerekmedi.
             function anSonrasiBasla() {
-            if(_kmOyunDramatikMod) {
+            if(_kmOyunDramatikMod && !window._kmToplu) {
                 kmOyunSuspenseGoster();
                 setTimeout(function() { kmOyunSuspenseGizle(); baslatAnimasyon(); }, 1300);
             } else {

@@ -9,8 +9,7 @@
 //   • 3.1 Tahmin: sıradakiler el kaldırır "Ece 19+ atar mı?" — seri sonunda koç tek dokunuş "Çoğunluk bildi" → öfke yarım adım iner.
 //   • 3.2 Kalkan görevi: saldırıdan bir adım önce sıradakilere hareket görevi (heykel, çömel…); "Yaptılar" → öfke bir adım iner.
 //   • 4.1 Sürpriz kart: turda her 3 seride bir sonraki seri için olay (çifte tehlike, şifa, altın ok, sarı avı, koro).
-//   • 4.2 Yol ayrımı: tur bitince sınıf oylar — 🌲 kolay yol / 🌋 zor yol. v518: kartlarda "N kötü seride 1 saldırı" + yuvarlaklar,
-//         seçilen yol tanıtım kartıyla başlar, sahnede görünür (zor: kızıl kenar, kor, şimşek · kolay: yeşil, yaprak). Yıldız YOK (v518).
+//   • 4.2 Tur sonu: sonuç kartı, yeni tur kendiliğinden başlar. (Kolay yol / zor yol sorusu v644'te kullanıcı isteğiyle kaldırıldı.)
 // Denge (24 çocuk, gerçek isabet dağılımı simülasyonu; scratchpad sim/s5.js): tur kazanma Kolay ≈%100 · Normal ≈%90 · Zor ≈%70 ·
 //   Kâbus ≈%50; turda ortalama 1–2.5 saldırı. Öfke adımı = 100·K/çocuk sayısı → sınıf büyüklüğünden bağımsız.
 // Durum: dag_km_gr_<konum> (KM_OYUN_SIFIR_ONEK, 12 saatte sıfırlanır), kalıcı kazan/kaybet sayacı: dag_km_grk_<konum>, cihaz ayarı: dag_km_gr_ayar.
@@ -78,16 +77,14 @@
         return d;
     }
     function kaydet(t, d) { const T = tum(); T[t] = d; yaz(A_DURUM(), T); }
-    function yeniTur(d, t, yol) {
+    function yeniTur(d, t) {
         d.tur = (d.tur || 0) + 1; d.kalp = 3; d.ofke = 0; d.turSeri = 0; d.turKisi = Math.max(2, kadro().length || 12);
-        d.kalkanVerildi = false; d.olay = null; d.tahmin = null; d.th = {}; d.yol = yol || null; d.bitti = null;
+        d.kalkanVerildi = false; d.olay = null; d.tahmin = null; d.th = {}; delete d.yol; d.bitti = null;
         return d;
     }
-    function seviye(t, d) { let i = SEVIYE.indexOf(tabanSeviye(t)); if (d.yol === 'kolay') i--; if (d.yol === 'zor') i++; return SEVIYE[Math.max(0, Math.min(3, i))]; }
+    function seviye(t, d) { let i = SEVIYE.indexOf(tabanSeviye(t)); return SEVIYE[Math.max(0, Math.min(3, i))]; }
     const kotuSay = (t, d) => { const v = SV[seviye(t, d)]; return Math.max(v.bmin, Math.round(Math.max(2, d.turKisi) * v.f)); };
     const adim = (t, d) => 100 / kotuSay(t, d);
-    // seçilecek yolun (henüz başlamamış turun) kaç kötü seride saldırdığı — oylama kartı için
-    const yolKotuSay = (t, yol) => kotuSay(t, { yol: yol, turKisi: Math.max(2, kadro().length || 12) });
     const pipler = (n, dolu) => '<span class="gr-pip">' + Array.from({ length: n }, (_, i) => '<i class="' + (dolu >= i + 1 - 0.01 ? 'd' : dolu > i + 0.3 ? 'y' : '') + '"></i>').join('') + '<em>💥</em></span>';
     function kalici() { return oku(A_KALICI(), { kazan: 0, kayip: 0 }); }
 
@@ -122,15 +119,6 @@
             '.gr-pip{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}.gr-pip i{width:clamp(13px,1.5vw,18px);height:clamp(13px,1.5vw,18px);border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.75);box-sizing:border-box}',
             '.gr-pip i.d{background:#ff6b3b;border-color:#ffd0b0}.gr-pip i.y{background:linear-gradient(90deg,#ff6b3b 50%,rgba(0,0,0,.35) 50%)}.gr-pip em{font-style:normal}',
             '#gr-serit .gr-ofke .gr-pip i.d{animation:grNabiz .6s infinite alternate}',
-            '#gr-serit.yol-zor{background:linear-gradient(90deg,rgba(96,16,4,.96),rgba(32,8,6,.96));border-color:#ff6a3a;box-shadow:0 0 14px rgba(255,90,40,.5)}',
-            '#gr-serit.yol-kolay{background:linear-gradient(90deg,rgba(10,52,26,.95),rgba(14,24,40,.95));border-color:rgba(80,220,130,.55)}#gr-serit.yol-kolay .gr-ofke small{color:#a8f0c0}',
-            '.gr-efekt{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;border-radius:inherit}',
-            '.gr-efekt.zor{box-shadow:inset 0 0 70px rgba(255,70,20,.6);background:linear-gradient(0deg,rgba(255,80,20,.16),transparent 30%)}',
-            '.gr-efekt.kolay{box-shadow:inset 0 0 50px rgba(60,200,110,.4)}',
-            '.gr-efekt i{position:absolute;display:block;will-change:transform}',
-            '.gr-efekt.zor i{bottom:-8px;width:6px;height:6px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px #ff6a00;animation:grKor linear infinite}',
-            '.gr-efekt.kolay i{top:-12px;width:13px;height:8px;border-radius:60% 0;background:#6fdc8c;opacity:.75;animation:grYaprak linear infinite}',
-            '.gr-efekt b{position:absolute;inset:0;background:#fff;opacity:0}.gr-efekt b.ac{animation:grSimsek .5s}',
             '@keyframes grKor{to{transform:translate(30px,-380px);opacity:0}}@keyframes grYaprak{to{transform:translate(-40px,400px) rotate(540deg);opacity:0}}',
             '@keyframes grSimsek{10%{opacity:.4}20%{opacity:0}32%{opacity:.25}100%{opacity:0}}',
             '.gr-menu{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%}.gr-menu button.on{background:#ffd23f;color:#1a1200;border-color:#ffd23f}',
@@ -146,13 +134,7 @@
             '.gr-dug{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}',
             '.gr-dug button{font:900 clamp(15px,1.8vw,22px) Nunito,Inter,system-ui,sans-serif;min-height:56px;padding:0 22px;border-radius:16px;border:0;cursor:pointer;background:#ffd23f;color:#1a1200}',
             '.gr-dug button.ikinci{background:rgba(255,255,255,.14);color:#fff}',
-            '.gr-yol{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(760px,100%)}',
-            '.gr-yol button span b{color:#ffd23f;font-weight:900}',
-            '.gr-perde .gr-alt .gr-pip i,.gr-yol .gr-pip i{width:clamp(20px,2.4vw,32px);height:clamp(20px,2.4vw,32px)}',
-            '.gr-yol .gr-kural{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(15px,1.8vw,22px)}.gr-yol .gr-kural b{font-size:inherit;font-family:inherit;font-weight:900}',
-            '.gr-yol button{display:grid;gap:4px;justify-items:center;padding:16px 10px;border-radius:20px;border:3px solid rgba(255,255,255,.2);cursor:pointer;color:#fff;font:900 clamp(14px,1.6vw,19px) Nunito,system-ui,sans-serif}',
-            '.gr-yol button i{font-style:normal;font-size:clamp(40px,6vw,74px);line-height:1}.gr-yol button > b{font-family:"Bungee",Impact,system-ui,sans-serif;font-weight:400;font-size:clamp(20px,2.8vw,34px)}',
-            '.gr-yol .k{background:linear-gradient(180deg,#1f6b3a,#123d22)}.gr-yol .z{background:linear-gradient(180deg,#9b2a14,#4d1208)}',
+            '.gr-perde .gr-alt .gr-pip i{width:clamp(20px,2.4vw,32px);height:clamp(20px,2.4vw,32px)}',
             '.gr-ust{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147482000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);padding:10px 14px;border-radius:16px;background:rgba(6,14,28,.92);border:2px solid #3fd0c9;color:#fff;font:900 clamp(14px,1.7vw,20px) Nunito,system-ui,sans-serif;animation:grGir .3s ease-out}',
             '.gr-ust button{font:900 14px Nunito,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#3fd0c9;color:#04201f;cursor:pointer}',
             '@keyframes grGir{from{transform:scale(1.3);opacity:0}to{transform:scale(1);opacity:1}}',
@@ -161,24 +143,10 @@
             '@keyframes grNabiz{from{filter:brightness(1)}to{filter:brightness(1.6)}}',
             '@keyframes grSars{0%,100%{transform:translate(0)}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}',
             '.gr-sars{animation:grSars .5s}',
-            '@media (prefers-reduced-motion:reduce){.gr-bas,#gr-serit .gr-kalp.son,.gr-sars,.gr-ust,.gr-efekt i,.gr-efekt b,#gr-serit .gr-pip i.d{animation:none}.gr-efekt i{display:none}}',
-            '@media (max-width:600px){#gr-serit{padding:7px 9px;font-size:13px}.gr-yol{grid-template-columns:1fr}}'
+            '@media (prefers-reduced-motion:reduce){.gr-bas,#gr-serit .gr-kalp.son,.gr-sars,.gr-ust,#gr-serit .gr-pip i.d{animation:none}}',
+            '@media (max-width:600px){#gr-serit{padding:7px 9px;font-size:13px}}'
         ].join('\n');
         document.head.appendChild(st);
-    }
-
-    /* ---------------------------------------------------------------- yol efekti (v518): zor = kızıl kenar + kor + arada şimşek, kolay = yeşil ışık + yaprak */
-    let _efYol = null, _simsekZ = null;
-    function efekt(yol) {
-        const sh = sahne(); let e = document.querySelector('.gr-efekt');
-        if (e && (!sh || e.parentNode !== sh)) { e.remove(); e = null; _efYol = null; }
-        if (!yol || !sh) { if (e) e.remove(); _efYol = null; clearInterval(_simsekZ); _simsekZ = null; return; }
-        if (e && _efYol === yol) return;
-        if (!e) { e = document.createElement('div'); sh.appendChild(e); }
-        _efYol = yol; e.className = 'gr-efekt ' + yol;
-        e.innerHTML = Array.from({ length: 16 }, (_, i) => '<i style="left:' + ((i * 61) % 100) + '%;animation-duration:' + (3 + (i % 5) * 0.8).toFixed(1) + 's;animation-delay:-' + (i * 0.41).toFixed(2) + 's"></i>').join('') + '<b></b>';
-        clearInterval(_simsekZ); _simsekZ = null;
-        if (yol === 'zor') _simsekZ = setInterval(() => { const x = document.querySelector('.gr-efekt.zor b'); if (!x) { clearInterval(_simsekZ); _simsekZ = null; return; } if (document.hidden || Math.random() < 0.4) return; x.classList.remove('ac'); void x.offsetWidth; x.classList.add('ac'); }, 6000);
     }
 
     /* ---------------------------------------------------------------- şerit */
@@ -191,10 +159,10 @@
     function grTazele(t) {
         css(); _tema = t;
         const el = serit(); if (!el) return;
-        if (!TEMA[t] || takimMi()) { el.classList.remove('ac'); el.innerHTML = ''; efekt(null); return; }
+        if (!TEMA[t] || takimMi()) { el.classList.remove('ac'); el.innerHTML = ''; return; }
         if (!aktifMi(t)) {
             el.innerHTML = '<span class="gr-cip">❤️ Gerilim: kapalı</span><button type="button" id="gr-ac">Aç</button>';
-            el.classList.add('ac'); efekt(null); $('gr-ac').onclick = () => { const a = ayar(); delete a.kapali[t]; yaz(A_AYAR, a); grTazele(t); };
+            el.classList.add('ac'); $('gr-ac').onclick = () => { const a = ayar(); delete a.kapali[t]; yaz(A_AYAR, a); grTazele(t); };
             return;
         }
         const d = durum(t);
@@ -216,7 +184,7 @@
         el.innerHTML = '<span class="gr-kalp' + (d.kalp <= 1 ? ' son' : '') + '" title="Sınıfın kalbi"><small class="gr-sinif">SINIF</small>' + kalp + '</span>'
             + '<div class="gr-ofke"><small>' + T.ik + ' ' + esc(buyuk(T.dus)) + ': ' + (dolu ? 'BİR KÖTÜ SERİ DAHA = SALDIRI!' : kalan + ' kötü seri sonra saldırı') + '</small>' + pipler(B, doluPip) + '</div>'
             + '<span class="gr-cip" title="Herkes bir kez atınca tur biter">Tur ' + d.tur + ' · ' + Math.min(d.turSeri, d.turKisi) + '/' + d.turKisi + '</span>'
-            + '<span class="gr-cip">' + SV[sv].ad + (d.yol ? (d.yol === 'zor' ? ' · 🌋 zor yol' : ' · 🌲 kolay yol') : '') + '</span>'
+            + '<span class="gr-cip">' + SV[sv].ad + '</span>'
             + '<button type="button" id="gr-ayar-dug" title="Zorluk / kapat">⚙️</button>' + (typeof yeniRozet === 'function' ? yeniRozet() : '')
             + (d.kalp <= 0 && !d.bitti ? '<div class="gr-olay"><b>💔 SON ŞANS!</b> Kalp kalmadı. Seride <b>iki sarı (9-10)</b> atan 1 kalp geri getirir. Tur bitince kalp yoksa kaybederiz.</div>' : '')
             + (olay ? '<div class="gr-olay">' + olay.ik + ' <b>' + olay.ad + '</b> · ' + esc(olay.s) + '</div>' : '')
@@ -224,12 +192,12 @@
             + (d.tahmin && !d.tahmin.sor && !d.bitti ? '<span class="gr-cip gr-hedef" title="Kendi ortalamasına göre hedef — altında kalırsa öfke dolar">🎯 ' + esc(buyuk(ilkAd(d.tahmin.ad))) + ' hedefi: <b>' + d.tahmin.hedef + '+</b>' + (typeof yeniRozet === 'function' ? yeniRozet('2026-12-13') : '') + '</span>' : '')
             + (d.tahmin && d.tahmin.sor && !d.bitti ? '<div class="gr-tahmin">✋ SIRADAKİLER TAHMİN ETSİN: <b>' + esc(buyuk(ilkAd(d.tahmin.ad))) + ' ' + d.tahmin.hedef + '+</b> atar mı? EVET / HAYIR el kaldırın!</div>' : '')
             + (_menu ? '<div class="gr-menu">' + SEVIYE.map((x) => '<button type="button" data-sv="' + x + '" class="' + (tabanSeviye(t) === x ? 'on' : '') + '">' + SV[x].ad + '</button>').join('') + '<button type="button" data-sv="kapat">✕ Bu oyunda kapat</button><button type="button" data-sv="sifir">↺ Turu yeniden başlat</button></div>' : '');
-        el.classList.add('ac'); el.classList.toggle('yol-zor', d.yol === 'zor'); el.classList.toggle('yol-kolay', d.yol === 'kolay'); efekt(d.yol);
+        el.classList.add('ac');
         $('gr-ayar-dug').onclick = () => { _menu = !_menu; grTazele(t); };
         el.querySelectorAll('.gr-menu button').forEach((b) => b.onclick = () => {
             const v = b.dataset.sv, A = ayar();
             if (v === 'kapat') { A.kapali[t] = 1; yaz(A_AYAR, A); }
-            else if (v === 'sifir') { const x = durum(t); yeniTur(x, t, x.yol); x.tur--; x.sayildi = false; kaydet(t, x); }
+            else if (v === 'sifir') { const x = durum(t); yeniTur(x, t); x.tur--; x.sayildi = false; kaydet(t, x); }
             else { A.seviye[t] = v; yaz(A_AYAR, A); }
             _menu = false; grTazele(t);
         });
@@ -296,7 +264,7 @@
         if (saldiri) sira((bitti) => saldiriGoster(t, d, bitti));
         if (turBitti) sira((bitti) => turSonu(t, bitti));
         else {
-            if (kalkanGorevi && (typeof kmCezaAcik !== 'function' || kmCezaAcik('gerilim'))) sira((bitti) => kalkanGoster(t, bitti)); // v488 ceza sistemi
+            if (kalkanGorevi && !window._kmToplu && (typeof kmCezaAcik !== 'function' || kmCezaAcik('gerilim'))) sira((bitti) => kalkanGoster(t, bitti)); // v488 ceza sistemi
             if (yeniOlay) sira((bitti) => olayGoster(yeniOlay, bitti));
         }
         grTazele(t);
@@ -341,39 +309,19 @@
     }
     function turSonu(t, bitti) {
         const d = durum(t), K = kalici(), T = TEMA[t], kazandi = d.bitti === 'kazandi';
-        const bk = yolKotuSay(t, 'kolay'), bz = yolKotuSay(t, 'zor'), bn = yolKotuSay(t, null);
-        const kural = (n) => esc(T.dus) + ' <b>' + (n <= 1 ? 'HER kötü seride' : n + ' kötü seride 1') + '</b> saldırır';
         if (!d.sayildi) { if (kazandi) { K.kazan = (K.kazan || 0) + 1; d.kazan = (d.kazan || 0) + 1; } else { K.kayip = (K.kayip || 0) + 1; d.kayip = (d.kayip || 0) + 1; } d.sayildi = true; yaz(A_KALICI(), K); kaydet(t, d); }
         const p = perde((kazandi
             ? '<div class="gr-dev">🏆</div><div class="gr-bas">TURU KAZANDINIZ!</div><div class="gr-alt">Herkes attı, ' + d.kalp + ' kalp kaldı!</div>'
             : '<div class="gr-dev">' + T.ik + '</div><div class="gr-bas">BU TURU ' + esc(buyuk(T.dus)) + ' KAZANDI</div><div class="gr-alt">Herkes attı ama kalp kalmadı. Rövanş!</div>')
-            + '<div class="gr-alt" style="margin-top:6px;color:#ffd9a8">SIRADAKİ TUR NEREDEN GİDELİM? EL KALDIRIN!</div>'
-            + '<div class="gr-yol"><button type="button" class="k"><i>🌲</i><b>KOLAY YOL</b><span class="gr-kural">' + pipler(bk, 0) + '</span><span>' + kural(bk) + '</span></button><button type="button" class="z"><i>🌋</i><b>ZOR YOL</b><span class="gr-kural">' + pipler(bz, 0) + '</span><span>' + kural(bz) + '</span></button></div>'
-            + '<div class="gr-alt gr-oto" style="font-size:clamp(13px,1.4vw,17px);opacity:.8">30 sn içinde seçilmezse normal yol (' + bn + ' kötü seride 1 saldırı)</div>', { tik: true, kirmizi: !kazandi });
+            + '<div class="gr-alt" style="margin-top:6px;color:#ffd9a8">Yeni tur başlıyor</div>', { kirmizi: !kazandi });
         if (!p) return bitti();
-        // v479: kimse dokunmazsa perde sahneyi sonsuza dek kapatmasın — 30 sn sonra normal yol (yol yok = seçili seviye)
-        let kalanSn = 30; const oto = p.querySelector('.gr-oto');
-        // geri al perdeyi kaldırdıysa (isConnected yok) yeni tur başlatma
-        const zt = setInterval(() => { if (!p.isConnected) { clearInterval(zt); return; } kalanSn--; if (oto) oto.textContent = kalanSn + ' sn içinde seçilmezse normal yol (' + bn + ' kötü seride 1 saldırı)'; if (kalanSn <= 0) { clearInterval(zt); sec(null); } }, 1000);
         if (kazandi) { bip(784, .15); bip(988, .15, 140); bip(1318, .3, 280); } else { bip(220, .4); bip(165, .5, 260); }
-        const anlat = 'Kolay yolda ' + T.dus.toLocaleLowerCase('tr-TR') + ' ' + bk + ' kötü seride bir saldırır. Zor yolda ' + (bz <= 1 ? 'her kötü seride' : bz + ' kötü seride bir') + ' saldırır. Hangisi? El kaldırın!';
-        kayitSoyle(kazandi ? 'g_kazandi' : 'g_kayip', (kazandi ? 'Turu kazandınız! ' : 'Bu turu ' + T.dus + ' kazandı. Rövanş! ') + anlat);
-        let secildi = false;
-        const sec = (yol) => { if (secildi) return; secildi = true; clearInterval(zt); const x = durum(t); yeniTur(x, t, yol); x.sayildi = false; kaydet(t, x); kapat(p); bip(660, .1); grTazele(t);
-            if (yol) setTimeout(() => yolTanit(t, yol, bitti), 240); else bitti(); };
-        p.querySelector('.k').onclick = () => sec('kolay'); p.querySelector('.z').onclick = () => sec('zor');
-    }
-
-    // v518: seçilen yol, yeni turun başında 3 sn büyük tanıtım kartıyla başlar (kural + spiker)
-    function yolTanit(t, yol, bitti) {
-        const T = TEMA[t], n = kotuSay(t, durum(t)), zor = yol === 'zor';
-        const p = perde('<div class="gr-dev">' + (zor ? '🌋' : '🌲') + '</div><div class="gr-bas">' + (zor ? 'ZOR YOL BAŞLADI!' : 'KOLAY YOL BAŞLADI!') + '</div>'
-            + '<div class="gr-alt">' + esc(T.dus) + ' ' + (n <= 1 ? 'artık <b style="color:#ffb347">HER kötü seride</b> saldırır!' : '<b style="color:' + (zor ? '#ffb347' : '#8ff0b0') + '">' + n + ' kötü seride 1</b> saldırır.') + '</div><div class="gr-alt">' + pipler(n, 0) + '</div>', { kirmizi: zor });
-        if (!p) return bitti();
-        const x = document.querySelector('.gr-efekt.zor b'); if (x) { x.classList.remove('ac'); void x.offsetWidth; x.classList.add('ac'); }
-        if (zor) { bip(110, .4); bip(147, .4, 200); } else { bip(659, .12); bip(880, .2, 130); }
-        kayitSoyle(zor ? 'g_zor' : 'g_kolay', (zor ? 'Zor yol başladı! ' : 'Kolay yol başladı. ') + T.dus + (n <= 1 ? ' artık her kötü seride saldırır!' : ' ' + n + ' kötü seride bir saldırır.'));
-        bekle(3000, p, bitti);
+        kayitSoyle(kazandi ? 'g_kazandi' : 'g_kayip', kazandi ? 'Turu kazandınız!' : 'Bu turu ' + T.dus + ' kazandı. Rövanş!');
+        // v644 (kullanıcı: "kolay yol mu zor yol mu sorusu soruyor, o kısmı da kaldır"): soru yok. Yeni tur seçili seviyede kendiliğinden
+        // başlar; karta dokununca hemen geçer. Geri al perdeyi kaldırdıysa (isConnected yok) tur başlatılmaz.
+        let gecti = false;
+        const gec = () => { if (gecti) return; gecti = true; clearTimeout(z); if (!p.isConnected) return; const x = durum(t); yeniTur(x, t); x.sayildi = false; kaydet(t, x); kapat(p); grTazele(t); bitti(); };
+        const z = setTimeout(gec, 3400); p.onclick = gec;
     }
 
     /* ---------------------------------------------------------------- geri al */
@@ -392,5 +340,5 @@
     window.grAnlik = grAnlik;
     window.grGeriYukle = grGeriYukle;
     window.GR_TEMALAR = Object.keys(TEMA);
-    window._grIc = { durum, kaydet, hedef, adim, kotuSay, yolKotuSay, seviye, kalici, OLAY, SV, yeniTur };
+    window._grIc = { durum, kaydet, hedef, adim, kotuSay, seviye, kalici, OLAY, SV, yeniTur };
 })();

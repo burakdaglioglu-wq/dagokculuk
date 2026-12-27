@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v644 (2026-12-27) — ⚡ Toplu skor girişi; kolay yol / zor yol sorusu kalktı
+
+- Kullanıcı (Dedektif, kalabalık sınıf): "skorları girerken çok zaman geçiyor". Neden: her seriden sonra pad 5–6 sn kilitliydi. Artık dock'ta **⚡ Toplu gir** (`dagsk-km-toplu.js`, `kt*`): bütün çocuklar tek listede, üç ok dolunca sıradakine geçer, klavye çalışır (1–9, 0 = 10, X, M, Enter), atmayan boş kalır, taslak 1 saat saklanır.
+- Gönderince serilerin HEPSİ hemen kaydedilir (`_skorKaydetCekirdek`); oyun sonra sırayla oynar (`window._kmTopluSonuc` → `kmOyunIlerlet` ikinci kez yazmaz). Hız 1/2/4× (8'den çok seride 4×): yalnız setTimeout / performance.now / rAF ölçeklenir, bitince 1'e döner. Arena ve özel derste yok.
+- Oyun kancaları: `window.kmTopluDur[tema]()` cümle döndürürse oynatma durur (Dedektif: bütün ipuçları açık → "Hırsız kim?"), `window.kmTopluMesgul[tema]()` beklet. Toplu oynatmada büyük an, spiker, kalkan görevi ve ara görev kartları atlanır (`window._kmToplu`).
+- Gerilim: tur sonunda "kolay yol / zor yol" oylaması kullanıcı isteğiyle KALDIRILDI (kod, efekt, sesler). Yeni tur seçili seviyede 3,4 sn sonra ya da dokununca başlar.
+- Test 284 (yeni), 170 güncellendi; 40 oyunda toplu oynatma tarandı, takılan yok. Salonda denenmedi.
+
 ## v643 (2026-12-27) — ☕ Mola videosu: geniş düzen, görünen mola saati, soru + sen dene
 
 - Kullanıcı (fotoğraf): "burası daha geniş ve eğitici olsun, mola süresi burada gözükmüyor". Nedenler: saat elle başlatılmadıysa videoda 3:00'da duruyordu; tarayıcı tam ekranında şerit (`#ml-serit`, body'de) hiç görünmüyordu. Şerit kalktı.

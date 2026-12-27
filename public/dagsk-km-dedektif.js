@@ -1250,7 +1250,7 @@
             // 🦊 hırsızın hamlesi (planlanan seriden sonra, ipuçları bitmediyse)
             const ol = (S.olaylar || []).find((o) => o.s === S.saat && !o.oldu);
             if (ol && S.saat < S.maxSaat) { ol.oldu = true; if (gorsel) await bekle(700); olayUygula(S, ol.tip, gorsel); if (gorsel) await bekle(2400); } // rüzgâr açık kart yoksa yer değiştirmeye döner
-            if (gorsel && S.faz === 'oyun' && S.saat < S.maxSaat) gorevVer(S, s);
+            if (gorsel && S.faz === 'oyun' && S.saat < S.maxSaat && !(window._kmToplu && window._kmToplu.kalan)) gorevVer(S, s); // ⚡ toplu girişte görev yalnız son sporcuya
             bitir();
             if (S.saat >= S.maxSaat) { if (gorsel) kacti(); else { kal().ust = 0; kalKaydet(); S.faz = 'kacti'; kaydet(); } }
         })().catch(() => bitir());
@@ -1405,6 +1405,9 @@
     window.ddkSahneKur = ddkSahneKur;
     window.ddkGuncelle = ddkGuncelle;
     window.ddkSeri = ddkSeri;
+    // ⚡ toplu giriş (dagsk-km-toplu.js): ipucu kartı ekrandayken bekle; bütün ipuçları açıkken ya da zarf/sonuç kartı varken dur, karar sınıfın
+    (window.kmTopluMesgul = window.kmTopluMesgul || {}).dedektif = () => !!(_ipSahne || _hamle || _yakala || _film);
+    (window.kmTopluDur = window.kmTopluDur || {}).dedektif = () => { const st = durum(); return st.faz === 'zarf' ? 'Önce bir zarf seçin' : st.faz === 'cozuldu' || st.faz === 'final' ? 'Vaka çözüldü! Sonraki vakaya geçin' : st.faz === 'kacti' ? 'Hırsız kaçtı. Kartı kapatın' : st.faz === 'oyun' && st.acik >= st.v.ipucu.length ? 'Bütün ipuçları açık! Hırsız kim?' : ''; };
     window.ddkAnlik = ddkAnlik;
     window.ddkGeriYukle = ddkGeriYukle;
     window.ddkGorevTest = (i) => { if (_gorev) gorevCevap(durum(), i); return !!_gorev; };

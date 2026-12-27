@@ -61,12 +61,10 @@
 "g_uyari": [["Dikkat, saldırmaya hazırlanıyor! Ekrandaki görevi hep birlikte yapalım.","Şşşt, bir şeyler dönüyor! Sıradakiler, ekrandaki görev sizin."], [], []],
 "g_aferin": [["Aferin size! Bakın, hemen sakinleşti.","İşte bu! Hep birlikte yaptınız."], [], []],
 "g_kart": [["Sürpriz kart geldi! Bakalım ekranda ne yazıyor.","Hop, bir sürpriz daha! Hadi kartı okuyalım."], [], []],
-"g_kazandi": [["Turu kazandınız! Hepinizin emeği var bunda, kocaman bir alkış! Şimdi hangi yoldan gidelim? El kaldırın."], [], []],
-"g_kayip": [["Bu tur olmadı. Üzülmek yok, rövanş bizim olsun! Hangi yoldan gidelim? El kaldırın."], [], []],
-"g_zor": [["Zor yolu seçtiniz, helal olsun! Şimdi biraz daha dikkatli olalım."], [], []],
-"g_kolay": [["Kolay yoldan gidiyoruz. Rahat olun, keyfini çıkarın."], [], []]
+"g_kazandi": [["Turu kazandınız! Hepinizin emeği var bunda, kocaman bir alkış!"], [], []],
+"g_kayip": [["Bu tur olmadı. Üzülmek yok, rövanş bizim olsun!"], [], []]
 }/*AN_CUMLE_SON*/;
-    const AN_SES_V = 7, AD_SES_V = 1; // v520: + hayalet (kısmi); v508: + tahta, timsah, bomba, canavar (kısmi) cümle sesleri; v478: genel + 7 oyun (Fenrir; 3.1 + 2.5)
+    const AN_SES_V = 8, AD_SES_V = 1; // v520: + hayalet (kısmi); v508: + tahta, timsah, bomba, canavar (kısmi) cümle sesleri; v478: genel + 7 oyun (Fenrir; 3.1 + 2.5)
     // ad → dosya adı (Türkçe harfler sadeleşir). v476 (kullanıcı: "soy isimlerini de söyle"): spiker AD SOYAD söyler →
     // "Çağrı Şükrü Yılmaz" → "cagri-sukru-yilmaz". Ad-soyad kaydı yoksa eski ilk ad kaydına ("cagri") düşer. scripts/an-ses-gemini.mjs aynısını kullanır.
     const sadele = (w) => w.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c])).replace(/[^a-z0-9]/g, '');
@@ -295,7 +293,7 @@
     let _calisan = null;
     function anSeriGoster(tema, s, oklar, devam) {
         const T = AN[tema], bitti = () => { try { devam(); } catch (e) { } };
-        if (!T || kapali()) return bitti();
+        if (!T || kapali() || window._kmToplu) return bitti(); // ⚡ toplu girişte büyük an atlanır
         const sahne = document.querySelector('#km-oyun-wrap .km-oyun-scene');
         if (!sahne) return bitti();
         css();
@@ -537,7 +535,7 @@
     // v476 (kullanıcı: "bütün oyunlarda ses geçerli olsun"): büyük an gösterilmeyen her durumda (diğer oyunlar, takım/çoklu mod,
     // "An: kapalı") yalnız spiker sesi: ad soyad + oyunun kendi cümlesi, oyunun cümlesi yoksa "genel" havuz. app.js kmOyunIlerlet çağırır.
     function anSpikerSoyle(tema, s, oklar) {
-        if (sessiz() || !s) return false;
+        if (sessiz() || !s || window._kmToplu) return false;
         const liste = (oklar || []).map((k) => (k && typeof k === 'object' ? k.puan : k)); if (!liste.length) return false;
         let iyi = 0, orta = 0; liste.forEach((v) => { const k = kademe(v); if (IYI[k]) iyi++; else if (k === 'mavi') orta++; });
         const ks = kisiSec(s, liste); // v504: kişiye göre övgü / tavsiye
