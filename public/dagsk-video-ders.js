@@ -10,6 +10,9 @@
 // ⏪ TEKRAR + 📌 ÖNEMLİ ANLAR (v569, kullanıcı: "videolar dönerken bazı önemli yerleri tekrar oynatmama izin ver"): ⏪ son 4 sn'yi yavaş
 // tekrar oynatır, sonra kalınan yerden devam eder (molada döndürme bekler). 📌 o anı işaretler (bu cihazda, video başına); işaretler çip olur,
 // dokununca o an yavaş tekrar. havuz.json'da "anlar":[{t,ad}] hazır önemli anlar. Tuşlar: R tekrar, M işaretle.
+// ☕ MOLA DERSİ (v643, sec.mola = { kalan, calisiyor, bitti, sure, basDur, ekle, derseDon }; içerik dagsk-mola-ders.js): video ekranın büyük
+// kısmını kaplar, mola saati hep görünür (tam ekranda da), her videodan sonra sırayla ❓ soru ya da 🙌 şimdi sen dene, alttaki şerit konu
+// seçer, kaldığı videodan sürer, iskelet çizgileri kapalı başlar.
 // Dışa açık: vdAc({ havuz:[{ad,url}], baslik, molaDongu }) · vdKapat()
 (function () {
     'use strict';
@@ -266,8 +269,31 @@
         const ozel = Object.assign({}, FAZ[m.faz] || FAZ.moti, m.baslik ? { ad: m.baslik } : {}, m.maddeler ? { maddeler: m.maddeler } : {}), s = [];
         s.push({ tip: 'oynat', faz: m.faz || 'moti', ozel, t0: m.bas || 0, t1: Math.min(sure, m.son || sure), hiz: m.hiz || 1, zoom: 'tam', ses: m.ses !== false });
         if (m.yavas) s.push({ tip: 'oynat', faz: m.faz || 'moti', ozel, t0: m.yavas[0], t1: Math.min(sure, m.yavas[1]), hiz: m.yavas[2] || 0.35, zoom: 'tam', etiket: 'YAVAŞ ÇEKİM · TEKRAR' });
+        if (S && S.sec.mola) return s.concat(molaAdimlari(m, s, sure));
         s.push({ tip: 'son', sure: 5000, ozel });
         return s;
+    }
+    // ☕ mola: hazır önemli an ⭐ yavaş tekrar (yoksa kısa teknik klip bir kez daha yavaş), sonra soru ↔ dene
+    function molaAdimlari(m, s, sure) {
+        const ek = [], ilk = s[0], M = window.MOLA_DERS;
+        if (s.length < 2 && FAZ_SIRA.indexOf(m.faz) >= 0) {
+            const an = (Array.isArray(m.anlar) ? m.anlar : []).filter((a) => a && isFinite(+a.t)).slice(-1)[0];
+            if (an) ek.push(Object.assign({}, ilk, { t0: Math.max(0, +an.t - 2), t1: Math.min(sure, +an.t + 1.5), hiz: 0.4, ses: false, etiket: '⭐ ' + String(an.ad || 'ÖNEMLİ AN').toLocaleUpperCase('tr-TR') + ' · YAVAŞ' }));
+            else if (sure <= 16) ek.push(Object.assign({}, ilk, { t0: Math.max(ilk.t0, ilk.t1 - 5), hiz: 0.5, ses: false, etiket: 'BİR DAHA BAK · YAVAŞ' }));
+        }
+        if (M && S.molaSoru) ek.push(molaEk(S.molaN++ % 2 ? 'dene' : 'soru', m));
+        return ek;
+    }
+    function molaEk(tur, m) {
+        const M = window.MOLA_DERS, k = M.konu(m || {});
+        if (tur === 'soru') return { tip: 'soru', faz: m.faz, soru: M.soru(k), sure: 9 };
+        const d = M.dene(k), v = S.video, sure = v.duration || 5, t1 = Math.min(sure, m.son || sure);
+        return { tip: 'dene', faz: m.faz || 'moti', t0: Math.max(m.bas || 0, t1 - 6), t1, hiz: 0.5, zoom: 'tam', sure: d.sn, ozel: { ad: d.b, ust: '🙌 ŞİMDİ SEN DENE · YAYSIZ', ikon: '🙌', renk: '#4ade80', maddeler: d.m } };
+    }
+    // düğmeyle hemen soru / dene: sıradaki adım olarak girer
+    function molaIste(tur) {
+        if (!S || !S.sen || !S.A || !window.MOLA_DERS) return; const k = S.havuz[S.i]; if (!k) return;
+        S.sen.splice(S.adim + 1, 0, molaEk(tur, k.meta || {})); adimaGit(S.adim + 1);
     }
     function senaryo(A) {
         const F = {}, s = []; A.fazlar.forEach((f) => { F[f.id] = f; });
@@ -363,6 +389,22 @@
             '.vd-fs-yazi{padding:3vh 3vw 2.6vh}.vd-fs-yazi b{font-size:4.6vh}.vd-fs-yazi span{font-size:2.6vh}',
             '.vd-ipucu{font-size:13px;padding:6px 12px;bottom:auto;top:14px}',
             '@media (max-width:900px){.vd-kontrol{grid-template-columns:1fr;justify-items:center}.vd-k-sol,.vd-k-sag{display:none}.vd-btn.yuv{width:46px;height:46px}.vd-btn.yuv.ana{width:54px;height:54px}}',
+            // ☕ mola dersi: video büyük, sağda saat + başlık; konu şeridi ve düğmeler tek satır
+            '.vd-mola .vd-ust{padding:8px 1.2vw}.vd-mola .vd-ust .bas b{font-size:22px}.vd-mola #vd-kapat-btn{background:#fff;color:#111;border-color:#fff}',
+            '.vd-mola .vd-orta{grid-template-columns:minmax(0,1fr) clamp(290px,27vw,540px);gap:1.2vw;padding:0 1.2vw}',
+            '.vd-yan-k{display:flex;flex-direction:column;gap:1.6vh;min-height:0;min-width:0}.vd-mola .vd-yan{flex:1;padding:0;overflow:hidden;gap:1.6vh}.vd-mola .vd-faz{font-size:clamp(30px,min(5.6vh,3.3vw),84px);line-height:.98;text-shadow:none;overflow-wrap:anywhere}.vd-mola .vd-faz small{letter-spacing:.12em;font-size:clamp(13px,1.9vh,22px)}.vd-mola .vd-mad div{font-size:clamp(18px,min(3.7vh,1.9vw),46px);line-height:1.12;opacity:.82;transition:opacity .3s,background .3s}.vd-mola .vd-mad div.simdi{opacity:1;background:color-mix(in srgb,var(--r) 26%,#0b1220)}',
+            '.vd-saat{display:flex;gap:8px;align-items:stretch;flex:none}.vd-saat button{border:0;border-radius:18px;background:#ffffff14;color:#fff;cursor:pointer;font:800 16px system-ui,sans-serif}.vd-saat .s{flex:1;min-width:0;display:grid;padding:1.2vh 16px;text-align:left}.vd-saat .e{padding:0 14px;min-width:64px}',
+            '.vd-saat small{font:800 clamp(12px,1.7vh,18px) system-ui,sans-serif;letter-spacing:.08em;color:#cbd5e1}.vd-saat b{font:900 clamp(52px,11vh,150px)/.95 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}.vd-saat i{display:block;height:8px;margin-top:.8vh;border-radius:9px;background:#ffffff1f;overflow:hidden}.vd-saat u{display:block;height:100%;border-radius:9px;background:#FC5B01}',
+            '.vd-saat.durdu b{opacity:.55}.vd-saat.az .s{background:#facc15;color:#1a1400}.vd-saat.az small{color:inherit}.vd-saat.az i{background:#0003}.vd-saat.bitti .s{background:#FC5B01;color:#160600}.vd-saat.bitti small{color:inherit}',
+            '.vd-sira{flex:none;font:700 clamp(13px,1.8vh,20px) system-ui,sans-serif;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vd-sira small{color:#94a3b8;font-weight:800;letter-spacing:.08em;margin-right:6px}',
+            '.vd-mola .vd-alt{flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 1.2vw 12px;gap:8px 14px}.vd-mola .vd-seritler{display:flex;gap:6px;flex:1 1 100%}.vd-mola .vd-seritler .vd-serit{flex:1 1 auto;text-align:center;padding:6px 10px;min-height:40px;white-space:nowrap}.vd-mola .vd-serit small{opacity:.75;font-size:.85em}.vd-mola .vd-anlar{flex:none}.vd-mola .vd-kontrol{flex:1;display:flex;justify-content:space-between}.vd-mola .vd-k-sag{display:flex;gap:8px}.vd-mola .vd-btn.yuv{width:48px;height:48px}.vd-mola .vd-btn.yuv.ana{width:56px;height:56px}',
+            '.vd-mola .vd-sahne:has(.vd-kart) :is(.vd-araclar,.vd-durdu-ik,.vd-ipucu){display:none}.vd-mola .vd-kart{border-radius:18px;background:#0b1220f7}.vd-mola .vd-kart>div{background:none;border:0}',
+            '.vd-soru{display:flex;flex-direction:column;gap:2.4vh}.vd-soru h2{font-size:clamp(26px,min(6.4vh,4.2vw),88px)!important;line-height:1.04!important;margin:0!important;text-wrap:balance}.vd-soru .sk{display:grid;gap:1.4vh}.vd-soru .sk button{display:flex;align-items:center;gap:16px;text-align:left;border:2px solid #ffffff2e;background:#ffffff0f;color:#fff;border-radius:16px;padding:1.5vh 18px;font:800 clamp(18px,min(4.8vh,2.8vw),64px)/1.1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer;transition:opacity .3s,background .3s}',
+            '.vd-soru .sk i{font-style:normal;flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:10px;background:#ffffff22}.vd-soru .sk .dogru{background:#16a34a;border-color:#4ade80}.vd-soru .sk .degil{opacity:.4}.vd-soru .sk .secti{opacity:.75;border-style:dashed}.vd-soru .alt{min-height:clamp(52px,9vh,110px)}.vd-soru .sy{height:10px;border-radius:9px;background:#ffffff1f;overflow:hidden}.vd-soru .sy u{display:block;height:100%;background:#facc15;transition:width .25s linear}.vd-soru.acik .sy{display:none}.vd-soru p{margin:0!important;color:#fff!important;font:700 clamp(17px,min(3.1vh,2vw),40px)/1.25 system-ui,sans-serif!important}.vd-soru p b{color:#4ade80}',
+            '.vd-geri{position:absolute;right:16px;top:16px;z-index:3;min-width:1.7em;height:1.7em;padding:0 .2em;display:grid;place-items:center;border-radius:99px;background:#4ade80;color:#04140a;font:900 clamp(40px,10vh,130px)/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}',
+            '.vd-mbitti{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#070a12f5;text-align:center}.vd-mbitti>div{padding:20px}.vd-mbitti b{display:block;font-size:clamp(54px,15vh,190px);line-height:.95;color:#FC5B01}.vd-mbitti p{font:700 clamp(20px,3.6vh,44px) system-ui,sans-serif;margin:1.6vh 0 3vh}.vd-mbitti span{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.vd-mbitti .vd-btn{font-size:clamp(17px,2.6vh,28px);min-height:60px;padding:10px 26px}',
+            '#vd-kok.vd-mola.vd-fs .vd-saat{position:fixed;right:1.6vw;bottom:2vh;z-index:25}#vd-kok.vd-mola.vd-fs .vd-saat .e{display:none}#vd-kok.vd-mola.vd-fs .vd-saat .s{background:#000000b8}#vd-kok.vd-mola.vd-fs .vd-saat.az .s{background:#facc15}#vd-kok.vd-mola.vd-fs .vd-saat.bitti .s{background:#FC5B01}#vd-kok.vd-mola.vd-fs .vd-saat b{font-size:clamp(40px,9vh,110px)}#vd-kok.vd-mola.vd-fs .vd-fs-yazi{padding-right:24vw}#vd-kok.vd-mola.vd-fs .vd-arka{bottom:20vh}.vd-mola .vd-fs-yazi em{opacity:.8}.vd-mola .vd-sahne:has(.vd-soru) :is(.vd-fs-serit,#vd-fs-anlar,.vd-fs-yazi){display:none!important}.vd-mola .vd-fs-yazi em.simdi{opacity:1}#vd-kok.vd-mola.vd-fs .vd-sahne .vd-kart{padding:17vh 0 6vh}#vd-kok.vd-mola.vd-fs .vd-sahne .vd-kart>div{margin-top:0;max-height:none}#vd-kok.vd-mola.vd-fs .vd-geri{top:auto;bottom:20vh;right:2vw}',
+            '@media (max-width:900px){.vd-mola .vd-orta{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 10px;gap:10px}.vd-yan-k{gap:8px}.vd-saat{order:-1}.vd-saat .s{grid-template-columns:auto 1fr;align-items:center;column-gap:12px;padding:6px 14px}.vd-saat b{font-size:44px;grid-row:1;grid-column:1}.vd-saat small{grid-row:1;grid-column:2}.vd-saat i{grid-column:1/3;margin-top:4px;height:6px}.vd-mola .vd-yan{flex:none}.vd-mola .vd-faz{font-size:28px}.vd-mola .vd-mad div{font-size:16px;padding:7px 10px}.vd-mola .vd-ust .bas small{display:none}.vd-mola .vd-ust{flex-direction:row;align-items:center}.vd-mola .vd-ust .bas{flex:1;min-width:0}.vd-mola .vd-ust .bas b{font-size:17px}.vd-mola .vd-ust .sp{overflow:visible}.vd-mola #vd-fs-btn,.vd-mola #vd-havuz-btn{display:none}.vd-mola #vd-kapat-btn{font-size:14px;order:0}.vd-mola .vd-seritler{overflow-x:auto;scrollbar-width:none}.vd-mola .vd-serit{flex:none!important}.vd-mola .vd-anlar{display:none}.vd-mola .vd-kontrol{flex-direction:column;gap:8px}.vd-mola .vd-k-sag{justify-self:auto;width:100%}.vd-mola .vd-k-sag .vd-btn{flex:1}.vd-mola .vd-kart>div{padding:10px 14px;width:100%}.vd-soru{gap:10px}.vd-soru h2{font-size:24px!important}.vd-soru .sk{gap:8px}.vd-soru .sk button{font-size:18px;padding:8px 12px}.vd-soru p{font-size:15px!important}.vd-soru .alt{min-height:44px}.vd-geri{font-size:36px;right:8px;top:8px}#vd-kok.vd-mola.vd-fs .vd-fs-yazi{padding-right:4vw;padding-bottom:118px}#vd-kok.vd-mola.vd-fs .vd-sahne .vd-kart{padding:170px 0 90px}#vd-kok.vd-mola.vd-fs .vd-geri{bottom:auto;top:226px}#vd-kok.vd-mola.vd-fs .vd-saat .s{display:block}#vd-kok.vd-mola.vd-fs .vd-saat small{display:none}}',
             '@media (prefers-reduced-motion:reduce){#vd-kok *{animation:none!important}}'
         ].join('\n');
         document.head.appendChild(st);
@@ -376,13 +418,15 @@
             + '<span class="vd-menu-k"><button class="vd-btn" id="vd-menu-btn" title="Diğer: klasör ekle, video yükle, çek + analiz, molada döndür, kesintisiz">⋯</button><div class="vd-menu" id="vd-menu">'
             + '<button class="vd-btn" id="vd-kes-btn" title="Giriş kartı ve dondurmalar atlanır, karne kısa görünür, video bitince sıradaki başlar — hiç dokunmadan hepsi oynar">▶▶ Kesintisiz</button><button class="vd-btn" id="vd-dongu-btn">🔁 Molada döndür</button><button class="vd-btn" id="vd-cek-btn" title="Çek + analiz">📹<span class="yz"> Çek + analiz</span></button><button class="vd-btn" id="vd-yukle-btn" title="Video yükle">📂<span class="yz"> Video yükle</span></button><button class="vd-btn" id="vd-klasor-btn" title="Bir klasördeki bütün videoları havuza ekle (bu cihazda kalır)">📁<span class="yz"> Klasör ekle</span></button></div></span>'
             + '<button class="vd-btn" id="vd-kapat-btn">✕</button></div></div>'
-            + '<div class="vd-orta"><div class="vd-sahne" id="vd-sahne"><canvas id="vd-tuval"></canvas></div><div class="vd-yan" id="vd-yan"></div></div>'
+            + '<div class="vd-orta"><div class="vd-sahne" id="vd-sahne"><canvas id="vd-tuval"></canvas></div>' + (sec.mola ? '<div class="vd-yan-k"><div class="vd-saat" id="vd-saat"><button type="button" class="s" title="Dokun: mola saatini durdur / başlat"><small></small><b></b><i><u></u></i></button><button type="button" class="e" title="Molaya 1 dakika ekle">+1 dk</button></div><div class="vd-yan" id="vd-yan"></div><div class="vd-sira" id="vd-sira"></div></div>' : '<div class="vd-yan" id="vd-yan"></div>') + '</div>'
             + '<div class="vd-alt"><div class="vd-seritler" id="vd-seritler"></div><div class="vd-anlar" id="vd-anlar"></div><div class="vd-kontrol"><span class="vd-k-sol"><button class="vd-btn ince" id="vd-iskelet">🦴 İskelet açık</button></span><span class="vd-k-orta"><button class="vd-btn yuv" id="vd-bastan" title="Baştan">⟲</button><button class="vd-btn yuv" id="vd-geri" title="Önceki evre (←)">⏮</button><button class="vd-btn yuv ana" id="vd-dur" title="Durdur / devam (boşluk)">⏸<span class="yz"> Durdur</span></button><button class="vd-btn yuv" id="vd-ileri" title="Sonraki evre (→)">⏭</button><button class="vd-btn yuv" id="vd-tekrar" title="Son 4 saniyeyi yavaş tekrar oynat (R)">⏪</button><button class="vd-btn yuv" id="vd-isaret" title="Bu anı işaretle, sonra dokunup tekrar oynat (M)">📌</button></span><span class="vd-k-sag"><button class="vd-btn ince" id="vd-elle" title="Videoyu bırakış anında durdur, sonra bas: evreler bu ana göre yeniden kurulur">📍 Bırakış burada</button></span></div></div>'
             + '<input type="file" id="vd-dosya" accept="video/*,.json" multiple hidden><input type="file" id="vd-klasor" webkitdirectory multiple hidden>';
+        if (sec.mola) kok.classList.add('vd-mola');
         document.body.appendChild(kok);
         const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'auto'; video.crossOrigin = 'anonymous';
         let kes = false; try { kes = localStorage.getItem('dag_vd_kesintisiz') === '1'; } catch (e) { }
         S = { kok, video, havuz: (sec.havuz || []).slice(), i: 0, dongu: !!sec.molaDongu, kesintisiz: kes, iskelet: true, kam: { cx: 0, cy: 0, s: 1 }, uz: { z: 1, ox: 0, oy: 0 }, durdu: false, adim: -1, iz: [], raf: 0, sec };
+        if (sec.mola) { S.kesintisiz = false; S.iskelet = false; S.molaN = 0; S.konu = ''; try { S.molaSoru = localStorage.getItem('dag_mola_soru') !== '0'; } catch (e) { S.molaSoru = true; } }
         const $ = (id) => kok.querySelector('#' + id);
         $('vd-kapat-btn').onclick = vdKapat;
         $('vd-menu-btn').onclick = (e) => { e.stopPropagation(); const m = $('vd-menu'); m.classList.toggle('acik'); if (m.classList.contains('acik')) setTimeout(() => document.addEventListener('click', () => m.classList.remove('acik'), { once: true }), 0); };
@@ -401,12 +445,13 @@
         $('vd-fs-btn').onclick = () => tamEkran();
         $('vd-havuz-btn').onclick = havuzAcKapa;
         $('vd-dur').onclick = () => durdurDegis();
-        $('vd-geri').onclick = () => adimaGit(Math.max(S.kesintisiz ? 0 : 1, S.adim - 1), -1);
+        $('vd-geri').onclick = () => { if (S.sec.mola && S.adim <= 0) return kaynakAc(sonrakiI(-1)); adimaGit(Math.max(S.kesintisiz || S.sec.mola ? 0 : 1, S.adim - 1), -1); };
         $('vd-ileri').onclick = () => adimaGit(S.adim + 1);
+        if (sec.mola) molaKur($);
         $('vd-bastan').onclick = () => adimaGit(0);
         $('vd-tekrar').onclick = () => tekrarSon(); $('vd-isaret').onclick = () => anIsaretle();
         $('vd-elle').onclick = () => { if (!S.A || !S.A.kar) return; const t = video.currentTime, k = S.havuz[S.i]; k.birakis = t; const A2 = analiz(S.A.kar, S.A.sesler, t); _onbellek.set(k.url, A2); S.A = A2; S.sen = senaryo(A2); if (k.id) dbGetir(k.id).then((r) => { if (r) { r.birakis = t; return dbKaydet(r); } }).catch(() => { }); adimaGit(1); };
-        $('vd-iskelet').onclick = () => { S.iskelet = !S.iskelet; iskeletBtn(); if (S.iskelet) { const k = S.havuz[S.i]; if (k) _arkaIptal.delete(k.url); arkaHazirla(); } };
+        $('vd-iskelet').onclick = () => { S.iskelet = !S.iskelet; if (S.sec.mola) S.molaIsk = S.iskelet; iskeletBtn(); if (S.iskelet) { const k = S.havuz[S.i]; if (k) _arkaIptal.delete(k.url); arkaHazirla(); } };
         S.tusF = (e) => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'f' || e.key === 'F') { tamEkran(); return; } if (e.key === 'Escape') { if (S.kok.classList.contains('vd-fs')) tamEkran(false); else if (S.uz.z > 1) { S.uz = { z: 1, ox: 0, oy: 0 }; uzRozet(); } else vdKapat(); } else if (e.key === ' ') { e.preventDefault(); $('vd-dur').click(); } else if (/^[rR]$/.test(e.key)) tekrarSon(); else if (/^[mM]$/.test(e.key)) anIsaretle(); else if (/^[cC]$/.test(e.key)) aracSec('ciz'); else if (/^[sS]$/.test(e.key)) aracSec('spot'); else if (/^[bB]$/.test(e.key)) aracSec('buyut'); else if (e.key === 'Delete' || e.key === 'Backspace') aracSec('temizle'); else if (e.key === 'ArrowRight') $('vd-ileri').click(); else if (e.key === 'ArrowLeft') $('vd-geri').click(); };
         document.addEventListener('keydown', S.tusF);
         donguBtn();
@@ -417,11 +462,17 @@
             let basladi = false, sn = (sec.havuz || []).length;
             // v566 mola: sec.gruplar verilirse yalnız o gruplardaki videolar (Teknik / Antrenman videoları)
             const grupUygun = (k) => !sec.gruplar || sec.gruplar.indexOf((k.meta && k.meta.grup) || '') >= 0;
-            const basla = () => { if (!basladi && S && S.havuz.length) { basladi = true; kaynakAc(0); } };
+            // ☕ mola: son izlenenin sıradakinden başlar (her molada aynı video gelmesin); havuz okunurken en çok 4 sn beklenir
+            const sonD = sec.mola ? molaSon(sec, null) : null, bt = Date.now(); let bitti = false;
+            const basla = () => {
+                if (basladi || !S || !S.havuz.length) return; let i = 0;
+                if (sonD) { const j = S.havuz.findIndex((k) => anKey(k) === sonD); if (j < 0 || j + 1 >= S.havuz.length) { if (!bitti && Date.now() - bt < 4000) return; } i = j < 0 ? 0 : (j + 1) % S.havuz.length; }
+                basladi = true; kaynakAc(i);
+            };
             if (sn) basla();
             const cihaz = (await dbHepsi()).filter((r) => r.blob && !/^sv_/.test(r.id)).sort((a, b) => (a.t || 0) - (b.t || 0) || (a.sira == null ? 9999 : a.sira) - (b.sira == null ? 9999 : b.sira) || a.ad.localeCompare(b.ad, 'tr', { numeric: true }));
             if (sec.sunucuHavuz !== false) await sunucuHavuz((k) => { if (!S || !grupUygun(k)) return; S.havuz.splice(sn, 0, k); if (basladi && S.i >= sn) S.i++; sn++; basla(); }, (i, n, ad) => { if (S && !basladi) yukleniyor('📥 Kulübün video havuzu iniyor', (i + 1) + ' / ' + n + ' · ' + ad + ' — yalnız ilk açılışta', i / n); });
-            if (!S) return; cihaz.forEach((r) => { const k = kayittanKaynak(r); if (grupUygun(k)) S.havuz.push(k); }); basla();
+            if (!S) return; cihaz.forEach((r) => { const k = kayittanKaynak(r); if (grupUygun(k)) S.havuz.push(k); }); bitti = true; basla(); if (S && S.sec.mola && S.sen) seritCiz();
             if (!S.havuz.length) yukleniyor('Havuz boş', '📁 Klasör ekle ile video klasörünü seç (havuz.json varsa başlıklar oradan gelir), 📂 tek video yükle ya da 📹 Çek ile şimdi çek.', null);
         })();
     }
@@ -450,6 +501,7 @@
     function donguBtn() { const b = S.kok.querySelector('#vd-dongu-btn'); b.classList.toggle('acik', S.dongu); b.innerHTML = '🔁<span class="yz"> Molada döndür' + (S.dongu ? ': AÇIK' : '') + '</span>'; b.title = 'Molada döndür'; }
     // ▶▶ Kesintisiz (v489, kullanıcı: "tekte hepsini durdurmadan oynatabileceğimiz bir şey"): giriş kartı + dondurmalar atlanır, karne 6 sn, sonra sıradaki video, liste bitince baştan
     function kesBtn() {
+        if (S.sec.mola) { const f = S.kok.querySelector('[data-fs="kes"]'); if (f) f.remove(); return; }
         S.kok.querySelectorAll('#vd-kes-btn,[data-fs="kes"]').forEach((b) => { b.classList.toggle('acik', S.kesintisiz); b.innerHTML = '▶▶<span class="yz"> Kesintisiz' + (S.kesintisiz ? ': AÇIK' : '') + '</span>' + YENI; });
     }
     function kesintisizDegis() {
@@ -462,7 +514,8 @@
     function iskeletBtn() { const t = S.iskelet ? '🦴 İskelet açık' : '🦴 İskelet kapalı'; S.kok.querySelector('#vd-iskelet').textContent = t; const f = S.kok.querySelector('[data-fs="iskelet"]'); if (f) { f.textContent = '🦴'; f.classList.toggle('acik', S.iskelet); f.title = t; } }
     function vdKapat() {
         if (!S) return; cancelAnimationFrame(S.raf); clearTimeout(S.zam); document.removeEventListener('keydown', S.tusF); document.removeEventListener('fullscreenchange', S.fsF); document.removeEventListener('webkitfullscreenchange', S.fsF);
-        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+        clearInterval(S.saatZ);
+        if (!S.sec.mola) try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
         try { S.video.pause(); S.video.removeAttribute('src'); S.video.load(); } catch (e) { }
         if (S.akis) S.akis.getTracks().forEach((t) => t.stop());
         S.kok.remove(); S = null;
@@ -490,7 +543,7 @@
         katman().appendChild(h);
     }
     // kartlar / havuz / yükleniyor: tam ekranda sahnenin içinde (yoksa sahnenin altında kalırdı), normalde orta alanda
-    function katman() { return S.kok.querySelector(S.kok.classList.contains('vd-fs') ? '#vd-sahne' : '.vd-orta'); }
+    function katman() { return S.kok.querySelector(S.sec.mola || S.kok.classList.contains('vd-fs') ? '#vd-sahne' : '.vd-orta'); }
 
     /* ------------------------------------------------------------------ 📹 çek */
     async function cekAc() {
@@ -522,6 +575,7 @@
     async function kaynakAc(i) {
         if (S) { S.arac = null; notTemizle(true); }
         if (!S) return; const k = S.havuz[i]; if (!k) return; S.i = i; S.adim = -1; clearTimeout(S.zam); S.video.pause();
+        if (S.sec.mola) { S.iskelet = S.molaIsk != null ? S.molaIsk : !(k.meta && k.meta.tur === 'izle'); iskeletBtn(); molaSon(S.sec, anKey(k)); }
         const bas = (k.meta && k.meta.grup ? k.meta.grup + ' · ' : '') + k.ad; S.kok.querySelector('#vd-baslik').textContent = bas; S.A = null; S.sen = null;
         const fb = S.kok.querySelector('#vd-fs-baslik'); if (fb) fb.innerHTML = '<small>' + (i + 1) + ' / ' + S.havuz.length + (k.meta && k.meta.grup ? ' · ' + esc(k.meta.grup).toLocaleUpperCase('tr-TR') : '') + '</small>' + esc(k.ad);
         arkaRozet(k, null);
@@ -547,23 +601,85 @@
         if (!S || S.havuz[S.i] !== k) return;
         S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 15000);
         if (!A.sure) { A.sure = S.video.duration || 5; A.fazlar = esitBol(A.sure); A.W = S.video.videoWidth; A.H = S.video.videoHeight; }
-        S.A = A; S.sen = senaryo(A.tamam ? A : Object.assign({ tr: A.sure * 0.7 }, A));
+        S.A = A; if (!S.sec.mola || !window.MOLA_DERS) S.molaSoru = false; S.sen = senaryo(A.tamam ? A : Object.assign({ tr: A.sure * 0.7 }, A));
+        if (S.sec.mola && S.molaSoru) S.sen.push(molaEk(S.molaN++ % 2 ? 'dene' : 'soru', Object.assign({ faz: 'birakis' }, k.meta)));
         const RF = S.sec.reklam && S.sec.reklam.fazlar; if (RF) { S.sen = S.sen.filter((a) => RF.indexOf(a.faz) !== -1 && a.tip === 'oynat'); S.sen.forEach((a) => { if (a.faz === 'durus') { a.t1 = Math.max(a.t1, A.tc || a.t1); a.hiz = 0.4; } }); }
         yukleniyor(null); seritCiz(); adimaGit(0); arkaHazirla();
     }
     function seritCiz() {
         const el = S.kok.querySelector('#vd-seritler'), fs = S.kok.querySelector('#vd-fs-seritler');
         const dugme = (id) => '<button class="vd-serit" data-f="' + id + '" style="--r:' + FAZ[id].renk + '">' + FAZ[id].ikon + ' ' + FAZ[id].ad + '<i></i></button>';
-        el.innerHTML = FAZ_SIRA.map(dugme).join('');
+        if (S.sec.mola) konuCiz(el); else el.innerHTML = FAZ_SIRA.map(dugme).join('');
         // tam ekran şeridi: analizde 6 evre + karne; izle videosunda adımlar (oynat / yavaş tekrar)
         anCiz();
         if (fs) fs.innerHTML = S.A && S.A.izle
-            ? S.sen.map((a, j) => a.tip === 'oynat' && !a.tekrar ? '<button class="vd-serit" data-j="' + j + '" style="--r:' + ((a.ozel && a.ozel.renk) || '#38bdf8') + '">' + (a.hiz && a.hiz < 0.99 ? '🐢 YAVAŞ ÇEKİM' : '▶ ' + esc((a.ozel && a.ozel.ad) || 'İZLE')) + '<i></i></button>' : '').join('')
+            ? S.sen.map((a, j) => S.sec.mola && a.tip !== 'oynat' ? '<button class="vd-serit" data-j="' + j + '" style="--r:' + (a.tip === 'soru' ? '#facc15' : '#4ade80') + '">' + (a.tip === 'soru' ? '❓ SORU' : '🙌 SEN DENE') + '<i></i></button>' : a.tip === 'oynat' && !a.tekrar ? '<button class="vd-serit" data-j="' + j + '" style="--r:' + ((a.ozel && a.ozel.renk) || '#38bdf8') + '">' + (a.hiz && a.hiz < 0.99 ? '🐢 YAVAŞ ÇEKİM' : '▶ ' + esc((a.ozel && a.ozel.ad) || 'İZLE')) + '<i></i></button>' : '').join('')
             : FAZ_SIRA.map(dugme).join('') + '<button class="vd-serit" data-f="karne" style="--r:#f97316">📋 KARNE<i></i></button>';
         S.kok.querySelectorAll('.vd-serit[data-f]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const f = b.dataset.f, j = S.sen.findIndex((s) => f === 'karne' ? s.tip === 'karne' : s.faz === f && s.tip !== 'giris'); if (j >= 0) adimaGit(j); }; });
         S.kok.querySelectorAll('.vd-serit[data-j]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); adimaGit(+b.dataset.j); }; });
     }
+    /* ------------------------------------------------------------------ ☕ mola dersi (v643) */
+    const konuUy = (k, f) => !f || (k.meta && k.meta.faz) === f || (f === 'birakis' && !!k.meta && k.meta.tur === 'analiz');
+    function sonrakiI(d) { const n = S.havuz.length; for (let a = 1; a <= n; a++) { const i = (S.i + d * a + n * a) % n; if (!S.sec.mola || konuUy(S.havuz[i], S.konu)) return i; } return (S.i + 1) % n; }
+    function molaSon(sec, yeni) { const a = 'dag_mola_video_' + (sec.gruplar || ['hepsi'])[0]; try { if (yeni == null) return localStorage.getItem(a); localStorage.setItem(a, yeni); } catch (e) { } return null; }
+    function konuCiz(el) {
+        const say = (f) => S.havuz.filter((k) => konuUy(k, f)).length, l = [['', '🎬 HEPSİ', '#FC5B01']].concat(FAZ_SIRA.concat('bilgi', 'moti').map((f) => [f, FAZ[f].ikon + ' ' + (f === 'capa' ? 'ÇAPA' : f === 'moti' ? 'ŞAMPİYON' : FAZ[f].ad), FAZ[f].renk]));
+        el.innerHTML = l.filter((x) => say(x[0])).map((x) => '<button class="vd-serit' + (S.konu === x[0] ? ' on' : '') + '" data-konu="' + x[0] + '" aria-pressed="' + (S.konu === x[0]) + '" style="--r:' + x[2] + '">' + x[1] + ' <small>' + say(x[0]) + '</small></button>').join('');
+        el.querySelectorAll('[data-konu]').forEach((b) => { b.onclick = () => { S.konu = b.dataset.konu; konuCiz(el); if (konuUy(S.havuz[S.i], S.konu)) return siraYaz(); kaynakAc(sonrakiI(1)); }; });
+        siraYaz();
+    }
+    function siraYaz() { const e = S.kok.querySelector('#vd-sira'), k = S.havuz[sonrakiI(1)]; if (e) e.innerHTML = k && k !== S.havuz[S.i] ? '<small>SIRADA</small> ' + esc(k.ad) : ''; }
+    const saatYaz = (sn) => { sn = Math.max(0, Math.ceil(sn)); return Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0'); };
+    function molaKur($) {
+        const mo = S.sec.mola, sk = $('vd-saat');
+        $('vd-kapat-btn').innerHTML = '☕ <span>Molaya dön</span>'; $('vd-kapat-btn').title = 'Skorların olduğu mola ekranına dön (Esc)';
+        const sol = S.kok.querySelector('.vd-k-sol'), sag = S.kok.querySelector('.vd-k-sag'); $('vd-menu').append($('vd-iskelet'), $('vd-elle')); $('vd-kes-btn').remove();
+        const ac = document.createElement('button'); ac.className = 'vd-btn'; ac.id = 'vd-soru-btn'; const yaz = () => { ac.textContent = '❓ Soru ve deneme: ' + (S.molaSoru ? 'AÇIK' : 'kapalı'); ac.classList.toggle('acik', S.molaSoru); }; yaz();
+        ac.title = 'Kapalıyken yalnız videolar döner'; ac.onclick = () => { S.molaSoru = !S.molaSoru; try { localStorage.setItem('dag_mola_soru', S.molaSoru ? '1' : '0'); } catch (e) { } yaz(); if (!S.molaSoru && S.sen) { const t = S.adimT; S.sen = S.sen.filter((a) => a === t || (a.tip !== 'soru' && a.tip !== 'dene')); S.adim = S.sen.indexOf(t); seritCiz(); } }; $('vd-menu').prepend(ac);
+        sol.remove(); sag.innerHTML = '<button class="vd-btn" id="vd-m-soru" title="Bu konudan hemen bir soru sor">❓ Soru sor</button><button class="vd-btn" id="vd-m-dene" title="Herkes ayağa: yaysız hareket">🙌 Deneyelim</button>';
+        $('vd-m-soru').onclick = () => molaIste('soru'); $('vd-m-dene').onclick = () => molaIste('dene');
+        sk.querySelector('.s').onclick = () => { mo.basDur(); saat(); }; sk.querySelector('.e').onclick = () => { mo.ekle(60); saat(); };
+        let bittiydi = false;
+        const saat = () => {
+            if (!S || S.sec.mola !== mo) return; const k = mo.kalan(), bt = mo.bitti(), cl = mo.calisiyor();
+            sk.className = 'vd-saat' + (bt ? ' bitti' : !cl ? ' durdu' : k <= 30 ? ' az' : '');
+            sk.querySelector('b').textContent = bt ? 'BİTTİ' : saatYaz(k); sk.querySelector('small').textContent = bt ? 'MOLA' : cl ? 'MOLA BİTİYOR' : 'SAAT DURDU · DOKUN'; if (cl && k > 30) sk.querySelector('small').textContent = 'MOLAYA KALAN';
+            sk.querySelector('u').style.width = Math.max(0, Math.min(100, k / Math.max(1, mo.sure()) * 100)) + '%';
+            if (bt && !bittiydi) molaBitti(); else if (!bt && bittiydi) { const e = S.kok.querySelector('.vd-mbitti'); if (e) e.remove(); }
+            bittiydi = bt;
+        };
+        S.saatZ = setInterval(saat, 250); saat();
+    }
+    function molaBitti() {
+        if (!S.durdu) durdurDegis(true); const mo = S.sec.mola, e = document.createElement('div'); e.className = 'vd-mbitti'; e.setAttribute('role', 'alertdialog'); e.setAttribute('aria-label', 'Mola bitti');
+        e.innerHTML = '<div><b>☕ MOLA BİTTİ</b><p>Yayını al, çizgiye gel.</p><span><button class="vd-btn ana" data-b="ders">🏹 Derse dön</button><button class="vd-btn" data-b="ek">+1 dakika</button><button class="vd-btn" data-b="izle">▶ Videoya devam</button></span></div>';
+        e.onclick = (ev) => { const b = ev.target.closest('[data-b]'); if (!b) return; ev.stopPropagation(); e.remove(); if (b.dataset.b === 'ders') return mo.derseDon(); if (b.dataset.b === 'ek') mo.ekle(60); durdurDegis(false); };
+        S.kok.appendChild(e);
+    }
+    // ❓ soru kartı: 9 sn düşün → doğru şık yanar + neden; şıkka dokunmak da cevabı açar
+    function soruGoster(a, j) {
+        const v = S.video, q = a.soru; v.pause(); let kalan = a.sure, acik = false;
+        yanCiz(a.faz, { ozel: { ad: 'Kim biliyor?', ust: '❓ SORU ZAMANI', ikon: '❓', renk: '#facc15', maddeler: ['Önce düşün', 'Elini kaldır', 'Sonra birlikte bakalım'] } });
+        kartGoster('<div class="vd-soru"><h2>' + esc(q.s) + '</h2><div class="sk">' + q.c.map((c, i) => '<button type="button" data-c="' + i + '"><i>' + 'ABC'[i] + '</i><span>' + esc(c) + '</span></button>').join('') + '</div><div class="alt"><div class="sy"><u></u></div><p></p></div></div>');
+        const kt = S.kok.querySelector('.vd-soru'), u = kt.querySelector('u'), p = kt.querySelector('p');
+        const ac = (sec) => { if (acik) return; acik = true; kalan = 6; kt.classList.add('acik'); kt.querySelectorAll('[data-c]').forEach((b, i) => { b.classList.add(q.c[i] === q.dogru ? 'dogru' : 'degil'); if (sec === i && q.c[i] !== q.dogru) b.classList.add('secti'); }); p.innerHTML = '<b>' + (sec != null && q.c[sec] === q.dogru ? 'Doğru! ' : '') + '</b>' + esc(q.n); };
+        kt.querySelectorAll('[data-c]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ac(+b.dataset.c); if (S.durdu) return; clearTimeout(S.zam); say(); }; });
+        const benim = S.nesil, say = () => { if (!S || S.nesil !== benim) return; if (!acik) u.style.width = kalan / a.sure * 100 + '%'; if (kalan <= 0) { if (acik) return adimaGit(j + 1); ac(null); } kalan -= .25; S.zam = setTimeout(say, 250); };
+        S.devam = say; say();
+    }
+    function deneGoster(a, j) {
+        const v = S.video, s = S.kok.querySelector('#vd-sahne'); let e = s.querySelector('.vd-geri'); if (!e) { e = document.createElement('div'); e.className = 'vd-geri'; s.appendChild(e); }
+        let kalan = a.sure; const benim = S.nesil; v.playbackRate = a.hiz;
+        const say = () => {
+            if (!S || S.nesil !== benim) return; if (v.currentTime >= a.t1 - .05 || v.ended) v.currentTime = a.t0; if (v.paused) v.play().catch(() => { });
+            const n = Math.ceil(kalan), ad = Math.min(2, Math.floor((a.sure - kalan) / a.sure * 3)); if (e.textContent !== String(n)) e.textContent = n; maddeYak(ad);
+            if (kalan <= 0) return adimaGit(j + 1); kalan -= .1; S.zam = setTimeout(say, 100);
+        };
+        S.devam = say; say();
+    }
+    function maddeYak(n) { if (S.madN === n) return; S.madN = n; S.kok.querySelectorAll('#vd-yan .vd-mad>div,.vd-fs-yazi em').forEach((e) => { const i = [...e.parentNode.children].indexOf(e); e.classList.toggle('simdi', i === n); }); }
     function seritGuncel(faz) {
+        if (S.sec.mola) faz = null;
         let gec = true; S.kok.querySelectorAll('.vd-serit[data-f]').forEach((b) => { const on = b.dataset.f === faz; if (on) gec = false; b.classList.toggle('on', on); b.classList.toggle('gecti', gec && !on && !!faz); if (!faz) b.classList.remove('gecti'); });
         S.kok.querySelectorAll('.vd-serit[data-j]').forEach((b) => { b.classList.toggle('on', +b.dataset.j === S.adim); b.classList.toggle('gecti', +b.dataset.j < S.adim); });
         if (faz === 'karne') S.kok.querySelectorAll('.vd-serit').forEach((b) => b.classList.add('gecti'));
@@ -574,17 +690,17 @@
         const olc = (S.A.olcum || []).filter((o) => o.faz === faz), sn = FAZ_SIRA.indexOf(faz);
         yan.style.setProperty('--r', F.renk);
         const fy = S.kok.querySelector('.vd-fs-yazi'); if (fy) { fy.style.setProperty('--r', F.renk); fy.innerHTML = '<b>' + F.ikon + ' ' + esc(F.ad) + '</b><span>' + F.maddeler.map((m, j) => '<em><i>' + (j + 1) + '</i>' + esc(m) + '</em>').join('') + '</span>'; }
-        yan.innerHTML = '<div class="vd-faz gir"><small>' + (adim.ozel ? ((S.havuz[S.i] && S.havuz[S.i].meta && S.havuz[S.i].meta.grup) ? esc(S.havuz[S.i].meta.grup).toLocaleUpperCase('tr-TR') + ' · ' : '👁 İZLE · ') + (FAZ[faz] ? FAZ[faz].ad : '') + ' ' : (sn + 1) + ' / 6 · ') + F.ikon + '</small>' + esc(F.ad) + '</div>'
+        yan.innerHTML = '<div class="vd-faz gir"><small>' + (F.ust ? esc(F.ust) : S.sec.mola && adim.ozel ? F.ikon + ' ' + ((FAZ[faz] || F).ad) : adim.ozel ? ((S.havuz[S.i] && S.havuz[S.i].meta && S.havuz[S.i].meta.grup) ? esc(S.havuz[S.i].meta.grup).toLocaleUpperCase('tr-TR') + ' · ' : '👁 İZLE · ') + (FAZ[faz] ? FAZ[faz].ad : '') + ' ' : (sn + 1) + ' / 6 · ') + (F.ust || (S.sec.mola && adim.ozel) ? '' : F.ikon) + '</small>' + esc(F.ad) + '</div>'
             + '<div class="vd-mad">' + F.maddeler.map((m, j) => '<div style="animation-delay:' + (0.5 + j * 0.45) + 's"><i style="animation-delay:' + (0.8 + j * 0.45) + 's">' + (j + 1) + '</i>' + esc(m) + '</div>').join('') + '</div>'
             + (olc.length ? '<div class="vd-olc">' + olc.map((o, j) => '<span class="' + (o.iyi ? 'iyi' : 'kotu') + '" style="animation-delay:' + (1.9 + j * 0.3) + 's">' + (o.iyi ? '✓ ' : '⚠ ') + esc(o.ad) + ': ' + esc(o.deger) + '</span>').join('') + '</div>' : '');
     }
     function etiketGoster(t) { const s = S.kok.querySelector('#vd-sahne'); let e = s.querySelector('.vd-etiket'); if (!t) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.className = 'vd-etiket'; s.appendChild(e); } e.textContent = t; }
     async function adimaGit(j, yon) {
-        if (!S || !S.sen) return; clearTimeout(S.zam); const k = S.kok.querySelector('.vd-kart'); if (k) k.remove();
+        if (!S || !S.sen) return; clearTimeout(S.zam); const k = S.kok.querySelector('.vd-kart'); if (k) k.remove(); const gs = S.kok.querySelector('.vd-geri'); if (gs) gs.remove(); S.madN = -1;
         // ▶▶ kesintisiz: giriş kartı ve dondurma atlanır (geri giderken geriye doğru atlar)
         if (S.kesintisiz && S.sen[j] && (S.sen[j].tip === 'giris' || S.sen[j].tip === 'dondur')) { const n = yon < 0 && j > 0 ? j - 1 : j + 1; return adimaGit(n, n < j ? -1 : 1); }
         S.devam = null; if (S.durdu) { S.durdu = false; const db = S.kok.querySelector('#vd-dur'); if (db) db.innerHTML = '⏸<span class="yz"> Durdur</span>'; const fd = S.kok.querySelector('[data-fs="dur"]'); if (fd) fd.textContent = '⏸'; S.kok.querySelector('#vd-sahne').classList.remove('durdu'); } // önceki/sonraki/evre seçimi oynatmayı sürdürür
-        if (j >= S.sen.length) { if ((S.dongu || S.kesintisiz) && S.havuz.length > 1) return kaynakAc((S.i + 1) % S.havuz.length); j = S.sen.length - 1; }
+        if (j >= S.sen.length) { if ((S.dongu || S.kesintisiz) && S.havuz.length > 1) return kaynakAc(sonrakiI(1)); j = S.sen.length - 1; }
         S.adim = j; const a = S.adimT = S.sen[j], v = S.video, benim = ++S.nesil || (S.nesil = 1); S.iz = []; S.flasT = 0;
         etiketGoster(a.etiket || (a.tip === 'dondur' ? '⏸ DONDURULDU · ANALİZ' : a.hiz && a.hiz <= 0.4 ? 'YAVAŞ ÇEKİM' : ''));
         if (a.tip === 'giris') {
@@ -599,14 +715,16 @@
                 + '<div style="display:flex;gap:10px;margin-top:2vh;flex-wrap:wrap"><button class="vd-btn" onclick="vdIc.bastan(0)">⟲ Tekrar izle</button>' + (S.havuz.length > 1 ? '<button class="vd-btn ana" onclick="vdIc.sonraki()">▶ Sıradaki video</button>' : '') + '</div>');
             if (S.dongu || S.kesintisiz) S.zam = setTimeout(() => adimaGit(j + 1), S.kesintisiz ? 3500 : a.sure); return;
         }
+        if (a.tip === 'soru') { v.muted = true; seritGuncel(null); etiketGoster(''); soruGoster(a, j); return; }
         v.muted = !(a.ses && (a.hiz || 1) >= 0.99);
         seritGuncel(a.faz); yanCiz(a.faz, a);
         const hedefT = a.tip === 'dondur' ? a.t : a.t0;
         v.pause(); const b = bir(v, ['seeked'], 2500); v.currentTime = Math.max(0, hedefT); await b;
         if (!S || S.nesil !== benim) return;
+        if (a.tip === 'dene') { etiketGoster(''); deneGoster(a, j); return; }
         if (a.tip === 'dondur') { S.donT = performance.now(); S.zam = setTimeout(() => adimaGit(j + 1), a.sure); return; }
         v.playbackRate = a.hiz || 1; if (!S.durdu) v.play().catch(() => { });
-        const izle = () => { if (!S || S.nesil !== benim) return; if (v.currentTime >= a.t1 - 0.02 || v.ended) { v.pause(); S.zam = setTimeout(() => adimaGit(j + 1), 350); return; } S.zam = setTimeout(izle, 40); };
+        const izle = () => { if (!S || S.nesil !== benim) return; if (v.currentTime >= a.t1 - 0.02 || v.ended) { v.pause(); S.zam = setTimeout(() => adimaGit(j + 1), 350); return; } if (S.sec.mola && a.ozel) maddeYak(Math.min(2, Math.floor((v.currentTime - a.t0) / Math.max(.1, a.t1 - a.t0) * 3))); S.zam = setTimeout(izle, 40); };
         S.devam = () => { v.play().catch(() => { }); izle(); };
         if (!S.durdu) izle();
     }
@@ -642,7 +760,7 @@
     function durdurDegis(ac) {
         if (!S) return; S.durdu = ac == null ? !S.durdu : !!ac; const v = S.video, a = S.adimT || {};
         if (S.durdu) { v.pause(); clearTimeout(S.zam); }
-        else if (a.tip === 'oynat' && S.devam) S.devam();
+        else if (/^(oynat|soru|dene)$/.test(a.tip) && S.devam) S.devam();
         else if (a.tip === 'dondur' || a.tip === 'giris') S.zam = setTimeout(() => adimaGit(S.adim + 1), 1200);
         else if ((a.tip === 'karne' || a.tip === 'son') && (S.dongu || S.kesintisiz)) S.zam = setTimeout(() => adimaGit(S.adim + 1), 3000);
         const b = S.kok.querySelector('#vd-dur'); if (b) b.innerHTML = S.durdu ? '▶<span class="yz"> Devam</span>' : '⏸<span class="yz"> Durdur</span>';
@@ -680,7 +798,7 @@
             + '<div class="vd-fs-sat"><button class="vd-btn" data-fs="oncv" title="Önceki video">⏮<span class="yz"> Önceki video</span></button><button class="vd-btn" data-fs="geri" title="Önceki evre (←)">◀<span class="yz"> Evre</span></button><button class="vd-btn buyuk" data-fs="dur" title="Durdur / devam (boşluk)">⏸</button><button class="vd-btn" data-fs="ileri" title="Sonraki evre (→)"><span class="yz">Evre </span>▶</button><button class="vd-btn" data-fs="sonv" title="Sonraki video"><span class="yz">Sonraki video </span>⏭</button><button class="vd-btn" data-fs="bastan" title="Baştan">⟲</button><button class="vd-btn" data-fs="tekrar" title="Son 4 saniyeyi yavaş tekrar (R)">⏪<span class="yz"> Tekrar</span></button><button class="vd-btn" data-fs="isaret" title="Bu anı işaretle (M)">📌<span class="yz"> İşaretle</span></button></div>'
             + '<div class="vd-fs-serit" id="vd-fs-seritler"></div><div class="vd-anlar" id="vd-fs-anlar"></div>';
         s.appendChild(bar);
-        const $ = (id) => S.kok.querySelector('#' + id), git = (d) => { if (S.havuz.length) kaynakAc((S.i + d + S.havuz.length) % S.havuz.length); };
+        const $ = (id) => S.kok.querySelector('#' + id), git = (d) => { if (S.havuz.length) kaynakAc(sonrakiI(d)); };
         const is = { kes: kesintisizDegis, iskelet: () => $('vd-iskelet').click(), havuz: havuzAcKapa, cik: () => tamEkran(false), kapat: vdKapat, oncv: () => git(-1), sonv: () => git(1), geri: () => $('vd-geri').click(), ileri: () => $('vd-ileri').click(), dur: () => durdurDegis(), bastan: () => adimaGit(0), tekrar: () => tekrarSon(), isaret: () => anIsaretle() };
         bar.querySelectorAll('[data-fs]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); fsBarGoster(); is[b.dataset.fs](); }; });
         bar.addEventListener('pointerenter', () => { S.barUstte = true; }); bar.addEventListener('pointerleave', () => { S.barUstte = false; fsBarGoster(); });
@@ -785,7 +903,7 @@
             + '<div class="vd-odak" style="animation-delay:' + (0.4 + o.length * 0.25) + 's">👉 SONRAKİ ATIŞTA: ' + esc(odak) + '</div>'
             + '<div style="display:flex;gap:10px;margin-top:2vh;flex-wrap:wrap"><button class="vd-btn" onclick="vdIc.bastan()">⟲ Dersi tekrar oynat</button><button class="vd-btn" onclick="vdIc.birakis()">💥 Bırakışı tekrar göster</button>' + (S.havuz.length > 1 ? '<button class="vd-btn ana" onclick="vdIc.sonraki()">▶ Sıradaki video</button>' : '') + '</div>');
     }
-    window.vdIc = { tekrarSon: () => tekrarSon(), anIsaretle: () => anIsaretle(), anlar: () => (S ? anlarOku(S.havuz[S.i]) : []), adim: () => (S ? { adim: S.adim, n: S.sen ? S.sen.length : 0, a: S.adimT, t: S.video.currentTime, i: S.i } : null), bastan: (j) => adimaGit(j == null ? 1 : j), birakis: () => { const j = S.sen.findIndex((s) => s.faz === 'birakis'); adimaGit(j); }, sonraki: () => kaynakAc((S.i + 1) % S.havuz.length) };
+    window.vdIc = { tekrarSon: () => tekrarSon(), anIsaretle: () => anIsaretle(), anlar: () => (S ? anlarOku(S.havuz[S.i]) : []), adim: () => (S ? { adim: S.adim, n: S.sen ? S.sen.length : 0, a: S.adimT, t: S.video.currentTime, i: S.i } : null), bastan: (j) => adimaGit(j == null ? 1 : j), birakis: () => { const j = S.sen.findIndex((s) => s.faz === 'birakis'); adimaGit(j); }, sonraki: () => kaynakAc(sonrakiI(1)) };
 
     /* ------------------------------------------------------------------ 🎨 çizim */
     function cizDongusu() {

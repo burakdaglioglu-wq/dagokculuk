@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v643 (2026-12-27) — ☕ Mola videosu: geniş düzen, görünen mola saati, soru + sen dene
+
+- Kullanıcı (fotoğraf): "burası daha geniş ve eğitici olsun, mola süresi burada gözükmüyor". Nedenler: saat elle başlatılmadıysa videoda 3:00'da duruyordu; tarayıcı tam ekranında şerit (`#ml-serit`, body'de) hiç görünmüyordu. Şerit kalktı.
+- Video Ders `sec.mola` ({kalan, calisiyor, bitti, sure, basDur, ekle, derseDon}) ile açılınca `vd-mola` düzeni: video büyük, sağda saat (`#vd-saat`, tam ekranda sağ altta), anlatılan madde yanar. Videoyu açmak saati başlatır; bitince video durur, "Mola bitti" (Derse dön / +1 dakika / Videoya devam). Yarışma molası ve KM Video Ders aracı eski düzende.
+- Akış: video → ⭐ önemli an yavaş (ya da son 5 sn yavaş) → sırayla ❓ soru / 🙌 şimdi sen dene (yaysız). İçerik `dagsk-mola-ders.js` (`MOLA_DERS`: SORU'da ilk şık doğru, ekranda karışır). Düğmeler: Soru sor, Deneyelim; ⋯ › "Soru ve deneme" kapatılır (`dag_mola_soru`).
+- Alt şerit konu seçer (Duruş, Çekiş, Çapa…). Son izlenen videonun sıradakinden sürer (`dag_mola_video_*`). İskelet çizgileri molada kapalı başlar (yakın planda yüzün üstüne biniyordu, arka plan analizi de yavaş bilgisayarı yoruyordu); ⋯'dan açılır.
+- Test 232 güncellendi. Salonda, TV'de ve çocuklarla denenmedi.
+
 ## v642 (2026-12-27) — 🏃 Hareketli Oyunlar 2: anlatım, hatırlatma, 11 yeni oyun; 🥚 Yumurta Baskını seviyeleri; zar yok
 
 - **STANDING: zar, çark, kart kutusu gibi şans oyunu malzemesi kullanılmaz** (kullanıcı: "kumara yönelme gibi oluyor"). Hareket Zarı kalktı, yerine 💌 Postacı Geliyor. Küp Baskını'nda dev zar → dev top (kaç küp devireceği serideki iyi ok sayısı, 1–3; olay kimliği eski kayıtlar için `zar`). Bütün 🎲 simgeleri değişti (🔀 / 🗺️ / 🎮).

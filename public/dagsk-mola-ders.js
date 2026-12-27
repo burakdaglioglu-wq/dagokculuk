@@ -1,0 +1,83 @@
+// ☕🎓 MOLA DERSİ içerikleri (v643, 2026-12-27). Kullanıcı (mola videosu fotoğrafı): "burası daha geniş ve eğitici olsun, mola süresi
+// burada gözükmüyor onu da çöz". Video Ders (dagsk-video-ders.js) sec.mola ile açılınca her videodan sonra sırayla bir SORU ya da bir
+// ŞİMDİ SEN DENE (yaysız hareket) gelir. Buradaki metinler hem klasik hem makaralı yayda yanlış olmayacak kadar genel tutuldu.
+// Soru: s soru, c şıklar (İLK şık doğru, ekranda karışır), n neden. Dene: b başlık, m üç adım, sn süre.
+(function () {
+    'use strict';
+    if (window.MOLA_DERS) return;
+    const SORU = {
+        durus: [
+            { s: 'Atış çizgisinde ayaklar nasıl durur?', c: ['Omuz genişliğinde açık', 'Yan yana bitişik', 'Olabildiğince açık'], n: 'Omuz genişliği dengeyi sağlar, gövde sallanmaz.' },
+            { s: 'Ağırlığın nerede olmalı?', c: ['İki ayağa eşit', 'Yalnız ön ayakta', 'Yalnız topuklarda'], n: 'Eşit ağırlık, her okta aynı duruş demek.' },
+            { s: 'Çekerken omuzların nerede olmalı?', c: ['Aşağıda, rahat', 'Kulaklara yakın', 'Öne kapanmış'], n: 'Omuz kalkarsa yay kolu titrer, sırtını kullanamazsın.' },
+            { s: 'Çekerken gövden geriye yatıyorsa ne yaparsın?', c: ['Dururum, dik dururum, baştan başlarım', 'Daha hızlı çekerim', 'Öyle bırakırım'], n: 'Bozuk duruşla atma. İndir, düzelt, yeniden başla.' }
+        ],
+        tutus: [
+            { s: 'Yayı elinde nasıl tutarsın?', c: ['Gevşek, avucuma yaslanır', 'Yumruk gibi sıkarım', 'Yalnız parmak ucuyla'], n: 'Yayı sıkarsan bırakırken yana döner, ok da yana gider.' },
+            { s: 'Oku takarken ok ucu nereye bakar?', c: ['Yere ya da hedefe', 'Arkadaşıma', 'Tavana'], n: 'Güvenlik kuralı: ok ucu hiçbir zaman bir insana dönmez.' },
+            { s: 'Ok ipe doğru takılınca ne duyarsın?', c: ['Küçük bir "tık"', 'Hiçbir şey', 'Uzun bir ıslık'], n: '"Tık" sesi okun ipe oturduğunu söyler.' },
+            { s: 'Yay elinin parmakları nasıl olmalı?', c: ['Rahat ve gevşek', 'Kaskatı', 'Okun üstünde'], n: 'Gevşek parmak yayı itmez, yay kendi yolunda kalır.' }
+        ],
+        cekis: [
+            { s: 'Yayı en çok neresiyle çekeriz?', c: ['Sırt kaslarıyla', 'Bilekle', 'Boyunla'], n: 'Sırt büyük ve güçlüdür, kol gibi çabuk yorulmaz.' },
+            { s: 'Yay kolun nasıl olmalı?', c: ['Hedefe uzanmış, sabit', 'Aşağı sarkmış', 'Sallanıyor'], n: 'Yay kolu oynarsa ok da oynar.' },
+            { s: 'Çeken dirseğin nereye gider?', c: ['Geriye', 'Yere', 'Öne'], n: 'Dirsek geriye gidince sırtın çalışır.' },
+            { s: 'Çektin ama atmaktan vazgeçtin. Ne yaparsın?', c: ['Yavaşça, kontrollü indiririm', 'İpi birden bırakırım', 'Yayı atarım'], n: 'Yay boşa bırakılmaz. Hem yaya hem sana zarar verebilir.' }
+        ],
+        capa: [
+            { s: 'Çapa ne demek?', c: ['Çeken elin yüzde hep aynı yere gelmesi', 'Yayı yere koymak', 'Oku hızlı atmak'], n: 'Aynı yer, aynı atış demek.' },
+            { s: 'Çapaya gelince ne yaparsın?', c: ['Biraz bekler, nişan alırım', 'Hemen bırakırım', 'Başımı oynatırım'], n: 'Kısa ve sakin bir bekleyiş nişanı oturtur.' },
+            { s: 'Baş ipe mi gider, ip yüze mi gelir?', c: ['İp yüze gelir', 'Baş ipe gider', 'İkisi de oynar'], n: 'Baş sabit kalırsa gözün hep aynı yerden bakar.' },
+            { s: 'Nişan alırken çok titriyorsan?', c: ['İndirir, dinlenir, baştan alırım', 'Gözümü kapatırım', 'Aceleyle bırakırım'], n: 'İndirmek hata değil. Şampiyonlar da indirir.' }
+        ],
+        birakis: [
+            { s: 'Ok gidince yay kolun ne yapar?', c: ['Hedefte kalır', 'Hemen iner', 'Yana kaçar'], n: 'Ok yaydan çıkarken kol inerse ok da iner.' },
+            { s: 'Bırakışta başın ne yapar?', c: ['Kıpırdamaz', 'Oka bakmak için kalkar', 'Yana döner'], n: 'Okun nereye gittiğine sonra bakarsın, önce atışı bitir.' },
+            { s: 'İyi bir bırakış nasıldır?', c: ['Yumuşak ve sakin', 'Sert ve ani', 'Sıçrayarak'], n: 'Vurup çekersen ok yana kaçar.' },
+            { s: 'Bıraktıktan sonra çeken el nereye gider?', c: ['Geriye', 'Öne', 'Yere'], n: 'Sırtın çekmeyi sürdürür, el kendiliğinden geriye kayar.' }
+        ],
+        takip: [
+            { s: 'Atış ne zaman biter?', c: ['Ok hedefe varınca', 'İpi bırakınca', 'Yayı kaldırınca'], n: 'Ok hedefe varana kadar duruşunu koru.' },
+            { s: 'Ok giderken ne yaparsın?', c: ['Kıpırdamadan beklerim', 'Hemen yürürüm', 'Arkadaşıma dönerim'], n: 'Bu beklemeye takip denir. Atışın son adımıdır.' }
+        ],
+        bilgi: [
+            { s: 'Ok çizgiye değerse hangi puan sayılır?', c: ['Yüksek olan', 'Düşük olan', 'Hiçbiri'], n: 'Çizgiye değmesi yeter, yüksek puan yazılır.' },
+            { s: 'Oklar ne zaman toplanır?', c: ['Üç düdükten sonra', 'Kendi oklarım bitince', 'İstediğim zaman'], n: 'Üç düdük: atış bitti, herkes güvende demek.' },
+            { s: 'Hedefe nasıl gidilir?', c: ['Yürüyerek', 'Koşarak', 'Zıplayarak'], n: 'Yerde ok olabilir, koşan düşebilir.' },
+            { s: 'Ok çekerken arkada kim durmalı?', c: ['Hiç kimse', 'En yakın arkadaşım', 'Sıradaki sporcu'], n: 'Ok birden çıkınca arkadakine çarpabilir.' },
+            { s: 'Çatlak bir ok bulursan?', c: ['Atmam, hocama veririm', 'Bir kez daha atarım', 'Sadağıma geri koyarım'], n: 'Çatlak ok atarken kırılabilir.' }
+        ],
+        kondisyon: [
+            { s: 'Okçu neden karın ve sırt çalışır?', c: ['Gövde sallanmasın diye', 'Daha hızlı koşmak için', 'Gerek yoktur'], n: 'Güçlü gövde, sakin nişan demek.' },
+            { s: 'Hareket yaparken nefes nasıl olmalı?', c: ['Düzenli alıp veririm', 'Hep tutarım', 'Çok hızlı alırım'], n: 'Nefesini tutarsan çabuk yorulursun.' },
+            { s: 'Hangisi daha değerli?', c: ['Az ama doğru tekrar', 'Çok ama bozuk tekrar', 'En ağır olanı kaldırmak'], n: 'Vücut neyi tekrar edersen onu öğrenir.' }
+        ],
+        moti: [
+            { s: 'Kötü bir oktan sonra ne yaparsın?', c: ['Nefes alır, sıradaki oka bakarım', 'Çok kızarım', 'Atmayı bırakırım'], n: 'Giden ok geri gelmez. Sıradaki ok yepyeni.' },
+            { s: 'Şampiyonları şampiyon yapan ne?', c: ['Çok ve düzenli çalışma', 'Yalnız şans', 'Pahalı yay'], n: 'Her gün biraz çalışmak, bir gün çok çalışmaktan iyidir.' },
+            { s: 'Arkadaşın yarışmayı kazanırsa?', c: ['Tebrik ederim', 'Konuşmam', 'Bahane bulurum'], n: 'İyi sporcu rakibine de saygı duyar.' },
+            { s: 'Yarışmada heyecanlanırsan?', c: ['Yavaş nefes alır, aynı sırayla atarım', 'Hızlı hızlı atarım', 'Her şeyi değiştiririm'], n: 'Her okta aynı sıra, heyecanı sakinleştirir.' }
+        ]
+    };
+    SORU.isinma = SORU.kondisyon;
+    const DENE = {
+        durus: [{ b: 'Duruşunu kur', m: ['Ayaklarını omuz genişliğinde aç', 'Omuzlarını indir, dik dur', 'Gözünü kapat, kıpırdamadan dur'], sn: 20 }, { b: 'Ağaç ol', m: ['İki ayağınla yere kök sal', 'Kollarını yana aç, omuzlar aşağıda', 'Hiç sallanmadan bekle'], sn: 20 }],
+        tutus: [{ b: 'Yay elini kur', m: ['Kolunu yana uzat, elini dik tut', 'Yumruğunu sık, sonra gevşet', 'Parmakların gevşek kalsın'], sn: 18 }],
+        cekis: [{ b: 'Yaysız çek', m: ['Bir kolunu hedefe uzat', 'Öbür elini yavaşça çenene getir', 'Kürek kemiklerini yaklaştır, bekle'], sn: 22 }, { b: 'Sırtını bul', m: ['Dirseklerini omuz hizasına kaldır', 'İkisini birden geriye götür', 'Sırtının sıkıştığını hisset, bırak'], sn: 20 }],
+        capa: [{ b: 'Çapanı bul', m: ['Elini çenenin altına getir', 'Başını oynatmadan indir', 'Üç kez aynı yere getir'], sn: 20 }, { b: 'Sakin nişan', m: ['Parmağını uzakta bir noktaya tut', 'Yavaş nefes al, yavaş ver', 'Parmağın titremeden bekle'], sn: 20 }],
+        birakis: [{ b: 'Yumuşak bırak', m: ['Yaysız çek, çapaya gel', 'Parmaklarını gevşet, elin geriye kaysın', 'Yay kolun hedefte kalsın'], sn: 20 }],
+        takip: [{ b: 'Bitir ve bekle', m: ['Yaysız çek ve bırak', 'Yay kolun havada kalsın', 'İçinden üçe kadar say, sonra indir'], sn: 20 }],
+        bilgi: [{ b: 'Omuzlarını dinlendir', m: ['Omuzlarını geriye beş kez çevir', 'Kolunu göğsünün önünden çapraz esnet', 'Öbür kolla da yap'], sn: 25 }],
+        kondisyon: [{ b: 'Tek ayak dengesi', m: ['Tek ayağının üstünde dur', 'Kollarını yana aç', 'Yarısında ayak değiştir'], sn: 24 }],
+        moti: [{ b: 'Şampiyon nefesi', m: ['Burnundan dörde kadar say, nefes al', 'Ağzından altıya kadar say, ver', 'Gözünü kapat, güzel bir ok düşün'], sn: 24 }]
+    };
+    DENE.isinma = DENE.bilgi;
+    const son = {}; // aynı soru, havuz bitmeden yeniden gelmez (sayfa açık kaldıkça)
+    function sec(tablo, ad, konu) {
+        const l = tablo[konu] || tablo.bilgi, a = ad + (tablo[konu] ? konu : 'bilgi'); let k = son[a]; if (!k || !k.length) { k = l.map((x, i) => i).sort(() => Math.random() - .5); if (k.length > 1 && l[k[0]] === son[a + '_']) k.push(k.shift()); }
+        const x = l[k.shift()]; son[a] = k; son[a + '_'] = x; return x;
+    }
+    // havuz kaydının konusu: evre; DAĞ Kondisyon klipleri "bilgi" yazıyor ama soruları kondisyon
+    const konu = (m) => /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
+    window.MOLA_DERS = { SORU, DENE, konu, soru: (k) => { const x = sec(SORU, 's', k); return { s: x.s, n: x.n, dogru: x.c[0], c: x.c.slice().sort(() => Math.random() - .5) }; }, dene: (k) => sec(DENE, 'd', k) };
+})();

@@ -38,17 +38,29 @@ export default async function ({ log }) {
       // video: teknik gruplar + sayaç şeridi
       await p.click('#ml [data-vid="teknik"]');
       await p.waitForFunction(() => /Şampiyonlardan Teknik|Profesyoneller|Eğitim Animasyonları/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
-      dogrula(await p.isVisible('#ml-serit') && /☕ \d:\d\d/.test(await p.textContent('#ml-serit b')), 'video açıkken mola şeridi');
-      await p.click('#ml-serit button'); await p.waitForTimeout(800);
-      dogrula(!(await p.isVisible('#vd-kok')) && !(await p.isVisible('#ml-serit')) && await p.isVisible('#ml'), 'Molaya dön');
+      // v643: saat videonun yanında büyük, tam ekranda da görünür ve işler; konu şeridi; soru + sen dene; "Mola bitti"
+      const saat = () => p.evaluate(() => { const b = document.querySelector('#vd-saat b'), r = b.getBoundingClientRect(), u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { y: b.textContent, gor: !!(u && u.closest('#vd-saat')), alt: r.bottom <= innerHeight && r.right <= innerWidth }; });
+      const sny = (y) => { const [a, b] = y.split(':').map(Number); return a * 60 + b; };
+      const s1 = await saat(); await p.waitForTimeout(2200); const s2 = await saat();
+      dogrula(s1.gor && s1.alt && sny(s2.y) < sny(s1.y), 'videoda mola saati görünür ve işler: ' + JSON.stringify([s1, s2]));
+      await p.click('#vd-m-soru'); await p.waitForSelector('.vd-soru [data-c]'); esit(await p.locator('.vd-soru [data-c]').count(), 3, 'soru 3 şık');
+      dogrula(!(await p.locator('.vd-soru .dogru').count()), 'cevap baştan açık değil'); await p.click('.vd-soru [data-c="0"]'); esit(await p.locator('.vd-soru .dogru').count(), 1, 'doğru şık yanar');
+      await p.click('#vd-m-dene'); await p.waitForSelector('.vd-geri'); dogrula(/YAYSIZ/.test(await p.textContent('#vd-yan')) && !(await p.locator('.vd-soru').count()), 'şimdi sen dene');
+      const d1 = +(await p.textContent('.vd-geri')); await p.evaluate(() => document.getElementById('vd-dur').click()); await p.waitForTimeout(1500); const d2 = +(await p.textContent('.vd-geri')); dogrula(d1 - d2 <= 1, 'durdurunca geri sayım durur'); await p.evaluate(() => document.getElementById('vd-dur').click());
+      await p.keyboard.press('f'); await p.waitForTimeout(600); const s3 = await saat(); dogrula(s3.gor && s3.alt, 'tam ekranda mola saati: ' + JSON.stringify(s3)); await p.keyboard.press('f');
+      dogrula(await yataydaTasmaYok(p), 'video: yatay taşma');
+      await p.evaluate(() => { window._dn = Date.now; Date.now = () => window._dn() + 900000; }); await p.waitForSelector('.vd-mbitti'); await p.click('.vd-mbitti [data-b="ek"]'); await p.waitForTimeout(600);
+      dogrula(/^(1:00|0:5\d)$/.test((await saat()).y) && !(await p.locator('.vd-mbitti').count()), '+1 dakika ile sürer'); await p.evaluate(() => { Date.now = window._dn; });
+      await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
+      dogrula(!(await p.isVisible('#vd-kok')) && await p.isVisible('#ml'), 'Molaya dön');
       // v576: Antrenman videoları = DAĞ Sporcuları + Antrenman Bilgisi (b01–b12)
       await p.click('#ml [data-vid="antrenman"]');
       await p.waitForFunction(() => /DAĞ Sporcuları|Antrenman Bilgisi/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
-      await p.click('#ml-serit button'); await p.waitForTimeout(800);
+      await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
       await p.keyboard.press('Escape'); await p.waitForTimeout(200); dogrula(!(await p.isVisible('#ml')), 'Esc kapatır');
       esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     } finally {
-      await p.evaluate(() => { try { delete turnuvaDB.minikler['__MOLA_TEST__']; mlKapat(); localStorage.removeItem('dag_km_mola_dk'); localStorage.removeItem('dag_km_mola_donem'); } catch (e) {} }).catch(() => {});
+      await p.evaluate(() => { try { delete turnuvaDB.minikler['__MOLA_TEST__']; mlKapat(); localStorage.removeItem('dag_km_mola_dk'); localStorage.removeItem('dag_mola_video_Şampiyonlardan Teknik'); localStorage.removeItem('dag_mola_video_DAĞ Sporcuları'); localStorage.removeItem('dag_km_mola_donem'); } catch (e) {} }).catch(() => {});
       await ctx.close();
     }
   }

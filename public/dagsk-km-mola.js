@@ -5,6 +5,7 @@
 // Açılış: Karışık Sınıf ana ekranı › MOLA (kmMolaAc, app.js). Tam ekran, TV'ye uygun büyük yazı. Slaytlar kendiliğinden döner:
 // Kulüp sayıları → En iyiler → Bu ders / lig lig bütün sporcular (ok ortalaması çubuğu). Mola sayacı (3/5/10 dk, +1 dk) üstte; video
 // açıkken (Video Ders, molaDongu + gruplar) sayaç videonun üstünde küçük şerit olarak kalır. Veri: istSeriler/istOzet (dagsk-istatistik.js),
+// (v643: şerit kalktı; saat Video Ders'in içinde büyük durur, video açılınca kendiliğinden işler, bitince "Mola bitti" ekranı — bkz. dagsk-mola-ders.js)
 // iptal seriler hariç; sarı = X, 10, 9. Hiçbir şey kaydetmez (yalnız bu cihazda son süre ve dönem seçimi).
 (function () {
     'use strict';
@@ -96,9 +97,6 @@
 .ml-alt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(14px,2vw) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ks-cizgi)}
 .ml-nok{display:flex;gap:6px;margin-right:auto;align-items:center}.ml-nok i{width:9px;height:9px;border-radius:50%;background:var(--ks-cizgi)}.ml-nok i.a{background:var(--ks-vurgu,#FC5B01);width:22px;border-radius:9px}
 .ml-vid{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--ks-acik,#F5F2EF);color:var(--ks-acik-yazi,#0A0A0A);font-weight:800;font-size:16px}
-#ml-serit{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:33500;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.78);color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-family:Archivo,system-ui,sans-serif;font-weight:800}
-#ml-serit b{font-size:24px;font-variant-numeric:tabular-nums}#ml-serit.bitti{background:#FC5B01}
-#ml-serit button{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:#fff;color:#111;font:inherit;font-weight:800;cursor:pointer}
 .ml-nav,.ml-vids{display:flex;align-items:center;gap:8px}.ml-nav{flex:1}.ml-tel,.ml-ayrac{display:none}.ml-cip button{white-space:nowrap;flex:none}
 @media (max-width:640px){.ml-ust{flex-wrap:nowrap;padding-bottom:6px}.ml-ust .ml-cip{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}.ml-ust:first-child .ml-cip{display:none}.ml-tel{display:inline-block}.ml-ayrac{display:inline-block;width:1px;flex:none;align-self:stretch;background:var(--ks-cizgi);margin:4px 2px}.ml-alt{flex-direction:column;align-items:stretch;gap:8px}.ml-nav [data-tam]{display:none}.ml-vids .ml-vid{flex:1;min-height:48px;padding:0 8px;font-size:15px;white-space:nowrap}.ml-uzun{display:none}.ml-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-kpi .buyuk{grid-column:span 2}.ml-sat{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.ml-sat .ml-cub{grid-column:2/4;order:5}}
 @media (prefers-reduced-motion:reduce){#ml *{transition:none!important}}`;
@@ -121,9 +119,6 @@
         if (M.calisiyor && kalan() <= 0) { M.calisiyor = false; M.kalan = 0; M.bittiGoster = true; bip(); }
         const k = kalan(), y = M.bittiGoster ? 'BİTTİ' : sureYazi(k);
         const b = document.querySelector('#ml .ml-sure'); if (b) { b.querySelector('b').textContent = y; b.className = 'ml-sure' + (M.bittiGoster ? ' bitti' : M.calisiyor ? ' calisiyor' : ''); b.querySelector('small').textContent = M.bittiGoster ? 'MOLA BİTTİ · DOKUN' : M.calisiyor ? 'MOLA · DOKUN: DURDUR' : 'DOKUN: BAŞLAT'; }
-        const s = document.getElementById('ml-serit');
-        if (s) { s.classList.toggle('bitti', !!M.bittiGoster); s.querySelector('b').textContent = M.bittiGoster ? 'MOLA BİTTİ' : '☕ ' + y; }
-        if (document.getElementById('vd-kok')) M.vidGordu = true; else if (s && M.vidGordu) { s.remove(); M.vidGordu = false; } // video kapanınca şerit gider
         // slayt dönüşü (video açıkken durur)
         if (M.oto && !document.getElementById('vd-kok') && Date.now() - M.slaytT > SLAYT_SN * 1000) { M.slayt = (M.slayt + 1) % M.S.length; M.slaytT = Date.now(); sahneCiz(); }
         if (Date.now() - M.veriT > 60000) { M.V = veri(M.donem); M.S = slaytlar(); M.veriT = Date.now(); if (M.slayt >= M.S.length) M.slayt = 0; sahneCiz(); }
@@ -172,7 +167,7 @@
             + '<div class="ml-alt"><div class="ml-nav"><div class="ml-nok" aria-hidden="true"></div>'
             + '<button type="button" class="ml-k" data-git="-1" aria-label="Önceki">◀</button><button type="button" class="ml-k" data-oto>' + (M.oto ? '⏸ Dur' : '▶ Döndür') + '</button><button type="button" class="ml-k" data-git="1" aria-label="Sonraki">▶</button>'
             + '<button type="button" class="ml-k" data-tam>⛶ Tam ekran</button></div>'
-            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span></button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
+            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-31' ? ' ' + yeniRozet('2027-01-31', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
         sahneCiz(); tik();
     }
     function tikla(e) {
@@ -184,17 +179,16 @@
         if (b.dataset.donem) { M.donem = b.dataset.donem; yaz('dag_km_mola_donem', M.donem); M.V = veri(M.donem); M.S = slaytlar(); M.veriT = Date.now(); M.slayt = 0; M.slaytT = Date.now(); return ciz(); }
         if (b.dataset.git) { M.slayt = (M.slayt + +b.dataset.git + M.S.length) % M.S.length; M.slaytT = Date.now(); return sahneCiz(); }
         if (b.hasAttribute('data-oto')) { M.oto = !M.oto; M.slaytT = Date.now(); b.textContent = M.oto ? '⏸ Dur' : '▶ Döndür'; return; }
-        if (b.hasAttribute('data-tam')) { const k = document.getElementById('ml'); try { if (document.fullscreenElement) document.exitFullscreen(); else k.requestFullscreen(); } catch (x) { } return; }
+        if (b.hasAttribute('data-tam')) { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (x) { } return; }
         if (b.dataset.vid) return videoAc(b.dataset.vid);
     }
     function videoAc(tur) {
         if (typeof videoDersAc !== 'function') return showToast('Video Ders açılamadı.', 'error');
-        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
-        videoDersAc({ ust: 'DAĞ S.K. · MOLA · ' + (tur === 'teknik' ? 'TEKNİK VİDEOLAR' : tur === 'antrenman' ? 'ANTRENMAN VİDEOLARI' : 'VİDEOLAR'), molaDongu: true, gruplar: VID[tur] || null });
-        let s = document.getElementById('ml-serit'); if (s) s.remove();
-        M.vidGordu = false; s = document.createElement('div'); s.id = 'ml-serit'; s.innerHTML = '<b></b><button type="button">Molaya dön</button>';
-        s.querySelector('button').onclick = () => { try { vdKapat(); } catch (e) { } s.remove(); };
-        document.body.appendChild(s); tik();
+        // videoyu açmak molayı başlatır: saat 3:00'da beklemesin (v643)
+        if (!M.calisiyor) { M.bittiGoster = false; basDur(); }
+        const ac = () => { if (M) videoDersAc({ ust: 'DAĞ S.K. · MOLA · ' + (tur === 'teknik' ? 'TEKNİK VİDEOLAR' : tur === 'antrenman' ? 'ANTRENMAN VİDEOLARI' : 'VİDEOLAR'), molaDongu: true, gruplar: VID[tur] || null,
+            mola: { kalan: () => (M ? kalan() : 0), calisiyor: () => !!(M && M.calisiyor), bitti: () => !!(M && M.bittiGoster), sure: () => (M ? M.sure : 1), basDur: () => { if (!M) return; if (M.bittiGoster) { M.bittiGoster = false; M.kalan = M.sure; } basDur(); }, ekle: (sn) => { if (!M) return; ekle(sn); if (!M.calisiyor) basDur(); }, derseDon: () => { try { vdKapat(); } catch (e) { } mlKapat(); } } }); };
+        dagskEkYukle('dagsk-mola-ders.js?v=1').then(ac, ac); // içerik gelmezse yalnız videolar döner
     }
 
     function mlAc() {
@@ -214,7 +208,6 @@
     }
     function mlKapat() {
         const k = document.getElementById('ml'); if (k) k.remove();
-        const s = document.getElementById('ml-serit'); if (s) s.remove();
         if (M) { clearInterval(M.zam); document.removeEventListener('keydown', M.tus); removeEventListener('resize', M.boy); }
         try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
         M = null;
