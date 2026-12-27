@@ -1,5 +1,5 @@
 /* ================================================================================================
-   🎲 DEV TAHTA — Karışık Sınıf › Oyunlar teması 'tahta' (2026-11-09, v393). Kullanıcı: "çocuklar hep aynı şeyi yaptığı için sıkılıyor: at, puan say, gel yaz,
+   🗺️ DEV TAHTA — Karışık Sınıf › Oyunlar teması 'tahta' (2026-11-09, v393). Kullanıcı: "çocuklar hep aynı şeyi yaptığı için sıkılıyor: at, puan say, gel yaz,
    ilerle… arada fiziksel aktivite de olsun". Beş fikirden "B Salon Tahtası + A Görev Kartı"nı seçti ("detayını daha iyi kurgula ve yap").
    OYUN: sınıf 2–4 takıma (dengeli) bölünür, her takımın tahtada bir piyonu var. Seri adıma dönüşür (çocuğun KENDİ seviyesine göre): kendi hedefini vuran ok 2,
      hedefe değen ok 1 adım. Her "el"de (aynı anda atan kişi sayısı kadar seri) yeni bir KURAL KARTI çekilir (Renk Avı, Çift Güç, İlk/Son Ok Joker, Tam Seri, Şanslı El)
@@ -237,7 +237,7 @@
     }
     function aktifIndeks() { return typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : -1; }
     function kartHTML(k) {
-        if (!k) return '<i class="tb-kart-ikon">🎲</i><div><small>BU ELİN KARTI</small><b>NORMAL EL</b><span>Kendi hedefin 2, hedefe değen 1 adım</span></div>';
+        if (!k) return '<i class="tb-kart-ikon">🗺️</i><div><small>BU ELİN KARTI</small><b>NORMAL EL</b><span>Kendi hedefin 2, hedefe değen 1 adım</span></div>';
         const d = KARTLAR[k.tip]; return '<i class="tb-kart-ikon"' + (k.tip === 'renk' ? ' style="background:' + HALKA_RENK[k.renk] + '"' : '') + '>' + d.ikon + '</i><div><small>BU ELİN KARTI</small><b>' + d.ad + (k.tip === 'renk' ? ' · ' + RENK_AD[k.renk] : '') + '</b><span>' + esc(d.yaz(k)) + '</span></div>';
     }
     function takimlarCiz(st) { devCiz(st);
@@ -310,7 +310,7 @@
     function yeniKartGoster(st, sonrasi) {
         const y = $('tb-yenikart'); if (!y) return sonrasi && sonrasi();
         const k = st.kart, d = k ? KARTLAR[k.tip] : null, yu = YURUYUS[st.yuruyus % YURUYUS.length];
-        y.innerHTML = '<div class="tb-yk" style="' + (k && k.tip === 'renk' ? '--kr:' + HALKA_RENK[k.renk] : '') + '"><small>EL ' + st.el + ' · YENİ KART</small><i>' + (d ? d.ikon : '🎲') + '</i><b>' + (d ? d.ad + (k.tip === 'renk' ? ' · ' + RENK_AD[k.renk] : '') : 'NORMAL EL') + '</b><span>' + esc(d ? d.yaz(k) : 'Kendi hedefin 2, hedefe değen 1 adım') + '</span>'
+        y.innerHTML = '<div class="tb-yk" style="' + (k && k.tip === 'renk' ? '--kr:' + HALKA_RENK[k.renk] : '') + '"><small>EL ' + st.el + ' · YENİ KART</small><i>' + (d ? d.ikon : '🗺️') + '</i><b>' + (d ? d.ad + (k.tip === 'renk' ? ' · ' + RENK_AD[k.renk] : '') : 'NORMAL EL') + '</b><span>' + esc(d ? d.yaz(k) : 'Kendi hedefin 2, hedefe değen 1 adım') + '</span>'
             + (ic('toplama') ? '<p>Hedefe giderken: ' + yu[0] + ' <b>' + yu[1] + '</b></p>' : '') + (ic('piyon') ? '<p class="pi">👟 Yeni piyonlar: ' + st.piyon.filter(Boolean).map(adOf).join(', ') + '</p>' : '') + '</div>';
         y.classList.remove('ac'); void y.offsetWidth; y.classList.add('ac'); SES.kart();
         sonra(() => { y.classList.remove('ac'); sonrasi && sonrasi(); }, 2600);

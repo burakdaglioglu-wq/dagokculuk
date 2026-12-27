@@ -7610,6 +7610,17 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v642 (2026-12-27) — 🏃 Hareketli Oyunlar 2: anlatım, hatırlatma, 11 yeni oyun; 🥚 Yumurta Baskını seviyeleri; zar yok
+
+- **STANDING: zar, çark, kart kutusu gibi şans oyunu malzemesi kullanılmaz** (kullanıcı: "kumara yönelme gibi oluyor"). Hareket Zarı kalktı, yerine 💌 Postacı Geliyor. Küp Baskını'nda dev zar → dev top (kaç küp devireceği serideki iyi ok sayısı, 1–3; olay kimliği eski kayıtlar için `zar`). Bütün 🎲 simgeleri değişti (🔀 / 🗺️ / 🎮).
+- **Anlatım**: her hareketli oyun önce 3 adımda sesli + yazılı anlatılır, sahnede çocukların karakterleri gösterir (`HR_ANLAT`, faz `anlat`). ⏭ Anlatımı geç, ▶ Anlatmadan başla, oyun sırasında ❓ Anlat. Her bölümün kuralı da seslendirilir (`b-<oyun>-<n>`).
+- **Hatırlatma** (`HR_UYARI`): koşulu oyunda ilk turdan önce, sonra ~90 sn'de bir, iki tur arasında (koşu sırasında değil).
+- **Yer Lav!**: kaçma süresi 3 / 5 / 7 / 10 sn (`A.lavSn`, varsayılan 3, oyun sürerken de değişir, tempo etkilemez). Hangi adanın güvenli olduğu lavdan ÖNCE söylenir.
+- **Yeni eğitsel oyunlar** (`dagsk-km-hareketli-ek.js`): Koşan Matematik, Harf Avı, Ne Kayboldu?, Küçük Şoförler, Geri Dönüşüm Koşusu, İyi Arkadaş, Ritim Orkestrası, Timsah Nehri, Koşan XOX, Dokun Bakalım. Toplam 23 oyun, menüde 🧠 Eğitsel süzgeci, 3 yeni hazır program. Yeni oyun: ek dosyaya `HR_ANLAT` + `HR_EK`, ana dosyada `SIRA` / `YENILER`, app.js `KM_SEC_HR`, kart `node scripts/hareketli-klip.mjs <id>`.
+- **Yumurta Baskını seviyeleri** (`SEV`): Kolay, Orta (eski değerler, varsayılan), Zor, Çok zor. Gereken puan, bekçinin boyu ve hızı, baskın gücü değişir; zorda yumurta daha çabuk çatlar. Eğitmen seçer, kalıcı (`kl.sv`).
+- **Sesler**: hareket, baskın ve sakin kayıtları tamamlandı (Gemini Fenrir). Betik: `node scripts/hareket-ses-toplu.mjs hareket` sonra `node scripts/ses-metinle-bol.mjs ""`.
+- Test 278, 279 genişledi. Çocuklarla ve salonda denenmedi.
+
 ## v641 (2026-12-27) — 📡 Yayın görünümü, 🎭 Sporcu Karakterleri, kız/erkek karakter düzeltmesi
 
 - **Yayın görünümü** `dagsk-tv-yayin.js`: yarışmada seçilebilen ek görünüm (kurulum kartı ya da TV görünümü › 📡 Yayın). Eskiler durur, varsayılan değişmedi. Seçim `durum.ayar.yayin` ile ortak: masada seçilince TV de geçer. Sahneler: kurma, tanıtım, atış, puan, sıralama, mola, eşleşme, düello, şampiyon. Masa ekranı yalnız 600 px üstünde; telefonda sıralama turu eski. Puan yolu değişmedi. Videolar `public/yayin/` (önbelleğe alınmaz).

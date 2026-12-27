@@ -1,7 +1,7 @@
 /* ================================================================================================
    🔑 SPORCU GİRİŞLERİ (2026-10-25). Kullanıcı: "yönetici panelinde bir sistem yapmam gerek, sporcuların girişlerini
    ayarlamam lazım". Yönetici → 🔑 Sporcu Girişleri:
-   - Toplu kod listesi: kodu olmayan / doğum yılıyla girenler işaretli; tek tek ya da toplu 🎲 4 haneli kod üretilir.
+   - Toplu kod listesi: kodu olmayan / doğum yılıyla girenler işaretli; tek tek ya da toplu 🔀 4 haneli kod üretilir.
    - Giriş aç / kapat: kapalıysa sunucu girişi reddeder, telefondaki oturum kapanır (src/routes/sporcuGiris.ts).
    - Giriş bilgisini gönder: veliye WhatsApp (api.whatsapp.com/send — wa.me emoji bozuyor) ya da QR'lı giriş kartları (yazdır).
    - Kim ne zaman girdi: uygulama her sporcu girişinden sonra POST /api/sporcu-giris → son giriş + giriş sayısı.
@@ -90,7 +90,7 @@ function sgCiz() {
     let ust = `<div class="sg-ozet">${kart('hepsi', say.hepsi, 'Aktif sporcu')}${kart('hafta', say.hafta, 'Son 7 günde girdi')}${kart('hic', say.hic, 'Hiç girmedi')}${kart('zayif', say.zayif, 'Kodu yok / doğum yılı')}${kart('kapali', say.kapali, 'Girişi kapalı')}</div>
         <div class="sg-arac"><input type="search" placeholder="🔍 Sporcu ara" value="${esc(SG.ara)}" oninput="SG.ara=this.value;sgListeCiz()" aria-label="Sporcu ara">
         <select onchange="SG.grup=this.value;sgCiz()" aria-label="Grup"><option value="__hepsi">Tüm gruplar</option>${SG_GRUPLAR.map(([g, a]) => `<option value="${g}"${SG.grup === g ? ' selected' : ''}>${a}</option>`).join('')}</select>
-        <button class="sg-btn" onclick="sgTopluKod()" ${say.zayif ? '' : 'disabled'}>🎲 Zayıf kodlara yeni kod (${say.zayif})</button>
+        <button class="sg-btn" onclick="sgTopluKod()" ${say.zayif ? '' : 'disabled'}>🔀 Zayıf kodlara yeni kod (${say.zayif})</button>
         <button class="sg-btn" onclick="sgKartlarYazdir()">🖨 Listedekilerin giriş kartları</button></div>
         ${SG.hata ? `<div class="sg-not" style="color:#ef4444">⚠️ Giriş kayıtları alınamadı (${esc(SG.hata)}). Kodlar yine de düzenlenebilir.</div>` : ''}
         <div class="sg-not">"Son giriş" bu sürümden sonra yapılan girişleri gösterir. Kod değişince sporcunun telefonundaki kayıtlı giriş ve eski giriş linki çalışmaz — yeni bilgiyi 📤 ile gönder.</div>
@@ -115,7 +115,7 @@ function sgListeCiz() {
             <div><span class="sg-kod">${kod ? esc(kod) : '—'}</span>${x.zayif === 'yok' ? '<span class="sg-rozet yok">KOD YOK</span>' : x.zayif === 'dogum' ? '<span class="sg-rozet">doğum yılı</span>' : ''}</div>
             <div class="sg-son">${sure ? `<b class="${yeni ? 'yeni' : ''}">${sure}</b><small>${x.sayi} giriş</small>` : '<b class="hic">Hiç girmedi</b>'}</div>
             <label class="sg-anahtar"><input type="checkbox" ${x.kapali ? '' : 'checked'} onchange="sgKapaliYaz(${a}, !this.checked)" aria-label="${esc(x.ad)} girişi">${x.kapali ? 'Kapalı' : 'Açık'}</label>
-            <div class="sg-eylem"><button class="sg-btn" onclick="sgKodDegistir(${a})">✏️ Kod</button><button class="sg-btn" onclick="sgKodUret(${a})" title="Rastgele 4 haneli kod">🎲</button><button class="sg-btn" onclick="sgGonder(${a})" ${kod ? '' : 'disabled'}>📤 Gönder</button><button class="sg-btn" onclick="sgLinkKopyala(${a})" ${kod ? '' : 'disabled'} title="Giriş linkini kopyala">🔗</button></div>
+            <div class="sg-eylem"><button class="sg-btn" onclick="sgKodDegistir(${a})">✏️ Kod</button><button class="sg-btn" onclick="sgKodUret(${a})" title="Rastgele 4 haneli kod">🔀</button><button class="sg-btn" onclick="sgGonder(${a})" ${kod ? '' : 'disabled'}>📤 Gönder</button><button class="sg-btn" onclick="sgLinkKopyala(${a})" ${kod ? '' : 'disabled'} title="Giriş linkini kopyala">🔗</button></div>
         </div>`;
     }).join('') + '</div>';
 }
@@ -152,8 +152,8 @@ function sgTopluKod() {
         l.forEach(x => { let k = sgYeniKod(ver); ver.push(k); x.sp.kod = k; x.sp.lastModified = Date.now(); });
         try { yoneticiKaydet(); } catch (e) {}
         try { localStorage.setItem('okculuk_premium_data', JSON.stringify(turnuvaDB)); } catch (e) {}
-        SG.filtre = 'hepsi'; showToast('🎲 ' + l.length + ' sporcuya yeni kod verildi', 'success'); sgYenile();
-    }, '🎲 Kod ver', 'Vazgeç');
+        SG.filtre = 'hepsi'; showToast('🔀 ' + l.length + ' sporcuya yeni kod verildi', 'success'); sgYenile();
+    }, '🔀 Kod ver', 'Vazgeç');
 }
 function sgKapaliYaz(k, kapali) {
     let b = sgBul(k); if (!b) return;

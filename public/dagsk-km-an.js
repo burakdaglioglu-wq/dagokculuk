@@ -353,7 +353,7 @@
         zombi: { s: 'Zayıf seri zombiye yem olur. Kırmızı ve sarı ok panzehirdir. İki arkadaş birlikte ısırılanı kurtarabilir!',
             k: [['🧟', 'Zombiler geliyor', 'Zayıf seri ısırılır'], ['💉', 'Kırmızı + sarı', 'Panzehir oku, zombiyi iter'], ['🤝', 'İkili kurtarma', 'İki arkadaş birlikte kurtarır']] },
         tahta: { s: 'İyi ok takımını ileri götürür. Sonunda dev taş bekliyor, onu bütün takımlar birlikte yıkar!',
-            k: [['🎲', 'Takımın ilerler', 'İyi ok adım attırır'], ['🃏', 'Sürpriz kare', 'Bazı kareler kart açar'], ['🗿', 'Son karede dev', 'Hep birlikte yıkılır']] },
+            k: [['🗺️', 'Takımın ilerler', 'İyi ok adım attırır'], ['🃏', 'Sürpriz kare', 'Bazı kareler kart açar'], ['🗿', 'Son karede dev', 'Hep birlikte yıkılır']] },
         timsah: { s: 'İyi ok kovaya balık atar ve nehre taş koyar. Kötü ok gürültü yapar, dev uyanır. Dev uyanmadan karşıya geçin!',
             k: [['🐟', 'Balık topla', 'İyi ok kovaya balık'], ['🪨', 'Taş yol', 'Her taş seni karşıya yaklaştırır'], ['😴', 'Şşşt!', 'Kötü ok devi uyandırır']] },
         bomba: { s: 'Fitil yanıyor. İyi ok süre kazandırır. İmha ekibi renge atar, o renkteki kablo kesilir. Bütün kablolar kesilince bomba söner!',

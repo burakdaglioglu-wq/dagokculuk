@@ -314,7 +314,7 @@ function odVeliMesaj(kEnc) {
 const DG = { yuklendi: false, kayit: {}, slotlar: [], hafta: 0, ay: 0, grup: 'hepsi', form: null, sekme: 'gunluk' };
 const DG_BECERI = [
     ['durus', '🧍', 'Duruş & ayak'], ['cekis', '💪', 'Çekiş'], ['nisan', '🎯', 'Nişan'], ['birakis', '🏹', 'Bırakış'], ['takip', '➡️', 'Takip'], ['ritim', '⏱', 'Atış ritmi'],
-    ['mesafe', '📏', 'Mesafe & skor'], ['kuvvet', '🏋️', 'Kuvvet & kondisyon'], ['esneklik', '🧘', 'Esneklik'], ['odak', '🧠', 'Odak & zihin'], ['guvenlik', '🦺', 'Güvenlik & ekipman'], ['oyun', '🎲', 'Oyun'], ['yarisma', '🏆', 'Yarışma']
+    ['mesafe', '📏', 'Mesafe & skor'], ['kuvvet', '🏋️', 'Kuvvet & kondisyon'], ['esneklik', '🧘', 'Esneklik'], ['odak', '🧠', 'Odak & zihin'], ['guvenlik', '🦺', 'Güvenlik & ekipman'], ['oyun', '🎮', 'Oyun'], ['yarisma', '🏆', 'Yarışma']
 ];
 function dgBeceri(id) { return DG_BECERI.find(function (b) { return b[0] === id; }) || [id, '•', id]; }
 function dgTR(iso) { let d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + OD_AY[d.getMonth()]; }

@@ -982,7 +982,7 @@
             + '<p class="m3-nsec-l">BAŞLIK</p><div class="m3-nsec-ops">' + BAS.map(([k, ad]) => bt(o.bas === k, ad, 'bas:' + k)).join('') + '</div>'
             + '<p class="m3-nsec-l">SİLAH</p><div class="m3-nsec-ops">' + SILAH.map(([k, ad]) => bt(o.silah === k, ad, 'silah:' + k)).join('') + '</div>'
             + '<p class="m3-nsec-l">BAYRAK</p><div class="m3-nsec-ops">' + AMBLEM.map((e) => bt(o.amblem === e, e, 'amblem:' + e)).join('') + '</div>'
-            + '<div class="m3-nsec-ops alt">' + bt(false, '🎲 Rastgele', 'rast') + '</div>';
+            + '<div class="m3-nsec-ops alt">' + bt(false, '🔀 Rastgele', 'rast') + '</div>';
         onizleNinja();
     }
     function njTikla(ne) {

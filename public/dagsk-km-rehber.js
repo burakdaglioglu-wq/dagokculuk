@@ -241,7 +241,7 @@ function kmDerslerCiz() {
     }).join('');
     ic.innerHTML = `<div class="rh">
         <div class="rh-ust"><div><div class="rh-baslik">📚 Ders Kütüphanesi</div><div class="rh-alt">Bugün ne çalışalım? Bir karta dokun — adımlar resimli ve sırayla açılır. İstersen tahtada adım adım gösterebilirsin.</div></div>
-            <button class="rh-btn buyuk" onclick="kmDrRastgele()" ${liste.length ? '' : 'disabled'}>🎲 Bana bir ders seç</button></div>
+            <button class="rh-btn buyuk" onclick="kmDrRastgele()" ${liste.length ? '' : 'disabled'}>🔀 Bana bir ders seç</button></div>
         <div class="rh-soru"><b>KİM İÇİN?</b><div class="rh-cipler">${cip('grup', 'hepsi', 'Herkes')}${Object.keys(RH_GRUP).map(g => cip('grup', g, RH_GRUP[g])).join('')}</div></div>
         <div class="rh-soru"><b>NE YAPALIM?</b><div class="rh-cipler">${cip('tip', 'hepsi', 'Hepsi')}${Object.keys(RH_TIP).map(t => cip('tip', t, RH_TIP[t].ikon + ' ' + RH_TIP[t].ad)).join('')}</div></div>
         <div class="rh-soru"><b>NE KADAR SÜREMİZ VAR?</b><div class="rh-cipler">${cip('sure', 'hepsi', 'Fark etmez')}${cip('sure', 'kisa', '⏱ 15 dk ve altı')}${cip('sure', 'orta', '⏱ 15–30 dk')}${cip('sure', 'uzun', '⏱ 30 dk+')}</div></div>
@@ -259,7 +259,7 @@ function kmDrIzgaraYenile() {
 function kmDrFiltre(alan, deger) { _kmDr[alan] = deger; kmDerslerCiz(); }
 function kmDrAc(id) { _kmDr.secili = id; _kmDr.sahne = null; kmDerslerCiz(); let ic = document.getElementById('km-icerik'); if (ic) ic.scrollIntoView({ block: 'start' }); }
 function kmDrKapat() { _kmDr.secili = null; _kmDr.sahne = null; kmDerslerCiz(); }
-function kmDrRastgele() { let l = kmDrListe(); if (!l.length) return; kmDrAc(l[Math.floor(Math.random() * l.length)].id); showToast('🎲 Bugünün dersi hazır!', 'success'); }
+function kmDrRastgele() { let l = kmDrListe(); if (!l.length) return; kmDrAc(l[Math.floor(Math.random() * l.length)].id); showToast('💡 Bugünün dersi hazır!', 'success'); }
 function kmDrDetayHTML(d) {
     let t = RH_TIP[d.tip] || RH_TIP.teknik, sv = RH_SEVIYE[d.seviye] || RH_SEVIYE.baslangic;
     let yildiz = Math.round(d.ortalamaPuan || 0);

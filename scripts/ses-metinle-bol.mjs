@@ -2,21 +2,23 @@
 // satır sonu sanıyordu. Burada: ham wav → sessizliklerden parçalar → her parçanın sözü yazdırılır → DP ile parçalar satırlara dağıtılır.
 //   node scripts/ses-metinle-bol.mjs [satır-öneki…]     (_ses-ornek/ham/cumle-*.wav + .json; TTS kotası harcamaz)   sonra: node scripts/ses-denetle.mjs <önek>
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync, spawnSync } from 'child_process';
-const KEY = (process.env.GEMINI_API_KEY || fs.readFileSync(path.join(os.homedir(), '.dagsk-gemini-key'), 'utf8')).trim(), MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const KEY = (process.env.GEMINI_API_KEY || fs.readFileSync(path.join(os.homedir(), '.dagsk-gemini-key'), 'utf8')).trim(), MODELLER = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.1-flash-lite-preview').split(','); // günlük kotası dolan model listeden düşer
 const H = '_ses-ornek/ham', TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'sesbol-')), on = process.argv.slice(2);
-const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]/gu, '');
+const SAYI = ['', 'bir', 'iki', 'üç', 'dört', 'beş']; // yazıya çevirirken '3' ile 'üç' aynı sayılır
+const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/\b[1-5]\b/g, (x) => SAYI[x]).replace(/[^\p{L}\p{N}]/gu, '');
 const uzak = (a, b) => { let o = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const y = [i]; for (let j = 1; j <= b.length; j++) y[j] = Math.min(o[j] + 1, y[j - 1] + 1, o[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); o = y; } return o[b.length]; };
 function parcalar(wav) {
-  const t = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'silencedetect=noise=-38dB:d=0.28', '-f', 'null', '-'], { encoding: 'utf8' }).stderr, sure = (/Duration: (\d+):(\d+):([\d.]+)/.exec(t) || []).slice(1).reduce((s, x, i) => s + x * [3600, 60, 1][i], 0), l = []; let bas = 0;
+  const t = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'silencedetect=noise=' + (process.env.SES_ESIK || '-38dB:d=0.28'), '-f', 'null', '-'], { encoding: 'utf8' }).stderr, sure = (/Duration: (\d+):(\d+):([\d.]+)/.exec(t) || []).slice(1).reduce((s, x, i) => s + x * [3600, 60, 1][i], 0), l = []; let bas = 0;
   for (const m of t.matchAll(/silence_(start|end): (-?[\d.]+)/g)) { if (m[1] === 'start') { if (+m[2] - bas > 0.12) l.push([bas, +m[2]]); bas = null; } else bas = +m[2]; } if (bas != null && sure - bas > 0.12) l.push([bas, sure]); return { l, sure };
 }
 // Her parça AYRI istek: birlikte gönderilince model sırayı kaydırıyor.
 async function birYaz(f) {
   const parts = [{ text: 'Bu kısa ses parçasında söylenen Türkçe sözü kelimesi kelimesine yaz. Yalnızca sözü yaz. Söz yoksa yalnızca - yaz.' }, { inlineData: { mimeType: 'audio/mp3', data: fs.readFileSync(f).toString('base64') } }];
   for (let d = 0; ; d++) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': KEY, 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } }) }), j = await r.json();
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELLER[0]}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': KEY, 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } }) }), j = await r.json();
     if (r.ok) return ((j.candidates || [])[0]?.content?.parts || []).map((x) => x.text || '').join('').trim();
-    if (d >= 4 || ![429, 500, 503].includes(r.status)) throw new Error(r.status + ' ' + JSON.stringify(j).slice(0, 200));
+    if (r.status === 429 && /PerDay/.test(JSON.stringify(j)) && MODELLER.length > 1) { if (r.url.includes(MODELLER[0] + ':')) MODELLER.shift(); continue; }
+    if (d >= 6 || ![429, 500, 503].includes(r.status)) throw new Error(r.status + ' ' + JSON.stringify(j).slice(0, 200));
     await new Promise((c) => setTimeout(c, 8000 * (d + 1)));
   }
 }
@@ -31,7 +33,7 @@ for (const f of fs.readdirSync(H).filter((x) => /^cumle-.*\.json$/.test(x)).sort
   if (d[n][m] >= INF) { console.log('✗', f, 'eşlenemedi', m, 'parça', n, 'satır'); continue; }
   const sn = [m]; for (let i = n, q = m; i > 0; i--) { q = g[i][q]; sn.unshift(q); }
   let ok = 0; sat.forEach((x, i) => {
-    const a = l[sn[i]], b = l[sn[i + 1] - 1], fark = uzak(M[i], S.slice(sn[i], sn[i + 1]).join('')) / M[i].length; if (fark > 0.3) { console.log(`  ? ${path.basename(x.dosya)} fark ${fark.toFixed(2)} duyulan: ${soz.slice(sn[i], sn[i + 1]).join(' | ')}`); return; }
+    const a = l[sn[i]], b = l[sn[i + 1] - 1], fark = uzak(M[i], S.slice(sn[i], sn[i + 1]).join('')) / M[i].length; if (fark > (M[i].length < 5 ? 0.5 : 0.3)) { console.log(`  ? ${path.basename(x.dosya)} fark ${fark.toFixed(2)} duyulan: ${soz.slice(sn[i], sn[i + 1]).join(' | ')}`); return; }
     const on2 = sn[i] ? l[sn[i] - 1][1] : 0, ar = sn[i + 1] < m ? l[sn[i + 1]][0] : sure, bas = Math.max((on2 + a[0]) / 2, a[0] - 0.2, 0), son = Math.min((b[1] + ar) / 2, b[1] + 0.3); // komşu cümleye taşmadan nefes payı
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wav, '-ss', bas.toFixed(3), '-to', son.toFixed(3), '-af', 'afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '64k', x.dosya]); ok++;
   });

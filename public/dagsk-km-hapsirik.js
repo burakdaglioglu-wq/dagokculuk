@@ -757,10 +757,10 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
           </g>
         </svg>
         <div class="hps-hud"><div class="hps-hud-ust"><span class="hps-ad" id="hps-ad"></span><span class="hps-cip" id="hps-gizli-cip"></span>
-          <button class="hps-btn" id="hps-zar-btn" title="Sıradakini rastgele seç">🎲</button><button class="hps-btn" id="hps-ses-btn" title="Ses">🔊</button><button class="hps-btn" id="hps-nasil-btn" title="Nasıl oynanır?">❓</button><button class="hps-btn" id="hps-yeni-btn" title="Yeni yaratık">🔄</button><button class="hps-btn hps-kitap-btn" id="hps-kitap-btn" title="Sınıfın kitabı">📖<b id="hps-kitap-say"></b></button></div>
+          <button class="hps-btn" id="hps-zar-btn" title="Sıradakini rastgele seç">🔀</button><button class="hps-btn" id="hps-ses-btn" title="Ses">🔊</button><button class="hps-btn" id="hps-nasil-btn" title="Nasıl oynanır?">❓</button><button class="hps-btn" id="hps-yeni-btn" title="Yeni yaratık">🔄</button><button class="hps-btn hps-kitap-btn" id="hps-kitap-btn" title="Sınıfın kitabı">📖<b id="hps-kitap-say"></b></button></div>
           <div class="hps-bar"><i id="hps-bar-ic"></i><span id="hps-bar-yazi"></span></div></div>
         <div class="hps-ust" id="hps-ust"></div>
-        <div class="hps-dev" id="hps-dev"></div><div class="hps-gorev" id="hps-gorev"><div class="hps-gorev-at" id="hps-gorev-at"></div><div class="hps-gorev-is" id="hps-gorev-is"></div></div>${ic('rastgele') ? '<div class="hps-ipucu" id="hps-ipucu">🎲 Sıra rastgele · çocuğa dokunup seçebilirsin</div>' : ''}`;
+        <div class="hps-dev" id="hps-dev"></div><div class="hps-gorev" id="hps-gorev"><div class="hps-gorev-at" id="hps-gorev-at"></div><div class="hps-gorev-is" id="hps-gorev-is"></div></div>${ic('rastgele') ? '<div class="hps-ipucu" id="hps-ipucu">🔀 Sıra rastgele · çocuğa dokunup seçebilirsin</div>' : ''}`;
     }
     function hpsSahneKur(p, gecis) {
         p = p || panel(); if (!p) return; css();

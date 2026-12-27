@@ -6,7 +6,7 @@
    panoyu çevirir (10/X iki pano). Sunucu (kulübün tilki karakteri) konuşur, seyirci alkışlar. Sınıf tahmin eder, koç şıkka
    dokunur (🔔 BİLDİM! zili isteğe bağlı heyecan). Doğru → bütün panolar döner, konfeti, kelimenin bilgisi. Yanlış → şık çizilir.
    KELİME SETİ: 🧒 Çocuk (hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk) · 🏹 Okçuluk (eski 74 terim, bilgileriyle)
-   · 🎲 Karışık. Set ve eşik kalıcı ('dag_km_gk_ayar_<konum>').
+   · 🔀 Karışık. Set ve eşik kalıcı ('dag_km_gk_ayar_<konum>').
    KABUK: gkSahneKur · gkGuncelle · gkSeri · gkAnlik · gkGeriYukle · gkSporcu
    DURUM 'dag_km_gizlikelime_<konum>' günlük (tarih değişince sıfır).
    ================================================================================================ */
@@ -185,7 +185,7 @@
     ];
     const KAT_AD = { hayvan: 'Hayvanlar', yiyecek: 'Yiyecekler', uzay: 'Uzay', spor: 'Spor', tasit: 'Taşıtlar', doga: 'Doğa', okcu: 'Okçuluk', klasik: 'Klasik Yay', makarali: 'Makaralı Yay', ortak: 'Okçuluk', teknik: 'Atış Tekniği', yarisma: 'Yarışma Kuralları', tarih: 'Türk Okçuluğu' };
     const LISTE = COCUK.map((x) => ({ kelime: x[0], kategori: x[1], emoji: x[2], ipucu: x[3], bilgi: x[4], set: 'cocuk' })).concat(OKCULUK.map((x) => Object.assign({ set: 'okculuk' }, x)));
-    const SETLER = { cocuk: { ad: '🧒 Çocuk kelimeleri', d: 'Hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk' }, okculuk: { ad: '🏹 Okçuluk terimleri', d: 'Yayın parçaları, teknik, yarışma, Türk okçuluğu' }, karisik: { ad: '🎲 Karışık', d: 'Hepsi bir arada' } };
+    const SETLER = { cocuk: { ad: '🧒 Çocuk kelimeleri', d: 'Hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk' }, okculuk: { ad: '🏹 Okçuluk terimleri', d: 'Yayın parçaları, teknik, yarışma, Türk okçuluğu' }, karisik: { ad: '🔀 Karışık', d: 'Hepsi bir arada' } };
     function setteMi(i, set) { return set === 'karisik' || LISTE[i].set === set; }
 
     /* ---------- AYAR (kalıcı) ---------- */

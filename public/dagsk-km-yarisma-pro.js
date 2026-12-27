@@ -493,7 +493,7 @@ function yzElemeAyarKartHTML(t, dogrudan) {
             + cip('Tümü (' + n + ')', !e.boyut || e.boyut >= n, 'yzKurEleme(\'boyut\',0)') + [4, 8, 16, 32].filter(function (x) { return x < n; }).map(function (x) { return cip('İlk ' + x, e.boyut === x, 'yzKurEleme(\'boyut\',' + x + ')'); }).join('') + '</div>'
             + '<div class="yz-alt">' + (n >= 2 ? '<b>' + tablo + '\'li tablo</b> · ' + giren + ' sporcu' + (bay ? ' · <b>' + bay + ' bay</b> (en üst tohumlar ilk turu bay geçer)' : '') + (giren < n ? ' · ' + (n - giren) + ' sporcu tabloya giremez' : '') : 'En az 2 sporcu seç.') + '</div>'
             + '<div class="yz-etiket" style="margin-top:12px">Eşleşme (tohum) sırası</div><div class="yz-cipler">'
-            + cip('📊 Ortalamaya göre', e.kura === 'ort', 'yzKurEleme(\'kura\',\'ort\')') + cip('🎲 Kura', e.kura === 'kura', 'yzKurEleme(\'kura\',\'kura\')') + cip('✋ Elle', e.kura === 'elle', 'yzKurEleme(\'kura\',\'elle\')') + '</div>'
+            + cip('📊 Ortalamaya göre', e.kura === 'ort', 'yzKurEleme(\'kura\',\'ort\')') + cip('🔀 Kura', e.kura === 'kura', 'yzKurEleme(\'kura\',\'kura\')') + cip('✋ Elle', e.kura === 'elle', 'yzKurEleme(\'kura\',\'elle\')') + '</div>'
             + '<div class="yz-alt">' + (e.kura === 'kura' ? 'Kura başlatınca çekilir. 1. tohum 1. eşleşmede, 2. tohum tablonun öbür yarısında olur (1–' + tablo + ', 2–' + (tablo - 1) + '…).' : e.kura === 'elle' ? 'Sırayı ▲▼ ile düzenle — 1 ile ' + tablo + ', 2 ile ' + (tablo - 1) + ' eşleşir.' : 'Karnedeki son 20 serinin ok ortalamasına göre; en iyiler tablonun farklı yarılarına düşer (1–' + tablo + ', 2–' + (tablo - 1) + '…).') + '</div>';
         if (e.kura !== 'kura' && n) {
             let s = yzTohumSirasi(t);
@@ -1187,7 +1187,7 @@ function yzSonucHTML(o) {
         : (n >= 2 ? '<div class="yz-kart" id="yz-eleme-kart"><div class="yz-etiket">⚔️ Eleme maçları <span class="yz-alt" style="text-transform:none;letter-spacing:0;font-weight:600">· sıralamaya göre eşleşme (1–8, 2–7…) · bay en üst tohumlara</span></div>'
             + '<div class="yz-cipler">' + Object.keys(YZ_ELEME_SISTEM).map(function (s) { return '<button class="yz-cip' + (yzElemeSistem(d.ayar.eleme) === s ? ' aktif' : '') + '" onclick="yzSonucElemeAyar(\'sistem\',\'' + s + '\')">' + YZ_ELEME_SISTEM[s].ad + '</button>'; }).join('')
             + '<button class="yz-cip' + (bronzAcik ? ' aktif' : '') + '" onclick="yzSonucElemeAyar(\'bronz\',' + !bronzAcik + ')">🥉 Bronz maçı ' + (bronzAcik ? 'açık' : 'kapalı') + '</button>' + (yzYaySlotlar(d.katilimci) ? '<button class="yz-cip' + (_yz.elemeYayAyri !== false ? ' aktif' : '') + '" onclick="_yz.elemeYayAyri=' + (_yz.elemeYayAyri === false) + ';yzCiz()">🏹⚙️ Klasik / makaralı ayrı ' + (_yz.elemeYayAyri !== false ? 'açık' : 'kapalı') + '</button>' : '') + '</div>'
-            + '<div class="yz-cipler"><button class="yz-cip' + (_yz.beKura ? '' : ' aktif') + '" onclick="_yz.beKura=false;yzCiz()">📊 Sıralamaya göre eşleş</button><button class="yz-cip' + (_yz.beKura ? ' aktif' : '') + '" onclick="_yz.beKura=true;yzCiz()">🎲 Kura</button></div>'
+            + '<div class="yz-cipler"><button class="yz-cip' + (_yz.beKura ? '' : ' aktif') + '" onclick="_yz.beKura=false;yzCiz()">📊 Sıralamaya göre eşleş</button><button class="yz-cip' + (_yz.beKura ? ' aktif' : '') + '" onclick="_yz.beKura=true;yzCiz()">🔀 Kura</button></div>'
             + yzElenenSecHTML(yzElenenMod(d.ayar.eleme), function (k) { return 'yzSonucElemeAyar(\'elenen\',\'' + k + '\')'; })
             + '<div class="yz-alt">' + YZ_ELEME_SISTEM[yzElemeSistem(d.ayar.eleme)].acik + '</div>'
             + (yzElemeSistem(d.ayar.eleme) === 'set' ? yzHedefSeciciHTML(d.ayar.eleme || {}, 'yzSonucHedef', 'yzSonucHedefSor') : '')
@@ -2587,10 +2587,10 @@ function yzEsSeritHTML(o, el) {
     if (yzEslesmeBasladi(el)) { _yz.esDuzen = false; return ''; }
     let info = e.tekrarOnlendi && e.tekrarOnlendi.length ? '<br><span class="yz-alt">↔️ Geçen elemede karşılaşan ' + e.tekrarOnlendi.map(function (p) { return p.split('~').map(function (k) { return esc(yzKisaAd(yzKAd(k))); }).join(' – '); }).join(', ') + ' bu sefer ilk turda karşılaşmıyor.</span>' : '';
     return '<div class="yz-tk-serit yz-es-serit"><span><b>✋ Eşleşmeyi düzenle</b>' + yeniRozetGuvenli() + '<br><span class="yz-alt">' + (_yz.esDuzen ? '<b>İlk turda iki isme sırayla dokun</b> → yer değiştirirler (BAY dahil).' : 'Maçlar başlamadan iki sporcunun yerini değiştirebilirsin.') + '</span>' + info + '</span><span class="yz-cipler">'
-        + (e.kura === 'kura' ? '<button class="yz-btn" onclick="yzKuraTv()">🎲 Kurayı TV\'de göster</button>' : '')
+        + (e.kura === 'kura' ? '<button class="yz-btn" onclick="yzKuraTv()">🔀 Kurayı TV\'de göster</button>' : '')
         + '<button class="yz-btn' + (_yz.esDuzen ? ' ana' : '') + '" onclick="yzEsDuzenAc(' + !_yz.esDuzen + ')">' + (_yz.esDuzen ? '✓ Bitti' : '✋ Düzenle') + '</button></span></div>';
 }
-// 🎲 Kura (sıralama turundan elemeye geçerken): ilk 2 yerinde kalır (tablonun ayrı yarılarına düşerler), gerisi karışır.
+// 🔀 Kura (sıralama turundan elemeye geçerken): ilk 2 yerinde kalır (tablonun ayrı yarılarına düşerler), gerisi karışır.
 function yzKuraKaristir(l) { let k = l.slice(2); for (let i = k.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); let z = k[i]; k[i] = k[j]; k[j] = z; } return l.slice(0, 2).concat(k); }
 function yzKuraTv() { yzGuncelle(function (x) { if (x.eleme) x.eleme.kuraT = Date.now(); }); _yz.kuraKapali = null; if (!_yz.tv) yzTvAc(); else yzTvCiz(); setTimeout(function () { if (_yz.tv) yzTvCiz(); }, 91000); }
 // ↔️ Geçen elemede karşılaşanlar ilk turda tekrar karşılaşmasın (cihaz ayarı, varsayılan açık). Son biten elemenin eşleşmeleri saklanır.
@@ -2892,13 +2892,13 @@ function yzElemeTabloAlanHTML(el) {
     if (tel && !_yz.brTam) return yzBrTelHTML(el, sec);
     return (tel ? '<button class="yz-btn" style="margin-bottom:8px" onclick="_yz.brTam=false;yzCiz()">☰ Tur tur görünüm</button>' : '') + '<div class="yz-tablo-kap">' + yzBracketHTML(el, sec) + '</div>';
 }
-// 🎲 TV'de kura açılışı (v545): kura ile kurulan elemede ilk tur eşleşmeleri tek tek açılır (TV yeniden çizilse de animasyon kaldığı yerden).
+// 🔀 TV'de kura açılışı (v545): kura ile kurulan elemede ilk tur eşleşmeleri tek tek açılır (TV yeniden çizilse de animasyon kaldığı yerden).
 function yzTvKuraHTML(o, el) {
     let e = o.eleme; if (!e || !e.kuraT || _yz.kuraKapali === e.kuraT || Date.now() - e.kuraT > 90000 || yzEslesmeBasladi(el)) return '';
     if (!_yz.kuraZaman || _yz.kuraZaman.t !== e.kuraT) _yz.kuraZaman = { t: e.kuraT, bas: Date.now() };
     let gecen = (Date.now() - _yz.kuraZaman.bas) / 1000, ms = el.maclar.filter(function (m) { return m.tur === 0 && !m.bos; });
     let kisi = function (k) { return k ? '<span>' + yzFotoYuz(k) + '<b>' + esc(yzKAd(k)) + '</b></span>' : '<span class="bay">BAY</span>'; };
-    return '<div class="yz-tv-kura"><button class="yz-tv-kapat" onclick="_yz.kuraKapali=' + e.kuraT + ';yzTvCiz()">✕ Kapat</button><div class="yz-tv-kura-bas">🎲 KURA ÇEKİLDİ · İLK TUR</div><div class="yz-tv-kura-izgara">'
+    return '<div class="yz-tv-kura"><button class="yz-tv-kapat" onclick="_yz.kuraKapali=' + e.kuraT + ';yzTvCiz()">✕ Kapat</button><div class="yz-tv-kura-bas">🔀 KURA ÇEKİLDİ · İLK TUR</div><div class="yz-tv-kura-izgara">'
         + ms.map(function (m, i) { return '<div class="yz-tv-kura-mac" style="animation-delay:' + (0.6 + i * 1.4 - gecen).toFixed(2) + 's">' + kisi(m.a) + '<span class="vs">–</span>' + kisi(m.b) + '</div>'; }).join('') + '</div></div>';
 }
 function yzYayAyirSeritHTML(o, el) {
@@ -3032,7 +3032,7 @@ function yzBitirEleme(korun) {
         + '<div class="yz-etiket">Tabloya kaç sporcu girsin?</div><div class="yz-cipler">' + sec.map(function (x) { return '<button class="yz-cip' + (x === _yz.beN ? ' aktif' : '') + '" style="font-size:16px;padding:10px 16px" onclick="_yz.beN=' + x + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + (x === n ? 'Herkes (' + n + ')' : 'İlk ' + x) + '</button>'; }).join('') + '</div>'
         + '<details class="yz-be-diger" style="margin-top:14px"' + (korun ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;padding:6px 0">⚙ Diğer ayarlar <span class="yz-alt" style="font-weight:600">(isteğe bağlı — eşleşme, elenenler, hedefler)</span></summary>'
         + (ikiYay ? '<label class="yz-onay" style="margin-top:10px"><input type="checkbox" checked onchange="_yz.elemeYayAyri=this.checked"> 🏹⚙️ Klasik ve makaralı ayrı eşleşsin</label>' : '')
-        + '<div class="yz-etiket" style="margin-top:12px">Eşleşme' + yeniRozetGuvenli() + '</div><div class="yz-cipler">' + [[false, '📊 Sıralamaya göre (1–son)'], [true, '🎲 Kura (ilk 2 ayrı yarılarda)']].map(function (x) { return '<button class="yz-cip' + (!!_yz.beKura === x[0] ? ' aktif' : '') + '" onclick="_yz.beKura=' + x[0] + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + x[1] + '</button>'; }).join('') + '</div>'
+        + '<div class="yz-etiket" style="margin-top:12px">Eşleşme' + yeniRozetGuvenli() + '</div><div class="yz-cipler">' + [[false, '📊 Sıralamaya göre (1–son)'], [true, '🔀 Kura (ilk 2 ayrı yarılarda)']].map(function (x) { return '<button class="yz-cip' + (!!_yz.beKura === x[0] ? ' aktif' : '') + '" onclick="_yz.beKura=' + x[0] + ';this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')">' + x[1] + '</button>'; }).join('') + '</div>'
         + yzElenenSecHTML(yzElenenMod(d.ayar.eleme), function (k) { return 'yzElenenAyarSessiz(\'' + k + '\');this.parentNode.querySelectorAll(\'.yz-cip\').forEach(function(b){b.classList.remove(\'aktif\')});this.classList.add(\'aktif\')'; }, true) + yzTekrarKutuHTML()
         + (yzElemeSistem(d.ayar.eleme) === 'set' ? yzHedefSeciciHTML(d.ayar.eleme || {}, 'yzBitirElemeHedef', 'yzBitirElemeSor') : '') + '</details></div>',
         function () { yzBitir(true); yzElemeBaslat(_yz.beN); }, '⚔️ Elemeyi başlat');
@@ -4412,7 +4412,7 @@ function yzSihirbazCiz() {
     if (_yzK.tur === 'takim') {
         let s = _yzK.secili;
         takimHTML = '<div class="yz-sk-cipler" style="margin-top:8px">' + [2, 3, 4].map(function (k) { return '<button class="yz-cip' + (_yzK.boyut === k ? ' aktif' : '') + '" onclick="yzBoyutSec(' + k + ')">' + k + 'v' + k + '</button>'; }).join('')
-            + '<button class="yz-cip" onclick="yzTakimlariKur(false); kmYarismaKurulumCiz()">⚖️ Dengeli dağıt</button><button class="yz-cip" onclick="yzTakimlariKur(true); kmYarismaKurulumCiz()">🎲 Karıştır</button></div>'
+            + '<button class="yz-cip" onclick="yzTakimlariKur(false); kmYarismaKurulumCiz()">⚖️ Dengeli dağıt</button><button class="yz-cip" onclick="yzTakimlariKur(true); kmYarismaKurulumCiz()">🔀 Karıştır</button></div>'
             + '<div class="yz-sk-takimlar">' + _kmTakimlar.map(function (t, ti) {
                 let guc = t.uyeler.length ? yzOrt(t.uyeler.map(yzSporcuGuc)) : 0, tg = SK ? yzTakimGuc(t, SK) : 0;
                 return '<div class="yz-sk-takim" style="--tr:' + t.renk + '"><div class="yz-sk-takim-bas"><b>' + esc(t.ad) + '</b><small>' + (tg ? '🏹 ' + tg + 'p' : guc ? 'ort. ' + guc.toFixed(1) : '') + '</small></div>'
@@ -4456,14 +4456,14 @@ function yzTkSihirbazCiz(ic, L, kat, SK) {
     let kaynak = _yzK.kaynak === 'rast' ? 'rast' : SK ? 'sira' : 'karne';
     let cip = function (aktif, yazi, fn, ek) { return '<button class="yz-cip' + (aktif ? ' aktif' : '') + '" onclick="' + fn + '"' + (ek || '') + '>' + (aktif ? '✓ ' : '') + yazi + '</button>'; };
     let kaynakAcik = kaynak === 'sira' ? esc(SK.etiket) + ' · ' + SK.liste.length + ' sporcu — yılan dağıtım: 1. ile sonuncu aynı takımda, takım puanları birbirine yakın; eşleşme takım puanına göre (1. – sonuncu).'
-        : kaynak === 'rast' ? 'Takımlar karışık — eğlence maçı. 🎲 yeniden dokununca tekrar karışır.'
+        : kaynak === 'rast' ? 'Takımlar karışık — eğlence maçı. 🔀 yeniden dokununca tekrar karışır.'
         : (siraVar ? 'Sıralama turu kapalı — ' : 'Bugün sıralama turu yok — ') + 'karnedeki son 20 serinin ok ortalamasıyla dengeli dağıtılır.';
     let adim1 = '<div class="yz-sk-adim"><div class="yz-sk-no">1</div><div class="yz-sk-icerik"><div class="yz-sk-baslik">Kaç kişilik takım?</div>'
         + '<div class="yz-sk-cipler">' + [2, 3, 4, 5].map(function (k) { return cip(_yzK.boyut === k, k + 'v' + k, 'yzBoyutSec(' + k + ')'); }).join('') + '</div>'
         + '<div class="yz-sk-baslik" style="margin-top:6px">Takımlar neye göre kurulsun?</div>'
         + '<div class="yz-sk-sira' + (kaynak === 'sira' ? ' aktif' : '') + '"><div class="yz-sk-cipler">'
         + (siraVar ? cip(kaynak === 'sira', '🏹 Sıralama turuna göre', 'yzKaynakSec(\'sira\')') : '')
-        + cip(kaynak === 'karne', '📊 Karne ortalamasına göre', 'yzKaynakSec(\'karne\')') + cip(kaynak === 'rast', '🎲 Rastgele', 'yzKaynakSec(\'rast\')')
+        + cip(kaynak === 'karne', '📊 Karne ortalamasına göre', 'yzKaynakSec(\'karne\')') + cip(kaynak === 'rast', '🔀 Rastgele', 'yzKaynakSec(\'rast\')')
         + '</div><span class="yz-alt">' + kaynakAcik + '</span></div>'
         + '<details class="yz-sk-gecmis"' + (kat.length < L.length ? ' open' : '') + '><summary>Katılanlar ' + kat.length + '/' + L.length + ' — gelmeyeni çıkar</summary><div class="yz-sk-cipler">'
         + L.map(function (s) { let k = s.g + '|' + s.ad, h = !!_yzK.haric[k]; return '<button class="yz-cip' + (h ? '' : ' aktif') + '" onclick="yzKatilimDegis(\'' + yzEnc(k) + '\')">' + (h ? '' : '✓ ') + esc(yzKisaAd(s.ad)) + '</button>'; }).join('') + '</div></details>'
@@ -4478,7 +4478,7 @@ function yzTkSihirbazCiz(ic, L, kat, SK) {
             + (s && s.ti !== ti ? '<button class="yz-sk-tasi" onclick="yzBurayaTasi(' + ti + ')">＋ buraya taşı</button>' : '') + '</div>';
     }).join('');
     let eksik = kat.length % _yzK.boyut ? '<div class="yz-bilgi">⚠️ ' + kat.length + ' sporcu ' + _yzK.boyut + '\'li takımlara tam bölünmüyor — ' + _kmTakimlar.filter(function (t) { return t.uyeler.length < _yzK.boyut; }).map(function (t) { return esc(t.ad) + ' ' + t.uyeler.length + ' kişi'; }).join(', ') + '. Eksik yer güçlü sporculara verildi; istersen bir sporcuyu çıkar ya da başka takım boyutu seç.</div>' : '';
-    let adim2 = '<div class="yz-sk-adim"><div class="yz-sk-no">2</div><div class="yz-sk-icerik"><div class="yz-sk-baslik">Takımlar <small>' + _kmTakimlar.length + ' takım · ' + kat.length + ' sporcu</small><button class="yz-link" onclick="yzTakimIsimOner()">🎲 Hepsine isim öner</button></div>'
+    let adim2 = '<div class="yz-sk-adim"><div class="yz-sk-no">2</div><div class="yz-sk-icerik"><div class="yz-sk-baslik">Takımlar <small>' + _kmTakimlar.length + ' takım · ' + kat.length + ' sporcu</small><button class="yz-link" onclick="yzTakimIsimOner()">🔀 Hepsine isim öner</button></div>'
         + '<div class="yz-alt">İsme dokun → yaz. Renk karesine dokun → değiştir. Sporcuya dokun → başka takımdaki sporcuya dokun (yer değiştirir) ya da “＋ buraya taşı”.</div>'
         + '<div class="yz-sk-takimlar yz-tk-kur">' + takimlar + '</div>' + eksik + yzBicimHTML(_kmTakimlar.filter(function (t) { return t.uyeler.length; }).length, false) + '</div></div>';
     let hedefOto = _kmYarismaHedef === null;
