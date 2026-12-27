@@ -33,6 +33,10 @@
        Sur Onarımı +1 ❤️ (kalp sayısının 1 fazlasına kadar). Mancınık her seriden sonra en arkadakine 3×sv taş (kimsenin
        hanesine yazılmaz), hendek adımı %15×sv kısaltır, okçu kulesi isabet eden her oka +sv.
      📜 Kale Defteri: günün ortak özeti (dalga, düşman, ejderha, son anda kurtarış, ortak hasar, okçular) + WhatsApp.
+   v647 KRALLIK SEFERİ (kullanıcı: "Kale savunması oyununu da geliştir"): her dalga başka bölgede (9 bölge, dagsk-km-kale-sahne.js),
+     sırası gelen okçu öndeki burçta büyük durur; yol ekranda EX(x) ile skor panelinin sağından başlar (durumdaki x aynı, kapı 360).
+     🪜 Merdivenli Ork (4. dalga+; d.tirman 1→2→kale -1; tırmanırken her ok +3) · 💥 Kale Topu (st.sari dolunca bütün düşmanlara) ·
+     🐲 ejderha 3 aşama (can 2/3, 1/3; son aşamada sarı ×2,2), her ejderha başka renk · 👑 Usta (kaleMod 4) + oyunun içinden zorluk seçimi.
    v359 GELİŞEN CANAVARLAR (kullanıcı: "bir noktaya kadar güzel, bir noktadan sonra sıkıyor; canavarlar değişerek gelsin, belki
    gelişsin — çocuklar yakından attığı için yüksek skor atıyorlar"):
      ✨ Evre: dalga 1-3 normal · 4-6 🪖 Savaşçı (miğfer + boynuz) · 7+ 👑 Kral (taç + parıltı, biraz büyük). Evre değişince
@@ -214,6 +218,17 @@
                   <path d="M-31 -48 Q-24 -40 -17 -48" stroke="#f0d9a8" stroke-width="2" fill="none"/><circle cx="-24" cy="-43" r="3.5" fill="#9aa0ad"/>`;
             }
         },
+        // v647 🪜 Merdivenli Ork: kapıya değil sura gelir, merdivenini dayar ve iki seri boyunca tırmanır (sırtı açık: her ok +3)
+        merdiven: {
+            ad: 'Merdivenli Ork', agirlik: 1.1, olcek: 1.05, ucar: false, bas: [0, -56, 16],
+            svg() {
+                return `<ellipse cx="0" cy="-2" rx="18" ry="5" fill="#0004"/><rect x="-11" y="-15" width="9" height="15" rx="4" fill="#4a6a8a"/><rect x="3" y="-15" width="9" height="15" rx="4" fill="#4a6a8a"/>
+                  <rect x="-17" y="-44" width="34" height="32" rx="12" fill="#c0503a"/><rect x="-17" y="-28" width="34" height="5" fill="#ffd23f"/>
+                  <circle cx="0" cy="-56" r="16" fill="#86b8d8"/><path d="M-15 -62 l-9 -11 l13 3Z M15 -62 l9 -11 l-13 3Z" fill="#f2ead2"/><path d="M-16 -62 Q0 -76 16 -62 L16 -57 Q0 -68 -16 -57Z" fill="#c0503a"/>
+                  ${gozler(-6, 6, -54, 4.5)}<path d="M-7 -45 q7 5 14 0" fill="none" stroke="#2a4a66" stroke-width="2.5" stroke-linecap="round"/><path d="M-5 -45 l2 -5 l2 5 M3 -45 l2 -5 l2 5" fill="#fff"/>
+                  <g class="kale-sirt-merdiven"><path d="M-34 -52 L34 -34 M-37 -40 L31 -22" stroke="#8b5a2b" stroke-width="4.5" stroke-linecap="round"/><path d="M-26 -50 l-3 12 M-10 -46 l-3 12 M6 -41 l-3 12 M22 -37 l-3 12" stroke="#a8743f" stroke-width="4"/></g><circle cx="-18" cy="-36" r="5" fill="#86b8d8"/><circle cx="18" cy="-28" r="5" fill="#86b8d8"/>`;
+            }
+        },
         ejderha: {
             ad: 'Ejderha', agirlik: 5, olcek: 2.1, ucar: false, boss: true, bas: [-14, -64, 18],
             svg() {
@@ -232,6 +247,27 @@
         }
     };
 
+    // v647: her ejderha dalgası başka bir ejderha (renk + ad); gövde aynı çizim, renk paleti değişir
+    const EJDER = [
+        { ad: 'Mor Ejderha' },
+        { ad: 'Buz Ejderhası', renk: { '#9b59b6': '#3f8fd0', '#b45ad6': '#7ad0f5', '#8e44ad': '#2f78b8', '#7d3c98': '#2a659c', '#a96bc4': '#6ab4e8', '#f5d27a': '#eaf8ff' } },
+        { ad: 'Lav Ejderhası', renk: { '#9b59b6': '#c0392b', '#b45ad6': '#ff7a2a', '#8e44ad': '#a02c22', '#7d3c98': '#7e221c', '#a96bc4': '#e0603a', '#f5d27a': '#ffc04a' } },
+        { ad: 'Altın Ejderha', renk: { '#9b59b6': '#d9a21e', '#b45ad6': '#ffd95a', '#8e44ad': '#b8860f', '#7d3c98': '#94690a', '#a96bc4': '#f0c24a', '#f5d27a': '#fff6cc' } }
+    ];
+    function ejderNo(dalga) { return Math.max(0, Math.floor(dalga / 3) - 1) % EJDER.length; }
+    // ejderhanın üç aşaması: can 2/3'ün altında öfkeli, 1/3'ün altında kalbi açık (sarı oklar daha çok vurur)
+    function asama(d) { const o = d.can / (d.max || 1); return o > 2 / 3 ? 1 : o > 1 / 3 ? 2 : 3; }
+    // çizim: bacaklar ayrı sallanır (ilk iki bacak dikdörtgeni), ejderha kendi rengini alır
+    function govdeSVG(tip, renk) {
+        const c = D[tip]; let s = c.svg(), n = 0; const E = c.boss && !_gece && EJDER[renk || 0];
+        if (E && E.renk) for (const a in E.renk) s = s.split(a).join(E.renk[a]);
+        return c.ucar ? s : s.replace(/<rect x="-?\d+" y="-(\d+)" width="\d+" height="\1" /g, (m) => n < 2 ? m.replace('<rect ', `<rect class="kale-bacak${++n}" `) : m);
+    }
+    const BUYUT = 1.2; // v647: düşmanlar sahnede daha büyük
+    function olcek(tip) { return D[tip].olcek * (D[tip].boss ? 1.1 : BUYUT); }
+    // 💥 Kale Topu: sınıfın sarı okları (9-10-X) topu doldurur; dolunca kendiliğinden bütün düşmanlara ateş eder
+    function topSinir() { return Math.max(8, Math.round(liste().length * 1.3)); }
+
     /* ---------------- DURUM ---------------- */
     function anahtar() { return 'dag_km_kale_' + konum(); }
     let _st = null, _stKonum = null, _stHam = null;
@@ -245,19 +281,20 @@
         liste().forEach((s) => { let o = 6; try { if (typeof kmCanavarSporcuOrtalama === 'function') { const a = kmCanavarSporcuOrtalama(s.g, s.ad); if (a > 0) o = a; } } catch (e) { } top += 3 * o * 1.1; });
         const ol = st && st.olcum, n = Math.max(1, liste().length);
         if (ol && ol.n >= 4 && top > 0) { const fk = Math.min(2.2, (ol.h / ol.n) / (top / n)); if (fk > 1) top *= fk; }
-        return Math.round(Math.max(40, top) * k * (1 + .12 * (dalga - 1)));
+        return Math.round(Math.max(40, top) * k * (1 + (CAN_ART[kmod()] || .12) * (dalga - 1)) * (CAN_KAT[kmod()] || 1));
     }
     // Kale heyecanı (Oyun Ayarları › kaleMod): 1 Tatlı · 2 Heyecanlı · 3 Korkutucu — dosya başındaki açıklama
     // 🧩 Ayarlar › Oyunun içeriği (2026-11-01): kapatılan içerik bu oyunda hiç çıkmaz (yazılmamış = açık)
+    const CAN_KAT = { 1: 1, 2: 1.25, 3: 1.35, 4: 1.55 }, CAN_ART = { 1: .12, 2: .14, 3: .16, 4: .2 }; // v647 zorluk: ordunun toplam canı (benzetimle ayarlandı)
     function ic(k) { try { return typeof kmOyunIcerik !== 'function' || kmOyunIcerik('kale', k); } catch (e) { return true; } }
-    function kmod() { try { const a = typeof kmOyunAyar === 'function' ? kmOyunAyar() : null; return (a && [1, 2, 3].indexOf(a.kaleMod) >= 0) ? a.kaleMod : 1; } catch (e) { return 1; } }
-    function kalpSayisi() { return kmod() === 3 ? 2 : 3; }
-    const OFKE_SINIR = { 2: 4, 3: 3 };           // ejderha kaç sarısız seride ateş püskürtür
-    const GERI_DALGA = { 1: 0, 2: 1, 3: 2 };     // kale düşünce kaç dalga geri
+    function kmod() { try { const a = typeof kmOyunAyar === 'function' ? kmOyunAyar() : null; return (a && [1, 2, 3, 4].indexOf(a.kaleMod) >= 0) ? a.kaleMod : 1; } catch (e) { return 1; } }
+    function kalpSayisi() { return kmod() >= 3 ? 2 : 3; }
+    const OFKE_SINIR = { 2: 4, 3: 3, 4: 2 };           // ejderha kaç sarısız seride ateş püskürtür
+    const GERI_DALGA = { 1: 0, 2: 1, 3: 2, 4: 2 };     // kale düşünce kaç dalga geri
     // ilk göründüğü dalga (tanıtım kartı): [tip, en düşük kaleMod]
-    const YENI_DUSMAN = { 2: [['zirhli', 2]], 3: [['kalkanci', 2], ['sapanci', 1]], 4: [['yavruejder', 2]], 5: [['balcik', 1]], 6: [['hayalet', 1]], 8: [['saman', 2]] };
+    const YENI_DUSMAN = { 2: [['zirhli', 2]], 3: [['kalkanci', 2], ['sapanci', 1]], 4: [['yavruejder', 2], ['merdiven', 1]], 5: [['balcik', 1]], 6: [['hayalet', 1]], 8: [['saman', 2]] };
     // v360 🎯 Fırlatılan şey seviyeye göre: 🙂 domates (zararsız, şlap!) · ⚔️ taş (3 çatlak = −1 ❤️) · 😈 ateş topu (−1 ❤️)
-    const MERMI = { 1: { tur: 'domates', ad: 'DOMATES', ikon: '🍅' }, 2: { tur: 'tas', ad: 'TAŞ', ikon: '🪨' }, 3: { tur: 'ates', ad: 'ATEŞ TOPU', ikon: '🔥' } };
+    const MERMI = { 1: { tur: 'domates', ad: 'DOMATES', ikon: '🍅' }, 2: { tur: 'tas', ad: 'TAŞ', ikon: '🪨' }, 3: { tur: 'ates', ad: 'ATEŞ TOPU', ikon: '🔥' }, 4: { tur: 'ates', ad: 'ATEŞ TOPU', ikon: '🔥' } };
     const MERMI_ESIK = 8, CATLAK_SINIR = 3, EJDER_ESIK = 9; // ejderha ateş topu yalnız sarıyla söner
     function mermiEsik(m) { return (m && m.esik) || MERMI_ESIK; }
     function mermiSVG(tur) {
@@ -310,6 +347,7 @@
         golem: ['Taşım... çok... sert...', 'Yavaşım ama hiç durmam!'],
         balcik: ['Blop blop! Vur beni, ikiye olurum!', 'Yapış yapış geliyorum!'], minibalcik: ['Blop!', 'Biz de geldik!'],
         hayalet: ['Hu huuu! Göremezsin beni!', 'Okların içimden geçer!'], saman: ['Güçlenin kardeşlerim!', 'Büyüm sizi geliştirir!'],
+        merdiven: ['Merdivenim hazır, surdan gireceğim!', 'Kapı mı? Ben yukarıdan gelirim!'],
         zirhli: ['Sarı atamazsan beni düşüremezsin!', 'Zırhım altın, okun teneke!'],
         kalkanci: ['Kırmızı ya da sarı at, yoksa geçemezsin!', 'Kalkanım her oku durdurur!'],
         yavruejder: ['Annem de geliyor!', 'Pıf pıf, küçük ateş!'],
@@ -341,12 +379,12 @@
     ];
     const ATOLYE_UST = 3;
     function hizCarpan(st) { return 1 - .15 * ((st.atolye && st.atolye.hendek) || 0); }
-    function adimHesapla() { return Math.max(18, Math.min(160, 600 / (Math.max(3, liste().length) * 1.6 * seviye()) * (kmod() === 3 ? 1.15 : 1))); }
+    function adimHesapla() { return Math.max(18, Math.min(160, 600 / (Math.max(3, liste().length) * 1.6 * seviye()) * (kmod() === 4 ? 1.25 : kmod() === 3 ? 1.15 : 1))); }
     function dalgaTipleri(dalga) {
         const m = kmod(), havuz = ['goblin']; if (dalga >= 2) havuz.push('yarasa'); if (dalga >= 3) havuz.push('ork', 'sapanci'); if (dalga >= 4) havuz.push('golem');
-        if (dalga >= 5) havuz.push('balcik'); if (dalga >= 6) havuz.push('hayalet');
+        if (dalga >= 5) havuz.push('balcik', 'merdiven'); if (dalga >= 6) havuz.push('hayalet');
         if (m >= 2) { if (dalga >= 2) havuz.push('zirhli'); if (dalga >= 3) havuz.push('kalkanci'); if (dalga >= 4) havuz.push('yavruejder'); }
-        const n = Math.min(m === 3 ? 9 : 8, 3 + Math.floor(dalga / 2) + (m === 3 ? 1 : 0)), t = [];
+        const n = Math.min(m >= 3 ? 9 : 8, 3 + Math.floor(dalga / 2) + (m >= 3 ? 1 : 0)), t = [];
         // v359 dalgaya bağlı karışık sıra (her cihazda aynı dalga) — ilk dalgalar iki goblinle başlar
         let tohum = dalga * 7919 + m * 131; const rs = () => (tohum = (tohum * 9301 + 49297) % 233280) / 233280;
         for (let i = 0; i < n; i++) t.push(dalga < 4 && i < 2 ? 'goblin' : havuz[Math.floor(rs() * havuz.length)]);
@@ -362,7 +400,9 @@
         st.dalga = dalga; st.adim = adimHesapla(); st.mod = kmod(); st.dalgaKatki = {}; st.donma = 0; st.mermi = null;
         if (kontrolMu(dalga) && dalga > (st.kontrol || 1)) { st.kontrol = dalga; st.yeniKontrol = dalga; }
         const tipler = dalgaTipleri(dalga), top = toplamCan(dalga, st), ag = tipler.reduce((a, t) => a + D[t].agirlik, 0), ev = evreDalga(dalga);
-        st.dusmanlar = tipler.map((t, i) => { const c = dusmanCan(t, top, ag), d = { id: ++st.sonId, tip: t, can: c, max: c, evre: ev, x: 800 + i * 52 + (D[t].boss ? 70 : 0), y: D[t].ucar ? 360 + (i % 2) * 24 : 486 + (i % 2) * 12 }; if (D[t].boss && OFKE_SINIR[st.mod]) d.ofke = 0; return d; });
+        // v647: can tavanı olan zırhlıların artan payı ötekilere dağılır (yoksa Heyecanlı, Tatlı'dan kolay oluyordu)
+        const canlar = tipler.map((t) => dusmanCan(t, top, ag)), acik = tipler.reduce((a, t) => a + (D[t].tavan ? 0 : D[t].agirlik), 0), eksik = Math.max(0, top - canlar.reduce((a, c) => a + c, 0));
+        st.dusmanlar = tipler.map((t, i) => { const c = canlar[i] + (D[t].tavan || !acik ? 0 : Math.round(eksik * D[t].agirlik / acik)), d = { id: ++st.sonId, tip: t, can: c, max: c, evre: ev, x: 800 + i * 60 + (D[t].boss ? 70 : 0), y: D[t].ucar ? 360 + (i % 2) * 24 : 486 + (i % 2) * 12 }; if (D[t].boss) { d.renk = ejderNo(dalga); if (OFKE_SINIR[st.mod]) d.ofke = 0; } return d; });
     }
     function durum() {
         let ham = null; try { ham = localStorage.getItem(anahtar()); } catch (e) { }
@@ -393,14 +433,20 @@
     function sonra(fn, ms) { const t = setTimeout(() => { _zaman = _zaman.filter((x) => x !== t); fn(); }, ms); _zaman.push(t); return t; }
     function zamanTemizle() { _zaman.forEach(clearTimeout); _zaman = []; }
     function panel() { return $('km-oyun-panel-kale'); }
-    const KAPI_X = 360;
+    const KAPI_X = 360, TIRMAN_Y = [486, 432, 366]; // 🪜 tırmanma basamakları
     // Çocuklar burçlarda: ön sur (y 210), arkasında daha yüksek iç sur (y 160), en arkada kule (y 110). 6'şarlı sıralar.
-    function cocukXY(i) { const satir = Math.floor(i / 6), sutun = i % 6; return { x: 34 + sutun * 50 + (satir % 2) * 25, y: 205 - satir * 50 }; }
+    function satirBoy() { const n = Math.ceil(liste().length / 6); return n <= 2 ? 62 : n === 3 ? 55 : 48; }
+    function cocukXY(i) { const satir = Math.floor(i / 6), sutun = i % 6; return { x: 34 + sutun * 62 + (satir % 2) * 28, y: 205 - satir * satirBoy() }; }
+    // v647 öndeki burç: sırası gelen okçu burada büyük durur, yayını çeker; oklar buradan çıkar
+    const BURC = { x: 457, y: 196 };
+    // v647 ekran yeri: kapı skor panelinin sağında görünsün diye yol ekranda 465'ten başlar (durumdaki x değişmedi: kapı 360)
+    function EX(x) { return Math.round((465 + (x - KAPI_X) * .86) * 10) / 10; }
     function dusmanSVG(d) {
         const c = D[d.tip], oran = Math.max(0, d.can / d.max), ev = d.evre || 1, mn = minPuan(d);
-        return `<g class="kale-dusman${ev === 3 ? ' kale-e3' : ''}${d.gorunmez ? ' kale-gorunmez' : ''}" id="kale-d${d.id}" data-tip="${d.tip}" data-evre="${ev}" style="transform:translate(${d.x}px,${d.y}px)"><g transform="scale(${c.olcek * (ev === 3 ? 1.12 : 1)})"><g class="kale-govde${c.ucar ? ' kale-uc' : ' kale-yuru'}">${c.svg()}${aksesuar(d.tip, ev)}</g></g>
-          <g transform="translate(0 ${c.ucar ? -30 : -84 * c.olcek})"><rect x="-22" y="0" width="44" height="7" rx="3.5" fill="#0008"/><rect class="kale-can" x="-22" y="0" width="${44 * oran}" height="7" rx="3.5" fill="${oran > .5 ? '#7cf29a' : oran > .25 ? '#ffd23f' : '#ff6b6b'}"/>
-          ${d.ofke != null ? `<g class="kale-ofke" transform="translate(0 -14)">${ofkeSVG(d.ofke)}</g>` : ''}${mn ? `<text y="-8" text-anchor="middle" font-size="13" font-weight="900" fill="${mn >= 9 ? '#ffd23f' : '#ff8f6b'}" stroke="#1b1230" stroke-width="3" paint-order="stroke">${mn}+</text>` : ''}</g></g>`;
+        const ol = olcek(d.tip), bw = c.boss ? 96 : 44, bx = -bw / 2;
+        return `<g class="kale-dusman${ev === 3 ? ' kale-e3' : ''}${d.gorunmez ? ' kale-gorunmez' : ''}${d.tirman ? ' kale-tirman' : ''}${c.boss ? ' kale-as' + asama(d) : ''}" id="kale-d${d.id}" data-tip="${d.tip}" data-evre="${ev}" style="transform:translate(${EX(d.x)}px,${d.y}px)"><g transform="scale(${ol * (ev === 3 ? 1.1 : 1)})"><g class="kale-govde${c.ucar ? ' kale-uc' : ' kale-yuru'}" style="animation-delay:-${(d.id % 7) * .13}s">${govdeSVG(d.tip, d.renk)}${aksesuar(d.tip, ev)}${c.boss ? '<g class="kale-kalp"><circle cx="-2" cy="-26" r="12" fill="#ffd23f" opacity=".55"/><path d="M-2 -17 q-12 -9 -7 -15 q5 -4 7 2 q2 -6 7 -2 q5 6 -7 15Z" fill="#ff2f4a" stroke="#fff" stroke-width="1.4"/></g>' : ''}<g class="kale-sapli"></g></g></g>
+          <g transform="translate(0 ${c.ucar ? -38 : -84 * ol})"><rect x="${bx - 1.5}" y="-1.5" width="${bw + 3}" height="10" rx="5" fill="#1b1230"/><rect class="kale-can" data-w="${bw}" x="${bx}" y="0" width="${bw * oran}" height="7" rx="3.5" fill="${oran > .5 ? '#7cf29a' : oran > .25 ? '#ffd23f' : '#ff6b6b'}"/>
+          ${c.boss ? `<path d="M${bx + bw / 3} 0 v7 M${bx + bw * 2 / 3} 0 v7" stroke="#1b1230" stroke-width="2.5"/>` : ''}${d.ofke != null ? `<g class="kale-ofke" transform="translate(0 -14)">${ofkeSVG(d.ofke)}</g>` : ''}${mn ? `<text y="-8" text-anchor="middle" font-size="13" font-weight="900" fill="${mn >= 9 ? '#ffd23f' : '#ff8f6b'}" stroke="#1b1230" stroke-width="3" paint-order="stroke">${mn}+</text>` : ''}</g></g>`;
     }
     // Ejderha öfkesi: sarısız her seride bir alev dolar; hepsi dolunca havada asılı ateş topu (sarıyla söner)
     function ofkeSVG(n) {
@@ -412,8 +458,8 @@
     // ışıklı kemerli pencereler, çocuk sıraları taş balkonlarda (eskiden üç kat dolu gri sur). Yerleşim aynı: çocuk sıraları
     // y 205/155/105 (cocukXY), sur üstü 210, kapı 250–322; 😈 gecede taş koyu, pencereler daha sıcak.
     function surHTML(satir) {
-        const g = _gece, tas = g ? '#6f6a7c' : '#d3ccbd', derz = g ? '#575264' : '#ada593', tasA = g ? '#7b7689' : '#ddd6c8', cati = g ? '#3b2f73' : '#3f6fd8', catiG = g ? '#30265f' : '#335cc0', isik = g ? '#ffb347' : '#ffcf6a';
-        const ust = 210 - (Math.max(1, satir) - 1) * 50, kuleUst = Math.min(130, ust - 16);
+        const SB = satirBoy(), g = _gece, tas = g ? '#6f6a7c' : '#d3ccbd', derz = g ? '#575264' : '#ada593', tasA = g ? '#7b7689' : '#ddd6c8', cati = g ? '#3b2f73' : '#3f6fd8', catiG = g ? '#30265f' : '#335cc0', isik = g ? '#ffb347' : '#ffcf6a';
+        const ust = 210 - (Math.max(1, satir) - 1) * SB, kuleUst = Math.min(130, ust - 16);
         const pen = (x, y, w) => `<path d="M${x} ${y} v-${w * .9} a${w / 2} ${w / 2} 0 0 1 ${w} 0 v${w * .9}Z" fill="${isik}"/><path d="M${x} ${y} v-${w * .9} a${w / 2} ${w / 2} 0 0 1 ${w} 0 v${w * .9}Z" fill="none" stroke="${derz}" stroke-width="3"/>`;
         const kule = (x, w, renk, bayrakId) => {
             let p = ''; for (let y = kuleUst + 60; y < 205; y += 62) p += pen(x + w / 2 - 8, y, 16);
@@ -422,19 +468,25 @@
                 + `<rect x="${x + w / 2 - 2.5}" y="${kuleUst - 120}" width="5" height="50" fill="#5a4030"/><path${bayrakId ? ' id="kale-bayrak"' : ''} class="kale-bayrak" d="M${x + w / 2 + 2.5} ${kuleUst - 118} l42 11 l-42 12Z" fill="${renk}"/>`;
         };
         const balkon = (y) => {
-            let s = ''; for (let x = -34; x < 330; x += 18) s += `<rect x="${x}" y="${y - 15}" width="3.5" height="15" fill="${tasA}"/>`;
-            let k = ''; for (let x = -30; x < 330; x += 36) k += `<path d="M${x} ${y + 10} q9 14 18 0Z" fill="${derz}"/>`;
-            return s + `<rect x="-40" y="${y - 17}" width="370" height="4" rx="2" fill="${tasA}"/><rect x="-40" y="${y}" width="370" height="11" rx="3" fill="${tasA}"/><rect x="-40" y="${y + 9}" width="370" height="2" fill="${derz}"/>` + k;
+            let s = ''; for (let x = -34; x < 435; x += 18) s += `<rect x="${x}" y="${y - 15}" width="3.5" height="15" fill="${tasA}"/>`;
+            let k = ''; for (let x = -30; x < 435; x += 36) k += `<path d="M${x} ${y + 10} q9 14 18 0Z" fill="${derz}"/>`;
+            return s + `<rect x="-40" y="${y - 17}" width="475" height="4" rx="2" fill="${tasA}"/><rect x="-40" y="${y}" width="475" height="11" rx="3" fill="${tasA}"/><rect x="-40" y="${y + 9}" width="475" height="2" fill="${derz}"/>` + k;
         };
-        let bal = ''; for (let r = Math.max(1, satir) - 1; r >= 1; r--) bal += balkon(210 - r * 50);
-        let mz = ''; for (let x = -400; x < 335; x += 30) mz += `<path d="M${x} 214 v-15 h18 v15Z" fill="url(#kale-tas)"/>`;
-        return `<defs><pattern id="kale-tas" width="36" height="22" patternUnits="userSpaceOnUse"><rect width="36" height="22" fill="${tas}"/><path d="M0 .5 H36 M0 11 H36 M18 0 V11 M0 11 V22 M36 11 V22" stroke="${derz}" stroke-width="2"/></pattern></defs>`
-            + kule(2, 58, '#e0569b', false) + kule(196, 58, '#ffd23f', true) + bal
-            + `<rect x="-400" y="212" width="735" height="350" fill="url(#kale-tas)"/>${mz}<rect x="-400" y="210" width="735" height="5" fill="${derz}"/>`
-            + pen(40, 330, 24) + pen(140, 330, 24)
-            + `<path d="M250 500 v-64 a36 36 0 0 1 72 0 v64Z" fill="#5a3a24"/><path d="M250 500 v-64 a36 36 0 0 1 72 0 v64Z" fill="none" stroke="${derz}" stroke-width="7"/>`
-            + `<path d="M286 400 V500" stroke="#3e2410" stroke-width="3"/><circle cx="278" cy="462" r="3" fill="#ffd23f"/><circle cx="294" cy="462" r="3" fill="#ffd23f"/>`
-            + [236, 336].map((x) => `<g transform="translate(${x} 424)"><rect x="-2.5" y="0" width="5" height="16" fill="#4a3020"/><path class="kale-mesale" d="M0 1 q-7 -9 0 -19 q7 10 0 19Z" fill="#ffb02e"/><circle cy="-8" r="15" fill="#ffb02e" opacity=".18"/></g>`).join('');
+        let bal = ''; for (let r = Math.max(1, satir) - 1; r >= 1; r--) bal += balkon(210 - r * SB);
+        let mz = ''; for (let x = -400; x < 440; x += 30) mz += `<path d="M${x} 214 v-15 h18 v15Z" fill="url(#kale-tas)"/>`;
+        return `<defs><linearGradient id="kale-golge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1230" stop-opacity="0"/><stop offset="1" stop-color="#1b1230" stop-opacity=".42"/></linearGradient><pattern id="kale-tas" width="36" height="22" patternUnits="userSpaceOnUse"><rect width="36" height="22" fill="${tas}"/><path d="M0 .5 H36 M0 11 H36 M18 0 V11 M0 11 V22 M36 11 V22" stroke="${derz}" stroke-width="2"/></pattern></defs>`
+            + kule(2, 58, '#e0569b', false) + kule(300, 58, '#ffd23f', true) + bal
+            + `<rect x="-400" y="212" width="840" height="350" fill="url(#kale-tas)"/>${mz}<rect x="-400" y="210" width="840" height="5" fill="${derz}"/>`
+            + pen(40, 330, 24) + pen(150, 330, 24) + pen(260, 330, 24)
+            + `<g transform="translate(105 0)"><path d="M250 500 v-64 a36 36 0 0 1 72 0 v64Z" fill="#5a3a24"/><path d="M250 500 v-64 a36 36 0 0 1 72 0 v64Z" fill="none" stroke="${derz}" stroke-width="7"/>`
+            + `<path d="M286 400 V500" stroke="#3e2410" stroke-width="3"/><circle cx="278" cy="462" r="3" fill="#ffd23f"/><circle cx="294" cy="462" r="3" fill="#ffd23f"/></g>`
+            // v647: sur gölgesi, sarmaşık, hedefli iki flama
+            + `<rect x="-400" y="215" width="840" height="347" fill="url(#kale-golge)"/><rect x="418" y="215" width="22" height="347" fill="#000" opacity=".16"/>`
+            + [[96, '#e0569b'], [206, '#3f6fd8']].map(([x, q]) => `<path d="M${x} 232 h44 v66 l-22 16 l-22 -16Z" fill="${q}"/><path d="M${x - 4} 229 h52 v6 h-52Z" fill="#5a4030"/><circle cx="${x + 22}" cy="264" r="14" fill="#fff"/><circle cx="${x + 22}" cy="264" r="10.5" fill="#4aa8e8"/><circle cx="${x + 22}" cy="264" r="7" fill="#e8413c"/><circle cx="${x + 22}" cy="264" r="3.5" fill="#ffd23f"/>`).join('')
+            + [[20, 7], [300, 9], [330, 5]].map(([x, n]) => { let p = ''; for (let k = 0; k < n; k++) p += `<ellipse cx="${x + Math.sin(k * 2.1) * 9}" cy="${224 + k * 14}" rx="9" ry="6.5" fill="${k % 2 ? '#3f8f4a' : '#5ab05a'}"${g ? ' opacity=".6"' : ''}/>`; return p; }).join('')
+            // öndeki burç: taş çıkma + mazgal + sınıf bayrağı kuşağı
+            + `<g transform="translate(105 0)"><path d="M296 214 H392 V246 Q386 268 352 292 L330 312 H300Z" fill="url(#kale-tas)"/><path d="M335 214 H392 V246 Q386 268 352 292 L335 308Z" fill="#000" opacity=".13"/><rect x="290" y="206" width="108" height="11" rx="3" fill="${tasA}"/><rect x="290" y="215" width="108" height="3" fill="${derz}"/></g>`
+            + [341, 441].map((x) => `<g transform="translate(${x} 424)"><rect x="-2.5" y="0" width="5" height="16" fill="#4a3020"/><path class="kale-mesale" d="M0 1 q-7 -9 0 -19 q7 10 0 19Z" fill="#ffb02e"/><circle cy="-8" r="15" fill="#ffb02e" opacity=".18"/></g>`).join('');
     }
     function sahneHTML(st) {
         let cocuk = '';
@@ -442,50 +494,71 @@
             const p = cocukXY(i), renk = typeof kmOyunRenk === 'function' ? kmOyunRenk('kale', i) : '#ffd23f';
             const kar = typeof kmOyunHayvanKarakterSVG === 'function' ? kmOyunHayvanKarakterSVG(s, renk, 40) : `<circle cy="-18" r="16" fill="${renk}"/>`;
             // 2026-11-02 okçu dokunuşları: sıradakine ışık huzmesi + "ATIYOR", bu dalgada atanın yanında meşale (kaleGuncelle)
-            cocuk += `<g class="kale-cocuk" id="kale-c${i}" data-km-sporcu="${i}"><g transform="translate(${p.x} ${p.y})"><path class="kale-isik" d="M-16 -330 L16 -330 L36 4 L-36 4Z" fill="#ffd23f" fill-opacity=".17"/>
+            cocuk += `<g class="kale-cocuk" id="kale-c${i}" data-km-sporcu="${i}"><g transform="translate(${p.x} ${p.y})"><path class="kale-isik" d="M-14 -330 L14 -330 L26 4 L-26 4Z" fill="#ffd23f" fill-opacity=".2"/>
                 <g class="kale-mesale-k" transform="translate(21 -4)"><rect x="-1.8" y="0" width="3.6" height="11" fill="#4a3020"/><path class="kale-mesale" d="M0 1 q-5 -7 0 -14 q5 7 0 14Z" fill="#ffb02e"/></g><g class="kale-ci">${kar}</g>
-                <g class="kale-sira-et" transform="translate(0 -60)"><rect x="-30" y="-11" width="60" height="19" rx="9.5" fill="#1b1230" stroke="#ffd23f" stroke-width="2"/><text y="3.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffd23f" letter-spacing=".04em">ATIYOR</text></g>
+                <g class="kale-sira-et" transform="translate(0 24)"><path d="M-7 5 H7 L0 -4Z" fill="#ffd23f" stroke="#1b1230" stroke-width="2"/></g>
                 <circle class="kale-halka" cx="0" cy="-20" r="25" fill="none" stroke="#ffd23f" stroke-width="3" opacity="0"/>
-                <text class="kale-ad-yazi" y="15" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" stroke="#1b2233" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${kacis(ilkAd(s.ad)).slice(0, 8)}</text></g></g>`;
+                <text class="kale-ad-yazi" y="15" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff" stroke="#1b2233" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"${String(ilkAd(s.ad)).length > 6 ? ' textLength="52" lengthAdjust="spacingAndGlyphs"' : ''}>${kacis(String(ilkAd(s.ad)).slice(0, 8))}</text></g></g>`;
         });
-        const g = _gece; // 😈 Korkutucu: gece göğü, kızıl ay, koyu çimen
-        return `<svg id="kale-svg" class="${g ? 'kale-gece' : ''}" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" style="overflow:visible">
-          <defs><linearGradient id="kale-gok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g ? '#0d0818' : '#3b2d63'}"/><stop offset=".55" stop-color="${g ? '#2e0f24' : '#a0527a'}"/><stop offset="1" stop-color="${g ? '#6a1e22' : '#ffb06b'}"/></linearGradient></defs>
-          <rect x="-400" y="-200" width="1800" height="960" fill="url(#kale-gok)"/>
-          <circle cx="800" cy="210" r="70" fill="${g ? '#ff7a5c' : '#ffd9a0'}" opacity="${g ? '.6' : '.75'}"/>
-          ${g ? '<g fill="#fff" opacity=".7"><circle cx="120" cy="60" r="1.6"/><circle cx="460" cy="40" r="1.4"/><circle cx="620" cy="110" r="1.8"/><circle cx="930" cy="70" r="1.5"/><circle cx="700" cy="30" r="1.2"/><circle cx="1100" cy="130" r="1.6"/></g>' : ''}
-          <path d="M300 420 L470 260 L580 360 L700 240 L860 400 L1000 300 L1400 420Z" fill="${g ? '#24101e' : '#5a3f6e'}" opacity=".7"/>
-          <path d="M-400 440 Q300 400 600 430 T1400 420 V760 H-400Z" fill="${g ? '#22381f' : '#4f7a44'}"/>
-          <path d="M330 492 Q600 470 1400 486" fill="none" stroke="#b08a5a" stroke-width="46" stroke-linecap="round" opacity=".85"/>
+        const g = _gece, yer = yerNo(st.dalga); // 😈 Korkutucu / 👑 Usta: gece
+        return `<canvas id="kale-ark"></canvas><div class="kale-hava" id="kale-hava">${window.kaleHavaHTML ? kaleHavaHTML(yer, g) : ''}</div><svg id="kale-svg" class="${g ? 'kale-gece' : ''}" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax meet" style="overflow:visible">
           ${atolyeSahne(st, 'hendek')}
-          <g id="kale-dusmanlar" class="${st.donma > 0 ? 'kale-donuk' : ''}">${st.dusmanlar.map(dusmanSVG).join('')}</g>
-          <g id="kale-sur">${surHTML(Math.ceil(liste().length / 6))}<g id="kale-catlak">${catlakSVG(st.catlak || 0)}</g>${atolyeSahne(st, 'mancinik')}</g>
-          <g id="kale-cocuklar">${cocuk}</g>
+          <g id="kale-merdivenler">${merdivenSVG(st)}</g><g id="kale-dusmanlar" class="${st.donma > 0 ? 'kale-donuk' : ''}">${st.dusmanlar.map(dusmanSVG).join('')}</g>
+          <g id="kale-sur">${surHTML(Math.ceil(liste().length / 6))}<g id="kale-catlak" transform="translate(105 0)">${catlakSVG(st.catlak || 0)}</g>${atolyeSahne(st, 'mancinik')}</g>
+          <g id="kale-cocuklar">${cocuk}</g><g id="kale-onde"></g>
           <g id="kale-mermi">${st.mermi ? mermiAsili(st.mermi) : ''}</g><g id="kale-bag"></g><g id="kale-ucan"></g><g id="kale-pop"></g>
         </svg>
         <div class="kale-hud"><div class="kale-hud-ust"><span class="kale-ad" id="kale-ad"></span><span class="kale-cip" id="kale-canlar"></span>
-          <button class="kale-btn kale-btn-genis" id="kale-atolye-btn" title="Kale Atölyesi — altınla kaleyi güçlendirin">🔨</button><button class="kale-btn" id="kale-defter-btn" title="Bugünün Kale Defteri">📜</button>
-          <button class="kale-btn" id="kale-ses-btn" title="Ses">🔊</button><button class="kale-btn" id="kale-nasil-btn" title="Nasıl oynanır?">❓</button><button class="kale-btn" id="kale-yeni-btn" title="Baştan başla">🔄</button></div>
+          <button class="kale-btn kale-btn-genis" id="kale-sev-btn" title="Zorluk seç"></button><button class="kale-btn kale-btn-genis" id="kale-atolye-btn" title="Kale Atölyesi — altınla kaleyi güçlendirin">🔨</button><button class="kale-btn" id="kale-daha-btn" title="Defter, ses, nasıl oynanır, baştan başla">⋯</button></div>
+          <div class="kale-daha" id="kale-daha"><button id="kale-defter-btn">📜 Kale Defteri</button><button id="kale-nasil-btn">❓ Nasıl oynanır</button><button id="kale-ses-btn">🔊 Ses</button><button id="kale-yeni-btn">🔄 Baştan başla</button></div>
           <div class="kale-bar"><i id="kale-bar-ic"></i><span id="kale-bar-yazi"></span></div><div class="kale-guc" id="kale-guc"></div></div>
         <div class="kale-vinyet" id="kale-vinyet"></div><div class="kale-dev" id="kale-dev"></div><div class="kale-atolye" id="kale-atolye"></div>`;
     }
     function kaleSahneKur(p) {
         p = p || panel(); if (!p) return; css();
         zamanTemizle(); _toren = false;
-        const st = durum(); _gece = kmod() === 3;
+        const st = durum(); _gece = kmod() >= 3; _ondeki = -1;
         p.innerHTML = sahneHTML(st);
+        arkaHazirla(p, yerNo(st.dalga));
+        $('kale-sev-btn').onclick = () => { const a = $('kale-atolye'); if (a && a.classList.contains('goster') && a.dataset.ne === 'sev') atolyeKapat(); else seviyeAc(); };
+        $('kale-daha-btn').onclick = () => $('kale-daha').classList.toggle('goster');
+        $('kale-daha').onclick = () => $('kale-daha').classList.remove('goster');
         $('kale-ses-btn').onclick = () => { try { localStorage.setItem('dag_kale_ses', sesAcik() ? '0' : '1'); } catch (e) { } hudCiz(); if (sesAcik()) SES.boru(); };
         $('kale-nasil-btn').onclick = nasil;
         $('kale-yeni-btn').onclick = yeniOyunSor;
-        $('kale-atolye-btn').onclick = () => { const a = $('kale-atolye'); if (a && a.classList.contains('goster')) atolyeKapat(); else atolyeAc(); };
+        $('kale-atolye-btn').onclick = () => { const a = $('kale-atolye'); if (a && a.classList.contains('goster') && a.dataset.ne !== 'sev') atolyeKapat(); else atolyeAc(); };
         $('kale-defter-btn').onclick = defter;
         _sonAi = -1; hudCiz(); kaleGuncelle();
+    }
+    // v647 bölgeler: her dalga krallığın başka yerinde (9 bölge), 9. dalgadan sonra yeni sefer
+    function yerSay() { return (window.kaleYerler || []).length || 9; }
+    function yerNo(dalga) { return (Math.max(1, dalga) - 1) % yerSay(); }
+    function yerAd(dalga) { const y = (window.kaleYerler || [])[yerNo(dalga)]; return y ? y.ikon + ' ' + y.ad : ''; }
+    function arkaHazirla(p, no) {
+        const cv = $('kale-ark'); if (!cv || !window.kaleArkaCiz) return; let w = 0, h = 0;
+        const ciz = () => { if (!cv.isConnected) { if (cv._ro) cv._ro.disconnect(); return; } if (cv.clientWidth === w && cv.clientHeight === h) return; w = cv.clientWidth; h = cv.clientHeight; kaleArkaCiz(cv, no, _gece); };
+        ciz(); if (window.ResizeObserver) { let z = 0; cv._ro = new ResizeObserver(() => { clearTimeout(z); z = setTimeout(ciz, 120); }); cv._ro.observe(cv); }
+    }
+    // krallık haritası: temizlenen bölgeler dolu, sıradaki parlar
+    function haritaHTML(sira) {
+        const n = yerSay(), tur = Math.floor((sira - 1) / n) * n;
+        return `<span class="kale-harita">${(window.kaleYerler || []).map((y, i) => { const d = tur + i + 1; return `<i class="${d < sira ? 'bitti' : d === sira ? 'simdi' : ''}">${y.ikon}</i>`; }).join('<u></u>')}</span>`;
+    }
+    // burçtaki okçu (sırası gelen)
+    let _ondeki = -1;
+    function ondeCiz(i) {
+        const g = $('kale-onde'), s = liste()[i]; if (!g || !s) return; if (_ondeki === i && g.firstChild) return; _ondeki = i;
+        const renk = typeof kmOyunRenk === 'function' ? kmOyunRenk('kale', i) : '#ffd23f', kar = typeof kmOyunHayvanKarakterSVG === 'function' ? kmOyunHayvanKarakterSVG(s, renk, 74) : `<circle cy="-34" r="28" fill="${renk}"/>`;
+        const ad = String(ilkAd(s.ad)).slice(0, 10), w = Math.max(70, ad.length * 11 + 26);
+        g.innerHTML = `<g transform="translate(${BURC.x} ${BURC.y})"><g class="kale-onde-gel"><g class="kale-onde-sal"><g data-km-sporcu="${i}">${kar}</g>
+          <g class="kale-yay" transform="translate(30 -36)"><path d="M-2 -36 Q24 -20 14 0 Q24 20 -2 36" fill="none" stroke="#1b1230" stroke-width="8" stroke-linecap="round"/><path d="M-2 -36 Q24 -20 14 0 Q24 20 -2 36" fill="none" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/><path class="kale-kiris" d="M-2 -36 L-16 0 L-2 36" fill="none" stroke="#fff" stroke-width="1.8"/><g class="kale-yay-ok"><path d="M-16 0 H24" stroke="#23262f" stroke-width="3.4"/><path d="M23 -4 L33 0 L23 4Z" fill="#d5dae4"/></g></g></g></g>
+          <g transform="translate(0 30)"><rect x="${-w / 2}" y="-14" width="${w}" height="26" rx="13" fill="#1b1230" stroke="#ffd23f" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd23f">${kacis(ad)}</text></g></g>`;
     }
     // Atölyede alınanlar sahnede de görünür: kapının önünde hendek, kapının üstünde mancınık (sol sur skor paneliyle örtülür)
     function atolyeSahne(st, id) {
         const n = (st.atolye && st.atolye[id]) || 0; if (!n) return '';
-        if (id === 'hendek') return `<g class="kale-hendek"><path d="M332 508 Q380 ${520 + n * 4} 470 508 Q420 ${500 - n * 2} 332 508Z" fill="#3fa7d6" opacity=".85"/><path d="M350 509 q10 -4 20 0 M392 511 q10 -4 20 0 M430 509 q10 -4 20 0" stroke="#bfe9ff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
-        let m = ''; for (let k = 0; k < n; k++) m += `<g transform="translate(${268 + k * 26} 404) scale(.75)"><rect x="-18" y="-6" width="36" height="10" rx="3" fill="#7a5233"/><circle cx="-11" cy="6" r="6" fill="#4a3020"/><circle cx="11" cy="6" r="6" fill="#4a3020"/>
+        if (id === 'hendek') return `<g class="kale-hendek" transform="translate(120 0)"><path d="M332 508 Q380 ${520 + n * 4} 470 508 Q420 ${500 - n * 2} 332 508Z" fill="#3fa7d6" opacity=".85"/><path d="M350 509 q10 -4 20 0 M392 511 q10 -4 20 0 M430 509 q10 -4 20 0" stroke="#bfe9ff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+        let m = ''; for (let k = 0; k < n; k++) m += `<g transform="translate(${373 + k * 26} 404) scale(.75)"><rect x="-18" y="-6" width="36" height="10" rx="3" fill="#7a5233"/><circle cx="-11" cy="6" r="6" fill="#4a3020"/><circle cx="11" cy="6" r="6" fill="#4a3020"/>
             <path d="M-4 -6 L16 -30" stroke="#8b6240" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="-32" r="6" fill="#8a8f9c"/></g>`;
         return `<g class="kale-mancinik">${m}</g>`;
     }
@@ -494,14 +567,15 @@
         if (!$('kale-ad')) return;
         const st = _ekranHud || durum(), kalan = st.dusmanlar.length, top = st.dusmanlar.reduce((a, d) => a + d.max, 0) || 1, can = st.dusmanlar.reduce((a, d) => a + Math.max(0, d.can), 0);
         const m = kmod();
-        $('kale-ad').textContent = '🏰 Dalga ' + st.dalga + (EVRE[evreDalga(st.dalga)].ikon ? ' ' + EVRE[evreDalga(st.dalga)].ikon : '') + (dalgaTipleri(st.dalga).indexOf('ejderha') >= 0 ? ' · 🐲' : '') + (m >= 2 && durum().kontrol > 1 ? ' · 🚩' + durum().kontrol : '') + (m === 3 ? ' · 😈' : m === 2 ? ' · ⚔️' : '');
+        $('kale-ad').title = yerAd(st.dalga); $('kale-ad').textContent = '🏰 Dalga ' + st.dalga + (EVRE[evreDalga(st.dalga)].ikon ? ' ' + EVRE[evreDalga(st.dalga)].ikon : '') + (dalgaTipleri(st.dalga).indexOf('ejderha') >= 0 ? ' · 🐲' : '') + (m >= 2 && durum().kontrol > 1 ? ' · 🚩' + durum().kontrol : '') + (m === 4 ? ' · 👑' : m === 3 ? ' · 😈' : m === 2 ? ' · ⚔️' : '');
+        const sb = $('kale-sev-btn'); if (sb) sb.textContent = SEVIYE[m - 1][1] + ' ' + SEVIYE[m - 1][2];
         $('kale-canlar').textContent = kalpler(st.can);
         const y = Math.round((1 - can / top) * 100);
         $('kale-bar-ic').style.width = y + '%'; $('kale-bar-yazi').textContent = kalan ? `Kalan düşman ${kalan} · %${y}` : 'Dalga temiz!';
-        $('kale-ses-btn').textContent = sesAcik() ? '🔊' : '🔇';
+        $('kale-ses-btn').textContent = sesAcik() ? '🔊 Ses açık' : '🔇 Ses kapalı';
         const gs = durum(), altin = gs.altin || 0, at = gs.atolye || {};
         const ab = $('kale-atolye-btn'); if (ab) { ab.style.display = ic('atolye') ? '' : 'none'; ab.textContent = '🔨' + (altin ? ' 💰' + altin : ''); ab.classList.toggle('kale-btn-parla', altin > 0); }
-        const gc = $('kale-guc'); if (gc) gc.innerHTML = ATOLYE.filter((a) => at[a.id]).map((a) => `<span title="${a.ad}">${a.ikon} ${at[a.id]}</span>`).join('') + (gs.donma > 0 ? '<span>❄️ donuk</span>' : '') + (gs.catlak ? `<span title="3 çatlakta sur yıkılır: -1 ❤️">🧱 çatlak ${gs.catlak}/${CATLAK_SINIR}</span>` : '');
+        const gc = $('kale-guc'); if (gc) gc.innerHTML = `<span class="kale-topg${gs.sari >= topSinir() - 2 ? ' az' : ''}" title="Sarı oklar (9-10-X) topu doldurur, dolunca bütün düşmanlara ateş eder">💥 Kale Topu <i><b style="width:${Math.min(100, (gs.sari || 0) / topSinir() * 100)}%"></b></i> ${gs.sari || 0}/${topSinir()}</span>` + ATOLYE.filter((a) => at[a.id]).map((a) => `<span title="${a.ad}">${a.ikon} ${at[a.id]}</span>`).join('') + (gs.donma > 0 ? '<span>❄️ donuk</span>' : '') + (gs.catlak ? `<span title="3 çatlakta sur yıkılır: -1 ❤️">🧱 çatlak ${gs.catlak}/${CATLAK_SINIR}</span>` : '');
     }
     function kalpler(can) { let s = ''; for (let i = 0; i < Math.max(kalpSayisi(), can); i++) s += i < can ? (i >= kalpSayisi() ? '🧡' : '❤️') : '🖤'; return s; }
     let _sonAi = -1;
@@ -510,7 +584,7 @@
         const dk = (durum().dalgaKatki) || {}, L = liste();
         document.querySelectorAll('#kale-cocuklar .kale-cocuk').forEach((g) => { const i = +g.id.slice(6), aktif = i === ai, h = g.querySelector('.kale-halka'), s = L[i]; if (h) h.setAttribute('opacity', aktif ? 1 : 0); g.classList.toggle('kale-aktif', aktif); g.classList.toggle('kale-atti', !!(s && dk[s.g + '|' + s.ad] > 0)); });
         if (ai !== _sonAi && !_toren) { const c = $('kale-c' + ai), e = c && c.querySelector('.kale-ci'); if (e) { e.classList.remove('kale-sira-geldi'); void e.getBoundingClientRect(); e.classList.add('kale-sira-geldi'); } }
-        _sonAi = ai;
+        _sonAi = ai; ondeCiz(ai);
         if (!_toren) hudCiz();
     }
     function svgEl(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -519,24 +593,28 @@
         const e = svgEl('text', { x: x, y: y, 'text-anchor': 'middle', 'font-size': boy || 24, 'font-weight': 900, fill: renk || '#fff', stroke: '#1b1230', 'stroke-width': 4, 'paint-order': 'stroke', class: 'kale-pop' }, g);
         e.textContent = t; setTimeout(() => e.remove(), 1500);
     }
-    function dev(html, ms) { const d = $('kale-dev'); if (!d) return; d.innerHTML = html; d.classList.add('goster'); if (ms) sonra(() => d.classList.remove('goster'), ms); }
+    function dev(html, ms, ust) { const d = $('kale-dev'); if (!d) return; d.innerHTML = html;
+        // v647: yazı kartı skor panelinin arkasında kalmasın — boş kalan yana ortalanır
+        const p = panel().getBoundingClientRect(), k = document.getElementById('km-oyun-dok'), b = k && k.getBoundingClientRect(); let sol = 0, sag = p.width;
+        if (b && b.width && b.height > 90 && b.width < p.width * .6) { if (b.left - p.left < p.width / 2) sol = Math.max(0, b.right - p.left); else sag = Math.max(0, b.left - p.left); }
+        const w = sag - sol; d.style.top = ust ? '27%' : ''; d.style.left = (sol + w / 2) + 'px'; d.style.width = Math.min(w - 20, 820) + 'px'; d.style.fontSize = Math.max(24, Math.min(66, w * .062)) + 'px'; d.classList.add('goster'); if (ms) sonra(() => d.classList.remove('goster'), ms); }
     function anim(e, cls) { if (!e) return; e.classList.remove(cls); void e.getBoundingClientRect(); e.classList.add(cls); }
-    function hedefNokta(d) { const c = D[d.tip]; return { x: d.x, y: d.y - (c.ucar ? 0 : 34 * c.olcek) }; }
+    function hedefNokta(d) { const c = D[d.tip]; return { x: d.x, y: d.y - (c.ucar ? 0 : 34 * olcek(d.tip)) }; }
     // Ok: çocuğun yerinden yay çizerek hedefe uçar; ucu gidiş yönüne döner (SVG birimleriyle, ölçek gerekmez)
     function okUcur(i, x, y, ates, cb) {
         const g = $('kale-ucan'); if (!g) { cb(); return; }
-        const a = cocukXY(i); a.y -= 26;
+        ondeCiz(i); const a = { x: BURC.x + 50, y: BURC.y - 36 }; anim(document.querySelector('#kale-onde .kale-yay'), 'kale-cek');
         const o = svgEl('g', {}, g), ic = svgEl('g', {}, o);
-        svgEl('path', { d: 'M-22 0 H14', stroke: ates ? '#ff9f43' : '#f4e2c0', 'stroke-width': 4, 'stroke-linecap': 'round' }, ic);
-        svgEl('path', { d: 'M14 -6 L26 0 L14 6Z', fill: ates ? '#ff5f1f' : '#c9ced9' }, ic); svgEl('path', { d: 'M-22 0 l-8 -6 M-22 0 l-8 6', stroke: '#ff8fa8', 'stroke-width': 3 }, ic);
+        svgEl('path', { d: 'M-26 0 H16', stroke: ates ? '#ff9f43' : '#23262f', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, ic);
+        svgEl('path', { d: 'M14 -6 L26 0 L14 6Z', fill: ates ? '#ff5f1f' : '#c9ced9' }, ic); svgEl('path', { d: 'M-30 -5 h12 l5 5 h-12Z M-30 5 h12 l5 -5 h-12Z', fill: '#ffd23f', stroke: '#ff5f8a', 'stroke-width': 1.5 }, ic);
         if (ates) svgEl('circle', { cx: 22, cy: 0, r: 9, fill: '#ffb347', opacity: .6 }, ic);
-        const tep = Math.min(a.y, y) - 90 - Math.abs(x - a.x) * .08, n = 14, kare = [];
+        const tep = Math.min(a.y, y) - 40 - Math.abs(x - a.x) * .1, n = 14, kare = [];
         for (let k = 0; k <= n; k++) {
             const t = k / n, px = a.x + (x - a.x) * t, py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * tep + t * t * y;
             const dx = (x - a.x), dy = 2 * (1 - t) * (tep - a.y) + 2 * t * (y - tep);
             kare.push({ transform: `translate(${px}px,${py}px) rotate(${Math.atan2(dy, dx) * 180 / Math.PI}deg)` });
         }
-        const an = o.animate(kare, { duration: 560, easing: 'linear' });
+        const an = o.animate(kare, { duration: 500, easing: 'linear' });
         an.onfinish = () => { o.remove(); cb(); };
     }
 
@@ -550,7 +628,7 @@
         const ozel = ozelOk(kaydedilecek);
         if (ozel) { st.ozel = st.ozel || {}; st.ozel[ozel] = (st.ozel[ozel] || 0) + 1; }
         // kapıya bir adım kalmış olanlar — bu seride düşerse "son anda, hep birlikte durdurduk"
-        const tehlikede = st.dusmanlar.filter((d) => d.x - KAPI_X <= st.adim * hizCarpan(st) * hiz(d.tip)).map((d) => d.id);
+        const tehlikede = st.dusmanlar.filter((d) => d.tirman !== 1 && !(d.tip === 'merdiven' && !d.tirman) && d.x - KAPI_X <= st.adim * hizCarpan(st) * hiz(d.tip)).map((d) => d.id);
         st.olcum = st.olcum || { n: 0, h: 0 }; // ⚖️ gerçek atış (kule/özel ok hariç ham hasar)
         if ((kaydedilecek || []).length) { st.olcum.n++; (kaydedilecek || []).forEach((k) => { const d = okDeger(k.puan); st.olcum.h += d * (d >= 9 ? 1.5 : 1); }); }
         let temiz = null, dustu = false, gecti = null;
@@ -596,10 +674,13 @@
             if (!d) { olaylar.push({ tur: 'iska', id: on.id }); return; }
             const mn = minPuan(on);
             if (ozel !== 'delici' && mn && d < mn) { olaylar.push({ tur: 'blok', id: on.id, min: mn }); return; } // ⚔️ zırh/kalkan: ok seker
-            const kritik = d >= 9, hasar = Math.round(d * (kritik ? 1.5 : 1)) + (at.kule || 0);
+            const kritik = d >= 9, kalp = kritik && D[on.tip].boss && asama(on) === 3, as0 = asama(on);
+            const hasar = Math.round(d * (kalp ? 2.2 : kritik ? 1.5 : 1)) + (at.kule || 0) + (on.tirman ? 3 : 0);
+            if (kritik) st.sari = (st.sari || 0) + 1;
             vur(on, hasar);
-            const o = { tur: 'ok', id: on.id, hasar: hasar, kritik: kritik, ates: v === 'X', oldu: [] };
+            const o = { tur: 'ok', id: on.id, hasar: hasar, kritik: kritik, kalp: kalp, ates: v === 'X', oldu: [] };
             if (o.ates) { const arka = st.dusmanlar.filter((x) => x !== on && !x.gorunmez).sort((a, b) => a.x - b.x)[0]; if (arka) { vur(arka, 5); o.arka = arka.id; } }
+            if (D[on.tip].boss && on.can > 0 && asama(on) > as0) o.asama = asama(on);
             ayikla(o, key); olaylar.push(o);
         });
         // ⚡ yıldırım: serinin üç oku da 10 → bütün düşmanlara −10
@@ -611,6 +692,11 @@
         if (at.mancinik && !temiz && st.dusmanlar.length) {
             const arka = st.dusmanlar.slice().sort((a, b) => b.x - a.x)[0], h = 3 * at.mancinik;
             arka.can -= h; const o = { tur: 'tas', id: arka.id, hasar: h, oldu: [] }; ayikla(o, null); olaylar.push(o);
+        }
+        // 💥 Kale Topu dolduysa (sınıfın sarı okları): bütün düşmanlara, canlarının dörtte biri (ejderhaya onda biri) — kimsenin hanesine yazılmaz
+        if ((st.sari || 0) >= topSinir() && !temiz && st.dusmanlar.length) {
+            st.sari = 0; st.topAtis = (st.topAtis || 0) + 1; const o = { tur: 'top', vurus: [], oldu: [] };
+            st.dusmanlar.forEach((x) => { const h = Math.max(4, Math.round(x.max * (D[x.tip].boss ? .1 : .25))); x.can -= h; o.vurus.push({ id: x.id, h: h }); }); ayikla(o, null); olaylar.push(o);
         }
         // dalga sürüyorsa düşmanlar bir adım yaklaşır; kapıya varan kalenin canını alır
         let adim = null, ates = null;
@@ -641,7 +727,13 @@
             // ❄️ buz oku: bu adım ve sonraki adım donar
             if (ozel === 'buz') st.donma = 2;
             const donuk = st.donma > 0; if (donuk) st.donma--;
-            if (!donuk) st.dusmanlar.forEach((d) => { d.x = Math.max(KAPI_X, d.x - st.adim * hz * hiz(d.tip)); if (d.x <= KAPI_X) varan.push(d.id); });
+            const tirmanan = [];
+            if (!donuk) st.dusmanlar.forEach((d) => {
+                if (d.tirman) { d.tirman++; d.y = TIRMAN_Y[Math.min(2, d.tirman)]; if (d.tirman > 2) varan.push(d.id); else tirmanan.push({ id: d.id, n: d.tirman }); return; }
+                d.x = Math.max(KAPI_X, d.x - st.adim * hz * hiz(d.tip));
+                if (d.x > KAPI_X) return;
+                if (d.tip === 'merdiven') { d.tirman = 1; d.x = KAPI_X; d.y = TIRMAN_Y[1]; tirmanan.push({ id: d.id, n: 1 }); } else varan.push(d.id);
+            });
             st.dusmanlar = st.dusmanlar.filter((d) => varan.indexOf(d.id) < 0);
             st.can -= varan.length;
             // 👻 hayalet her seri görünür ↔ görünmez · 🧙 şaman her 2 seride öndeki bir düşmanı geliştirir
@@ -657,10 +749,10 @@
             const sp = st.mermi || donuk ? null : st.dusmanlar.filter((d) => d.tip === 'sapanci' && d.sayac >= 2 && d.x < 1000).sort((a, b) => a.x - b.x)[0];
             if (sp) { sp.sayac = 0; st.mermi = { tur: MERMI[st.mod || 1].tur, kaynak: sp.id, x: Math.round(Math.max(470, Math.min(680, sp.x - 140))), y: 250 }; firlat = Object.assign({}, st.mermi); st.atilan = (st.atilan || 0) + 1; }
             if (!firlat && ejFirlat) firlat = ejFirlat; // ejderhanın ateş topu (sapancı o seride atamaz: havada tek şey)
-            adim = { firlat: firlat, hayalet: hay, gelisti: gelisti, konum: st.dusmanlar.map((d) => ({ id: d.id, x: d.x, y: d.y })), varan: varan, ofke: ej && st.dusmanlar.indexOf(ej) >= 0 ? { id: ej.id, n: ej.ofke, sinir: sinir } : null, donuk: donuk, buzKalan: st.donma };
+            adim = { tirman: tirmanan, firlat: firlat, hayalet: hay, gelisti: gelisti, konum: st.dusmanlar.map((d) => ({ id: d.id, x: d.x, y: d.y })), varan: varan, ofke: ej && st.dusmanlar.indexOf(ej) >= 0 ? { id: ej.id, n: ej.ofke, sinir: sinir } : null, donuk: donuk, buzKalan: st.donma };
             // kapıya bir adım kalan var mı (⚔️ tehlike uyarısı) — sonraki adım donuksa tehlike yok
             const onT = onDusman(true);
-            if (onT && !st.donma && onT.x - KAPI_X <= st.adim * hz * hiz(onT.tip)) adim.tehlike = onT.id;
+            if (onT && !st.donma && onT.tirman !== 1 && onT.x - KAPI_X <= st.adim * hz * hiz(onT.tip)) adim.tehlike = onT.id;
             adim.hasarli = olaylar.some((o) => o.tur === 'ok');
             if (st.can <= 0) {
                 const ham = st.dalga - (GERI_DALGA[kmod()] || 0), yd = Math.max(1, st.kontrol || 1, ham);
@@ -682,11 +774,12 @@
             sonra(() => { try { done(); } catch (e) { } if (temiz) temizGoster(temiz); else if (dustu) dustuGoster(dustu); else if (gecti) gectiGoster(gecti); }, (adim ? 700 : 100) + gec + (gecti ? 900 : 0));
         };
         if (!hepsi) { bitti(); return; }
-        if (ozel) { SES.boru(); dev(`${OZEL[ozel][0]}<small>${kacis(ilkAd(s.ad))}: ${OZEL[ozel][1]}</small>`, 1700); }
+        if (ozel) { SES.boru(); dev(`${OZEL[ozel][0]}<small>${kacis(ilkAd(s.ad))}: ${OZEL[ozel][1]}</small>`, 1700, 1); }
         const tek = () => { n++; if (n === hepsi) setTimeout(bitti, 350); };
         olaylar.forEach((o, k) => {
             setTimeout(() => {
                 if (o.tur === 'yildirim') { yildirimGoster(o); setTimeout(tek, 700); return; }
+                if (o.tur === 'top') { topAtes(o, tek); return; }
                 if (o.tur === 'tas') { tasUcur(o, tek); return; }
                 if (o.tur === 'carpti') { mermiCarp(o, tek); return; }
                 if (o.tur === 'mermi') { SES.vin(); okUcur(i, o.m.x, o.m.y, false, () => { mermiPatla(o); tek(); }); return; }
@@ -711,19 +804,21 @@
         if (o.tur === 'gecti') { SES.iska(); pop('👻 içinden geçti!', x, y - 20, 22, '#e8ecff'); konus(o.id, rnd(SOZ.hayalet)); return; }
         if (o.tur === 'iska') { SES.iska(); pop('ıska', x, y - 20, 20, '#e0d6f0'); const g = $('kale-ucan'); if (g) { const t = svgEl('path', { d: `M${x - 14} ${y} l24 -10`, stroke: '#f4e2c0', 'stroke-width': 4, 'stroke-linecap': 'round' }, g); setTimeout(() => t.remove(), 1500); } return; }
         SES.vur(o.kritik);
-        const e = $('kale-d' + o.id); if (e) anim(e.querySelector('.kale-govde'), 'kale-vurul');
-        pop((o.kritik ? '💥 ' : '') + '-' + o.hasar, h.x, h.y - 40, o.kritik ? 30 : 24, o.kritik ? '#ffd23f' : '#fff');
+        const e = $('kale-d' + o.id); if (e) { anim(e.querySelector('.kale-govde'), 'kale-vurul'); okSapla(e, o); }
+        halka(h.x, h.y, o.kritik);
+        if (o.asama) sonra(() => asamaGoster(o.id, o.asama), 250);
+        pop((o.kalp ? '❤️‍🔥 KALBİNDEN! ' : o.kritik ? '💥 ' : '') + '-' + o.hasar, h.x, h.y - 40, o.kritik ? 30 : 24, o.kritik ? '#ffd23f' : '#fff');
         if (o.ates) { pop('🔥 ATEŞLİ OK!', h.x, h.y - 80, 22, '#ff9f43'); if (o.arka) { const a = $('kale-d' + o.arka); if (a) anim(a.querySelector('.kale-govde'), 'kale-vurul'); } }
         sonucGoster(o);
     }
     // can çubukları + düşenler + birlikte anları (ok, yıldırım ve taş için ortak)
     function sonucGoster(o) {
-        (o.durum || []).forEach((d) => { const b = document.querySelector('#kale-d' + d.id + ' .kale-can'); if (b) { const r = Math.max(0, d.can / d.max); b.setAttribute('width', 44 * r); b.setAttribute('fill', r > .5 ? '#7cf29a' : r > .25 ? '#ffd23f' : '#ff6b6b'); } });
-        o.oldu.forEach((id) => { const d = $('kale-d' + id); if (!d) return; SES.dus(); d.classList.add('kale-ol'); setTimeout(() => d.remove(), 600); });
+        (o.durum || []).forEach((d) => { const b = document.querySelector('#kale-d' + d.id + ' .kale-can'); if (b) { const r = Math.max(0, d.can / d.max); b.setAttribute('width', (+b.dataset.w || 44) * r); b.setAttribute('fill', r > .5 ? '#7cf29a' : r > .25 ? '#ffd23f' : '#ff6b6b'); } });
+        o.oldu.forEach((id) => { const d = $('kale-d' + id); if (!d) return; SES.dus(); toz(d); d.classList.add('kale-ol', 'kale-savrul'); setTimeout(() => d.remove(), 720); }); merdivenCiz();
         // 🟢 bölünen balçık / 🐲 çağrılan yardımcılar sahneye doğar
         const dg = $('kale-dusmanlar');
         if (dg && o.yeni) o.yeni.forEach((d) => { if ($('kale-d' + d.id)) return; dg.insertAdjacentHTML('beforeend', dusmanSVG(d)); const e = $('kale-d' + d.id); if (e) e.classList.add('kale-dogdu'); });
-        if (o.bolundu && o.yeni) { const z = o.yeni.find((d) => d.tip === 'minibalcik'); if (z) { pop('🟢 İKİYE BÖLÜNDÜ!', z.x + 18, z.y - 70, 24, '#9dff9a'); sonra(() => konus(z.id, rnd(SOZ.minibalcik)), 500); } }
+        if (o.bolundu && o.yeni) { const z = o.yeni.find((d) => d.tip === 'minibalcik'); if (z) { pop('🟢 İKİYE BÖLÜNDÜ!', EX(z.x) + 18, z.y - 70, 24, '#9dff9a'); sonra(() => konus(z.id, rnd(SOZ.minibalcik)), 500); } }
         if (o.cagri && !o.ejder) { SES.ejder(); konus(o.cagri, 'Yavrularım, yardım edin!'); }
         if (o.ejder) { SES.ejder(); birlikParlat(o.ejder, 2600); dev(`🐲 EJDERHA DÜŞTÜ!<small>${o.ejder.length > 1 ? o.ejder.length + ' okçu birlikte devirdi: ' : ''}${isimler(o.ejder)}</small>`, 2600); }
         else if (o.kurtar && !_ekranHud) kurtarGoster(o.kurtar);
@@ -733,7 +828,7 @@
     function kurtarGoster(k) {
         SES.boru(); birlikParlat(k.vuran, 2600);
         const ad = (D[k.tip] || D.goblin).ad, n = k.vuran.length;
-        dev(`🛡️ SON ANDA DURDURDUK!<small>${n > 1 ? `${ad}'i ${n} okçu birlikte vurdu: ` : `${ad} kapıdan döndü: `}${isimler(k.vuran)}</small>`, 2600);
+        dev(`🛡️ SON ANDA DURDURDUK!<small>${n > 1 ? `${ad}'i ${n} okçu birlikte vurdu: ` : `${ad} kapıdan döndü: `}${isimler(k.vuran)}</small>`, 2600, 1);
     }
     // Birlikte vuranlar parlar, aralarına altın bir bağ çizilir
     function birlikParlat(anahtarlar, ms) {
@@ -758,13 +853,42 @@
         });
         sonucGoster(o);
     }
+    // v647: ok düşmana saplı kalır (en çok 5), vuruş halkası, düşen düşmandan toz bulutu
+    function okSapla(e, o) {
+        const g = e.querySelector('.kale-sapli'), c = D[e.dataset.tip]; if (!g || !c) return; if (g.childNodes.length >= 5) g.firstChild.remove();
+        const y = (c.ucar ? 0 : -30) + (Math.random() * 18 - 9), x = -8 + Math.random() * 12, r = 14 + Math.random() * 16;
+        svgEl('path', { d: 'M0 0 H-24 M-24 0 l-6 -4 M-24 0 l-6 4', transform: `translate(${x} ${y}) rotate(${r})`, stroke: o.ates ? '#ff7a2a' : '#23262f', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' }, g);
+    }
+    function halka(x, y, k) { const g = $('kale-ucan'); if (!g) return; const c = svgEl('circle', { cx: x, cy: y, r: k ? 34 : 22, fill: 'none', stroke: k ? '#ffd23f' : '#fff', 'stroke-width': k ? 7 : 4, class: 'kale-halka-vur' }, g); setTimeout(() => c.remove(), 450); }
+    function yerAl(e) { const m = e && /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(e.style.transform); return m ? { x: +m[1], y: +m[2] } : null; }
+    function merdivenSVG(st) { if (!st.dusmanlar.some((d) => d.tirman)) return ''; let b = ''; for (let k = 1; k < 9; k++) b += `M${392 - k * 4.6 - 11} ${498 - k * 24} l22 5 `; return `<g transform="translate(98 0)"><g class="kale-merdiven-g"><path d="M381 498 L336 282 M403 503 L358 287" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/><path d="${b}" stroke="#a8743f" stroke-width="5" stroke-linecap="round"/></g></g>`; }
+    function merdivenCiz() { const g = $('kale-merdivenler'); if (!g) return; const v = !!document.querySelector('#kale-dusmanlar .kale-tirman:not(.kale-ol)'); if (!v) g.innerHTML = ''; else if (!g.firstChild) g.innerHTML = merdivenSVG({ dusmanlar: [{ tirman: 1 }] }); }
+    function toz(e, renk) {
+        const g = $('kale-ucan'), p = yerAl(e); if (!g || !p) return; const y = p.y - (D[e.dataset.tip].ucar ? 0 : 30);
+        for (let k = 0; k < 7; k++) { const a = k * .9, c = svgEl('circle', { cx: p.x, cy: y, r: 9 + (k % 3) * 4, fill: renk || (k % 2 ? '#fff6dc' : '#ffd98a'), opacity: .85, class: 'kale-parca' }, g); c.style.setProperty('--dx', Math.cos(a) * 58 + 'px'); c.style.setProperty('--dy', Math.sin(a) * 44 - 16 + 'px'); setTimeout(() => c.remove(), 750); }
+    }
+    // 🐲 aşama değişti: 2 öfkelendi (kızarır), 3 kalbi açıldı
+    function asamaGoster(id, n) {
+        const e = $('kale-d' + id); if (!e) return; e.classList.remove('kale-as1', 'kale-as2', 'kale-as3'); e.classList.add('kale-as' + n); SES.ejder(); anim(document.getElementById('km-oyun-sahne') || panel(), 'kale-salla');
+        if (n === 3) dev('❤️‍🔥 KALBİ AÇILDI!<small>Şimdi SARI atan kalbinden vurur, çok daha fazla hasar!</small>', 1900, 1); else dev('🐲 EJDERHA ÖFKELENDİ!<small>Canının üçte biri gitti, devam!</small>', 1500, 1);
+    }
+    // 💥 Kale Topu: burçtan her düşmana ateş topu
+    function topAtes(o, cb) {
+        const g = $('kale-ucan'); SES.boru(); dev('💥 KALE TOPU!<small>Sarı oklarınız topu doldurdu, bütün düşmanlara ateş!</small>', 1500, 1);
+        const bitir = () => { SES.kapi(); SES.vur(true); anim(document.getElementById('km-oyun-sahne') || panel(), 'kale-salla'); o.vurus.forEach((v, k) => { const e = $('kale-d' + v.id), p = yerAl(e); if (!p) return; anim(e.querySelector('.kale-govde'), 'kale-vurul'); toz(e, '#ffb347'); pop('💥 -' + v.h, p.x, p.y - 60 - (k % 3) * 30, 24, '#ffb347'); }); sonucGoster(o); cb(); };
+        if (!g || !g.animate) { bitir(); return; }
+        SES.ates(); let son = null;
+        o.vurus.forEach((v, k) => { const p = yerAl($('kale-d' + v.id)); if (!p) return; const t = svgEl('g', {}, g); svgEl('circle', { r: 17, fill: '#ff5f1f', opacity: .5 }, t); svgEl('circle', { r: 10, fill: '#ffd23f' }, t); const y = p.y - 30;
+            son = t.animate([{ transform: `translate(${BURC.x}px,${BURC.y - 60}px)` }, { transform: `translate(${(BURC.x + p.x) / 2}px,${Math.min(BURC.y, y) - 120}px)` }, { transform: `translate(${p.x}px,${y}px)` }], { duration: 620, delay: 350, fill: 'both' }); son.finished.then(() => t.remove(), () => t.remove()); });
+        if (son) son.onfinish = bitir; else bitir();
+    }
     // 🪨 Mancınık taşı: surdan en arkadaki düşmana
     function tasUcur(o, cb) {
         const e = $('kale-d' + o.id), m = e && /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(e.style.transform), g = $('kale-ucan');
         const bitir = () => { SES.vur(false); if (e) anim(e.querySelector('.kale-govde'), 'kale-vurul'); if (m) pop('🪨 -' + o.hasar, +m[1], +m[2] - 70, 22, '#e6e0d0'); sonucGoster(o); cb(); };
         if (!m || !g || !g.animate) { bitir(); return; }
         const x = +m[1], y = +m[2] - 30, t = svgEl('circle', { r: 9, fill: '#8a8f9c', stroke: '#4a4f5c', 'stroke-width': 2 }, g);
-        const an = t.animate([{ transform: 'translate(281px,380px)' }, { transform: `translate(${(281 + x) / 2}px,${Math.min(380, y) - 180}px)` }, { transform: `translate(${x}px,${y}px)` }], { duration: 700, easing: 'ease-in-out' });
+        const an = t.animate([{ transform: 'translate(386px,380px)' }, { transform: `translate(${(386 + x) / 2}px,${Math.min(380, y) - 180}px)` }, { transform: `translate(${x}px,${y}px)` }], { duration: 700, easing: 'ease-in-out' });
         an.onfinish = () => { t.remove(); bitir(); };
     }
     function ekranHudGuncelle(o) {
@@ -774,12 +898,13 @@
         const dg = $('kale-dusmanlar'); if (dg) dg.classList.toggle('kale-donuk', a.buzKalan > 0);
         if (a.donuk) { SES.tink(); pop('❄️ Donup kaldılar!', 640, 380, 26, '#bfe9ff'); }
         else SES.adim();
-        a.konum.forEach((d) => { const e = $('kale-d' + d.id); if (e) e.style.transform = `translate(${d.x}px,${d.y}px)`; });
-        a.varan.forEach((id) => { const e = $('kale-d' + id); if (!e) return; e.style.transform = `translate(${KAPI_X}px,${e.style.transform.match(/,\s*([-\d.]+)px/)[1]}px)`; setTimeout(() => { e.classList.add('kale-ol'); setTimeout(() => e.remove(), 600); }, 650); });
+        a.konum.forEach((d) => { const e = $('kale-d' + d.id); if (e) e.style.transform = `translate(${EX(d.x)}px,${d.y}px)`; });
+        (a.tirman || []).forEach((t) => { const e = $('kale-d' + t.id); if (!e) return; if (t.n === 1) { sonra(() => { e.classList.add('kale-tirman'); merdivenCiz(); SES.tink(); pop('🪜 Merdiven kuruldu! 2 seride tırmanır', 520, 330, 24, '#ffd23f'); }, 620); } else { e.classList.add('kale-tirman'); pop('🪜 Tırmanıyor! Durdurun!', 500, 300, 26, '#ff8fa8'); } });
+        a.varan.forEach((id) => { const e = $('kale-d' + id); if (!e) return; if (e.classList.contains('kale-tirman')) e.style.transform = `translate(${EX(KAPI_X)}px,300px)`; else e.style.transform = `translate(${EX(KAPI_X)}px,${e.style.transform.match(/,\s*([-\d.]+)px/)[1]}px)`; setTimeout(() => { e.classList.add('kale-ol'); setTimeout(() => e.remove(), 600); }, 650); });
         if (a.varan.length) {
             setTimeout(() => {
                 SES.kapi(); const w = document.getElementById('km-oyun-sahne') || panel(); anim(w, 'kale-salla');
-                pop(a.varan.length > 1 ? `Kapıya ${a.varan.length} düşman! 💔` : 'Kapıya ulaştı! 💔', 360, 330, 28, '#ff8fa8');
+                pop(a.varan.length > 1 ? `Kaleye ${a.varan.length} düşman girdi! 💔` : 'Kaleye girdi! 💔', 500, 330, 28, '#ff8fa8');
                 if (!dustu) hudCiz(); else { const c = $('kale-canlar'); if (c) c.textContent = kalpler(0); }
             }, 650);
         } else if (!dustu) setTimeout(hudCiz, 650);
@@ -823,7 +948,7 @@
     }
     function mermiCarp(o, cb) {
         const mg = $('kale-mermi'), g = $('kale-ucan'); if (mg) mg.innerHTML = '';
-        const hx = 316, hy = 228; // skor paneli sol alt suru örter — kapı üstü görünür
+        const hx = 440, hy = 262; // skor paneli sol alt suru örter — kapı üstü görünür
         const bitir = () => {
             const w = document.getElementById('km-oyun-sahne') || panel();
             if (o.m.tur === 'domates') {
@@ -866,7 +991,7 @@
         if (!e) { let enOn = null, ex = 1e9; document.querySelectorAll('#kale-dusmanlar .kale-dusman:not(.kale-ol)').forEach((x) => { const m = /translate\(([-\d.]+)px/.exec(x.style.transform); if (m && +m[1] < ex) { ex = +m[1]; enOn = x; } }); e = enOn; }
         const m = e && /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(e.style.transform); if (!m) return;
         const c = D[e.dataset.tip] || D.goblin, ex = +m[1], w = Math.min(460, metin.length * 9.2 + 30);
-        const x = Math.max(w / 2 + 6, Math.min(994 - w / 2, ex)), y = +m[2] - (c.ucar ? 96 : 104 * c.olcek + 46); // vuruş yazılarının (pop) üstünde
+        const x = Math.max(w / 2 + 6, Math.min(994 - w / 2, ex)), y = Math.max(128, +m[2] - (c.ucar ? 96 : 104 * olcek(e.dataset.tip) + 40)); // vuruş yazılarının (pop) üstünde
         const eski = $('kale-balon'); if (eski) eski.remove();
         const b = svgEl('g', { id: 'kale-balon', class: 'kale-balon' }, g), zemin = _gece ? '#2a0f1c' : '#fff', cizgi = _gece ? '#ff6b5a' : '#1b1230';
         const kx = Math.max(x - w / 2 + 16, Math.min(x + w / 2 - 22, ex));
@@ -882,13 +1007,13 @@
         SES.ejder(); konus(a.id, 'Sarı atmadınız... ATEŞ!');
         const bitir = () => {
             SES.ates(); SES.kapi(); anim(document.getElementById('km-oyun-sahne') || panel(), 'kale-salla');
-            pop('🔥 Ejderha ateş püskürttü! -1 ❤️', 330, 300, 26, '#ffb347');
+            pop('🔥 Ejderha ateş püskürttü! -1 ❤️', 560, 300, 26, '#ffb347');
             const c = $('kale-canlar'); if (c) c.textContent = kalpler(dustu ? 0 : durum().can);
         };
         if (!m || !g || !g.animate) { bitir(); return; }
         const sx = +m[1] - 70, sy = +m[2] - 120, top = svgEl('g', {}, g);
         svgEl('circle', { r: 26, fill: '#ff5f1f', opacity: .55 }, top); svgEl('circle', { r: 15, fill: '#ffd23f' }, top);
-        const an = top.animate([{ transform: `translate(${sx}px,${sy}px) scale(.4)` }, { transform: `translate(${(sx + 300) / 2}px,${sy - 80}px) scale(1)` }, { transform: 'translate(300px,300px) scale(1.5)' }], { duration: 850, easing: 'ease-in' });
+        const an = top.animate([{ transform: `translate(${sx}px,${sy}px) scale(.4)` }, { transform: `translate(${(sx + 420) / 2}px,${sy - 80}px) scale(1)` }, { transform: 'translate(420px,300px) scale(1.5)' }], { duration: 850, easing: 'ease-in' });
         an.onfinish = () => { top.remove(); bitir(); };
     }
     // Yeni dalgada ilk kez görünen düşmanı / öfkeli ejderhayı tanıt (⚔️ ve üstü)
@@ -901,6 +1026,7 @@
             balcik: '🟢 YENİ DÜŞMAN: Balçık<small>Düşünce <b>ikiye bölünür</b> — iki minik balçık daha gelir! Hepsini durdurun.</small>',
             hayalet: '👻 YENİ DÜŞMAN: Hayalet<small>Bir seri görünür, bir seri <b>görünmez</b> olur — görünmezken oklar içinden geçip arkadakine gider!</small>',
             sapanci: `🎯 YENİ DÜŞMAN: Sapancı Goblin<small>Kaleye ${MERMI[m].ikon} <b>${MERMI[m].ad.toLocaleLowerCase('tr-TR')}</b> fırlatır — havada asılı kalır! Sıradaki okçu <b>${MERMI_ESIK} ve üstü</b> atarsa havada vurur (💰 +1). ${m === 1 ? 'Vuramazsanız sura yapışır, zararı yok!' : m === 2 ? 'Vuramazsanız sur çatlar — 3 çatlakta -1 ❤️' : 'Vuramazsanız kale yanar: -1 ❤️'}</small>`,
+            merdiven: '🪜 YENİ DÜŞMAN: Merdivenli Ork<small>Kapıya gitmez, sura <b>merdiven dayar</b> ve 2 seride tırmanır! Tırmanırken sırtı açıktır: her ok <b>+3 hasar</b>. Tepeye varmadan durdurun!</small>',
             saman: '🧙 YENİ DÜŞMAN: Goblin Şaman<small>En arkada büyü yapar: her 2 seride bir düşmanı <b>geliştirir</b>! 🔥 X ve 🪨 mancınık arkayı vurur.</small>'
         };
         // ✨ evre değişti: günde bir kez "CANAVARLAR GELİŞTİ"
@@ -913,18 +1039,21 @@
         if (st.yeniKontrol) { const kd = st.yeniKontrol; st.yeniKontrol = 0; kaydet(); if (m >= 2) kart.unshift([`🚩 KONTROL NOKTASI! ${typeof yeniRozet === 'function' ? yeniRozet() : ''}<small>Bayrağı diktik — <b>Dalga ${kd}</b>! Kale düşse bile artık bunun gerisine dönmüyoruz. Hep birlikte kazandık!</small>`, 4200]); }
         const yk = (YENI_DUSMAN[st.dalga] || []).filter((y) => m >= y[1] && K[y[0]] && var_(y[0]));
         yk.forEach((y) => kart.push([K[y[0]].replace('<small>', `<small><span class="kale-evrim">${miniSVG(y[0], ev)}</span>`), 4600]));
-        if (!yk.length && m >= 2 && st.dusmanlar.some((d) => d.ofke != null)) kart.push([`🐲 EJDERHA GELİYOR!<small>Sarı atılmayan her seride öfkelenir 🔥 — ${OFKE_SINIR[m]} seri üst üste sarı gelmezse ateş topu fırlatır — havada asılı kalır, sıradaki okçu SARI atarsa söndürür! Sarı atın, sakinleşsin.</small>`, 4600]);
+        if (!yk.length && m >= 2 && st.dusmanlar.some((d) => d.ofke != null)) kart.push([`🐲 ${EJDER[ejderNo(st.dalga)].ad.toLocaleUpperCase('tr-TR')}!<small>Sarı atılmayan her seride öfkelenir 🔥 — ${OFKE_SINIR[m]} seri üst üste sarı gelmezse ateş topu fırlatır — havada asılı kalır, sıradaki okçu SARI atarsa söndürür! Sarı atın, sakinleşsin.</small>`, 4600]);
+        // bölge adı: kart yoksa kısa bir tabela
+        if (!kart.length) kart.push([`${yerAd(st.dalga)}<small>Dalga ${st.dalga}</small>`, 1500]);
         let t = 0; kart.forEach(([h, ms]) => { sonra(() => dev(h, ms), t); t += ms + 350; });
     }
     function temizGoster(h) {
         _toren = true; SES.fanfar();
-        dev(`DALGA ${h.dalga} TEMİZ! 🎉`, 2200);
+        const kral = h.dalga % yerSay() === 0;
+        dev(kral ? `👑 KRALLIK KURTULDU!<small>9 bölgenin hepsi bizim! Şimdi daha zor bir sefer başlıyor.</small>` : `DALGA ${h.dalga} TEMİZ! 🎉`, 2200);
         const b = $('kale-bayrak'); if (b) anim(b, 'kale-bayrak-sevin');
         document.querySelectorAll('#kale-cocuklar .kale-ci').forEach((e, k) => { e.style.animationDelay = (k % 6) * .07 + 's'; e.classList.add('kale-zipla'); });
         // v342: son düşüren değil — o dalgada vuran herkes birlikte (kullanıcı: "aslında toplu yapıyorlar")
         sonra(() => {
             const st = durum(), n = h.okcular.length; birlikParlat(h.okcular, 4000);
-            dev(`🤝 HEP BİRLİKTE BAŞARDINIZ!<small>${n > 1 ? n + ' okçu birlikte savundu: ' : ''}${isimler(h.okcular, 14)}<br>💰 +${h.altin} altın — 🔨 Atölye'de kaleyi güçlendirin · Sıradaki: Dalga ${st.dalga}${dalgaTipleri(st.dalga).indexOf('ejderha') >= 0 ? ' — 🐲 EJDERHA geliyor!' : ''}</small>`, 3800);
+            dev(`🤝 HEP BİRLİKTE BAŞARDINIZ!<small>${haritaHTML(st.dalga)}${n > 1 ? n + ' okçu birlikte savundu: ' : ''}${isimler(h.okcular, 14)}<br>💰 +${h.altin} altın — 🔨 Atölye'de kaleyi güçlendirin · Sıradaki: ${yerAd(st.dalga)}${dalgaTipleri(st.dalga).indexOf('ejderha') >= 0 ? ' — 🐲 EJDERHA geliyor!' : ''}</small>`, 3800);
         }, 2500);
         sonra(() => { _toren = false; _ekranHud = null; kaleSahneKur(); SES.boru(); const g = $('kale-dusmanlar'); if (g) anim(g, 'kale-geliyor'); sonra(tanit, 1200); if (durum().altin > 0) sonra(atolyeAc, 400); }, 6600);
     }
@@ -941,7 +1070,21 @@
             return `<button class="kale-at-btn" data-at="${x.id}"${kapali ? ' disabled' : ''}><span class="kale-at-ikon">${x.ikon}</span><span><b>${x.ad}${x.id !== 'sur' ? ` <i>${'●'.repeat(sv)}${'○'.repeat(ATOLYE_UST - sv)}</i>` : ''}</b><small>${etiket}</small></span></button>`;
           }).join('')}</div>`;
         a.onclick = (e) => { const b = e.target.closest('[data-at]'); if (!b || b.disabled) return; if (b.dataset.at === 'x') atolyeKapat(); else atolyeAl(b.dataset.at); };
-        a.classList.add('goster');
+        a.dataset.ne = 'at'; a.classList.add('goster');
+    }
+    /* ---------------- 🎚️ ZORLUK (v647): oyunun içinden tek dokunuşla; Oyun Ayarları'ndaki satırla aynı değer ---------------- */
+    const SEVIYE = [[1, '🙂', 'Tatlı', 'Kale düşerse aynı dalga baştan'], [2, '⚔️', 'Heyecanlı', 'Zırhlı ve kalkanlı düşmanlar, düşerse 1 dalga geri'], [3, '😈', 'Korkutucu', 'Gece, 2 can, düşerse 2 dalga geri'], [4, '👑', 'Usta', 'Daha güçlü ve hızlı ordu, ejderha 2 seride ateş atar']];
+    function seviyeAc() {
+        const a = $('kale-atolye'); if (!a) return; const m = kmod();
+        a.innerHTML = `<div class="kale-at-bas"><b>Zorluk</b><button class="kale-at-x" data-sev="x" title="Kapat">✕</button></div><div class="kale-at-not">Dalga numarası korunur, düşmanlar yeni zorlukla baştan gelir.</div>
+          <div class="kale-at-liste">${SEVIYE.map((x) => `<button class="kale-at-btn${x[0] === m ? ' kale-secili' : ''}" data-sev="${x[0]}"><span class="kale-at-ikon">${x[1]}</span><span><b>${x[2]}${x[0] === 4 && typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-31', 'son') : ''}</b><small>${x[3]}</small></span></button>`).join('')}</div>`;
+        a.onclick = (e) => {
+            const b = e.target.closest('[data-sev]'); if (!b) return; atolyeKapat(); const v = +b.dataset.sev; if (!v || v === m || typeof kmOyunAyarHam !== 'function') return;
+            const h = kmOyunAyarHam(); if (h.mod === 'ozel') { h.ozel = h.ozel || {}; h.ozel.kaleMod = v; } else h.kaleMod = v;
+            if (_toren) { zamanTemizle(); _toren = false; _ekranHud = null; kaleSahneKur(); }
+            kmOyunAyarKaydet(h);
+        };
+        a.dataset.ne = 'sev'; a.classList.add('goster');
     }
     function atolyeKapat() { const a = $('kale-atolye'); if (a) a.classList.remove('goster'); }
     function atolyeAl(id) {
@@ -959,7 +1102,7 @@
         const st = durum(), okcular = liste().map((x) => x.g + '|' + x.ad).filter((k) => st.katki[k] > 0);
         const hasar = Object.keys(st.katki || {}).reduce((a, k) => a + st.katki[k], 0), oz = st.ozel || {};
         const satir = [`🏰 ${st.temizlenen || 0} dalga temizlendi`, `👹 ${st.dusen || 0} düşman düştü`, st.ejderha ? `🐲 ${st.ejderha} ejderha` : '', st.kurtarma ? `🛡️ ${st.kurtarma} kez son anda` : '', `⚔️ ${hasar} ortak hasar`,
-            oz.yildirim ? `⚡ ${oz.yildirim} yıldırım` : '', oz.buz ? `❄️ ${oz.buz} buz oku` : '', oz.delici ? `🎯 ${oz.delici} delici ok` : '', st.bolunen ? `🟢 ${st.bolunen} balçık bölündü` : '', st.gelisen ? `🧙 ${st.gelisen} canavar geliştirildi` : '', st.havada ? `🎯 ${st.havada} kez havada vurduk` : ''].filter(Boolean);
+            oz.yildirim ? `⚡ ${oz.yildirim} yıldırım` : '', oz.buz ? `❄️ ${oz.buz} buz oku` : '', oz.delici ? `🎯 ${oz.delici} delici ok` : '', st.bolunen ? `🟢 ${st.bolunen} balçık bölündü` : '', st.gelisen ? `🧙 ${st.gelisen} canavar geliştirildi` : '', st.havada ? `🎯 ${st.havada} kez havada vurduk` : '', st.topAtis ? `💥 ${st.topAtis} kez Kale Topu` : ''].filter(Boolean);
         dev(`📜 Bugünün Kale Defteri<small>${satir.join(' · ')}<br>🤝 ${okcular.length} okçu hep birlikte: ${isimler(okcular, 30) || '—'}<br>
           <button class="kale-wa" id="kale-wa">💬 WhatsApp'ta paylaş</button><br><i>(kapatmak için dokun)</i></small>`);
         const d = $('kale-dev'); if (!d) return;
@@ -991,14 +1134,17 @@
           Düşmanlar yoldan kaleye yürüyor. Her ok <b>en öndeki</b> düşmana gider: puan = hasar.<br>
           🟡 9-10 kritik ×1,5 💥 · X ateşli ok 🔥 (arkadakine de vurur) · Iska → ok yere saplanır<br>
           Her seriden sonra düşmanlar bir adım yaklaşır. Kapıya varan kalenin bir canını alır ❤️❤️❤️<br>
+          💥 Sarı oklar (9-10-X) <b>Kale Topu</b>'nu doldurur, dolunca bütün düşmanlara ateş eder<br>
+          🪜 Merdivenli Ork sura tırmanır, 2 seride durdurun (her ok +3) · 🐲 canı üçte bire inen ejderhanın <b>kalbi açılır</b>, sarı çok daha fazla vurur<br>
+          🗺️ Her dalga krallığın başka bölgesinde: 9 bölgeyi kurtarın<br>
           Dalga temizlenince daha güçlüsü gelir — her 3. dalgada 🐲 ejderha!<br>
           ⚡ 10-10-10 yıldırım (bütün düşmanlara) · ❄️ üçü de sarı: düşmanlar 2 adım donar · 🎯 üçü aynı 7 ya da 8: zırh/kalkan işlemez<br>
           🤝 Kaleyi hep birlikte koruyoruz: her dalga 💰 altın → 🔨 Atölye'de mancınık, hendek, okçu kulesi, sur onarımı<br>
           ✨ Canavarlar gelişir: 4. dalgadan 🪖 Savaşçı, 7. dalgadan 👑 Kral · 🟢 Balçık ikiye bölünür · 👻 Hayalet bir seri görünmez<br>
           🎯 Sapancı Goblin kaleye bir şey fırlatır, havada asılı kalır — sıradaki okçu ${MERMI_ESIK}+ atarsa havada vurur (💰 +1)<br>
           ⚖️ Dalgalar sınıfın bugünkü atışına göre güçlenir — yakından çok puan atınca canavarlar da güçlü gelir<br>
-          ${kmod() >= 2 ? `<b>${kmod() === 3 ? '😈 Korkutucu' : '⚔️ Heyecanlı'}:</b> 🛡️ Zırhlı Goblin'e yalnız sarı, Kalkanlı Trol'e 7 ve üstü işler (canavarlar geliştikçe eşik yükselir) · 🧙 Şaman düşmanları geliştirir ·
-          ejderha sarısız ${OFKE_SINIR[kmod()]} seride ateş topu atar (sıradaki okçu SARI atarsa söner) · kale düşerse ${GERI_DALGA[kmod()]} dalga geri (🚩 kontrol noktasının gerisine asla: ejderhadan sonra 4, 7, 10…)${kmod() === 3 ? ' · kalenin 2 canı var' : ''}<br>` : ''}<i>(kapatmak için dokun)</i></small>`);
+          ${kmod() >= 2 ? `<b>${SEVIYE[kmod() - 1][1]} ${SEVIYE[kmod() - 1][2]}:</b> 🛡️ Zırhlı Goblin'e yalnız sarı, Kalkanlı Trol'e 7 ve üstü işler (canavarlar geliştikçe eşik yükselir) · 🧙 Şaman düşmanları geliştirir ·
+          ejderha sarısız ${OFKE_SINIR[kmod()]} seride ateş topu atar (sıradaki okçu SARI atarsa söner) · kale düşerse ${GERI_DALGA[kmod()]} dalga geri (🚩 kontrol noktasının gerisine asla: ejderhadan sonra 4, 7, 10…)${kmod() >= 3 ? ' · kalenin 2 canı var' : ''}<br>` : ''}<i>(kapatmak için dokun)</i></small>`);
         const d = $('kale-dev'); if (d) { d.style.pointerEvents = 'auto'; d.onclick = () => { d.classList.remove('goster'); d.style.pointerEvents = ''; d.onclick = null; }; }
     }
     function yeniOyunSor() {
@@ -1017,7 +1163,35 @@
         const st = document.createElement('style'); st.id = 'kale-css';
         st.textContent = `
 .km-oyun-panel-kale{padding:0;background:#3b2d63;overflow:hidden}
+#kale-ark{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kale-hava{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.kale-bulut{position:absolute;left:0;aspect-ratio:4/1;border-radius:99px;background:radial-gradient(ellipse at 30% 60%,#fff 0 32%,transparent 34%),radial-gradient(ellipse at 55% 42%,#fff 0 38%,transparent 40%),radial-gradient(ellipse at 76% 64%,#fff 0 26%,transparent 28%);animation:kaleBulut 120s linear infinite;will-change:transform}@keyframes kaleBulut{from{transform:translateX(560%)}to{transform:translateX(-120%)}}
+.kale-zerre{position:absolute;border-radius:50%;opacity:0;animation:kaleSuz 8s linear infinite;will-change:transform,opacity}
+@keyframes kaleSuz{0%{opacity:0;transform:none}20%,80%{opacity:.8}100%{opacity:0;transform:translate(-90px,-50px)}}
+.kale-z-uc{animation-name:kaleUcus;animation-timing-function:ease-in-out}@keyframes kaleUcus{0%,100%{opacity:.1;transform:none}30%{opacity:1;transform:translate(26px,-22px)}60%{opacity:.25;transform:translate(-14px,-38px)}80%{opacity:1;transform:translate(-24px,-10px)}}
+.kale-z-yuk{animation-name:kaleYuk}@keyframes kaleYuk{0%{opacity:0;transform:none}15%{opacity:.95}100%{opacity:0;transform:translate(-60px,-420px) scale(.4)}}
+.kale-z-es{animation-name:kaleEs}@keyframes kaleEs{0%{opacity:0;transform:translateX(200px)}30%,70%{opacity:.7}100%{opacity:0;transform:translate(-420px,30px)}}
+.kale-z-yag{animation-name:kaleYag}@keyframes kaleYag{0%{opacity:0;transform:none}8%,85%{opacity:.95}50%{transform:translate(-70px,290px) rotate(200deg)}100%{opacity:0;transform:translate(-20px,600px) rotate(420deg)}}
 .kale-hud{position:absolute;right:12px;top:10px;z-index:1;width:min(440px,52%);display:grid;gap:6px;pointer-events:none}
+.kale-daha{display:none;justify-self:end;pointer-events:auto;background:rgba(20,14,36,.95);border-radius:14px;padding:6px;grid-template-columns:1fr;gap:4px;position:absolute;right:0;top:42px;z-index:3;box-shadow:0 10px 26px rgba(0,0,0,.45)}.kale-daha.goster{display:grid}
+.kale-daha button{border:0;border-radius:10px;background:#2e2452;color:#f6efff;font:inherit;font-weight:800;font-size:14px;text-align:left;padding:0 16px;min-height:44px;cursor:pointer}
+.kale-topg{display:inline-flex;align-items:center;gap:6px}.kale-topg i{width:74px;height:8px;border-radius:9px;background:#0008;overflow:hidden}.kale-topg i b{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff5f1f);transition:width .4s}.kale-topg.az{animation:kaleParla 1s ease-in-out infinite}
+.kale-harita{display:flex;align-items:center;justify-content:center;margin:2px 0 12px;font-size:15px}.kale-harita i{font-style:normal;width:2.3em;height:2.3em;border-radius:50%;background:#1b1230cc;border:3px solid #ffffff3a;display:grid;place-items:center;filter:grayscale(1);opacity:.75}.kale-harita i.bitti{border-color:#7cf29a;filter:none;opacity:1}.kale-harita i.simdi{border-color:#ffd23f;filter:none;opacity:1;transform:scale(1.35);animation:kaleParla 1s ease-in-out infinite;margin:0 6px}.kale-harita u{width:14px;height:4px;background:#ffffff4d;border-radius:3px}
+.kale-atolye .dag-yeni{display:inline-block!important}
+.kale-secili{box-shadow:0 0 0 3px #ffd23f}
+/* burçtaki okçu */
+#kale-onde{cursor:pointer}.kale-onde-gel{transform-box:fill-box;transform-origin:50% 100%;animation:kaleOndeGel .5s cubic-bezier(.3,1.5,.5,1)}@keyframes kaleOndeGel{from{transform:translate(-70px,-10px) scale(.45);opacity:.2}}
+.kale-onde-sal{transform-box:fill-box;transform-origin:50% 100%;animation:kaleOndeSal 2.4s ease-in-out infinite}@keyframes kaleOndeSal{50%{transform:scale(1.03,.97)}}
+.kale-yay.kale-cek .kale-yay-ok{animation:kaleOkGit .42s ease-out}@keyframes kaleOkGit{0%{transform:translateX(-10px);opacity:1}20%{transform:translateX(30px);opacity:0}80%{opacity:0;transform:none}}
+.kale-yay.kale-cek .kale-kiris{animation:kaleKiris .3s linear}@keyframes kaleKiris{0%{transform:translateX(-5px)}30%{transform:translateX(9px)}60%{transform:translateX(3px)}}
+/* düşman hareketi */
+.kale-bacak1,.kale-bacak2{transform-box:fill-box;transform-origin:50% 0;animation:kaleBacak .6s ease-in-out infinite alternate}.kale-bacak2{animation-direction:alternate-reverse}@keyframes kaleBacak{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.kale-kalp{display:none;transform-box:fill-box;transform-origin:center;animation:kaleKalp .6s ease-in-out infinite}.kale-as3 .kale-kalp{display:inline}@keyframes kaleKalp{50%{transform:scale(1.28)}}
+.kale-as2 .kale-govde{animation-duration:.42s}.kale-as3 .kale-govde{animation-duration:.3s}
+.kale-as2 .kale-kanat,.kale-as3 .kale-kanat{animation-duration:.15s}
+.kale-tirman .kale-sirt-merdiven{opacity:0}.kale-tirman .kale-yuru{animation:kaleTirman .5s ease-in-out infinite}@keyframes kaleTirman{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(5deg) translateY(-5px)}}
+.kale-merdiven-g{animation:kaleMerdiven .5s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:50% 100%}@keyframes kaleMerdiven{from{transform:rotate(60deg);opacity:0}}
+.kale-halka-vur{transform-box:fill-box;transform-origin:center;animation:kaleHalkaVur .42s ease-out forwards}@keyframes kaleHalkaVur{from{transform:scale(.25);opacity:1}to{transform:scale(1.5);opacity:0}}
 .kale-hud-ust{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .kale-ad,.kale-cip{background:rgba(20,14,36,.74);color:#f6efff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
 .kale-btn{pointer-events:auto;background:rgba(20,14,36,.74);border:0;color:#fff;border-radius:999px;width:34px;height:34px;font-size:16px;cursor:pointer}
@@ -1041,7 +1215,7 @@
 .kale-uc{animation:kaleUc 1.6s ease-in-out infinite}@keyframes kaleUc{50%{transform:translateY(-12px)}}
 .kale-kanat{animation:kaleKanat .25s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 80%}@keyframes kaleKanat{to{transform:scaleY(.55)}}
 .kale-govde.kale-vurul{animation:kaleVurul .35s ease-out}@keyframes kaleVurul{0%{transform:none;filter:none}25%{transform:translateX(12px) rotate(10deg);filter:brightness(2.2)}100%{transform:none;filter:none}}
-.kale-ol{animation:kaleOl .55s ease-in forwards}@keyframes kaleOl{to{opacity:0;filter:brightness(3)}}
+.kale-ol{animation:kaleOl .55s ease-in forwards}.kale-savrul{animation:kaleOl .7s ease-in forwards}.kale-savrul .kale-govde{animation:kaleSavrul .7s ease-out forwards!important}@keyframes kaleSavrul{to{transform:translate(70px,-90px) rotate(230deg) scale(.5)}}@keyframes kaleOl{to{opacity:0;filter:brightness(3)}}
 .kale-geliyor{animation:kaleGeliyor 1.1s ease-out}@keyframes kaleGeliyor{from{transform:translateX(320px);opacity:0}}
 .kale-bayrak{transform-box:fill-box;transform-origin:0 50%;animation:kaleBayrak 1.8s ease-in-out infinite}@keyframes kaleBayrak{50%{transform:scaleX(.82) skewY(4deg)}}
 .kale-bayrak-sevin{animation:kaleBayrak .3s ease-in-out 10}
@@ -1060,8 +1234,8 @@
 .kale-pop{animation:kalePop 1.4s ease-out forwards;transform-box:fill-box;transform-origin:center}
 @keyframes kalePop{0%{opacity:0;transform:translateY(10px) scale(.5)}20%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-50px)}}
 .kale-salla{animation:kaleSalla .1s linear 8}@keyframes kaleSalla{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
-.kale-dev{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.4);opacity:0;font-weight:900;font-size:clamp(28px,6vw,80px);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35);text-align:center;pointer-events:none;transition:.35s cubic-bezier(.3,1.6,.5,1);z-index:3;line-height:1.05;width:92%}
-.kale-dev small{display:block;font-size:.3em;font-weight:800;margin-top:8px;color:#ffe9b8;line-height:1.35}
+.kale-dev{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.4);opacity:0;font-weight:900;font-size:clamp(28px,6vw,80px);color:#fff;text-shadow:0 .06em 0 rgba(0,0,0,.35);text-align:center;pointer-events:none;transition:.35s cubic-bezier(.3,1.6,.5,1);z-index:3;line-height:1.05;width:92%;padding:18px 22px;border-radius:24px;background:rgba(20,14,36,.86);box-shadow:0 0 0 3px #ffd23f66,0 18px 40px rgba(0,0,0,.4)}
+.kale-dev small{display:block;font-size:max(15px,.4em);font-weight:800;margin-top:8px;color:#ffe9b8;line-height:1.35}
 .kale-dev.goster{opacity:1;transform:translate(-50%,-50%) scale(1)}
 /* v342 hep birlikte · özel oklar · atölye */
 .kale-btn-genis{width:auto;min-width:34px;padding:0 10px;font-size:14px;font-weight:900;white-space:nowrap}
@@ -1099,11 +1273,12 @@
 .kale-at-btn:disabled{opacity:.45;cursor:default}
 .kale-at-ikon{font-size:24px}.kale-at-btn b{display:block;font-size:13px}.kale-at-btn b i{font-style:normal;color:#ffd23f;font-size:10px;letter-spacing:1px}
 .kale-at-btn small{display:block;font-size:11px;color:#c9bde3;line-height:1.25}
-@media (max-width:700px){.kale-hud{width:62%}.kale-ad,.kale-cip{font-size:12px;padding:4px 9px}.kale-atolye{top:auto;bottom:12px;right:12px}.kale-at-liste{grid-template-columns:1fr}.kale-at-btn{min-height:44px}}
+@media (max-width:700px){.kale-hud{width:62%;top:50px}.kale-topg i{width:44px}.kale-ad,.kale-cip{font-size:12px;padding:4px 9px}.kale-atolye{top:auto;bottom:12px;right:12px}.kale-at-liste{grid-template-columns:1fr}.kale-at-btn{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.km-oyun-panel-kale *{animation-duration:.01ms!important;animation-iteration-count:1!important}}`;
         document.head.appendChild(st);
     }
 
+    (window.kmTopluMesgul = window.kmTopluMesgul || {}).kale = () => _toren;
     window.kaleSahneKur = kaleSahneKur;
     window.kaleGuncelle = kaleGuncelle;
     window.kaleSeri = kaleSeri;
@@ -1117,7 +1292,7 @@
         // Kale heyecanı değişti: dalga yeni seviyenin düşmanlarıyla baştan kurulur (dalga numarası korunur, can yeni üst sınıra iner)
         if ((st.mod || 1) !== kmod()) { st.can = Math.max(1, Math.min(st.can, kalpSayisi())); if (kmod() === 1 && st.can < 3) st.can = 3; yeniDalga(st, st.dalga); kaydet(); if (panel() && $('kale-svg')) { kaleSahneKur(); tanit(); } return; }
         // 🧩 içerikten kapatılan tür sahnedeyse hemen goblin olur (uçan yere iner, ejderha öfkesi biter)
-        st.dusmanlar.forEach((d) => { if ((d.tip === 'kalkanci' || d.tip === 'minibalcik') ? ic(d.tip === 'kalkanci' ? 'zirhli' : 'balcik') : ic(d.tip)) return; if (D[d.tip].ucar) d.y = 486; d.tip = 'goblin'; delete d.ofke; delete d.gorunmez; });
+        st.dusmanlar.forEach((d) => { if ((d.tip === 'kalkanci' || d.tip === 'minibalcik') ? ic(d.tip === 'kalkanci' ? 'zirhli' : 'balcik') : ic(d.tip)) return; if (D[d.tip].ucar || d.tirman) d.y = 486; d.tip = 'goblin'; delete d.tirman; delete d.ofke; delete d.gorunmez; });
         const top = toplamCan(st.dalga, st), tipler = dalgaTipleri(st.dalga), ag = tipler.reduce((a, t) => a + D[t].agirlik, 0);
         st.dusmanlar.forEach((d) => { const yeni = dusmanCan(d.tip, top, ag), oran = d.can / (d.max || 1); d.max = yeni; d.can = Math.max(1, Math.round(oran * yeni)); });
         st.adim = adimHesapla(); kaydet();

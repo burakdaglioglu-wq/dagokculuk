@@ -7610,6 +7610,16 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v647 (2026-12-27) — 🏰 Kale Savunması: krallık seferi
+
+- Kullanıcı: "Kale savunması oyununu da geliştir". Eski ekranın sorunu: düz mor fon, minik düşmanlar, okçuların ve kapının skor panelinin arkasında kalması.
+- `dagsk-km-kale-sahne.js` (yeni): 9 bölge (`kaleYerler`), arka plan tuvale bir kez çizilir (`kaleArkaCiz`), bulut ve parçacık yalnız transform/opacity. Bölge = dalga; 9. dalgada "Krallık kurtuldu", sonra yeni sefer.
+- Yol ekranda `EX(x)` ile panelin sağından başlar; durumdaki x ve kapı (360) aynı. Sırası gelen okçu öndeki burçta (`BURC`, `ondeCiz`), oklar oradan çıkar ve düşmana saplı kalır. SVG artık `xMidYMax`.
+- 🪜 Merdivenli Ork (4. dalgadan): `d.tirman` 1 → 2 → -1 can; tırmanırken her ok +3. 💥 Kale Topu: `st.sari` ≥ `topSinir()` (kişi × 1,3, en az 8) → herkese canının %25'i (ejderha %10). 🐲 üç aşama (`asama`), son aşamada sarı ×2,2; her ejderha başka renk (`EJDER`).
+- Zorluk oyunun içinden (`kale-sev-btn`); `kaleMod` 4 = 👑 Usta. Süre seçimini bozmasın diye özel ayar kapalıyken `h.kaleMod` alanına yazılır. Varsayılan Tatlı kaldı. `CAN_KAT` / `CAN_ART` benzetimle ayarlandı (orta sınıf, 8 tur: Tatlı ~0,2, Heyecanlı ~0,1, Korkutucu ~1,2, Usta ~1,7 kez düşer). Zırhlıların can tavanından artan pay ötekilere dağılır.
+- 📜 ❓ 🔊 🔄 düğmeleri ⋯ altında. Yazı kartları (`dev`) panelin yanındaki boş alana ortalanır. Toplu girişte tören beklenir (`kmTopluMesgul.kale`).
+- Test 286 (yeni); 70 ve 81 güncellendi.
+
 ## v646 (2026-12-27) — 🎤 Bil Bakalım zorlaştı
 
 - Kullanıcı: "çok kolay bu oyun, hemen biliyor". Neden: ipucu ve 4 şık ok atılmadan ekrandaydı; şıkların uzunluğu da cevabı ele veriyordu.

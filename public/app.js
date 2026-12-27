@@ -21134,7 +21134,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             tahtaTakim: [[0, 'Otomatik', '≤9 çocuk 2 · ≤17 çocuk 3 · üstü 4'], [2, '2 takım'], [3, '3 takım'], [4, '4 takım']],
             akvaryumSeri: [[0.5, 'Çok kolay', '≈½ seri/kişi'], [0.75, 'Kolay', '≈¾ seri/kişi'], [1, 'Normal', '≈1 seri/kişi'], [1.5, 'Zor', '≈1,5 seri/kişi'], [2, 'Çok zor', '≈2 seri/kişi']],
             // 2026-10-28 (kullanıcı: "kale savunmasını daha zor, korkutucu, kaybetme hissiyle — ayarlardan seviyeye göre açayım")
-            kaleMod: [[1, '🙂 Tatlı', 'ceza yok · aynı dalga baştan'], [2, '⚔️ Heyecanlı', 'konuşan, zırhlı düşmanlar · düşerse 1 dalga geri'], [3, '😈 Korkutucu', 'gece · 2 can · düşerse 2 dalga geri']],
+            kaleMod: [[1, '🙂 Tatlı', 'ceza yok · aynı dalga baştan'], [2, '⚔️ Heyecanlı', 'konuşan, zırhlı düşmanlar · düşerse 1 dalga geri'], [3, '😈 Korkutucu', 'gece · 2 can · düşerse 2 dalga geri'], [4, '👑 Usta', 'gece · daha güçlü ve hızlı ordu · ejderha 2 seride ateş atar']],
             yolMod: [[1, '🙂 Tatlı', 'yeni görseller · ceza yok'], [2, '⚔️ Heyecanlı', 'kovalayan · 2 sarı kapı · konuşan karakterler'], [3, '😈 Korkutucu', 'gece · hızlı kovalayan · 3 kapı, 2 sarı ister']],
             kaleSeri: [[0.5, 'Çok kolay', '≈½ seri/kişi'], [0.75, 'Kolay', '≈¾ seri/kişi'], [1, 'Normal', '≈1 seri/kişi'], [1.5, 'Zor', '≈1,5 seri/kişi'], [2, 'Çok zor', '≈2 seri/kişi']],
             futbolSeri: [[4, '4 seri'], [6, '6 seri'], [8, '8 seri'], [10, '10 seri'], [12, '12 seri']],
@@ -21169,6 +21169,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         function kmOyunAyar() {
             let h = kmOyunAyarHam(), o = h.mod === 'ozel' ? (h.ozel || {}) : (KM_OYUN_SURE[h.sure] || {}), a = Object.assign({}, KM_OYUN_AYAR_STANDART, o);
+            if(h.mod !== 'ozel' && h.kaleMod) a.kaleMod = h.kaleMod; // Kale'nin içinden seçilen zorluk (süre seçimini bozmaz)
             // seri sayısı → çarpan (yol: %70 isabetle standart 10 seri; yumurta: standart ≈12 seride büyür, yaş ayarı ayrıca)
             if(o.yolSeri) a.yolCarpan = 10 / o.yolSeri; else if(o.yolCarpan) a.yolSeri = Math.round(10 / o.yolCarpan);
             if(o.yuvaSeri) a.yuvaCarpan = o.yuvaSeri / 12; else if(o.yuvaCarpan) a.yuvaSeri = Math.round(12 * o.yuvaCarpan);
@@ -21772,7 +21773,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurFener() { kmOyunFenerHazir().then(function() { if(_kmOyunAktifTema === 'fener' && document.getElementById('km-oyun-panel-fener')) fenerSahneKur(); }).catch(function() { showToast('Fener Alayı yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncFener() { if(typeof fenerGuncelle === 'function' && document.getElementById('fener-svg')) fenerGuncelle(); else kmOyunSahneKurFener(); }
         function kmOyunAnimateFener(s, i, kaydedilecek, done) { kmOyunFenerHazir().then(function() { fenerSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunKaleHazir() { return dagskEkYukle('dagsk-km-kale.js'); }
+        function kmOyunKaleHazir() { return dagskEkYukle('dagsk-km-kale-sahne.js?v=1').catch(function() {}).then(function() { return dagskEkYukle('dagsk-km-kale.js?v=2'); }); }
         // ⚔️ Yol oyunları heyecanı + A görünümü (v340–341, dagsk-km-heyecan.js) — kmOyunKabukGuncelle her sahne kurulumu/resync'te tazeler
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"

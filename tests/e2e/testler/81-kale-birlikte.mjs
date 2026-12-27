@@ -113,7 +113,7 @@ export default async function ({ log }) {
 
     // 📜 Defter + WhatsApp
     await p.evaluate(() => document.getElementById('kale-atolye').classList.remove('goster'));
-    await p.click('#kale-defter-btn'); await p.waitForTimeout(500);
+    await p.click('#kale-daha-btn'); await p.waitForTimeout(150); await p.click('#kale-defter-btn'); await p.waitForTimeout(500);
     dogrula(await p.evaluate(() => /Kale Defteri/.test(document.getElementById('kale-dev').textContent) && /okçu hep birlikte/.test(document.getElementById('kale-dev').textContent) && !!document.getElementById('kale-wa')), 'defter / WhatsApp düğmesi yok');
     await p.evaluate(() => document.getElementById('kale-dev').click());
 
