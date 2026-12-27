@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v646 (2026-12-27) — 🎤 Bil Bakalım zorlaştı
+
+- Kullanıcı: "çok kolay bu oyun, hemen biliyor". Neden: ipucu ve 4 şık ok atılmadan ekrandaydı; şıkların uzunluğu da cevabı ele veriyordu.
+- `ZORLUK` tablosu: Kolay (eski hâli) · Normal · **Zor (varsayılan)** · Usta. Zor: eşik 8, en az 5 harf, 10/X de bir harf, baş harf en son, ipucu harflerin %60'ında, tahmin %45'inde açılır; şıklar yalnız BİLDİM ziliyle gelir (çocuk önce söyler); yanlışta bir harf kapanır, şıklar yenilenir. Usta: konu ve ipucu yok, 9+, yanlışta iki harf. Seçim `dag_km_gk_ayar_*.zorluk`, zorluk değişince eşik onun varsayılanına döner.
+- Yanlış şıklar (`sikKur`): aynı uzunlukta ve açık harflere uyan kelimeler; yetmezse `BANKA` (yalnız çeldirici). `st.secenek` artık kelime (eskiden sıra no), `st.sov = 2`.
+- Yeni set 🧠 Zor kelimeler (40, bilmece ipuçlu). Toplam 172 kelime.
+- Skor kutusu açıkken "Şimdi atıyor" kartı gizlenir (altında kalıyordu); kapalı 🎯 YARIŞMA HATTI şeridi kutunun yanına, telefonda üstüne geçer (`yzKarmaYer`).
+- Test 255 yeniden yazıldı. Çocuklarla denenmedi.
+
 ## v645 (2026-12-27) — 🏃 Dedektif kovalamaca 2.0 + 👑 Usta seviyesi
 
 - Kullanıcı (kovalamaca fotoğrafı): "bu kısım olmadı sanki". Sahne artık bütün eni doldurur; kamera Komiser Baykuş'la koşar (`kovGor`, `kovAra`: ara kapandıkça ikisi büyür), 6 mekânın gökyüzü + iki kayan katmanı bir kez çizilir (`kovArkaAl`), üstte yol çizgisi: kaç atlayış, kaç seri sonra kaçar.

@@ -1493,13 +1493,20 @@ function yzKarmaDokKur() {
     clearInterval(_yz.karmaZ);
     _yz.karmaZ = setInterval(function () {
         if (!document.getElementById('yz-karma-dok')) { clearInterval(_yz.karmaZ); _yz.karmaZ = null; return; }
-        if (yzKarmaImza() !== _yz.karmaHam || yzMolaDurum(yzOku())) yzKarmaDokCiz(); // molada geri sayım tıkır tıkır
+        if (yzKarmaImza() !== _yz.karmaHam || yzMolaDurum(yzOku())) yzKarmaDokCiz(); yzKarmaYer(); // molada geri sayım tıkır tıkır
     }, 1500);
 }
 function yzKarmaImza() { return (localStorage.getItem(yzAnahtar()) || '') + '|' + (localStorage.getItem('dag_km_hat_' + (_kmAktifKonum || 'varsayilan')) || '') + '|' + (localStorage.getItem('dagsk_karma_dok_acik') || ''); }
 function yzKarmaDokAcik() { try { return localStorage.getItem('dagsk_karma_dok_acik') === '1'; } catch (e) { return false; } }
 function yzKarmaDokAcKapat() { try { localStorage.setItem('dagsk_karma_dok_acik', yzKarmaDokAcik() ? '0' : '1'); } catch (e) {} yzKarmaDokCiz(); }
 function yzKarmaMola(dk) { if (dk) yzMolaBaslat(dk); else yzMolaBitir(); yzKarmaDokCiz(); try { yzOyunSayacKur(); } catch (e) {} }
+// skor kutusu soldaysa kapalı şerit üstüne binmesin, yanına geçsin (v646, kullanıcı fotoğrafı)
+function yzKarmaYer() {
+    let el = document.getElementById('yz-karma-dok'), k = document.getElementById('km-oyun-dok'); if (!el) return;
+    let sol = '', alt = '';
+    if (k && el.className === 'kapali' && k.offsetParent) { let a = k.getBoundingClientRect(), w = el.parentNode.getBoundingClientRect(), g = el.offsetWidth; if (a.left - w.left < 14 + g && a.bottom > w.bottom - 14 - el.offsetHeight) { if (a.right - w.left + 10 + g < w.width) sol = Math.round(a.right - w.left + 10) + 'px'; else alt = Math.round(w.bottom - a.top + 8) + 'px'; } } // telefonda yan boşluk yok: kutunun üstüne çıkar
+    if (el.style.left !== sol) el.style.left = sol; if (el.style.bottom !== alt) el.style.bottom = alt;
+}
 function yzKarmaDokCiz() {
     let el = document.getElementById('yz-karma-dok'); if (!el) return;
     _yz.karmaHam = yzKarmaImza();
@@ -1507,7 +1514,7 @@ function yzKarmaDokCiz() {
     let o = yzOku(), d = o.durum, liste = typeof kmYarismaListe === 'function' ? kmYarismaListe() : [];
     let tur = d && d.asama === 'tur', f = tur ? yzFormat(d) : null, seri = tur ? Math.min(d.seri, f.seri - 1) : 0, bek = tur ? yzBekleyenler(o, seri).length : 0;
     let bas = '<button class="yzk-bas" onclick="yzKarmaDokAcKapat()"><span>🎯 YARIŞMA HATTI</span>' + (tur ? '<em>Seri ' + (seri + 1) + '/' + f.seri + (bek ? ' · ' + bek + ' bekliyor' : ' · ✓') + (yzMolaDurum(o) && !yzMolaDurum(o).bitti ? ' · ☕ ' + yzMolaDurum(o).metin : '') + '</em>' : '<em>' + liste.length + ' sporcu</em>') + '<i>' + (acik ? '▾' : '▴') + '</i></button>';
-    if (!acik) { el.className = 'kapali'; el.innerHTML = bas; return; }
+    if (!acik) { el.className = 'kapali'; el.innerHTML = bas; yzKarmaYer(); return; }
     el.className = '';
     let govde;
     if (!tur) {

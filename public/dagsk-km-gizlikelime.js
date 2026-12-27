@@ -5,7 +5,8 @@
    OYUN: televizyon yarışması sahnesi. Ampullü tabelada gizli kelimenin harfleri ters dönük panolar. Eşiği geçen her ok bir
    panoyu çevirir (10/X iki pano). Sunucu (kulübün tilki karakteri) konuşur, seyirci alkışlar. Sınıf tahmin eder, koç şıkka
    dokunur (🔔 BİLDİM! zili isteğe bağlı heyecan). Doğru → bütün panolar döner, konfeti, kelimenin bilgisi. Yanlış → şık çizilir.
-   KELİME SETİ: 🧒 Çocuk (hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk) · 🏹 Okçuluk (eski 74 terim, bilgileriyle)
+   ZORLUK (v646): Kolay (eski oyun) · Normal · Zor (varsayılan) · Usta → ZORLUK tablosu; ipucu ve tahmin harf açıldıkça gelir.
+   KELİME SETİ: 🧠 Zor (40, bilmece ipuçlu) · 🧒 Çocuk (hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk) · 🏹 Okçuluk (eski 74 terim, bilgileriyle)
    · 🔀 Karışık. Set ve eşik kalıcı ('dag_km_gk_ayar_<konum>').
    KABUK: gkSahneKur · gkGuncelle · gkSeri · gkAnlik · gkGeriYukle · gkSporcu
    DURUM 'dag_km_gizlikelime_<konum>' günlük (tarih değişince sıfır).
@@ -43,6 +44,51 @@
     }
 
     /* ---------- KELİMELER ---------- */
+    // 🧠 Zor kelimeler (v646): ipuçları bilmece gibi, doğrudan söylemez
+    const ZORLAR = [
+        ["PUSULA","esya","🧭","Yolunu kaybeden ona bakar, o hep aynı yönü gösterir.","Pusulanın iğnesi küçük bir mıknatıstır; Dünya da kocaman bir mıknatıs gibi onu çeker."],
+        ["MIKNATIS","esya","🧲","Eli yok ama demiri tutar, bırakmaz.","Mıknatısın aynı uçları birbirini iter, farklı uçları birbirini çeker."],
+        ["TELESKOP","esya","🔭","Uzaktakini burnunun dibine getirir.","Galileo, Jüpiter'in dört büyük uydusunu 1610'da teleskopla gördü."],
+        ["MİKROSKOP","esya","🔬","Gözün göremediğini kocaman yapar.","Mikroskopla bir damla göl suyunda yüzen minicik canlılar görülebilir."],
+        ["PARAŞÜT","esya","🪂","Gökten inerken açılmazsa işin zor.","Paraşüt havayı içine doldurup düşüşü yavaşlatır."],
+        ["TERAZİ","esya","⚖️","İki kolu var, hangisi ağırsa o taraf aşağı iner.","Terazi adaletin de simgesidir."],
+        ["KUMBARA","esya","🐷","Karnı doldukça sevinirsin, ağzı hep açıktır.","Kumbaraya her gün 1 lira atan, bir yılda 365 lira biriktirir."],
+        ["TAKVİM","esya","📅","Her gün biraz eskir, yılbaşında yenisi gelir.","Dört yılda bir şubat 29 gün çeker; buna artık yıl denir."],
+        ["HARİTA","esya","🗺️","Dağları var tırmanılmaz, denizleri var yüzülmez.","Haritalarda mavi çoğunlukla suyu gösterir."],
+        ["KÖPRÜ","esya","🌉","Üstünden geçersin, altından su geçer.","Çanakkale'deki 1915 Çanakkale Köprüsü dünyanın en uzun asma köprülerindendir."],
+        ["DEĞİRMEN","esya","🌾","Rüzgâr ya da su onu döndürür, o da un yapar.","Yel değirmenlerinin kanatları rüzgârla döner."],
+        ["PİRAMİT","esya","🔺","Çölde duran, binlerce yıllık üçgen dev.","Mısır'daki Büyük Piramit yaklaşık 4500 yıl önce yapıldı."],
+        ["KEMAN","esya","🎻","Çeneyle tutulur, yayla çalınır; ama ok atmaz!","Kemanın da bir yayı vardır; telleri çoğunlukla at kılındandır."],
+        ["MERDİVEN","esya","🪜","Hem yukarı çıkar hem aşağı iner, yerinden kıpırdamaz.","Asansörle değil onunla çıkmak kalbi güçlendirir."],
+        ["ŞEMSİYE","esya","☂️","Yağmurda açar ama çiçek değildir.","Şemsiye ilk zamanlarda güneşten korunmak için kullanılırdı."],
+        ["BUKALEMUN","zorhayvan","🦎","Rengini değiştirir, gözleri ayrı yönlere bakar.","Bukalemunun dili, vücudundan uzun olabilir."],
+        ["FLAMİNGO","zorhayvan","🦩","Tek ayak üstünde uyur, yediği yüzünden pembedir.","Flamingolar gri doğar; yedikleri küçük canlılar onları pembeleştirir."],
+        ["KARINCA","zorhayvan","🐜","Kendinden kat kat ağırını taşır, hep sıraya girer.","Karıncalar birbirine koku bırakarak yol gösterir."],
+        ["AKREP","zorhayvan","🦂","Kuyruğundan korkulur, saatte de bir tane vardır.","Akrepler mor ötesi ışıkta parlar."],
+        ["YARASA","zorhayvan","🦇","Baş aşağı uyur, karanlıkta sesiyle görür.","Yarasa uçabilen tek memelidir."],
+        ["SALYANGOZ","zorhayvan","🐌","Evini hiç terk etmez, geçtiği yerde iz bırakır.","Salyangozun binlerce minicik dişi vardır."],
+        ["KÖSTEBEK","zorhayvan","🕳️","Yerin altında tünel kazar, gözleri pek görmez.","Köstebek bir gecede metrelerce tünel kazabilir."],
+        ["DENİZATI","zorhayvan","🌊","Adında at var ama nal takmaz; yavruyu babası taşır.","Denizatında yavruları babanın karnındaki kese büyütür."],
+        ["ÇEKİRGE","zorhayvan","🦗","Küçücüktür ama boyunun kat kat uzağına sıçrar.","Bazı çekirge türlerinin kulağı karnındadır."],
+        ["LEYLEK","zorhayvan","🐦","Bacada oturur, kışın sıcak ülkeye taşınır.","Leylekler gagalarını tıkırdatarak anlaşır."],
+        ["ÖRÜMCEK","zorhayvan","🕷️","Evini kendi örer, sekiz ayağı var ama çorap giymez.","Örümcek ipi aynı kalınlıktaki çelik kadar güçlü olabilir."],
+        ["KASIRGA","zordoga","🌪️","Döne döne gelir, gözü vardır ama görmez.","Kasırganın tam ortası, yani gözü, sakindir."],
+        ["DEPREM","zordoga","🏚️","Yerin altından gelir, avizeyi sallar.","Depremde kural: çök, kapan, tutun!"],
+        ["BUZDAĞI","zordoga","🧊","Asıl büyüğü suyun altında saklıdır.","Buzdağının yaklaşık onda dokuzu suyun altındadır."],
+        ["GÖLGE","zordoga","👤","Güneşte peşinden gelir, karanlıkta kaybolur.","Gölgen öğlen en kısa, sabah ve akşam uzundur."],
+        ["YANKI","zordoga","🗣️","Dağa bağırırsan sana aynı sözü söyler.","Yankı, sesin bir yere çarpıp geri dönmesidir."],
+        ["ŞİMŞEK","zordoga","⚡","Önce o görünür, gürültüsü sonra gelir.","Işık sesten çok daha hızlıdır; o yüzden önce görür, sonra duyarız."],
+        ["MEVSİM","zordoga","🍂","Yılda dört kez değişir, kıyafetini de değiştirir.","Mevsimler Dünya'nın ekseni eğik olduğu için oluşur."],
+        ["LABİRENT","hayal","🌀","İçine giren çıkışı arar, her köşe birbirine benzer.","Bazı labirentlerden, elini hep aynı duvarda tutarak çıkabilirsin."],
+        ["HAZİNE","hayal","💰","Korsanlar gömer, haritada X işaretiyle gösterilir.","Batık gemilerde hâlâ bulunmamış altınlar olduğu düşünülüyor."],
+        ["DEDEKTİF","hayal","🕵️","İzleri takip eder, büyüteci elinden düşmez.","Herkesin parmak izi farklıdır; suçlular böyle bulunabilir."],
+        ["SİHİRBAZ","hayal","🎩","Şapkasından tavşan çıkarır, sırrını söylemez.","Sihirbazlar bir numarayı aylarca çalışır."],
+        ["PALYAÇO","hayal","🤡","Burnu kırmızı, işi güldürmek.","Palyaçoların yüz boyası her birinde farklıdır."],
+        ["ŞİFRE","hayal","🔐","Bilen girer, bilmeyen kapıda kalır.","Uzun ve kimsenin tahmin edemeyeceği şifre en iyisidir."],
+        ["TİYATRO","hayal","🎭","Perde açılır, herkes susar, sonunda alkış kopar.","Antik tiyatrolarda en arkadaki bile sahnedeki sesi duyabilirdi."]
+    ];
+    // Yalnız çeldirici olan kelimeler (yanlış şıklar cevapla aynı uzunlukta olsun diye)
+    const BANKA = 'ARABA AYNA BALIK BAHÇE BALON BARDAK BAYRAK BİBER BİSİKLET BÖCEK BULMACA CEKET CEVİZ ÇANTA ÇATAL ÇORAP ÇORBA ÇİKOLATA DALGA DAĞCI DEFTER DOLAP DOMATES DOKTOR DÜDÜK EJDERHA EKMEK ELDİVEN FINDIK FIRIN FIRÇA FIRTINA FİLİKA GARSON GAZETE GECELİK GİTAR GÖMLEK GÖZLÜK HALAY HAMSTER HAMBURGER HOROZ IHLAMUR ISPANAK İĞNE İNCİR İSKELE KAKTÜS KALEM KAMYON KANEPE KAPTAN KARAVAN KARTAL KASTANYE KAŞIK KAYISI KEMER KESTANE KILIÇ KİRAZ KİRPİ KİTAP KOLTUK KOVBOY KÖPEK KÖPÜK KUMSAL KURABİYE KURBAĞA KUTUP KUZGUN KÜREK LAMBA LASTİK LAVABO MAKARNA MANDALİNA MARTI MASAL MAYMUN MISIR MOTOSİKLET MUTFAK NEHİR OKYANUS ORKESTRA OYUNCAK ÖĞRETMEN PAPATYA PAPAĞAN PASTA PATATES PATİKA PENCERE PERDE PEYNİR PİLOT PLANÖR RADYO RESSAM ROBOT RÜZGAR SABUN SALATA SALINCAK SANDALET SANDALYE SANDIK SARIMSAK SAKSAĞAN SERÇE SİNEMA SOĞAN SÜPÜRGE ŞAPKA ŞEFTALİ TABAK TAVUK TELEFON TELEVİZYON TEPSİ TRAKTÖR TRAMVAY VAGON VAPUR YASTIK YAPRAK YELKEN YORGAN YUMURTA ZEYTİN AYAKKABI BİLGİSAYAR BUZDOLABI KARPUZCU KARTOPU KIRLANGIÇ MÜHENDİS KERTENKELE HAVLU KAZAK KUŞAK MASA KAPI KEDİ KOYUN İNEK EŞEK ÖRDEK TİLKİ KURT AYI KUŞ TOP KAR BAL ÇAY SÜT AĞAÇ DENİZ GÖL ADA KUM'.split(' ');
     // Çocuk seti: [KELİME, kategori, emoji, ipucu, bilgi]
     const COCUK = [
         ['ZÜRAFA', 'hayvan', '🦒', 'Uzun boynuyla ağaç tepesindeki yaprakları yer.', 'Zürafa dünyanın en uzun boylu hayvanıdır. Dili bile yarım metre kadar!'],
@@ -183,35 +229,57 @@
         { kelime: 'HEDEF', kategori: 'ortak', ipucu: `Okun ulaşması istenen renkli yüz.`, bilgi: `Hedef, okçunun oklarını gönderdiği renkli halkalı yüzdür. Sarıya "merkez", en içteki küçük halkaya "X" denir. Bir hedefte genellikle 3 ya da 4 sporcu birlikte atar ve oklar hedefte kimin olduğu bilinsin diye numaralandırılır.`, ikonSvg: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>` },
         { kelime: 'SPİNE', kategori: 'ortak', ipucu: `Bir okun ne kadar eğilebilir olduğunu gösteren sayı.`, bilgi: `Spine, bir okun ne kadar esnek ya da sert olduğunu gösteren bir sayıdır. Her yaya göre doğru spine'da ok seçilmelidir. Yanlış spine'lı bir ok düzgün uçamaz.`, ikonSvg: `<path d="M3 12c3-6 6 6 9 0s6-6 9 0"/>` },
     ];
-    const KAT_AD = { hayvan: 'Hayvanlar', yiyecek: 'Yiyecekler', uzay: 'Uzay', spor: 'Spor', tasit: 'Taşıtlar', doga: 'Doğa', okcu: 'Okçuluk', klasik: 'Klasik Yay', makarali: 'Makaralı Yay', ortak: 'Okçuluk', teknik: 'Atış Tekniği', yarisma: 'Yarışma Kuralları', tarih: 'Türk Okçuluğu' };
-    const LISTE = COCUK.map((x) => ({ kelime: x[0], kategori: x[1], emoji: x[2], ipucu: x[3], bilgi: x[4], set: 'cocuk' })).concat(OKCULUK.map((x) => Object.assign({ set: 'okculuk' }, x)));
-    const SETLER = { cocuk: { ad: '🧒 Çocuk kelimeleri', d: 'Hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk' }, okculuk: { ad: '🏹 Okçuluk terimleri', d: 'Yayın parçaları, teknik, yarışma, Türk okçuluğu' }, karisik: { ad: '🔀 Karışık', d: 'Hepsi bir arada' } };
+    const KAT_AD = { hayvan: 'Hayvanlar', yiyecek: 'Yiyecekler', uzay: 'Uzay', spor: 'Spor', tasit: 'Taşıtlar', doga: 'Doğa', okcu: 'Okçuluk', klasik: 'Klasik Yay', makarali: 'Makaralı Yay', ortak: 'Okçuluk', teknik: 'Atış Tekniği', yarisma: 'Yarışma Kuralları', tarih: 'Türk Okçuluğu', esya: 'Eşya ve yapı', zorhayvan: 'Hayvanlar', zordoga: 'Doğa', hayal: 'Hikâye ve sahne' };
+    const LISTE = COCUK.map((x) => ({ kelime: x[0], kategori: x[1], emoji: x[2], ipucu: x[3], bilgi: x[4], set: 'cocuk' })).concat(OKCULUK.map((x) => Object.assign({ set: 'okculuk' }, x)), ZORLAR.map((x) => ({ kelime: x[0], kategori: x[1], emoji: x[2], ipucu: x[3], bilgi: x[4], set: 'zor' })));
+    const SETLER = { cocuk: { ad: '🧒 Çocuk kelimeleri', d: 'Hayvan, yiyecek, uzay, spor, taşıt, doğa, kolay okçuluk' }, zor: { ad: '🧠 Zor kelimeler', d: 'İpuçları bilmece gibi' }, okculuk: { ad: '🏹 Okçuluk terimleri', d: 'Yayın parçaları, teknik, yarışma, Türk okçuluğu' }, karisik: { ad: '🔀 Karışık', d: 'Hepsi bir arada' } };
+    // v646 (kullanıcı: "çok kolay, Poyraz hemen biliyor"): ipucu ve şıklar baştan açıktı, ok atmadan biliniyordu.
+    // ip / sik = ipucunun ve tahminin açılması için gereken harf oranı (ip 2 = hiç) · ceza = yanlış tahminde kapanan harf · zil = şıklar BİLDİM'le açılır
+    // cift = 10/X iki harf · son = baş harf en son açılır · enAz = kelime uzunluğu · konu = konu baştan yazar
+    const ZORLUK = {
+        kolay: { ad: '🐣 Kolay', d: 'İpucu ve şıklar baştan açık', ip: 0, sik: 0, ceza: 0, esik: 6, cift: true, enAz: 1, konu: true },
+        normal: { ad: '🦊 Normal', d: 'İpucu ve şıklar harf açıldıkça gelir', ip: .3, sik: .3, ceza: 0, esik: 7, cift: true, enAz: 4, konu: true, benzer: true },
+        zor: { ad: '🔥 Zor', d: 'İpucu geç açılır, yanlış tahmin bir harf kapatır', ip: .6, sik: .45, ceza: 1, esik: 8, zil: true, son: true, enAz: 5, konu: true, benzer: true },
+        usta: { ad: '👑 Usta', d: 'İpucu ve konu yok, yanlış tahmin iki harf kapatır', ip: 2, sik: .45, ceza: 2, esik: 9, zil: true, son: true, enAz: 6, konu: false, benzer: true }
+    };
     function setteMi(i, set) { return set === 'karisik' || LISTE[i].set === set; }
 
     /* ---------- AYAR (kalıcı) ---------- */
     function ayarAnahtar() { return 'dag_km_gk_ayar_' + konum(); }
-    function ayar() { let a = null; try { a = JSON.parse(localStorage.getItem(ayarAnahtar()) || 'null'); } catch (e) { } a = a || {}; if (!SETLER[a.set]) a.set = 'cocuk'; if (!(a.esik >= 5 && a.esik <= 9)) a.esik = 7; return a; }
+    function ayar() { let a = null; try { a = JSON.parse(localStorage.getItem(ayarAnahtar()) || 'null'); } catch (e) { } a = a || {}; if (!SETLER[a.set]) a.set = 'cocuk'; if (!ZORLUK[a.zorluk]) { a.zorluk = 'zor'; a.esik = ZORLUK.zor.esik; } if (!(a.esik >= 5 && a.esik <= 9)) a.esik = ZORLUK[a.zorluk].esik; return a; }
+    const zorluk = () => ZORLUK[ayar().zorluk];
     function ayarYaz(a) { try { localStorage.setItem(ayarAnahtar(), JSON.stringify(a)); } catch (e) { } }
 
     /* ---------- DURUM ---------- */
     let _st = null, _stHam = null, _stKonum = null;
     function anahtar() { return 'dag_km_gizlikelime_' + konum(); }
-    function bosDurum() { const st = { tarih: bugun(), sov: true, faz: 'basla', cozulen: 0, kullanilan: [], no: 0, katki: {}, toplamOk: 0, son: [] }; kelimeKur(st); return st; }
+    function bosDurum() { const st = { tarih: bugun(), sov: 2, faz: 'basla', cozulen: 0, kullanilan: [], no: 0, katki: {}, toplamOk: 0, son: [] }; kelimeKur(st); return st; }
     function kelimeKur(st) {
-        const A = ayar(); let havuz = LISTE.map((_, i) => i).filter((i) => setteMi(i, A.set) && st.kullanilan.indexOf(i) === -1 && i !== st.ki);
-        if (!havuz.length) { st.kullanilan = []; havuz = LISTE.map((_, i) => i).filter((i) => setteMi(i, A.set) && i !== st.ki); }
-        const ki = sec(havuz), uz = harf(LISTE[ki].kelime).length;
-        st.ki = ki; st.no = (st.no || 0) + 1; st.acik = harf(LISTE[ki].kelime).map(() => false); st.elenen = []; st.acilanSeri = 0; st.zil = false;
-        // çeldiriciler: aynı setten, önce aynı uzunluk + aynı kategori, sonra en yakın uzunluk
-        const d = karistir(LISTE.map((_, i) => i).filter((i) => i !== ki && setteMi(i, A.set) && LISTE[i].kelime !== LISTE[ki].kelime));
-        d.sort((a, b) => (Math.abs(harf(LISTE[a].kelime).length - uz) - Math.abs(harf(LISTE[b].kelime).length - uz)) || ((LISTE[b].kategori === LISTE[ki].kategori) - (LISTE[a].kategori === LISTE[ki].kategori)));
-        st.secenek = karistir([ki].concat(d.slice(0, 3)));
+        const A = ayar(), Z = ZORLUK[A.zorluk], uyar = (i) => setteMi(i, A.set) && harf(LISTE[i].kelime).length >= Z.enAz;
+        let havuz = LISTE.map((_, i) => i).filter((i) => uyar(i) && st.kullanilan.indexOf(i) === -1 && i !== st.ki);
+        if (!havuz.length) { st.kullanilan = []; havuz = LISTE.map((_, i) => i).filter((i) => uyar(i) && i !== st.ki); }
+        const ki = sec(havuz);
+        st.ki = ki; st.no = (st.no || 0) + 1; st.acik = harf(LISTE[ki].kelime).map(() => false); st.elenen = []; st.acilanSeri = 0; st.zil = false; st.secenek = [];
+        if (!Z.zil && tahminAcik(st)) sikKur(st);
+    }
+    const acikSay = (st) => st.acik.filter(Boolean).length;
+    const gerekir = (st, oran) => (oran <= 0 ? 0 : Math.max(1, Math.ceil(st.acik.length * oran)));
+    const ipucuAcik = (st) => { const o = zorluk().ip; return o <= 1 && acikSay(st) >= gerekir(st, o); };
+    const tahminAcik = (st) => acikSay(st) >= gerekir(st, zorluk().sik);
+    // yanlış şıklar: önce aynı uzunlukta ve AÇIK HARFLERE UYANLAR (çocuk harfleri tek tek karşılaştırsın), sonra aynı konu
+    function sikKur(st) {
+        const g = LISTE[st.ki], h = harf(g.kelime), Z = zorluk(), A = ayar();
+        const lis = LISTE.filter((x, i) => i !== st.ki && setteMi(i, A.set)).map((x) => ({ k: x.kelime, kat: x.kategori === g.kategori }));
+        const ek = Z.benzer && g.set !== 'okculuk' ? LISTE.filter((x) => x.set !== 'okculuk').map((x) => ({ k: x.kelime, kat: x.kategori === g.kategori })).concat(BANKA.map((k) => ({ k, kat: false }))) : [];
+        const gor = {}, l = karistir(lis.concat(ek)).filter((x) => { if (x.k === g.kelime || st.elenen.indexOf(x.k) !== -1 || gor[x.k]) return false; gor[x.k] = 1; return true; });
+        const puanla = (x) => { const w = harf(x.k), fark = Math.abs(w.length - h.length); let p = fark * 6 - (x.kat ? 1 : 0); if (Z.benzer && !fark) h.forEach((c, i) => { if (st.acik[i]) p += w[i] === c ? -2 : 1; else if (w[i] === c) p -= .4; }); return p; };
+        l.forEach((x) => { x.p = puanla(x); }); l.sort((a, b) => a.p - b.p);
+        st.secenek = karistir([g.kelime].concat(l.slice(0, 3).map((x) => x.k)));
     }
     function durum() {
         if (_stKonum !== konum()) { _st = null; _stHam = null; _stKonum = konum(); }
         let ham = null; try { ham = localStorage.getItem(anahtar()); } catch (e) { }
         if (ham !== _stHam) { _stHam = ham; try { _st = ham ? JSON.parse(ham) : null; } catch (e) { _st = null; } }
-        if (!_st || _st.tarih !== bugun() || !_st.sov || !LISTE[_st.ki] || !_st.acik || _st.acik.length !== harf(LISTE[_st.ki].kelime).length) { _st = bosDurum(); kaydet(); }
+        if (!_st || _st.tarih !== bugun() || _st.sov !== 2 || !LISTE[_st.ki] || !_st.acik || _st.acik.length !== harf(LISTE[_st.ki].kelime).length) { _st = bosDurum(); kaydet(); }
         return _st;
     }
     function kaydet() { try { _stHam = JSON.stringify(_st); localStorage.setItem(anahtar(), _stHam); } catch (e) { } }
@@ -252,14 +320,14 @@
     }
     function gkGuncelle(zorla) { if (!panel() || !$('gk-sahne')) return; const st = durum(); ciz(zorla); if (st.faz !== _perdeFaz || zorla) perdeCiz(st); }
     function kimCiz(zorla) {
-        const st = _st || durum();
-        K.kim($('gk-kim'), { goster: st.faz === 'oyun', zorla, tema: 'gizlikelime', alt: (s) => { const n = (st.katki || {})[s.g + '|' + s.ad] || 0; return n ? '🔤 ' + n + ' harf' : ayar().esik + '+ = harf'; }, secAc: secAc, sonra: () => ciz() });
+        const st = _st || durum(), dok = typeof _kmOyunDokAcikMi !== 'undefined' && _kmOyunDokAcikMi; $('gk-sahne').classList.toggle('dok', dok);
+        K.kim($('gk-kim'), { goster: st.faz === 'oyun' && !dok, zorla, tema: 'gizlikelime', alt: (s) => { const n = (st.katki || {})[s.g + '|' + s.ad] || 0; return n ? '🔤 ' + n + ' harf' : ayar().esik + '+ = harf'; }, secAc: secAc, sonra: () => ciz() });
     }
     function balon(metin) { const b = $('gk-balon'); if (!b) return; b.innerHTML = metin; b.classList.remove('oyna'); void b.offsetWidth; b.classList.add('oyna'); }
     function panoGen(n) { return Math.min(12, (104 - (n - 1) * 1.2) / n); }
     function ciz(zorla) {
         const st = durum(), g = LISTE[st.ki], h = harf(g.kelime), bildi = st.faz === 'bildi', A = ayar();
-        $('gk-bas').innerHTML = '<b>🎤 Bil Bakalım!</b><small>' + K.kacis(KAT_AD[g.kategori] || '') + ' · ' + h.length + ' harf · ' + st.no + '. kelime' + (st.cozulen ? ' · ✅ ' + st.cozulen : '') + '</small>';
+        $('gk-bas').innerHTML = '<b>🎤 Bil Bakalım!</b><small>' + (zorluk().konu || bildi ? K.kacis(KAT_AD[g.kategori] || '') + ' · ' : '') + h.length + ' harf · ' + ZORLUK[A.zorluk].ad + ' · ' + st.no + '. kelime' + (st.cozulen ? ' · ✅ ' + st.cozulen : '') + '</small>';
         $('gk-ses-btn').textContent = sesAcik() ? '🔊' : '🔇';
         // panolar
         const pn = $('gk-panolar'), gen = panoGen(h.length);
@@ -270,17 +338,21 @@
         [...pn.children].forEach((d, i) => d.classList.toggle('acik', !!st.acik[i] || bildi));
         $('gk-tabela').classList.toggle('bildi', bildi); $('gk-dogru').hidden = !bildi;
         // ipucu ya da bilgi
-        $('gk-ipucu').innerHTML = bildi ? '<span>' + (g.emoji || (g.ikonSvg ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + g.ikonSvg + '</svg>' : '✨')) + '</span><b>' + K.kacis(g.kelime) + '</b>' : '<span>💡</span>' + K.kacis(g.ipucu);
-        $('gk-ipucu').classList.toggle('bildi', bildi);
+        $('gk-ipucu').innerHTML = bildi ? '<span>' + (g.emoji || (g.ikonSvg ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + g.ikonSvg + '</svg>' : '✨')) + '</span><b>' + K.kacis(g.kelime) + '</b>' : ipucuAcik(st) ? '<span>💡</span>' + K.kacis(g.ipucu) : zorluk().ip > 1 ? '<span>👑</span>Ustalara ipucu yok, harflere bakın!' : '<span>🔒</span>İpucu ' + (gerekir(st, zorluk().ip) - acikSay(st)) + ' harf sonra açılır';
+        $('gk-ipucu').classList.toggle('bildi', bildi); $('gk-ipucu').classList.toggle('kilit', !bildi && !ipucuAcik(st));
         // şıklar ya da sıradaki
         const sk = $('gk-sik');
         if (bildi) {
             sk.innerHTML = '<button type="button" class="gk-sonraki" id="gk-dev">▶ Sıradaki kelime</button>';
             $('gk-dev').onclick = () => { const s = durum(); ileri(s); kaydet(); ses('sec'); gkGuncelle(true); balon('Yeni kelime geldi! 🎬'); };
         } else {
-            sk.innerHTML = '<div class="gk-sik-bas">Cevap ne?</div>' + st.secenek.map((i, k) => { const el = st.elenen.indexOf(i) !== -1; return '<button type="button" data-s="' + k + '" class="' + (el ? 'elendi' : '') + (st.zil && !el ? ' parla' : '') + '"' + (el || st.faz !== 'oyun' ? ' disabled' : '') + '>' + (el ? '✗ ' : '') + K.kacis(LISTE[i].kelime) + '</button>'; }).join('');
+            const Z = zorluk(), ta = tahminAcik(st), eksik = gerekir(st, Z.sik) - acikSay(st);
+            if (!ta) sk.innerHTML = '<div class="gk-kilit"><i>🔒</i><b>' + eksik + ' harf daha</b><span>açılınca tahmin edebilirsiniz</span></div>';
+            else if (!st.secenek.length) sk.innerHTML = '<div class="gk-kilit hazir"><i>🔔</i><b>Bilen var mı?</b><span>Önce cevabı söylesin, sonra zile bas.' + (Z.ceza ? ' Yanlışsa ' + (Z.ceza === 1 ? 'bir' : 'iki') + ' harf kapanır!' : '') + '</span></div>';
+            else sk.innerHTML = '<div class="gk-sik-bas">Cevap ne?</div>' + st.secenek.map((w, k) => { const el = st.elenen.indexOf(w) !== -1; return '<button type="button" data-s="' + k + '" class="' + (el ? 'elendi' : '') + (st.zil && !el ? ' parla' : '') + '"' + (el || st.faz !== 'oyun' ? ' disabled' : '') + '>' + (el ? '✗ ' : '') + K.kacis(w) + '</button>'; }).join('');
             sk.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => tahmin(st.secenek[+b.dataset.s]));
         }
+        $('gk-zil').disabled = !bildi && !tahminAcik(st);
         $('gk-zil').hidden = bildi;
         if (zorla && st.faz === 'oyun' && !bildi && !$('gk-balon').innerHTML) balon(kapaliSay(st) === h.length ? 'Tabela kapalı! İlk harfi kim çevirecek? 🎯' : 'Bil bakalım, kelime ne? 🤔');
         if (bildi) balon('<b>Biliyor muydunuz?</b> ' + K.kacis(g.bilgi || ''));
@@ -296,29 +368,36 @@
     /* ---------- PERDELER ---------- */
     function perde(html, bag) { const p = $('gk-perde'); if (!p) return; p.innerHTML = '<div class="gk-kart">' + html + '</div>'; p.hidden = false; if (bag) bag(p); }
     function perdeKapat() { const p = $('gk-perde'); if (p) { p.hidden = true; p.innerHTML = ''; } }
-    function setSecHTML(akt) { return '<div class="gk-setsec">' + Object.keys(SETLER).map((k) => '<button type="button" data-set="' + k + '" class="' + (k === akt ? 'on' : '') + '"><span class="n">' + SETLER[k].ad + '</span><span class="d">' + SETLER[k].d + '</span></button>').join('') + '</div>'; }
+    function zorSecHTML(akt) { return '<div class="gk-setsec dort">' + Object.keys(ZORLUK).map((k) => '<button type="button" data-zor="' + k + '" class="' + (k === akt ? 'on' : '') + '"><span class="n">' + ZORLUK[k].ad + '</span><span class="d">' + ZORLUK[k].d + '</span></button>').join('') + '</div>'; }
+    function zorDegis(z, faz) { const a = ayar(); a.zorluk = z; a.esik = ZORLUK[z].esik; ayarYaz(a); const st = durum(); st.no = (st.no || 1) - 1; kelimeKur(st); st.faz = faz || st.faz; kaydet(); ses('sec'); _perdeFaz = null; gkGuncelle(true); }
+    function setSecHTML(akt) { return '<div class="gk-setsec dort">' + Object.keys(SETLER).map((k) => '<button type="button" data-set="' + k + '" class="' + (k === akt ? 'on' : '') + '"><span class="n">' + SETLER[k].ad + '</span><span class="d">' + SETLER[k].d + '</span></button>').join('') + '</div>'; }
     function perdeCiz(st) {
         _perdeFaz = st.faz;
         if (st.faz !== 'basla') { perdeKapat(); return; }
-        perde('<div class="gk-kart-tilki"><img src="/hayvankarakter/yeni2/sinemaci-tilki.webp" alt=""></div><h2>Bil Bakalım şovuna hoş geldiniz!' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-22') : '') + '</h2><p>Tabelada gizli bir kelime var. İyi atılan her ok bir panoyu çevirir (<b>10/X iki pano!</b>). Kelimeyi bilen parmak kaldırsın, koç şıkka dokunsun. Ne kadar az harfle bilirseniz şov o kadar büyük!</p><p><b>Hangi kelimeler?</b></p>'
+        perde('<div class="gk-kart-tilki"><img src="/hayvankarakter/yeni2/sinemaci-tilki.webp" alt=""></div><h2>Bil Bakalım şovuna hoş geldiniz!' + '</h2><p>Tabelada gizli bir kelime var. İyi atılan her ok bir harf çevirir. Bilen parmak kaldırsın!</p><p><b>Ne kadar zor olsun?</b>' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-31', 'son') : '') + '</p>' + zorSecHTML(ayar().zorluk) + '<p><b>Hangi kelimeler?</b></p>'
             + setSecHTML(ayar().set) + '<div class="gk-butonlar"><button class="gk-b" id="gk-bas-btn">🎬 Şov başlasın!</button></div><p class="gk-not">İlk seri girilince kendiliğinden başlar.</p>', (p) => {
                 p.querySelector('#gk-bas-btn').onclick = () => { const s = durum(); s.faz = 'oyun'; kaydet(); ses('zil'); gkGuncelle(true); };
                 p.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => setDegis(b.dataset.set, 'basla'));
+                p.querySelectorAll('[data-zor]').forEach((b) => b.onclick = () => zorDegis(b.dataset.zor, 'basla'));
             });
     }
     function setDegis(set, faz) { const a = ayar(); a.set = set; ayarYaz(a); const st = durum(); st.no = (st.no || 1) - 1; kelimeKur(st); st.faz = faz || st.faz; kaydet(); ses('sec'); _perdeFaz = null; gkGuncelle(true); }
     function ileri(st) { if (st.kullanilan.indexOf(st.ki) === -1) st.kullanilan.push(st.ki); kelimeKur(st); st.faz = 'oyun'; const b = $('gk-balon'); if (b) b.innerHTML = ''; }
     function ayarAc() {
         const A = ayar();
-        perde('<h2>⚙️ Şov ayarları</h2><p><b>Kelime seti</b> (değiştirirsen yeni kelime gelir):</p>' + setSecHTML(A.set) + '<p><b>Pano çevirmek için gereken puan:</b></p><div class="gk-esik">' + [5, 6, 7, 8].map((v) => '<button type="button" data-e="' + v + '" class="' + (v === A.esik ? 'on' : '') + '">' + v + '+</button>').join('') + '</div><div class="gk-butonlar"><button class="gk-b ikincil" id="gk-kapat">Kapat</button></div>', (p) => {
+        perde('<h2>⚙️ Şov ayarları</h2><p><b>Zorluk</b> (değiştirirsen yeni kelime gelir):</p>' + zorSecHTML(A.zorluk) + '<p><b>Kelime seti</b> (değiştirirsen yeni kelime gelir):</p>' + setSecHTML(A.set) + '<p><b>Pano çevirmek için gereken puan:</b></p><div class="gk-esik">' + [5, 6, 7, 8, 9].map((v) => '<button type="button" data-e="' + v + '" class="' + (v === A.esik ? 'on' : '') + '">' + v + '+</button>').join('') + '</div><div class="gk-butonlar"><button class="gk-b ikincil" id="gk-kapat">Kapat</button></div>', (p) => {
             p.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { setDegis(b.dataset.set, 'oyun'); ayarAc(); });
+            p.querySelectorAll('[data-zor]').forEach((b) => b.onclick = () => { zorDegis(b.dataset.zor, 'oyun'); ayarAc(); });
             p.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => { const a = ayar(); a.esik = +b.dataset.e; ayarYaz(a); ses('sec'); ayarAc(); ciz(); });
             p.querySelector('#gk-kapat').onclick = () => { _perdeFaz = null; gkGuncelle(); };
         });
         _perdeFaz = 'ayar';
     }
     function nasil() {
-        perde('<h2>🎤 Nasıl oynanır?</h2><p class="gk-sol">📣 <b>Koç söyler:</b> "Tabelada gizli bir kelime var. Her iyi ok bir harf çevirir. Bilen parmak kaldırsın!"<br>🏹 Eşiği (' + ayar().esik + '+) geçen ok bir panoyu çevirir; <b>10/X</b> iki pano.<br>🔔 Biri bildiğini söyleyince <b>BİLDİM!</b> zilini çalabilirsiniz (isteğe bağlı heyecan).<br>🤔 Koç sağdaki şıkka dokunur. Doğruysa bütün panolar döner, seyirci alkışlar, kelimenin bilgisi okunur. Yanlışsa şık çizilir.<br>⚙️ Kelime seti: çocuk kelimeleri, okçuluk terimleri ya da karışık.</p><div class="gk-butonlar"><button class="gk-b" id="gk-tamam">Tamam</button></div>', (p) => { p.querySelector('#gk-tamam').onclick = () => { _perdeFaz = null; gkGuncelle(); }; });
+        const Z = zorluk();
+        perde('<h2>🎤 Nasıl oynanır?</h2><p class="gk-sol">📣 <b>Koç söyler:</b> "Tabelada gizli bir kelime var. Her iyi ok bir harf çevirir. Bilen parmak kaldırsın!"<br>🏹 ' + ayar().esik + ' ve üstü bir harf çevirir' + (Z.cift ? '; <b>10/X</b> iki harf' : '') + '.' + (Z.son ? ' Baş harf en son açılır.' : '') + '<br>'
+            + (Z.ip > 1 ? '👑 Bu seviyede ipucu yok.' : Z.ip > 0 ? '💡 İpucu harfler açıldıkça gelir.' : '💡 İpucu baştan açık.') + '<br>'
+            + (Z.zil ? '🔔 Yeterince harf açılınca bilen çocuk <b>önce cevabı söyler</b>, koç <b>BİLDİM!</b> ziline basar, şıklar açılır.' : '🤔 Bilen söyler, koç sağdaki şıkka dokunur.') + (Z.ceza ? '<br>🙈 Yanlış tahminde ' + (Z.ceza === 1 ? 'bir harf' : 'iki harf') + ' geri kapanır.' : ' Yanlış şık çizilir.') + '<br>⚙️ Zorluk ve kelime seti ayarlardan değişir.</p><div class="gk-butonlar"><button class="gk-b" id="gk-tamam">Tamam</button></div>', (p) => { p.querySelector('#gk-tamam').onclick = () => { _perdeFaz = null; gkGuncelle(); }; });
         _perdeFaz = 'nasil';
     }
     function atlaSor() {
@@ -339,14 +418,14 @@
 
     /* ---------- ZİL + TAHMİN ---------- */
     function zil() {
-        const st = durum(); if (st.faz !== 'oyun') return; st.zil = true; kaydet(); ses('zil');
+        const st = durum(); if (st.faz !== 'oyun' || !tahminAcik(st)) return; st.zil = true; if (!st.secenek.length) sikKur(st); kaydet(); ses('zil');
         const z = $('gk-zil'); if (z) { z.classList.remove('bas'); void z.offsetWidth; z.classList.add('bas'); }
         const t = $('gk-tabela'); if (t) { t.classList.remove('flas'); void t.offsetWidth; t.classList.add('flas'); }
         balon('Söyle bakalım! 🎤'); ciz();
     }
-    function tahmin(i) {
+    function tahmin(i) { // i = şıktaki kelime
         const st = durum(); if (st.faz !== 'oyun') return; st.zil = false;
-        if (i === st.ki) {
+        if (i === LISTE[st.ki].kelime) {
             const kapali = kapaliSay(st), N = st.acik.length;
             st.faz = 'bildi'; st.cozulen++; st.kapaliIken = kapali; if (st.kullanilan.indexOf(st.ki) === -1) st.kullanilan.push(st.ki);
             kaydet(); ses('dogru');
@@ -356,9 +435,12 @@
             const kac = N - kapali;
             sonra(() => { const b = $('gk-balon'); if (b && durum().faz === 'bildi') { b.insertAdjacentHTML('afterbegin', '<em>' + (kac <= 1 ? 'Tek harfle! İNANILMAZ! 🤯' : kapali >= N / 2 ? kac + ' harfle bildiniz — SÜPER ŞOV! ⚡' : 'Bravo, doğru cevap! 👏') + '</em>'); } }, 60);
         } else {
-            st.elenen.push(i); kaydet(); ses('yanlis');
+            const Z = zorluk(); st.elenen.push(i); let kap = [];
+            if (Z.ceza) { kap = karistir(st.acik.map((v, j) => (v ? j : -1)).filter((j) => j >= 0)).slice(0, Z.ceza); kap.forEach((j) => { st.acik[j] = false; }); }
+            if (Z.zil) st.secenek = []; // yeni zilde yeni şıklar
+            kaydet(); ses('yanlis');
             const t = $('gk-tabela'); if (t) { t.classList.remove('salla'); void t.offsetWidth; t.classList.add('salla'); }
-            balon(sec(['Iıııh! Yanlış cevap 🙈', 'Maalesef değil! Bir ok daha? 🏹', 'Hayır hayır, o değil! 😄'])); ciz();
+            if (kap.length) balon('Iıııh! ' + (kap.length > 1 ? 'İki harf' : 'Bir harf') + ' geri kapandı 🙈'); else balon(sec(['Iıııh! Yanlış cevap 🙈', 'Maalesef değil! Bir ok daha? 🏹', 'Hayır hayır, o değil! 😄'])); ciz();
         }
     }
 
@@ -375,19 +457,21 @@
             let say = 0;
             for (const p of oklar) {
                 if (S.faz !== 'oyun') break;
-                const kac = p >= esik ? (p === 10 ? 2 : 1) : 0;
-                const kapali = S.acik.map((v, j) => v ? -1 : j).filter((j) => j >= 0), ac = karistir(kapali).slice(0, kac);
+                const Z = zorluk(), ipO = ipucuAcik(S), taO = tahminAcik(S), kac = p >= esik ? (p === 10 && Z.cift ? 2 : 1) : 0;
+                const kapali = S.acik.map((v, j) => v ? -1 : j).filter((j) => j >= 0), ac = (Z.son ? karistir(kapali.filter((j) => j > 0)).concat(kapali.filter((j) => j === 0)) : karistir(kapali)).slice(0, kac);
                 ac.forEach((j) => { S.acik[j] = true; }); say += ac.length; S.katki[key] = (S.katki[key] || 0) + ac.length;
+                if (!Z.zil && !S.secenek.length && tahminAcik(S)) sikKur(S);
                 kaydet();
                 if (gorsel) {
-                    if (ac.length) { ac.forEach((j, k) => sonra(() => { panoCevir(j, true); ses('cevir'); }, k * 260)); balon(p === 10 ? '🎯 ' + ad + ' tam ortadan vurdu: İKİ HARF!' : '✨ ' + ad + ' bir harf çevirdi!'); }
+                    if (ac.length) { ac.forEach((j, k) => sonra(() => { panoCevir(j, true); ses('cevir'); }, k * 260)); balon(!ipO && ipucuAcik(S) ? '💡 ' + ad + ' ipucunu açtı!' : !taO && tahminAcik(S) ? '🔔 ' + ad + ' tahmin kilidini açtı!' : ac.length > 1 ? '🎯 ' + ad + ' tam ortadan vurdu: İKİ HARF!' : '✨ ' + ad + ' bir harf çevirdi!'); }
                     else if (kac && !kapali.length) balon('Bütün harfler açık! Okuyun! 📣');
                     else { ses('iska'); balon(p === 0 ? 'Iska! Seyirci nefesini tuttu… 😮' : p + ' — harf için ' + esik + '+ lazım!'); }
+                    if (ac.length) ciz();
                     await bekle(ac.length > 1 ? 780 : 560);
                 }
             }
             S.acilanSeri = say;
-            if (gorsel && S.faz === 'oyun' && kapaliSay(S) === 0) balon('Tabela tamamen açıldı! Okuyun ve şıkka dokunun! 📣');
+            if (gorsel && S.faz === 'oyun' && kapaliSay(S) === 0) balon('Tabela tamamen açıldı! Kelime ne? 📣');
             kaydet(); ciz(); bitirD();
         })().catch(() => bitirD());
         setTimeout(bitirD, 7000);
@@ -454,6 +538,10 @@
 @keyframes gkBalon{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 .gk-zil{font-size:inherit;padding:0;position:absolute;left:84em;top:57em;width:11.5em;height:11.5em;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#ff7a7a,#d8152e 70%);box-shadow:0 1.1em 0 #7a0a18,0 0 3em rgba(255,60,80,.55);color:#fff;font-family:${F};z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .gk-zil b{font-weight:400;font-size:2.3em}.gk-zil span{font-size:2.6em}.gk-zil[hidden]{display:none}
+.gk-zil:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+.gk-kilit{background:rgba(10,4,40,.72);border:.25em dashed rgba(255,255,255,.35);border-radius:2em;padding:2.4em 1.6em;display:flex;flex-direction:column;align-items:center;gap:.6em;text-align:center}.gk-kilit i{font-style:normal;font-size:4.4em;line-height:1}.gk-kilit b{font-family:${F};font-weight:400;font-size:3em;line-height:1.05;color:#ffe27a}.gk-kilit span{font-weight:800;font-size:1.75em;line-height:1.25}.gk-kilit.hazir{border:.3em solid #ff5a6a}
+.gk-sahne.dok .gk-ipucu-kap{left:50em}.gk-sahne.dok .gk-ipucu{white-space:normal;font-size:2.1em;line-height:1.15}
+.gk-ipucu.kilit{background:rgba(10,4,40,.8);color:#ffe27a}
 .gk-zil.bas{animation:gkZil .5s}
 @keyframes gkZil{0%{transform:translateY(.8em);box-shadow:0 .3em 0 #7a0a18}60%{transform:translateY(0) scale(1.08)}100%{transform:none}}
 .gk-sik{position:absolute;right:2em;top:40.5em;width:28em;display:flex;flex-direction:column;gap:1em;z-index:5}
@@ -474,9 +562,10 @@
 .gk-kart{max-width:860px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(160deg,#1b2b8a,#0e1650);color:#eef3ff;border:3px solid #ffb020;border-radius:22px;padding:clamp(12px,2.6vw,26px);display:flex;flex-direction:column;gap:clamp(6px,1.2vw,12px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .gk-kart h2{margin:0;font-family:${F};font-weight:400;font-size:clamp(24px,3.6vw,42px);line-height:1.1;color:#ffe27a}
 .gk-kart p{margin:0 auto;max-width:64ch;font-size:clamp(15px,1.9vw,20px);line-height:1.4;color:#dfe6ff}.gk-kart .gk-sol{text-align:left}
-.gk-kart-tilki{height:clamp(80px,14vw,150px);display:flex;justify-content:center}.gk-kart-tilki img{height:100%}
+.gk-kart-tilki{height:clamp(50px,6.5vw,96px);display:flex;justify-content:center}.gk-kart-tilki img{height:100%}
 .gk-not{font-size:13px!important;opacity:.7}
 .gk-butonlar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gk-kart .gk-butonlar{position:sticky;bottom:calc(-1*clamp(12px,2.6vw,26px));background:#0e1650;padding:10px 0;margin-bottom:calc(-1*clamp(12px,2.6vw,26px))}
 .gk-b{border:0;cursor:pointer;font-family:${F};font-size:clamp(18px,2.3vw,24px);padding:10px 24px;border-radius:14px;background:#ffd23f;color:#2a1600}
 .gk-b.kirmizi{background:#d93a3a;color:#fff}.gk-b.ikincil{background:#2a3a9a;color:#fff}
 .gk-setsec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -484,7 +573,10 @@
 .gk-setsec button.on{border-color:#ffd23f;box-shadow:0 0 0 3px rgba(255,210,63,.3)}
 .gk-setsec .n{font-family:${F};font-size:clamp(16px,2.2vw,22px)}.gk-setsec .d{font-weight:700;font-size:12px;opacity:.8}
 .gk-esik{display:flex;gap:8px;justify-content:center}.gk-esik button{cursor:pointer;border-radius:12px;padding:8px 16px;font-weight:900;font-size:18px;background:#101a60;color:#fff;border:2px solid #2a3a9a}.gk-esik button.on{border-color:#ffd23f;background:#4a3a10}
-@media (max-width:600px){.gk-setsec{grid-template-columns:1fr}.gk-setsec .d{display:none}}
+.gk-setsec.dort{grid-template-columns:repeat(4,1fr)}
+#km-oyun-wrap #km-oyun-govde .gk-kart .dag-yeni{display:inline-block !important}
+@media (max-height:820px){.gk-kart-tilki{display:none}}
+@media (max-width:600px){.gk-setsec,.gk-setsec.dort{grid-template-columns:1fr}.gk-setsec .d{display:none}}
 @media (prefers-reduced-motion:reduce){.gk-isinlar i,.gk-ampul,.gk-sunucu img,.gk-konf i,.gk-sik button.parla{animation:none}.gk-pano{transition:none}}`;
         document.head.appendChild(st);
     }
@@ -492,9 +584,11 @@
     window.gkSahneKur = gkSahneKur;
     window.gkGuncelle = gkGuncelle;
     window.gkSeri = gkSeri;
+    // ⚡ toplu giriş: bütün harfler açılınca dur, kalan oklar boşa gitmesin
+    (window.kmTopluDur = window.kmTopluDur || {}).gizlikelime = () => { const st = durum(); return st.faz === 'oyun' && kapaliSay(st) === 0 ? 'Bütün harfler açık! Kelime ne?' : ''; };
     window.gkAnlik = gkAnlik;
     window.gkGeriYukle = gkGeriYukle;
     window.gkSporcu = gkSporcu;
     window.gkCevapTest = () => LISTE[durum().ki].kelime; // e2e
-    window.gkListeTest = () => LISTE.map((x) => ({ kelime: x.kelime, set: x.set })); // e2e
+    window.gkListeTest = () => LISTE.map((x) => ({ kelime: x.kelime, set: x.set, ipucu: x.ipucu })); // e2e
 })();

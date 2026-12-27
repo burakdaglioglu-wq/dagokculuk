@@ -18424,7 +18424,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // ayrı bir localStorage anahtarında (_kmGizliKelime, bkz. "---- GİZLİ KELİME" bloğu). Her seri
             // toplamına göre harf açılır, herhangi bir an "Tahmin Et" ile çözülmeye çalışılır — kilitli pad
             // YOK (Kehanet'in aksine, buradaki sıra sorunu yok).
-            gizlikelime: { ad: 'Bil Bakalım!', ikon: '🎤', renkler: ['#ffd23f', '#7dd3fc', '#ff9ec7', '#a8e6a1', '#c9a6ff'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — televizyon yarışması gibi: tabelada gizli bir kelime, iyi atılan her ok bir panoyu çevirir (10/X iki). Sınıf tahmin eder, koç şıkka dokunur; bilinince seyirci alkışlar, kelimenin bilgisi okunur. Çocuk kelimeleri, okçuluk terimleri ya da karışık. (v607, eski adı Gizli Kelime)', btn: '🎤 Çevir', finish: '', cp: '', birim: 'harf', bitis: '',
+            gizlikelime: { ad: 'Bil Bakalım!', ikon: '🎤', renkler: ['#ffd23f', '#7dd3fc', '#ff9ec7', '#a8e6a1', '#c9a6ff'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — televizyon yarışması gibi: tabelada gizli bir kelime, iyi atılan her ok bir harf çevirir. İpucu ve şıklar harfler açıldıkça gelir (4 zorluk). Bilen söyler, koç şıkka dokunur; bilinince seyirci alkışlar, kelimenin bilgisi okunur. Çocuk kelimeleri, zor kelimeler, okçuluk terimleri ya da karışık. (v607, eski adı Gizli Kelime)', btn: '🎤 Çevir', finish: '', cp: '', birim: 'harf', bitis: '',
                 surprizler: [] },
             // Faz 16, Adım 1, 3. oyun (2026-09-18, gece görevi) — Kule: frac/yol YOK, Gizli Kelime'nin
             // "sınıf çapında paylaşılan durum" emsaliyle AYNI kategori. Her seri kuleye bir taş ekliyor,
@@ -26701,7 +26701,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
 
         // ---- 🎤 BİL BAKALIM! (v607, eski Gizli Kelime) — oyun dagsk-km-gizlikelime.js'te (gk*): şov tabelası, panolar,
         // sunucu tilki, BİLDİM zili, çocuk + okçuluk kelime setleri (eski 74 terim bilgileriyle oraya taşındı).
-        function kmOyunGizliKelimeHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-gizlikelime.js?v=2'); }); }
+        function kmOyunGizliKelimeHazir() { return kmOyunKitHazir().then(function() { return dagskEkYukle('dagsk-km-gizlikelime.js?v=3'); }); }
         function kmOyunSahneKurGizliKelime() { kmOyunGizliKelimeHazir().then(function() { if(_kmOyunAktifTema === 'gizlikelime' && document.getElementById('km-oyun-panel-gizlikelime')) gkSahneKur(); }).catch(function() { showToast('Bil Bakalım yüklenemedi — internet bağlantısını kontrol et', 'error'); }); }
         function kmOyunAnimateGizliKelime(s, i, kaydedilecek, done) { kmOyunGizliKelimeHazir().then(function() { gkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
 
