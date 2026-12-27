@@ -681,14 +681,15 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
     // Gereken gıdık: sınıftaki her çocuktan ~1 seri. Çocuğun ok ortalaması (son 30 seri, Canavar'la aynı ölçü) beklenen
     // gıdığı belirler; hiç kaydı olmayan için 6. Her sonraki yaratık %15 daha gıdıklanmaz. Oyun Ayarları › Hapşırık seviyesi
     // (hapsirikSeri, kişi başı seri; standart 1) bunu çarpar.
-    function seviye() { try { const a = typeof kmOyunAyar === 'function' ? kmOyunAyar() : null; return (a && a.hapsirikSeri > 0) ? a.hapsirikSeri : 1; } catch (e) { return 1; } }
+    function seviyeAyar() { try { const a = typeof kmOyunAyar === 'function' ? kmOyunAyar() : null; return (a && a.hapsirikSeri > 0) ? a.hapsirikSeri : 1; } catch (e) { return 1; } }
+    function seviye() { return seviyeAyar() * ZOR[zorOku()].k; } // v649: oyunun içindeki zorluk da çarpar
     function gerekliHesapla(no) {
         let top = 0; const k = seviye();
         liste().forEach((s) => { let o = 6; try { if (typeof kmCanavarSporcuOrtalama === 'function') { const a = kmCanavarSporcuOrtalama(s.g, s.ad); if (a > 0) o = a; } } catch (e) { } top += 3 * (4 + o * 1.1); });
         return Math.round(Math.max(60 * k, top * k) * (1 + .15 * no));
     }
     function yeniYaratik(st, no) {
-        st.no = no; st.tip = tipSec(no, st.tarih); st.gerekli = gerekliHesapla(no); st.gidik = 0; st.sahte = false; st.katki = {};
+        st.no = no; st.tip = tipSec(no, st.tarih); st.gerekli = gerekliHesapla(no); st.gidik = 0; st.sahte = false; st.katki = {}; st.oks = 0; st.gt = 0; st.bibS = 0;
         const g = Y[st.tip].gizliler; st.gizli = { yer: g[hash(st.tarih + '|' + no + '|g') % g.length].yer, deger: 5 + hash(st.tarih + '|' + no + '|d') % 4 }; st.bulan = null;
     }
     function durum() {
@@ -706,6 +707,21 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         o.hapsirik = o.hapsirik || {}; o.hapsirik[alan] = (o.hapsirik[alan] || 0) + 1; sp.lastModified = Date.now();
         try { if (typeof oyVeriKaydet === 'function') oyVeriKaydet(); } catch (e) { }
     }
+
+    /* ---- v649 kurallar: zorluk, karabiber, donma, uçuş metresi (hepsi saf hesap; 2B ve 3B görünüm aynı kuralı oynar) ---- */
+    const ZOR = { kolay: { ik: '🐣', ad: 'Kolay', k: .7, dal: 0, kisa: 'Çabuk hapşırır' }, normal: { ik: '🪶', ad: 'Normal', k: 1, dal: 0, kisa: 'Kişi başı yaklaşık bir seri' }, zor: { ik: '😴', ad: 'Zor', k: 1.35, dal: .14, kisa: 'Uykusu ağır: her seride biraz daha dalar' }, usta: { ik: '👑', ad: 'Usta', k: 1.7, dal: .26, kisa: 'Çok ağır uyur, gıdık çabuk azalır' } }; ZOR.normal.ik = '🙂';
+    const zorA = () => 'dag_km_hapsirikzor_' + konum(); function zorOku() { let z = null; try { z = localStorage.getItem(zorA()); } catch (e) { } return ZOR[z] ? z : 'normal'; }
+    function zorYaz(z) { if (!ZOR[z]) return; try { localStorage.setItem(zorA(), z); } catch (e) { } window.hpsAyarUygula(); }
+    // her seride dalma: bir çocuğun beklenen gıdığının (dal) payı kadar azalır, sıfırın altına inmez
+    function dalma(st, n) { const d = ZOR[zorOku()].dal; if (!d || !(st.gidik > 0)) return 0; const x = Math.min(st.gidik, d * (st.gerekli || 1) / Math.max(1, n * ZOR[zorOku()].k * seviyeAyar() * (1 + .15 * (st.no || 0)))); st.gidik -= x; return x; }
+    const biberSinir = (n, ok) => Math.max(4, Math.round(n * (ok || 3) * .13));
+    const donAra = (n) => Math.max(4, Math.round(n / 3)), donMu = (st, n) => st.seri % donAra(n) === 0 && st.gidik >= st.gerekli * .25 && st.gidik < st.gerekli;
+    // iyi atış = uzağa uçuş: ok başına ortalama gıdık + karabiber
+    const metreHesap = (gt, oks, bib) => Math.round(90 + 24 * (gt / Math.max(1, oks)) + 35 * (bib || 0));
+    const yolA = () => 'dag_km_hapsirikyol_' + konum();
+    function yolOku() { let y = null; try { y = (window.kmKalici && kmKalici.al('hapsirikyol', konum())) || JSON.parse(localStorage.getItem(yolA()) || 'null'); } catch (e) { } return { en: (y && +y.en) || 0, top: (y && +y.top) || 0 }; }
+    function yolYaz(y) { try { localStorage.setItem(yolA(), JSON.stringify(y)); } catch (e) { } try { if (window.kmKalici) kmKalici.yaz('hapsirikyol', { [konum()]: y }); } catch (e) { } }
+    function kiyas3(m) { const L = [[1560, 'Boğaz Köprüsü', 'boyu'], [105, 'futbol sahası', 'boyu'], [67, 'Galata Kulesi', 'boyu']], q = L.find((x) => m >= x[0]) || L[2], k = Math.round(m / q[0] * 10) / 10; return String(k).replace('.', ',') + ' ' + q[1] + ' ' + q[2]; }
 
     /* ---------------- ÇİZİM ---------------- */
     let _aktifTip = 'ejder', _zaman = [], _toren = false;
@@ -757,13 +773,13 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
           </g>
         </svg>
         <div class="hps-hud"><div class="hps-hud-ust"><span class="hps-ad" id="hps-ad"></span><span class="hps-cip" id="hps-gizli-cip"></span>
-          <button class="hps-btn" id="hps-zar-btn" title="Sıradakini rastgele seç">🔀</button><button class="hps-btn" id="hps-ses-btn" title="Ses">🔊</button><button class="hps-btn" id="hps-nasil-btn" title="Nasıl oynanır?">❓</button><button class="hps-btn" id="hps-yeni-btn" title="Yeni yaratık">🔄</button><button class="hps-btn hps-kitap-btn" id="hps-kitap-btn" title="Sınıfın kitabı">📖<b id="hps-kitap-say"></b></button></div>
+          ${ikiBSecili() ? '<button class="hps-btn" id="hps-3b-btn" title="Üç boyutlu görünüm">3B</button>' : ''}<button class="hps-btn" id="hps-zar-btn" title="Sıradakini rastgele seç">🔀</button><button class="hps-btn" id="hps-ses-btn" title="Ses">🔊</button><button class="hps-btn" id="hps-nasil-btn" title="Nasıl oynanır?">❓</button><button class="hps-btn" id="hps-yeni-btn" title="Yeni yaratık">🔄</button><button class="hps-btn hps-kitap-btn" id="hps-kitap-btn" title="Sınıfın kitabı">📖<b id="hps-kitap-say"></b></button></div>
           <div class="hps-bar"><i id="hps-bar-ic"></i><span id="hps-bar-yazi"></span></div></div>
         <div class="hps-ust" id="hps-ust"></div>
         <div class="hps-dev" id="hps-dev"></div><div class="hps-gorev" id="hps-gorev"><div class="hps-gorev-at" id="hps-gorev-at"></div><div class="hps-gorev-is" id="hps-gorev-is"></div></div>${ic('rastgele') ? '<div class="hps-ipucu" id="hps-ipucu">🔀 Sıra rastgele · çocuğa dokunup seçebilirsin</div>' : ''}`;
     }
     function hpsSahneKur(p, gecis) {
-        p = p || panel(); if (!p) return; css();
+        p = p || panel(); if (!p) return; if (ucMu()) return kur3(); if (D3 || $('hp3')) kapat3(); p.onclick = null; css();
         zamanTemizle(); _toren = false;
         const st = durum(); _aktifTip = st.tip; const c = Y[st.tip];
         p.innerHTML = sahneHTML(st);
@@ -774,6 +790,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         $('hps-ses-btn').onclick = () => { try { localStorage.setItem('dag_hps_ses', sesAcik() ? '0' : '1'); } catch (e) { } hudCiz(); if (sesAcik()) SES.ruya(); };
         $('hps-nasil-btn').onclick = nasil;
         const zar = $('hps-zar-btn'); if (zar) { zar.style.display = ic('rastgele') ? '' : 'none'; zar.onclick = () => { if (_toren) return; if (typeof kmOyunRastgeleSec === 'function') kmOyunRastgeleSec(); SES.tuy && SES.tuy(); }; }
+        { const u = $('hps-3b-btn'); if (u) u.onclick = () => { try { localStorage.removeItem('dag_hp_2b'); } catch (e) { } hpsSahneKur(); }; }
         $('hps-yeni-btn').onclick = yeniOyunSor;
         const kb = $('hps-kitap-btn'); if (kb) { kb.onclick = kitapAc; const n = kitapOku().sayfalar.length; $('hps-kitap-say').textContent = n ? n : ''; }
         _gorevSira = -1; hudCiz(); hpsGuncelle();
@@ -904,6 +921,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
     // Sıradaki çocuğun halkası (kabuk her sıra değişiminde Resync çağırır)
     let _sonAi = -1;
     function hpsGuncelle() {
+        if ($('hp3')) return guncelle3();
         const ai = typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : 0;
         // çocuklar ters sırada çizilir (arka sıra önce) — halka DOM sırasına değil çocuğun kimliğine (hps-c<i>) göre yanar
         // Sıra geçişi görünsün (kullanıcı: "burada geçişlerin olması lazım"): sırası gelen zıplar, adı sarı yanar.
@@ -999,40 +1017,46 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
     // Önce DURUM hesaplanır ve kaydedilir (geri al / yenile / diğer cihaz tutarlı), sonra okların görseli oynar.
     function hpsSeri(s, i, kaydedilecek, done) {
         if (_toren) { zamanTemizle(); hpsSahneKur(); }
-        const st = durum(), key = s.g + '|' + s.ad, olaylar = [];
-        let hapsirdi = null;
-        st.seri = (st.seri || 0) + 1;
+        const st = durum(), key = s.g + '|' + s.ad, olaylar = [], X = { s: s, tip0: st.tip, gz: st.gizli.yer, biber0: st.biber || 0, okN: (kaydedilecek || []).length };
+        let hapsirdi = null; const nK = liste().length || 1;
+        st.seri = (st.seri || 0) + 1; dalma(st, nK); X.oran0 = Math.min(1, st.gidik / (st.gerekli || 1));
+        // gıdık doldu mu? (ok ya da karabiber) → sahte hapşırık ya da gerçek hapşırık
+        const doldu = (o) => {
+            if (st.gidik < st.gerekli) return;
+            if (!st.sahte && ic('sahte') && hash(st.tarih + '|' + st.no + '|' + st.seri) % 2 === 0) { st.sahte = true; st.gidik = Math.round(st.gerekli * .8); o.sahte = true; return; }
+            // v405 (kullanıcı: "hapşırınca o kişinin ismi yazıyor, diğerleri 'ben hapşırttım siz bir şey yapmadınız'a giriyor, bu kötü"):
+            // son atan kahraman DEĞİL. Bu yaratığa tüy atan herkes hapşırtmış sayılır; rozet hepsine, ekranda hepsinin adı.
+            const katkilar = Object.keys(st.katki).filter((k) => st.katki[k] > 0), m = metreHesap(st.gt || 0, st.oks || 0, st.bibS || 0), yol = yolOku();
+            hapsirdi = { tip: st.tip, no: st.no, ad: s.ad, g: s.g, i: i, katkilar: katkilar, adi: yaratikAdi(st), metre: m, rekor: yol.en > 0 && m > yol.en };
+            st.metre = (st.metre || 0) + m; st.yol = { en: Math.max(yol.en, m), top: yol.top + m }; yolYaz(st.yol);
+            try { const kom = []; if (st.sahte) kom.push(yaratikAdi(st) + ' önce sahte hapşırdı, herkesi kandırdı!'); if (st.bulan) kom.push(ilkAd(st.bulan.slice(st.bulan.indexOf('|') + 1)) + ' gizli gıdık yerini buldu.'); kom.push('Sınıf ' + m + ' metre uçtu.'); kitapEkle(hapsirdi, kom); } catch (e) { }
+            st.hapsirtanlar.push({ tip: st.tip, katkilar: katkilar, t: Date.now() });
+            katkilar.forEach((k) => { const j = k.indexOf('|'); rozetYaz(k.slice(0, j), k.slice(j + 1), 'hapsirtti'); });
+            yeniYaratik(st, st.no + 1);
+        };
         (kaydedilecek || []).forEach((k) => {
-            const v = String(k.puan), r = halka(v);
+            const v = String(k.puan), r = halka(v); if (ic('biber') && r === 'sari') st.biber = (st.biber || 0) + 1; st.oks = (st.oks || 0) + 1;
             if (hapsirdi) { // aynı seride hapşırtan oktan sonrakiler sıradaki yaratığa sayılır
-                if (r !== 'gri') { const ek = (ic('gizli') && okDeger(v) === st.gizli.deger ? 25 : { sari: 15, kirmizi: 10, mavi: 10, siyahbeyaz: 6 }[r]) * (v === 'X' ? 1.5 : 1); st.gidik = Math.min(st.gerekli * .95, st.gidik + ek); st.katki[key] = (st.katki[key] || 0) + ek; }
+                if (r !== 'gri') { const ek = (ic('gizli') && okDeger(v) === st.gizli.deger ? 25 : { sari: 15, kirmizi: 10, mavi: 10, siyahbeyaz: 6 }[r]) * (v === 'X' ? 1.5 : 1); st.gt = (st.gt || 0) + ek; st.gidik = Math.min(st.gerekli * .95, st.gidik + ek); st.katki[key] = (st.katki[key] || 0) + ek; }
+                olaylar.push({ v: v, yer: r === 'gri' ? null : r === 'sari' ? 'burun' : r === 'kirmizi' ? 'gobek' : r === 'mavi' ? 'ayak' : 'kuyruk', ek: 0, halka: r, oran: 1, sonraki: true });
                 return;
             }
             let yer = r === 'sari' ? 'burun' : r === 'kirmizi' ? 'gobek' : r === 'mavi' ? 'ayak' : r === 'siyahbeyaz' ? 'kuyruk' : null;
             if (ic('gizli') && okDeger(v) === st.gizli.deger) yer = 'gizli';
-            const o = { v: v, yer: yer, ek: 0, gizliYeni: false, sahte: false };
+            const o = { v: v, yer: yer, halka: r, ek: 0, gizliYeni: false, sahte: false };
             if (yer) {
                 o.ek = (yer === 'gizli' ? (st.bulan ? 20 : 25) : { burun: 15, gobek: 10, ayak: 10, kuyruk: 6 }[yer]) * (v === 'X' ? 1.5 : 1);
                 if (yer === 'gizli' && !st.bulan) { st.bulan = key; o.gizliYeni = true; rozetYaz(s.g, s.ad, 'gizli'); }
-                st.gidik += o.ek; st.katki[key] = (st.katki[key] || 0) + o.ek;
-                if (st.gidik >= st.gerekli) {
-                    if (!st.sahte && ic('sahte') && hash(st.tarih + '|' + st.no + '|' + st.seri) % 2 === 0) { st.sahte = true; st.gidik = Math.round(st.gerekli * .8); o.sahte = true; }
-                    else {
-                        // v405 (kullanıcı: "hapşırınca o kişinin ismi yazıyor, diğerleri 'ben hapşırttım siz bir şey yapmadınız'a giriyor, bu kötü"):
-                        // son atan kahraman DEĞİL. Bu yaratığa tüy atan herkes hapşırtmış sayılır; rozet hepsine, ekranda hepsinin adı.
-                        const katkilar = Object.keys(st.katki).filter((k) => st.katki[k] > 0);
-                        hapsirdi = { tip: st.tip, no: st.no, ad: s.ad, g: s.g, i: i, katkilar: katkilar, adi: yaratikAdi(st) };
-                        try { const kom = []; if (st.sahte) kom.push(yaratikAdi(st) + ' önce sahte hapşırdı, herkesi kandırdı!'); if (st.bulan) kom.push(ilkAd(st.bulan.slice(st.bulan.indexOf('|') + 1)) + ' gizli gıdık yerini buldu.'); kitapEkle(hapsirdi, kom); } catch (e) { }
-                        st.hapsirtanlar.push({ tip: st.tip, katkilar: katkilar, t: Date.now() });
-                        katkilar.forEach((k) => { const j = k.indexOf('|'); rozetYaz(k.slice(0, j), k.slice(j + 1), 'hapsirtti'); });
-                        yeniYaratik(st, st.no + 1);
-                    }
-                }
+                st.gidik += o.ek; st.gt = (st.gt || 0) + o.ek; st.katki[key] = (st.katki[key] || 0) + o.ek; doldu(o);
             }
             o.oran = hapsirdi ? 1 : Math.min(1, st.gidik / (st.gerekli || 1));
             olaylar.push(o);
         });
-        kaydet();
+        // 🌶️ karabiber: sınıfın sarı okları doldurur → burnuna dökülür (gerekenin %10'u). Hapşırdıysa bir sonraki seriye kalır.
+        const bS = biberSinir(nK, Math.max(1, X.okN)); if (ic('biber') && !hapsirdi && !olaylar.some((o) => o.sahte) && (st.biber || 0) >= bS) { st.biber -= bS; st.bibS = (st.bibS || 0) + 1; const o = X.biberO = { v: '', yer: 'biber', ek: st.gerekli * .1, sahte: false }; st.gidik += o.ek; doldu(o); o.oran = hapsirdi ? 1 : Math.min(1, st.gidik / (st.gerekli || 1)); olaylar.push(o); }
+        X.don = ic('don') && !hapsirdi && !olaylar.some((o) => o.sahte) && !window._kmToplu && nK > 1 && donMu(st, nK);
+        kaydet(); X.olaylar = olaylar; X.hapsirdi = hapsirdi;
+        if ($('hp3')) { if (!D3) { try { done(); } catch (e) { } return guncelle3(); } return seri3(X, done); }
         // görsel
         if (!panel() || !$('hps-svg')) { try { done(); } catch (e) { } return; }
         _sonVurus = Date.now();
@@ -1048,6 +1072,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         if (!hepsi) { bitti(); return; }
         olaylar.forEach((o, k) => {
             setTimeout(() => {
+                if (o.yer === 'biber') { okTepki(o, s, i, hapsirdi); n++; if (n === hepsi) setTimeout(bitti, 350); return; }
                 SES.tuy();
                 const hedefId = o.yer ? 'hps-h-' + (o.yer === 'gizli' ? (_ekranGizli || st.gizli).yer : o.yer) : null;
                 const varis = () => { okTepki(o, s, i, hapsirdi); n++; if (n === hepsi) setTimeout(bitti, 350); };
@@ -1069,7 +1094,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         if ($('hps-bar-ic')) { $('hps-bar-ic').style.width = yuzde + '%'; $('hps-bar-yazi').textContent = 'Gıdık %' + yuzde; }
         if (!o.yer) { SES.pit(); pop('pıt.', 'hps-h-burun', 90, 20, '#cfd6e0'); horlaYazi(rnd((HORLA[_aktifTip] || HORLA.ejder).al) + '... 💤', 'hps-h-burun', -60, 30, '#cfe3ff', 'al'); anim('hps-balon', 'hps-burun-balon'); anim('hps-nefes', 'hps-nefes'); setTimeout(() => SES.horlaAl(1), 200); return; }
         const st = { gidik: o.oran * 100, gerekli: 100, tip: _aktifTip };
-        ruyaAsamaUygula(st);
+        ruyaAsamaUygula(st); if (o.yer === 'biber') { SES.burun(); anim('hps-burun', 'hps-kipir'); pop('🌶️ KARABİBER!', 'hps-h-burun', -90, 34, '#ffe08a'); return; }
         if (o.yer === 'gizli') {
             const gy = (_ekranGizli || durum().gizli).yer, gb = c.gizliler.find((x) => x.yer === gy) || c.gizliler[0];
             SES.kahkaha(); anim('hps-yuvarlan', 'hps-kahkaha'); if (gy === 'kulak') anim('hps-kulak', 'hps-kulak-cirp');
@@ -1231,7 +1256,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
 
     /* ---------------- GERİ AL / CHIP ---------------- */
     function hpsAnlik() { return JSON.parse(JSON.stringify(durum())); }
-    function hpsGeriYukle(k) { if (!k) return; zamanTemizle(); _toren = false; _st = k; _stKonum = konum(); kaydet(); if (panel()) hpsSahneKur(); }
+    function hpsGeriYukle(k) { if (!k) return; zamanTemizle(); _toren = false; const y = yolOku(); if (k.yol ? k.yol.top !== y.top : y.top && _st && _st.yol) yolYaz(k.yol || { en: 0, top: 0 }); _st = k; _stKonum = konum(); kaydet(); if ($('hp3') && D3) { D3.atla(); setTimeout(guncelle3, 60); return; } if (panel()) hpsSahneKur(); }
     function hpsSporcuGidik(g, ad) { const st = durum(); return Math.round(st.katki[g + '|' + ad] || 0); }
 
     /* ---------------- STİL ---------------- */
@@ -1365,6 +1390,121 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
         document.head.appendChild(st);
     }
 
+
+    /* ================================================================ v649 3B görünüm: sahne dagsk-km-hapsirik-sahne.js (hpS3), burada üst şerit + kartlar.
+       WebGL yoksa, hareket azaltma açıksa, "Sade görünüm" seçildiyse ya da otomatik testte (window.__hp3 yoksa) eski çizim açılır. */
+    const SES_V = 1, SOZ_SES = /*SOZ*/{
+        "kural": "Kocaman bir yaratık yolun ortasında uyuyor! Attığınız her ok bir tüy olur ve onu gıdıklar. Hep birlikte gıdıklayalım, hapşırsın, bizi havaya uçursun!",
+        "don": "Gözünü açtı! Donun! Kimse kıpırdamasın!",
+        "biber": "Karabiber geliyor!",
+        "uctuk": "Uçuyoruuuz!",
+        "cokyasa": "Hep birlikte bağıralım! Çok yaşa!",
+        "rekor": "Yeni rekor! En uzağa siz uçtunuz!",
+        "gecti": "Geçti! Bizi kandırdı! Biraz daha gıdıklayalım!"
+    }/*SOZ_SON*/;
+    let _sesEl = null, D3 = null, _kurNo = 0, _olc3 = 0, _yz3 = 0, _oynar = false, _hor3 = 0, _sus3 = false, _bek3 = null;
+    function soyle(k) { if (!sesAcik() || !SOZ_SES[k] || !ic('anlatici')) return; try { if (_sesEl) _sesEl.pause(); _sesEl = new Audio('/ses/hapsirik/' + k + '.mp3?v=' + SES_V); const p = _sesEl.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+    function sesKes() { try { if (_sesEl) _sesEl.pause(); } catch (e) { } }
+    const webgl3 = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } };
+    function ucMu() { try { if (navigator.webdriver && !window.__hp3) return false; if (localStorage.getItem('dag_hp_2b') === '1' || AZ_HAREKET) return false; } catch (e) { } return !!(window.s3 && window.hpS3 && window.kmKit) && webgl3(); }
+    const ikiBSecili = () => { try { return localStorage.getItem('dag_hp_2b') === '1' && !AZ_HAREKET && !!(window.s3 && window.hpS3 && window.kmKit) && webgl3(); } catch (e) { return false; } };
+    function kapat3() { _kurNo++; clearInterval(_olc3); clearInterval(_hor3); _oynar = false; if (D3) { const d = D3; D3 = null; try { d.kapat(); } catch (e) { } } }
+    const kim3 = (s) => s.g + '|' + s.ad, aktif3 = () => { const s = liste()[typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : 0]; return s || null; };
+    function kisiler3() { const l = liste(), say = {}; l.forEach((s) => { const a = ilkAd(s.ad); say[a] = (say[a] || 0) + 1; }); return l.map((s, i) => ({ k: kim3(s), ad: ilkAd(s.ad), src: window.s3.resim(s, i) })); }
+    const oran3 = (st) => Math.min(1, st.gidik / (st.gerekli || 1)), bas3 = (t) => String(t).toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, (x) => x.toLocaleUpperCase('tr-TR'));
+    function yazi3(b, k, sinif, ms) { const e = $('hp3-yazi'); if (!e) return; e.innerHTML = '<b>' + b + '</b>' + (k ? '<span>' + k + '</span>' : ''); e.className = 'hp3-yazi ' + (sinif || ''); void e.offsetWidth; e.classList.add('ac'); clearTimeout(_yz3); if (ms !== 0) _yz3 = setTimeout(() => e.classList.remove('ac'), ms || 1700); }
+    function yaziKapa3() { const e = $('hp3-yazi'); clearTimeout(_yz3); if (e) e.classList.remove('ac'); }
+    function cubuk3(o) { const b = $('hp3-bar'), y = $('hp3-yuzde'); if (b) b.style.width = Math.round(o * 100) + '%'; if (y) y.textContent = '%' + Math.round(o * 100); const u = $('hp3'); if (u) u.classList.toggle('gergin', o >= .75); }
+    function biber3(n, s) { const e = $('hp3-biber'); if (!e) return; e.style.setProperty('--q', Math.min(1, n / s)); e.querySelector('b').textContent = Math.max(0, s - n); }
+    function guncelle3() {
+        const kok = $('hp3'); if (!kok) return; const st = durum(), c = Y[st.tip], ul = $('hp3-ust'), z = ZOR[zorOku()], s = aktif3(); kok.classList.toggle('oynuyor', _oynar); _aktifTip = _oynar ? _aktifTip : st.tip; if (_oynar && !_sus3) return;
+        if (D3 && !_sus3) D3.esitle({ tip: st.tip, oran: oran3(st), kisiler: kisiler3(), aktif: s ? kim3(s) : null });
+        const im = [st.tip, st.no, zorOku(), _oynar, st.metre || 0].join(); if (ul._im !== im) { ul._im = im;
+            ul.innerHTML = '<button type="button" class="yer" id="hp3-harita"><b>' + c.ikon + ' ' + kacis(yaratikAdi(st)) + '</b><small>' + (st.metre ? 'Bugün ' + st.metre + ' metre uçtunuz' : kacis(bas3(c.yer))) + '</small></button>'
+                + '<div class="hp3-say"><span>Gıdık</span><div class="hp3-cubuk"><i id="hp3-bar"></i></div><b id="hp3-yuzde"></b><em>🤧</em></div>'
+                + (_oynar ? '<button type="button" class="ana" id="hp3-gec">⏭ Geç</button>' : '<button type="button" id="hp3-zor">' + z.ik + ' ' + z.ad + '</button><button type="button" id="hp3-nasil" aria-label="Nasıl oynanır">❓</button><button type="button" id="hp3-menu" aria-label="Diğer">⋯</button>'); }
+        const gz = $('hp3-gizli'), gb = gizliBilgi(st); if (gz) { gz.hidden = !ic('gizli'); const h = st.bulan ? gb.emoji + ' <b>' + st.gizli.deger + '</b> = ' + gb.ad.toLocaleLowerCase('tr') : '🤫 Gizli puan <b>?</b>'; if (gz._h !== h) { gz._h = h; gz.innerHTML = h; } }
+        const bb = $('hp3-biber'); if (bb) bb.hidden = !ic('biber'); if (!_oynar) { cubuk3(oran3(st)); biber3(st.biber || 0, biberSinir(liste().length, okSay3())); }
+        kmKit.kim($('hp3-kim'), { goster: !!s && !_oynar, tema: 'hapsirik', alt: () => '<i class="hp3-nok"></i>sarı = ' + kacis(c.bolge.burun.toLocaleLowerCase('tr-TR')), secAc: sec3, sonra: () => guncelle3() });
+        const g = $('hp3-gorev'); if (g) { const as = gorevAsama(st), i = (st.seri || 0) + (typeof _kmOyunAktifIndex !== 'undefined' ? _kmOyunAktifIndex : 0), q = GOREV[as][i % GOREV[as].length]; g.hidden = _oynar || !ic('gorev') || liste().length < 2; const h = '<i>' + q[0] + '</i><span>' + kacis(q[1]) + '</span>'; if (g._h !== h) { g._h = h; g.innerHTML = h; } }
+    }
+    const okSay3 = () => { try { return _kmOyunOkSayisi || 3; } catch (e) { return 3; } };
+    function pen3(h) { penKapa3(); const u = $('hp3'); if (!u) return null; const d = document.createElement('div'); d.className = 'hp3-pen'; d.id = 'hp3-pen'; d.innerHTML = '<div>' + h + '<button type="button" class="hp3-tamam" data-kapa="1">Tamam</button></div>'; u.appendChild(d); return d; }
+    function penKapa3() { const d = $('hp3-pen'); if (d) d.remove(); }
+    function sec3() { const st = durum(), d = pen3(kmKit.secHTML((s) => (st.katki[kim3(s)] || 0) > 0, () => '', 'hapsirik')); if (d) kmKit.secBagla(d, () => { penKapa3(); guncelle3(); }); }
+    function nasil3() { soyle('kural'); const st = durum(), c = Y[st.tip], b = c.bolge, t = (x) => kacis(x.toLocaleLowerCase('tr')); pen3('<h2>🤧 Hapşırık!</h2><p class="hp3-koc">📣 “Gıdıklayın, hapşırsın, sizi havaya uçursun!”</p><ol><li><b>Her ok bir tüy:</b> 🟡 sarı → ' + t(b.burun) + ' (en çok gıdık) · 🔴 kırmızı → ' + t(b.gobek) + ' · 🔵 mavi → ' + t(b.ayak) + ' · ⚪ beyaz ve siyah → ' + t(b.kuyruk) + '.</li>' + (ic('gizli') ? '<li><b>🤫 Gizli puan:</b> 5 ile 8 arasında bir puan gizli yeri gıdıklar. Bulunca yaratık kahkaha atar.</li>' : '') + (ic('biber') ? '<li><b>🌶️ Karabiber:</b> Sınıfın sarı okları doldurur. Dolunca burnuna karabiber dökülür.</li>' : '') + (ic('don') ? '<li><b>👁️ Donun:</b> Yaratık ara ara gözünü açar. Üç saniye kimse kıpırdamaz.</li>' : '') + '<li><b>🌬️ Hapşırık:</b> Gıdık dolunca bütün sınıf uçar. Atışlar ne kadar iyiyse o kadar uzağa. Sonra hep birlikte: Çok yaşa!</li></ol>'); }
+    function yolculuk3() { const st = durum(), y = yolOku(), g = {}; st.hapsirtanlar.forEach((h) => { g[h.tip] = 1; }); pen3('<h2>🗺️ Uçuş defteri</h2><div class="hp3-olc"><div><b>' + (st.metre || 0) + ' m</b><small>bugün</small></div><div><b>' + y.en + ' m</b><small>en uzun uçuş</small></div><div><b>' + y.top + ' m</b><small>bütün dersler</small></div></div>' + (y.top >= 100 ? '<p>' + kacis(kiyas3(y.top)) + '</p>' : '') + '<div class="hp3-har">' + TIPLER.map((t) => '<div class="' + (t === st.tip ? 'simdi' : g[t] ? 'gecti' : '') + '"><i>' + Y[t].ikon + '</i><b>' + kacis(Y[t].ad) + '</b><small>' + (t === st.tip ? 'şimdi uyuyor' : g[t] ? '✓ bugün hapşırdı' : kacis(bas3(Y[t].yer))) + '</small></div>').join('') + '</div>'); }
+    function zor3() { const z = zorOku(); pen3('<h2>Zorluk</h2><div class="hp3-men">' + Object.keys(ZOR).map((k) => '<button type="button" data-zor="' + k + '" class="' + (k === z ? 'on' : '') + '">' + ZOR[k].ik + ' ' + ZOR[k].ad + '<small>' + ZOR[k].kisa + '</small></button>').join('') + '</div><p class="ince">Hemen uygulanır, gıdık oranı korunur.</p>'); }
+    function menu3() { pen3('<h2>Hapşırık</h2><div class="hp3-men"><button type="button" id="hp3-m-yol">🗺️ Uçuş defteri</button><button type="button" id="hp3-m-kitap">📖 Sınıfın kitabı<small>' + kitapOkuSay() + ' sayfa</small></button>' + (ic('rastgele') ? '<button type="button" id="hp3-m-kar">🔀 Sıradakini rastgele seç</button>' : '') + '<button type="button" id="hp3-m-yeni">🔄 Bu yaratığı atla</button><button type="button" id="hp3-m-ses">' + (sesAcik() ? '🔊 Ses açık' : '🔇 Ses kapalı') + '</button><button type="button" id="hp3-m-2b">🖼️ Sade görünüm<small>Bilgisayar zorlanıyorsa eski iki boyutlu ekran</small></button></div>'); }
+    function alan3() {
+        const k = $('hp3'); if (!k) { kapat3(); return; } const r = k.getBoundingClientRect(); if (!r.width) return; const d = document.querySelector('#km-oyun-wrap .km-oyun-dok'), q = d && d.offsetParent ? d.getBoundingClientRect() : null; let sag = 0, sol = 0, alt = 0, ust = 0;
+        if (q && q.width > 20 && q.height > 20) { if (q.width < r.width * .6) { if ((q.left + q.right) / 2 > (r.left + r.right) / 2) sag = Math.max(0, r.right - q.left); else { sol = Math.max(0, q.right - r.left); ust = q.top - r.top; } } else alt = Math.max(0, Math.min(r.height * .7, r.bottom - q.top)); }
+        k.style.setProperty('--sag', sag + 'px'); k.style.setProperty('--sol', sol + 'px'); k.style.setProperty('--alt', alt + 'px'); const g = $('hp3-gorev'), s = $('hp3-sol'); if (g && s) g.classList.toggle('sigmaz', !!sol && !g.hidden && s.offsetTop + (g.offsetTop || 0) + Math.max(44, g.offsetHeight) > ust - 4); if (D3) D3.kenar(sag || -sol, alt);
+    }
+    function kur3(sus) {
+        const p = panel(); if (!p) return; kapat3(); zamanTemizle(); clearInterval(_horT); _toren = false; css3(); kmKit.css(); const no = _kurNo, st = durum(), c = Y[st.tip]; _aktifTip = st.tip; p.dataset.tip = st.tip;
+        p.innerHTML = '<div class="hp3" id="hp3"><div class="hp3-ust" id="hp3-ust"></div><div class="hp3-sol" id="hp3-sol"><div class="hp3-kim" id="hp3-kim"></div><div class="hp3-cip"><div class="hp3-biber" id="hp3-biber" title="Karabiber"><i>🌶️</i><span><b></b> sarı ok<br>karabibere</span></div><div class="hp3-gizli" id="hp3-gizli"></div></div><div class="hp3-gorev" id="hp3-gorev" hidden></div></div><div class="hp3-ust2" id="hp3-ust2"></div><div class="hp3-yazi" id="hp3-yazi" aria-live="polite"></div><div class="hp3-metre" id="hp3-metre" hidden></div><div class="hp3-yuk" id="hp3-yuk"><span>' + c.ikon + '</span>' + kacis(c.ad) + ' uyuyor…</div></div>';
+        const k = $('hp3'); p.onclick = tik3; guncelle3(); _olc3 = setInterval(alan3, 600);
+        window.s3.hazir().then(() => new Promise((r) => setTimeout(r, 40))).then(() => { if (no !== _kurNo || !k.isConnected) return; D3 = window.hpS3.kur(k, { tip: durum().tip, bilgi: (t) => Y[t], kopunca: () => { if ($('hp3')) kur3(1); }, ses: { sem: () => { ton(420, 900, .3, 'sine', .1); hisirti(.35, 900, 2600, .08, 0, 1); } } }); alan3(); guncelle3(); })
+            .catch((e) => { try { console.warn('hapşırık 3B', e); } catch (x) { } if (no === _kurNo) { try { localStorage.setItem('dag_hp_2b', '1'); } catch (x) { } hpsSahneKur(); try { localStorage.removeItem('dag_hp_2b'); } catch (x) { } } }).then(() => { const y = $('hp3-yuk'); if (y && no === _kurNo) y.remove(); });
+        _hor3 = setInterval(() => { if (!$('hp3')) return clearInterval(_hor3); if (_oynar || document.hidden || $('hp3-pen') || !k.offsetWidth) return; if (gorevAsama(durum()) === 'gergin') SES.ha(0); else { SES.horlaAl(.8); setTimeout(() => { if (!_oynar && $('hp3')) SES.horlaVer(); }, 1900); } }, 4200);
+        try { const an = 'dag_km_kural_hapsirik3'; if (sus !== 1 && localStorage.getItem(an) !== bugun() && (!navigator.webdriver || window.__hp3 === 'kural')) { localStorage.setItem(an, bugun()); nasil3(); } } catch (e) { }
+    }
+    function tik3(e) {
+        const b = e.target.closest ? e.target.closest('button') : null;
+        if (!b) { if (e.target.id === 'hp3-pen') { sesKes(); return penKapa3(); } if (D3 && e.target.tagName === 'CANVAS' && !_oynar) { const r = $('hp3').getBoundingClientRect(), k = D3.kimVar(e.clientX - r.left, e.clientY - r.top), j = k ? liste().findIndex((s) => kim3(s) === k) : -1; if (j >= 0) { D3.zipla(k); if (typeof _kmOyunAktifIndex === 'undefined' || j !== _kmOyunAktifIndex) { kmKit.sec(j); guncelle3(); } } } return; }
+        if (b.dataset.kapa) { sesKes(); return penKapa3(); } if (b.dataset.zor) { penKapa3(); zorYaz(b.dataset.zor); return guncelle3(); }
+        const m = { 'hp3-harita': yolculuk3, 'hp3-m-yol': yolculuk3, 'hp3-zor': zor3, 'hp3-nasil': nasil3, 'hp3-menu': menu3, 'hp3-gec': () => { if (D3) D3.atla(); }, 'hp3-m-kitap': () => { penKapa3(); css(); kitapAc(); }, 'hp3-m-kar': () => { penKapa3(); if (typeof kmOyunRastgeleSec === 'function') kmOyunRastgeleSec(); guncelle3(); }, 'hp3-m-yeni': () => { penKapa3(); yeniOyunSor(); }, 'hp3-m-ses': () => { try { localStorage.setItem('dag_hps_ses', sesAcik() ? '0' : '1'); } catch (x) { } menu3(); }, 'hp3-m-2b': () => { try { localStorage.setItem('dag_hp_2b', '1'); } catch (x) { } hpsSahneKur(); } }[b.id]; if (m) m();
+    }
+    // metre sayacı: gökyüzünde 0'dan uçulan metreye
+    function metre3(n) { const e = $('hp3-metre'); if (!e) return; e.hidden = false; const t0 = performance.now(), no = _kurNo; const f = () => { if (no !== _kurNo || e.hidden) return; const u = Math.min(1, (performance.now() - t0) / 2300), v = Math.round(n * (1 - Math.pow(1 - u, 2.2))); e.innerHTML = '<b>' + v + '</b> metre'; if (u < 1) requestAnimationFrame(f); }; f(); }
+    const SOZ3 = { burun: ['Hıı… hıh?', 'Fıss!', 'Hınk!'], gobek: ['Kıkıkı!', 'Hihihi!', 'Kih kih!'], ayak: ['Hiii!', 'Ayy!', 'Uyuyoruz!'], kuyruk: ['Fış fış!', 'Hop!', 'Hıhı!'] };
+    function pop3(t, x, y) { const u = $('hp3-ust2'); if (!u) return; u.innerHTML = ''; const d = document.createElement('div'); d.className = 'hp3-pop'; d.textContent = t; d.style.left = x + 'px'; d.style.top = Math.max(80, y) + 'px'; u.appendChild(d); }
+    // X: { s, tip0, gz, oran0, biber0, olaylar, hapsirdi, biberO, don }
+    function seri3(X, done) {
+        const st = durum(), { s, olaylar, hapsirdi: h, biberO } = X, ad = kacis(ilkAd(s.ad)), sahte = olaylar.some((o) => o.sahte), sinir = biberSinir(liste().length, Math.max(1, X.okN)), no = _kurNo; let bn = X.biber0, bitti = false;
+        const oklar = olaylar.filter((o) => o.yer !== 'biber').map((o) => ({ v: o.v, halka: o.halka, gizli: o.yer === 'gizli', yer: o.yer === 'gizli' ? X.gz : o.yer, tur: o.yer, oran: o.oran, yeni: o.gizliYeni }));
+        _oynar = true; _aktifTip = X.tip0; penKapa3(); { const ul = $('hp3-ust'); if (ul) { const g = ul.querySelector('#hp3-zor'); ul._im = ''; ul.querySelectorAll('#hp3-zor,#hp3-nasil,#hp3-menu').forEach((x) => { if (x !== g) x.remove(); }); if (g) { g.id = 'hp3-gec'; g.className = 'ana'; g.textContent = '⏭ Geç'; } } } $('hp3').classList.add('oynuyor'); kmKit.kim($('hp3-kim'), { goster: false }); { const g = $('hp3-gorev'); if (g) g.hidden = true; } cubuk3(X.oran0);
+        const geri = (t, x) => { if (no !== _kurNo) return;
+            if (t === 'at') SES.tuy();
+            else if (t === 'ok') { cubuk3(x.oran); if (x.halka === 'sari') { bn++; biber3(Math.min(bn, sinir), sinir); } if (x.gizli) { SES.kahkaha(); if (x.yeni) { SES.gizli(); const gb = Y[X.tip0].gizliler.find((q) => q.yer === X.gz) || Y[X.tip0].gizliler[0]; yazi3('GİZLİ YER: ' + gb.ad + '!', ad + ' buldu · artık her ' + okDeger(x.v) + ' puan burayı gıdıklar', 'iyi', 2300); } else pop3('Hahahaha!', x.px.x, x.px.y); } else { SES[x.tur === 'gobek' ? 'kikir' : x.tur](); pop3(rnd(SOZ3[x.tur] || SOZ3.gobek), x.px.x, x.px.y); } }
+            else if (t === 'bos') { SES.pit(); }
+            else if (t === 'biberGel') { biber3(sinir, sinir); soyle('biber'); yazi3('🌶️ KARABİBER!', 'Bütün sınıfın sarı okları doldurdu', 'iyi', 2200); hisirti(1.2, 5200, 3800, .06, .6, 3); }
+            else if (t === 'biber') { SES.burun(); cubuk3(x.oran); biber3(st.biber || 0, sinir); }
+            else if (t === 'ha') { $('hp3').classList.add('sinema'); SES.ha(x); yazi3(['ha…', 'haa…', 'HAAAA…'][x], '', 'ha ha' + x, 0); }
+            else if (t === 'gecti') { SES.gecti(); soyle('gecti'); $('hp3').classList.remove('sinema'); cubuk3(oran3(st)); yazi3('…hıh. Geçti!', 'Biraz daha gıdıklayın', '', 1700); }
+            else if (t === 'don') { soyle('don'); SES.himm(); yazi3('DONUN!', 'Gözünü açtı, kimse kıpırdamasın', 'don', 0); }
+            else if (t === 'say') yazi3('DONUN! ' + x, 'Kimse kıpırdamasın', 'don', 0);
+            else if (t === 'donbitti') { SES.himm(); yazi3('Uyudu, oh!', 'Kimseyi görmedi', 'iyi', 1200); }
+            else if (t === 'hapsu') { SES.hapsu(); yazi3('HAPŞUUUU!', '', 'hapsu', 0); }
+            else if (t === 'utandi') yazi3('…ben mi yaptım onu?', '', 'ince', 0);
+            else if (t === 'ucus') { yaziKapa3(); soyle('uctuk'); SES.fanfar(); hisirti(2.6, 500, 1500, .07, 0, .6); metre3(h.metre); const e = $('hp3-metre'), l = liste().filter((q) => h.katkilar.indexOf(kim3(q)) >= 0).map((q) => kacis(ilkAd(q.ad))); setTimeout(() => { if (e && !e.hidden && no === _kurNo) yazi3('Hep birlikte hapşırttınız!', l.join(' · '), 'alt', 0); }, 500); }
+            else if (t === 'cokyasa') { SES.cokyasa(); soyle(h.rekor ? 'rekor' : 'cokyasa'); yazi3('ÇOK YAŞA!', h.rekor ? '🏆 Yeni rekor: ' + h.metre + ' metre!' : 'Sınıfça bağırın · ' + kacis(kiyas3(h.metre)), 'yasa', 0); }
+            else if (t === 'inis') { const e = $('hp3-metre'); if (e) e.hidden = true; cubuk3(oran3(st)); const c = Y[st.tip]; SES.geldi(); yazi3(c.ikon + ' ' + kacis(yaratikAdi(st)), kacis(bas3(c.yer)) + ' · o da uyuyor', '', 2400); $('hp3').classList.remove('sinema'); }
+        };
+        const P = { oklar, sahte, don: X.don, biber: biberO ? { oran: biberO.oran } : null, son: h ? { yeniTip: st.tip, yeniOran: oran3(st) } : null };
+        const son = () => { if (bitti) return; bitti = true; if (no === _kurNo) { _oynar = false; const m = $('hp3-metre'); if (m) m.hidden = true; const k = $('hp3'); if (k) k.classList.remove('sinema', 'oynuyor'); const e = $('hp3-yazi'); if (e && (h || X.don || sahte) && !/ac/.test(e.className)) e.innerHTML = ''; const pn = panel(); if (pn) pn.dataset.tip = st.tip; if ($('hp3-ust')) $('hp3-ust')._im = ''; } try { done(); } catch (e) { } if (no === _kurNo && $('hp3')) guncelle3(); };
+        D3.seri(P, geri).catch((e) => { try { console.warn('hapşırık 3B seri', e); } catch (x) { } }).then(son);
+    }
+    function css3() {
+        if ($('hp3-css')) return; const s = document.createElement('style'); s.id = 'hp3-css'; const F = '"Lilita One","Baloo 2",system-ui,sans-serif'; if (!$('ddk-font')) { const l = document.createElement('link'); l.id = 'ddk-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Special+Elite&display=swap'; document.head.appendChild(l); }
+        s.textContent = `.hp3{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:Nunito,system-ui,sans-serif;--sag:0px;--sol:0px;--alt:0px;--z:rgba(18,26,58,.88)}.hp3 button{font:inherit;cursor:pointer}.hp3 button:focus-visible{outline:3px solid #fff;outline-offset:2px}.hp3 [hidden]{display:none!important}
+.hp3-ust{position:absolute;z-index:4;left:12px;right:12px;top:10px;display:flex;gap:8px;align-items:stretch}.hp3-ust>button{min-height:54px;border:0;border-radius:16px;background:var(--z);color:#fff;font-weight:900;font-size:16px;padding:0 14px;white-space:nowrap}.hp3-ust .yer{text-align:left;line-height:1.12}.hp3-ust .yer b{display:block;font:400 clamp(17px,1.6vw,26px)/1.1 ${F}}.hp3-ust .yer small{font-size:13px;color:#cfdcff}.hp3-ust>button.ana{background:#ffd23f;color:#231a00}
+.hp3-say{flex:1;min-width:0;background:var(--z);border-radius:16px;padding:6px 14px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:clamp(15px,1.3vw,21px)}.hp3-say b{font:400 clamp(24px,2.4vw,42px)/1 ${F};min-width:2.4em;text-align:right}.hp3-say em{font-style:normal;font-size:clamp(24px,2.3vw,38px);line-height:1}.hp3-cubuk{flex:1;height:clamp(18px,1.9vw,30px);border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}.hp3-cubuk i{display:block;height:100%;width:0;border-radius:99px;background:#ff8fb0;transition:width .45s}.gergin .hp3-cubuk i{background:#ff4d6a}.gergin .hp3-say em{animation:hp3T .16s infinite alternate}@keyframes hp3T{from{transform:rotate(-9deg)}to{transform:rotate(9deg) scale(1.12)}}
+.hp3-sol{position:absolute;z-index:3;left:12px;top:76px;display:flex;flex-direction:column;gap:7px;align-items:flex-start;pointer-events:none}.hp3-sol>*{pointer-events:auto}.hp3-kim{font-size:clamp(5.4px,.58vw,9.2px);width:41em}.hp3-nok{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-right:.35em;vertical-align:-.06em;border:2px solid #fff;background:#ffd23f}.hp3-cip{display:flex;gap:7px;align-items:center}
+.hp3-biber{display:flex;align-items:center;gap:8px;background:var(--z);border-radius:99px;padding:4px 14px 4px 4px;font-weight:800;font-size:13.5px;line-height:1.12;--q:0}.hp3-biber i{font-style:normal;font-size:20px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1a2550 58%,transparent 60%),conic-gradient(#ff6a4a calc(var(--q)*360deg),rgba(255,255,255,.22) 0)}.hp3-biber b{font:400 20px/1 ${F};color:#ffd23f}.hp3-gizli{background:var(--z);border-radius:99px;padding:0 14px;min-height:40px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;white-space:nowrap}.hp3-gizli b{font:400 21px/1 ${F};color:#ffd23f}
+.hp3-gorev{display:flex;align-items:center;gap:9px;max-width:min(25vw,400px);background:#fffaf0;color:#2a2440;border-radius:16px;padding:7px 13px;font-weight:800;font-size:clamp(13.5px,1.05vw,18px);line-height:1.2}.hp3-gorev i{font-style:normal;font-size:1.6em}.hp3-gorev.sigmaz{visibility:hidden}
+.hp3-yazi{position:absolute;z-index:5;left:var(--sol);right:var(--sag);top:15%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 10px}.hp3-yazi.ac{opacity:1;animation:hp3Y .38s cubic-bezier(.2,1.5,.4,1)}@keyframes hp3Y{0%{transform:scale(.55)}}.hp3-yazi b{display:block;font:400 clamp(30px,4.6vw,88px)/1 ${F};text-shadow:0 .05em 0 #1a2450,0 0 .3em rgba(16,24,70,.85)}.hp3-yazi span{display:inline-block;max-width:min(94%,1100px);margin-top:.4em;font-weight:900;font-size:clamp(15px,1.5vw,27px);line-height:1.25;background:var(--z);border-radius:20px;padding:.25em .9em}.hp3-yazi.iyi b{color:#ffe14a}.hp3-yazi.don b{color:#8ff0ff}.hp3-yazi.ince b{font-size:clamp(24px,2.9vw,52px)}.hp3-yazi.ha{top:3%}.hp3-yazi.ha1 b{font-size:clamp(40px,6.4vw,120px)}.hp3-yazi.ha2 b{font-size:clamp(50px,8.6vw,165px);animation:hp3T .1s infinite alternate}.hp3-yazi.hapsu b{font-size:clamp(54px,10.5vw,210px);color:#ffe14a}.hp3-yazi.alt{top:auto;bottom:calc(var(--alt) + 5%)}.hp3-yazi.yasa{top:12%}.hp3-yazi.yasa b{font-size:clamp(50px,8.6vw,170px);color:#ffe14a}
+.hp3-metre{position:absolute;z-index:5;left:var(--sol);right:var(--sag);top:13%;text-align:center;pointer-events:none;font:400 clamp(24px,3vw,56px)/1 ${F};text-shadow:0 .05em 0 #1a2450,0 0 .3em rgba(16,24,70,.85)}.hp3-metre b{font-weight:400;font-size:3em;color:#ffe14a;font-variant-numeric:tabular-nums}.hp3-metre:not([hidden])~*{}.hp3:has(.hp3-metre:not([hidden])) .hp3-yazi.yasa{top:auto;bottom:calc(var(--alt) + 4%)}
+.hp3-sol{transition:opacity .3s}.sinema .hp3-sol,.sinema .hp3-ust>*:not(#hp3-gec){opacity:0;pointer-events:none}.hp3-ust>*{transition:opacity .3s}.hp3-ust2{position:absolute;inset:0;z-index:2;pointer-events:none}.hp3-pop{position:absolute;font:400 clamp(22px,2.7vw,48px)/1 ${F};text-shadow:0 .06em 0 #1a2450,0 0 .25em rgba(16,24,70,.8);animation:hp3P 1s ease-out forwards}@keyframes hp3P{0%{opacity:0;transform:translate(-50%,0) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+.hp3-yuk{position:absolute;inset:0;z-index:6;display:grid;place-content:center;text-align:center;font-weight:900;font-size:20px;background:#2a5fa8}.hp3-yuk span{font-size:64px}
+.hp3-pen{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(10,18,50,.62);padding:12px calc(var(--sag) + 12px) calc(var(--alt) + 12px) calc(var(--sol) + 12px)}.hp3-pen>div{max-height:100%;overflow:auto;background:#fff8e6;color:#2a2014;border-radius:22px;padding:18px 22px;max-width:800px;width:100%;box-sizing:border-box}.hp3-pen h2{margin:0 0 8px;font:400 30px/1.1 ${F}}.hp3-pen p,.hp3-pen li{font-size:16px;font-weight:700;line-height:1.4;margin:0 0 6px}.hp3-pen ol{padding-left:1.2em;margin:8px 0}.hp3-koc{color:#8a3a00}.hp3-pen .ince{font-size:14px;color:#6b5a40;margin-top:8px}.hp3-tamam{position:sticky;bottom:-18px;display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:#ff7a1a;color:#231000;font-weight:900!important;font-size:18px!important}
+.hp3-olc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hp3-olc div{background:#dff0ff;border-radius:14px;padding:10px;text-align:center}.hp3-olc b{display:block;font:400 clamp(20px,2vw,30px)/1.1 ${F}}.hp3-olc small{font-weight:800;font-size:13px}.hp3-har{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:10px 0}.hp3-har div{border:3px solid transparent;border-radius:14px;background:#ece2c8;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}.hp3-har i{font-style:normal;font-size:32px;line-height:1.1}.hp3-har b{font-weight:900;font-size:14.5px}.hp3-har small{font-weight:700;font-size:12.5px}.hp3-har .gecti{background:#c9ecb0}.hp3-har .simdi{border-color:#ff7a1a;background:#ffe2a8}
+.hp3-men{display:grid;gap:8px}.hp3-men button{min-height:54px;border:3px solid transparent;border-radius:14px;background:#e9dcbc;color:#2a2014;font-weight:900;font-size:17px;text-align:left;padding:8px 16px}.hp3-men .on{border-color:#ff7a1a;background:#ffe2a8}.hp3-men small{display:block;font-size:13px;font-weight:700}
+@media (max-width:860px){.hp3-ust{flex-wrap:wrap;gap:6px;left:8px;right:8px;top:8px}.hp3-ust>button{min-height:44px;font-size:14px;padding:0 11px}.hp3-ust .yer{flex:1;min-width:0;overflow:hidden}.hp3-say{order:9;flex:0 0 100%;box-sizing:border-box;padding:4px 12px}.hp3-say>span{display:none}.hp3-sol{top:112px;left:8px}.hp3-kim{font-size:4.6px;width:auto}.hp3-kim .kk-sonra{display:none}.hp3-biber span{font-size:0}.hp3-biber b{font-size:17px}.hp3-biber{padding-right:10px}.hp3-biber i{width:34px;height:34px;font-size:16px}.hp3-gizli{min-height:34px;font-size:12.5px;padding:0 10px}.hp3-gorev{display:none}.hp3-yazi{top:26%}.hp3-metre{top:18%}.hp3-pen>div{padding:14px}.hp3-tamam{bottom:-14px}.hp3-cip{flex-direction:column;align-items:flex-start;gap:5px}.hp3-yazi.ha2 b{font-size:38px}.hp3-yazi.ha{right:70px}}`;
+        document.head.appendChild(s);
+    }
+
     // Sahne kurulurken ekrandaki gizli yeri hatırla (aynı seride hapşırık olursa durum yeni yaratığa geçer)
     const _kur = hpsSahneKur;
     window._hpsKitap = { kitapEkle, kitapOku, kitapAc, sayfaHTML };
@@ -1380,6 +1520,7 @@ const ic = (k) => { try { return typeof kmOyunIcerik !== 'function' || kmOyunIce
     window.hpsAyarUygula = function () {
         if (_toren) return; const st = durum(), yeni = gerekliHesapla(st.no); if (!yeni || yeni === st.gerekli) return;
         const oran = Math.min(.98, st.gidik / (st.gerekli || 1)); st.gerekli = yeni; st.gidik = Math.round(oran * yeni); kaydet();
-        if (panel() && $('hps-svg')) hpsGuncelle();
+        if (panel() && ($('hps-svg') || $('hp3'))) hpsGuncelle();
     };
+    window._hpIc = { ZOR, zorOku, zorYaz, dalma, biberSinir, donAra, donMu, metreHesap, yolOku, yolYaz, kiyas3, gerekliHesapla, durum, D: () => D3, oynar: () => _oynar };
 })();

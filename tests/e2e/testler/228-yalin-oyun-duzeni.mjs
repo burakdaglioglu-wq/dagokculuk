@@ -33,7 +33,7 @@ export default async function ({ log }) {
     // sekmeler: hiçbir oyun kaybolmaz, hiçbir oyun iki tür sekmesinde yok
     const v = []; for (const x of ['hareketli', '0', '1', '2', '3', '4']) { await p.click('[data-sekme="' + x + '"]'); esit(await p.getAttribute('[data-sekme="' + x + '"]', 'aria-selected'), 'true', 'sekme ' + x); v.push(...await p.evaluate(() => [...document.querySelectorAll('.kmsc-izgara .kmsc-kart')].map((k) => k.dataset.oyun))); }
     const h = await p.evaluate(() => Object.keys(KM_OYUN_TEMALAR).filter(kmOyunGorunurMu).concat(Object.keys(KM_SEC_DIGER))); esit(h.filter((x) => !v.includes(x)).join(), '', 'sekmelerde olmayan oyun'); esit(v.length, new Set(v).size, 'aynı oyun iki sekmede');
-    await p.click('[data-sekme="yeni"]'); await p.waitForTimeout(400); await p.screenshot({ path: 'tests/e2e/_cikti/228-yeni.png' }); esit(await p.locator('.kmsc-izgara .dag-yeni').count(), 15, 'YENİ rozetleri (baskın + hareketli + zombi + 12)');
+    await p.click('[data-sekme="yeni"]'); await p.waitForTimeout(400); await p.screenshot({ path: 'tests/e2e/_cikti/228-yeni.png' }); esit(await p.locator('.kmsc-izgara .dag-yeni').count(), 16, 'YENİ rozetleri (baskın + hareketli + zombi + hapşırık + 12)');
     await p.click('[data-sekme="hareketli"]'); await p.waitForTimeout(500); await p.screenshot({ path: 'tests/e2e/_cikti/228-hareketli.png' });
     await p.fill('#kmsc-ara', 'fırtına'); dogrula(await p.locator('.kmsc-izgara [data-oyun="firtina"]').isVisible() && (await p.locator('.kmsc-izgara .kmsc-kart').count()) < 6, 'arama'); await p.fill('#kmsc-ara', 'zzz'); dogrula(/yok/.test(await p.textContent('#kmsc-govde')), 'bulunamadı yazısı'); await p.fill('#kmsc-ara', '');
     // önizleme: ◀ ▶, 📌 dolu listede yerini sorar

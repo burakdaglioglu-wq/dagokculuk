@@ -7610,6 +7610,16 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v649 (2026-12-27) — 🤧 Hapşırık 3B
+
+- Kullanıcı: "diğer oyunları da geliştirelim, bunlardan biri de Hapşırık".
+- `dagsk-km-hapsirik-sahne.js` (yeni, `hpS3`; altyapı `dagsk-km-sahne3b.js`): 12 yaratık, 12 diyar. Oklar tüy olup burnu/göbeği/ayağı gıdıklar; hapşırınca bütün sınıf gökyüzünde uçar, şemsiyeyle sıradaki diyara iner.
+- Yeni kurallar `dagsk-km-hapsirik.js` içinde (2B ve 3B aynı): 🌶️ karabiber (`biberSinir`, sınıfın sarı okları, +%10), 👁️ DONUN (`donMu`, 3 sn, toplu girişte yok), uçuş metresi (`metreHesap`: ok başına ortalama gıdık + karabiber) ve rekor (`dag_km_hapsirikyol_*`, `kmKalici` ile cihazlar arası), oyunun içinde 4 zorluk (`dag_km_hapsirikzor_*`; Oyun ayarlarındaki süre ile çarpılır, Zor ve Usta'da her seride biraz dalar).
+- Denge (benzetim, 6/12/20 kişi, bir hapşırık kaç tur sürer): Kolay ≈0,8–1,3 · Normal ≈0,9–2 · Zor ≈1,1–2,7 · Usta ≈1,3–4.
+- Eski 2B görünüm duruyor (`dag_hp_2b`; WebGL yoksa, hareket azaltma açıksa, ⋯ › Sade görünüm; dönüş düğmesi "3B"). Playwright'ta varsayılan 2B; 3B testi `window.__hp3 = 1` ister.
+- Kayıtlı anlatıcı (`public/ses/hapsirik`, 7 kayıt; `node scripts/hareket-ses-gemini.mjs hapsirik`). Hapşırık `KM_AN_TEMALAR` dışına çıktı.
+- Test 288 (yeni); 131 ve 228'in sayıları güncellendi. Çocuklarla ve televizyonda denenmedi.
+
 ## v648 (2026-12-27) — 🧟 Zombi Salgını 3B
 
 - Kullanıcı: "diğer oyunları da geliştir, zombiyi de yeni nesil ve ilgi çekici olsun".

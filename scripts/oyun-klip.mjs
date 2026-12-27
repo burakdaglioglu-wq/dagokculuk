@@ -14,13 +14,14 @@ const CIKTI = 'public/oyunlar/klip', GECICI = 'tests/e2e/_cikti/klip';
 fs.mkdirSync(CIKTI, { recursive: true }); fs.mkdirSync(GECICI, { recursive: true });
 const W = 1280, H = 720;
 // oyun başına kırpma, sayfa pikseli (1280x720): [orta x, orta y, genişlik] — yükseklik = genişlik × 6.8/16 (kartın oranı)
-const KIRP = { baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [470, 470, 900], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
+const KIRP = { baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [640, 385, 960], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900] };
 
+const ATLA_SN = { hapsirik: 4.3 };
 async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: GECICI, size: { width: W, height: H } } });
 const tk = process.env.DAGSK_TEST_TOKEN; if (!tk) throw new Error('DAGSK_TEST_TOKEN gerekli');
-await ctx.addInitScript((t) => { try { localStorage.setItem('dag_oturum', t); localStorage.setItem('dag_yolculuk_ders_basi', '0'); localStorage.setItem('dag_km_an_kapali', '1'); if (window.speechSynthesis) window.speechSynthesis.speak = () => {}; } catch (e) {} window.__testParaAcik = true; window.__zb3 = 1; }, tk);
+await ctx.addInitScript((t) => { try { localStorage.setItem('dag_oturum', t); localStorage.setItem('dag_yolculuk_ders_basi', '0'); localStorage.setItem('dag_km_an_kapali', '1'); if (window.speechSynthesis) window.speechSynthesis.speak = () => {}; } catch (e) {} window.__testParaAcik = true; window.__zb3 = 1; window.__hp3 = 1; }, tk);
 await ctx.route('**/api/**', (r) => { const m = r.request().method(); if (m === 'GET') return r.continue(); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
 const p = await ctx.newPage(); const t0 = Date.now();
 p.on('dialog', (d) => d.accept());
@@ -54,6 +55,8 @@ for (const id of IDLER) {
     if (id === 'canavarlar') { await p.evaluate(() => { localStorage.removeItem('dag_km_canavarlar_' + (_kmAktifKonum || 'varsayilan')); cnSahneKur(); }); await p.waitForTimeout(3500); }
     if (id === 'dojo') { await p.evaluate(() => { localStorage.removeItem('dag_km_dojo_' + (_kmAktifKonum || 'varsayilan')); localStorage.setItem('dag_km_dj_ayar', JSON.stringify({ kisi: 2, boy: 'orta' })); djSahneKur(); }); await p.waitForTimeout(1500); }
     if (id === 'gizlikelime') { await p.evaluate(() => { const k = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_gizlikelime_' + k); localStorage.removeItem('dag_km_gk_ayar_' + k); gkGuncelle(true); }); await p.waitForTimeout(1500); }
+    // Hapşırık: hapşırmak üzere olan ejder; klip tam hapşırık anını gösterir (ATLA_SN)
+    if (id === 'hapsirik') { await p.evaluate(() => { const s = hpsAnlik(); s.tip = 'ejder'; s.gidik = s.gerekli - 2; s.sahte = true; s.biber = 0; hpsGeriYukle(s); const c = document.createElement('style'); c.textContent = '.hp3-ust,.hp3-sol,.hp3-yazi{visibility:hidden!important}'; document.head.appendChild(c); }); await p.waitForTimeout(2500); }
     if (id === 'arena') { const tb = p.locator('button:visible', { hasText: /TURU BAŞLAT/i }).first(); if (await tb.isVisible().catch(() => false)) { await tb.click(); await p.waitForTimeout(3000); } }
     const kutu = await p.evaluate(() => { const w = document.getElementById('km-oyun-wrap'); let r = null; (w ? [...w.querySelectorAll('canvas')] : []).forEach((c) => { const q = c.getBoundingClientRect(); if (q.width * q.height > (r ? r.width * r.height : 20000)) r = q; }); if (!r && w) r = w.getBoundingClientRect(); if (!r || r.width < 50) r = { x: 0, y: 0, width: innerWidth, height: innerHeight }; return { x: r.x, y: r.y, w: r.width, h: r.height }; });
     const bas = (Date.now() - t0) / 1000;
@@ -79,7 +82,7 @@ for (const { id, bas, kutu } of parca) {
   const kw = kr[2], kh = kw * 6.8 / 16;
   const x = Math.max(0, Math.min(W - kw, Math.round(kr[0] - kw / 2))), y = Math.max(0, Math.min(H - kh, Math.round(kr[1] - kh / 2)));
   const out = path.join(CIKTI, id + '.webm');
-  try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(bas + 0.4), '-t', '3.2', '-i', vp, '-vf', `crop=${Math.round(kw)}:${Math.round(kh)}:${x}:${y},scale=480:204,fps=20`, '-an', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '40', '-deadline', 'good', '-row-mt', '1', out]);
+  try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(bas + (ATLA_SN[id] || 0.4)), '-t', '3.2', '-i', vp, '-vf', `crop=${Math.round(kw)}:${Math.round(kh)}:${x}:${y},scale=480:204,fps=20`, '-an', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '40', '-deadline', 'good', '-row-mt', '1', out]);
   console.log('klip', id, Math.round(fs.statSync(out).size / 1024) + ' KB'); } catch (e) { console.log('KODLANAMADI', id); }
 }
 console.log('video:', vp);

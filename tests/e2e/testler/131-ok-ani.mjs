@@ -15,7 +15,7 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     await p.evaluate(() => { const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); })); window.__tum = t; localStorage.removeItem('dag_km_an_kapali'); });
     const temalar = await p.evaluate(() => KM_AN_TEMALAR.slice());
-    esit(temalar.length, 11, 'an katmanı 11 oyunda (v648: Zombi kendi 3B sahnesinde)');
+    esit(temalar.length, 10, 'an katmanı 10 oyunda (v648: Zombi, v649: Hapşırık kendi 3B sahnesinde)');
     // ŞİMDİ şeridi her oyunda
     for (const t of temalar) {
       await p.evaluate((t) => kmOyunTemaSec(t), t);
@@ -115,7 +115,7 @@ export default async function ({ log }) {
     dogrula(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '390 px yana taşıyor');
     await p.screenshot({ path: O + 'telefon.png' });
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
-    log('11 oyunda ŞİMDİ şeridi · an (ad, oklar, oyun dili) · An kapat · Top Savaşı barut + karşı ateş + yaklaşma + kayıp + rövanş + zafer · zombi/bomba/ejderkule anı · 390 px');
+    log('10 oyunda ŞİMDİ şeridi · an (ad, oklar, oyun dili) · An kapat · Top Savaşı barut + karşı ateş + yaklaşma + kayıp + rövanş + zafer · zombi/bomba/ejderkule anı · 390 px');
   } finally {
     try {
       await p.evaluate((y) => { const kn = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_h3_topsavasi_' + kn); localStorage.removeItem('dag_km_h3sefer_topsavasi_' + kn); localStorage.removeItem('dag_km_an_kapali'); if (y) { _kmListe = JSON.parse(y); kmOyunListeDegisti && kmOyunListeDegisti(); } }, yedek);
