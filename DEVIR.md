@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v653 (2026-12-28) — Gider › "Kime verdin?" listesi boştu
+
+- Telefonda "Kadroda eğitmen yok" çıkıyordu; canlı kadroda 6 kişi vardı. `personelDB` yalnız genel eşitlemede geliyor, o an oturum yoksa (401) boş kalıyordu. `psKadroCek` kadroyu `/api/personnel`'den doğrudan alır (Para açılınca ve `psCek`).
+- Ayrılan eğitmenler de listenin sonunda seçilebilir; notta tek bir eğitmenin adı geçiyorsa kendiliğinden seçili gelir. Test 293.
+
 ## v652 (2026-12-28) — 💰 Para bölümü, yeni Bugün, eğitmen ödemeleri
 
 - Kullanıcı: "yönetici paneli kötü ve verimsiz… gelir gider kısmına daha fazla önem" → taslak onaylandı ("bunu uygulayalım"); ek istek: "giderde eğitmene tıklayınca para eğitmenin kendi sayfasına işlensin, şu ana kadar kaç para vermişim göster, yalnız ben göreyim".

@@ -29,7 +29,7 @@ function prYukle(zorla) {
     if (PR.p) return zorla ? PR.p.then(() => prYukle(true), () => prYukle(true)) : PR.p;
     if (!zorla && PR.gider && Date.now() - PR.z < 60000) return Promise.resolve();
     let coz = d => { try { return JSON.parse((d && d.value) || '{}') || {}; } catch (e) { return {}; } };
-    PR.p = Promise.all([prAl('/api/gider'), prAl('/api/gelir'), prAl('/api/meta/para_ayar'), prAl('/api/meta/gider_butce')]).then(r => {
+    PR.p = Promise.all([prAl('/api/gider'), prAl('/api/gelir'), prAl('/api/meta/para_ayar'), prAl('/api/meta/gider_butce'), psKadroCek()]).then(r => {
         PR.gider = r[0].giderler || []; PR.gelir = r[1].gelirler || []; PR.ayar = coz(r[2]); PR.butce = coz(r[3]); PR.z = Date.now(); PR.hata = false;
     }, e => { PR.hata = true; throw e; }).finally(() => { PR.p = null; });
     return PR.p;
@@ -59,6 +59,8 @@ function prKasa(H) {
 }
 function prDuzenliler() { return Object.keys(PR.ayar).filter(k => k.startsWith('d:') && !PR.ayar[k].sil).map(k => Object.assign({ id: k.slice(2) }, PR.ayar[k])).sort((a, b) => a.gun - b.gun); }
 function prEgitmenler() { return typeof psListe === 'function' ? psListe().filter(p => psB(p.id).durum !== 'ayrildi').sort((a, b) => a.ad.localeCompare(b.ad, 'tr')) : []; }
+// nottaki isimden eğitmeni bul ("melek ödeme" → Melek Porsuk); yalnız tek kişi uyuyorsa
+function prNottanBul(not) { let k = prKatla(not).split(/[^a-z0-9]+/), l = psListe().filter(p => k.includes(prKatla(p.ad).split(/\s+/)[0])); return l.length === 1 ? l[0].id : null; }
 function prEgitmenAd(pid) { let p = typeof psBul === 'function' && psBul(pid); return p ? p.ad : 'Eğitmen'; }
 function prVade(gun) {
     let l = [], b = prBugunIso(), son = prEkle(b, gun), ay = prBuAy();
@@ -159,7 +161,7 @@ function prTazele() {
     return prYukle(true).catch(() => {}).then(prEkranYenile);
 }
 function prEkranYenile() {
-    try { if (typeof PS !== 'undefined' && PS.profil && !PS.duzen) psProfilCiz(); } catch (e) {}
+    try { let od = document.activeElement, yaziyor = od && od.closest && od.closest('#ps-profil') && /INPUT|TEXTAREA|SELECT/.test(od.tagName); if (typeof PS !== 'undefined' && PS.profil && !PS.duzen && !yaziyor) psProfilCiz(); } catch (e) {}
     if (!document.body.classList.contains('yon-acik')) return;
     if (yoneticiSekmeAktif === 'aidat') egitmenRenderAidat(); else if (yoneticiSekmeAktif === 'panel') yoneticiOzetCiz(); else if (yoneticiSekmeAktif === 'egitmenler') degEgitmenlerCiz(); else if (yoneticiSekmeAktif === 'kisiler' && typeof psCiz === 'function') psCiz();
 }
@@ -203,8 +205,8 @@ function prForm() {
     let cip = (l, sec, ne) => '<div class="cip" role="group">' + l.map(x => '<button type="button" class="' + (sec === x[0] ? 'on' : '') + '" aria-pressed="' + (sec === x[0]) + '" data-pr="' + ne + '" data-k="' + prE(x[0]) + '">' + prE(x[1]) + '</button>').join('') + '</div>';
     let kim = '';
     if (!f.g && f.k === 'Eğitmen') {
-        let l = prEgitmenler(); if (f.per && !l.some(p => p.id === f.per) && typeof psBul === 'function' && psBul(f.per)) l.push(psBul(f.per));
-        kim = '<div class="alan"><b>Kime verdin?</b>' + (l.length ? '<div class="kimler">' + l.map(p => { let z = prEgitmenOzet(p.id); return '<button type="button" class="' + (f.per === p.id ? 'on' : '') + '" aria-pressed="' + (f.per === p.id) + '" data-pr="fper" data-k="' + prE(p.id) + '"><b>' + prE(p.ad) + '</b><small class="n">' + (z && z.n ? 'bugüne kadar ' + prTam(z.toplam) : 'henüz ödeme yok') + '</small></button>'; }).join('') + '</div>' : '<p class="not">Kadroda eğitmen yok. Eğitmenler bölümünden ekle.</p>') + '</div>';
+        let ayr = p => psB(p.id).durum === 'ayrildi', l = prEgitmenler().concat(psListe().filter(ayr).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))); // ayrılanlar sonda: eski ödemeleri de bağlanabilsin
+        kim = '<div class="alan"><b>Kime verdin?</b>' + (l.length ? '<div class="kimler">' + l.map(p => { let z = prEgitmenOzet(p.id); return '<button type="button" class="' + (f.per === p.id ? 'on' : '') + '" aria-pressed="' + (f.per === p.id) + '" data-pr="fper" data-k="' + prE(p.id) + '"><b>' + prE(p.ad) + '</b><small class="n">' + (ayr(p) ? 'ayrıldı, ' : '') + (z && z.n ? 'bugüne kadar ' + prTam(z.toplam) : 'henüz ödeme yok') + '</small></button>'; }).join('') + '</div>' : '<p class="not">Kadroda eğitmen yok. Eğitmenler bölümünden ekle.</p>') + '</div>';
     }
     if (f.g && f.k === 'Aidat') {
         let ayl = [-3, -2, -1, 0, 1].map(n => prAyE(prBuAy(), n));
@@ -286,7 +288,7 @@ const PR_A = {
     egitmen: e => psProfilAc(e.id), butce: () => { PR.hd = !PR.hd; prCiz(); },
     kapat: () => { PR.form = null; let o = document.getElementById('pr-ort'); if (o) o.remove(); },
     fg: e => { prOku(); let f = PR.form; f.g = +e.g; f.k = f.g ? 'Kayıt ücreti' : 'Fatura'; f.r = false; f.per = null; f.sp = null; prForm(); },
-    fk: e => { prOku(); PR.form.k = e.k; prForm(); let a = document.getElementById('pr-fara'); if (a) a.focus(); }, fm: e => { prOku(); PR.form.m = e.k; prForm(); }, fper: e => { prOku(); PR.form.per = e.k; prForm(); },
+    fk: e => { prOku(); PR.form.k = e.k; if (!PR.form.g && e.k === 'Eğitmen' && !PR.form.per) PR.form.per = prNottanBul(PR.form.a); prForm(); let a = document.getElementById('pr-fara'); if (a) a.focus(); }, fm: e => { prOku(); PR.form.m = e.k; prForm(); }, fper: e => { prOku(); PR.form.per = e.k; prForm(); },
     fsp: e => { prOku(); let A = aidatPanelAdaptor(), k = e.k ? A.kisiler().find(x => x.id === e.k) : null; PR.form.sp = k; if (k && !(prSayi(PR.form.t) > 0)) PR.form.t = A.aylik(k) ? A.aylik(k).toLocaleString('tr-TR') : ''; prForm(); },
     duz: e => {
         if (e.tur === 'aidat') { let i = e.id.lastIndexOf('|'), ad = e.id.slice(0, i), k = dagYonetimAdaptor().kisiler().find(x => x.ad === ad); if (k) { ynKulup(dagYonetimAdaptor()); ynKartAc(k.id, e.id.slice(i + 1)); } else prTost('Bu sporcunun kaydı artık listede yok'); return; }

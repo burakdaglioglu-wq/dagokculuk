@@ -46,9 +46,18 @@ function psOdemeYaz(id, kayit) {
     kyDepoYazYerel('personel_odeme', _psOdeme);
     if (kyOturumVar()) kyDepoSenkron('personel_odeme', () => _psOdeme, true).then(t => { _psOdeme = kyDepoBirlestir(t, _psOdeme); }).catch(() => {});
 }
+// v653: kadro doğrudan sunucudan. Genel eşitleme girişten önce yapıldıysa (401) personelDB boş kalıyordu → "Kadroda eğitmen yok".
+function psKadroCek() {
+    return fetch('/api/personnel').then(r => r.ok ? r.json() : null).then(d => {
+        let yeni = ((d && d.personnel) || []).filter(p => p && p.id && p.ad && !psBul(p.id) && !(_psBilgi[p.id] && _psBilgi[p.id].sil));
+        if (yeni.length) { personelDB = personelDB.concat(yeni); personeliKaydet(); }
+        return yeni.length;
+    }).catch(() => 0);
+}
 function psCek() {
     if (!kyOturumVar() || (typeof _oturum !== 'undefined' && _oturum && _oturum.rol === 'egitmen')) return; // sunucu da eğitmene vermez (dagMaliMi)
     let yen = () => { if (typeof prEkranYenile === 'function') prEkranYenile(); else if (yoneticiSekmeAktif === 'kisiler') psCiz(); };
+    psKadroCek().then(n => { if (n) yen(); });
     kyDepoSenkron('personel_bilgi', () => _psBilgi).then(t => { let y = kyDepoBirlestir(t, _psBilgi), d = JSON.stringify(y) !== JSON.stringify(_psBilgi); _psBilgi = y; if (d) yen(); }).catch(() => {});
     kyDepoSenkron('personel_odeme', () => _psOdeme).then(t => { let y = kyDepoBirlestir(t, _psOdeme), d = JSON.stringify(y) !== JSON.stringify(_psOdeme); _psOdeme = y; if (d) yen(); }).catch(() => {});
     try { egUcretCek(yen); egDersCek(yen); } catch (e) {}

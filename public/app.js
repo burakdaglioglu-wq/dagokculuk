@@ -4385,7 +4385,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=1', PS_DOSYA = 'dagsk-personel.js?v=4';
+        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=2', PS_DOSYA = 'dagsk-personel.js?v=5';
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }
