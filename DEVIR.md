@@ -7610,6 +7610,17 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v660 (2026-12-29) 🕵️ Dedektif Okçular: kamera, lamba, "Kimdi acaba?"
+
+- Kullanıcı: "gereksiz olanları kaldıralım, kulüpçe hareket et kısmı çok kötü"; sunulan sayfadan sonra: kamera önce uyarsın ve hızlı geçsin, daha çok karakter ve olay, sınıf başaramazsa kim olduğunu 10 şınavla öğrensin.
+- Kalkan: ortak gerilim katmanı (`KM_GR_TEMALAR`tan `dedektif` çıktı: hareket görevi, ikinci seviye, öfke şeridi). Öteki oyunlarda duruyor.
+- Seri başına TEK iş (`gorevVer`): yeni ipucu ya da kamera geldiyse sınıf parmakla şüpheli gösterir (`st.supheli`; suçlanan oysa finale 1 adım önde başlanır), gelmediyse atan çocuk **sorgu lambası**nı tutar (`ifadeKur`, `st.ifade`: tanık / ipucu / terleyen / sır). Tanık ve ipucu sözleri her zaman doğrudur; terleyen masum da olabilir. Eski "DEDEKTİF GÖREVİ" kartları yok.
+- **Güvenlik kamerası** (`kameraKur`, `kayit*`): vakada bir kez, 3-2-1 uyarısı + yaklaşık 3 sn kayıt; yalnız boy ve şapka görünür.
+- **Hırsız kaçarsa** (`kactiPerde`): yüz gizli, "Merak ediyoruz" → cihaz 10'a kadar sayar → açıklanır. Oyun ayarları › Ceza sistemi › Dedektif kapalıysa doğrudan açıklanır; ortak liste açıksa görev oradan.
+- `dagsk-km-dedektif-kadro2.js` (yeni): 28 karakter (toplam 74) + 3 mekân (salon, denizaltı, çöl). KURAL: yeni karakterde şapka, gözlük, bıyık, atkı gibi görünen süs olmaz, ipucuyla karışır. 8 yeni olay, 6 yeni hamle (perde, köpük, tipi, kilit; iyi haber: köpek, karga).
+- Zorluk (benzetim, ipuçlarını doğru kullanan sınıf): Normal ≈%90, Zor ≈%69, Karmaşık ≈%73, Usta/Efsane ≈%55–58. Salonda ölçülmedi, çocuklarla denenmedi.
+- Test 303 (yeni); 170 ve 191 uyarlandı.
+
 ## v659 (2026-12-29) 🏰 Kale Savunması 3B, 🎯 sınıf hedef seçer
 
 - Kullanıcı: "🏰 Kale Savunması geliştir". Zombi, Hapşırık ve Ninja Kalesi 3B olmuştu, kale düz çizimdi; sınıfın seri sırasında verdiği bir karar da yoktu.

@@ -81,7 +81,7 @@ export default async function ({ log }) {
     // 10) ayar: kapat → şerit "kapalı", seri sonu dokunmaz; aç
     await p.click('#gr-ayar-dug'); await p.click('.gr-menu button[data-sv="kapat"]'); dogrula(/kapalı/.test(await p.textContent('#gr-serit')), 'kapalı'); const ts = (await D('canavar')).turSeri; await seri(11, ['0', '0', '0']); esit((await D('canavar')).turSeri, ts, 'kapalıyken sayılmaz'); await p.click('#gr-ac');
     // 11) diğer oyunlar: şerit çıkar; başka oyunda çıkmaz
-    for (const t of ['blok', 'dedektif', 'hayalet']) { await p.evaluate((t) => kmOyunTemaSec(t), t); await p.waitForFunction(() => document.getElementById('gr-serit') && document.getElementById('gr-serit').classList.contains('ac'), null, { timeout: 30000 }); await p.waitForTimeout(1200); await foto('gr-' + t); }
+    for (const t of ['blok', 'hayalet']) { await p.evaluate((t) => kmOyunTemaSec(t), t); await p.waitForFunction(() => document.getElementById('gr-serit') && document.getElementById('gr-serit').classList.contains('ac'), null, { timeout: 30000 }); await p.waitForTimeout(1200); await foto('gr-' + t); }
     // 11b) v472: Yanardağ, Kale Savunması, Ninja — şerit + gerçek seri girişi kancayı çalıştırır (tur sayılır, öfke dolar)
     for (const [t, dus] of [['yanardag', 'LAV CANAVARI'], ['kale', 'DÜŞMAN ORDUSU'], ['ninja', 'BEKÇİLER']]) {
       await kur(t, 12);
@@ -97,6 +97,7 @@ export default async function ({ log }) {
       esit(dt.turSeri, 1, t + ': seri sayıldı ' + JSON.stringify(durumYaz).slice(0, 400)); dogrula(dt.ofke > 0, t + ': kötü seri öfke doldurdu: ' + dt.ofke);
       await foto('gr-' + t);
     }
+    await p.evaluate(() => kmOyunTemaSec('dedektif')); await p.waitForTimeout(1500); dogrula(!(await p.evaluate(() => document.getElementById('gr-serit').classList.contains('ac'))), 'v660: Dedektif\'te hareket görevi şeridi yok');
     await p.evaluate(() => kmOyunTemaSec('hapsirik')); await p.waitForTimeout(800); dogrula(!(await p.evaluate(() => document.getElementById('gr-serit').classList.contains('ac'))), 'Hapşırık\'ta şerit yok');
     // 12) telefon: şerit taşmaz
     { const t2 = await sayfaAc({ genislik: 1280, yukseklik: 800 }); try { await uygulamaAc(t2.p); await karisikSinifArac(t2.p, 'oyunlar'); await t2.p.setViewportSize({ width: 390, height: 844 }); await t2.p.evaluate(() => { const a = []; ['minikler', 'kucukler', 'yildizlar'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { const sp = turnuvaDB[g][ad]; if (sp && !sp.pasif) a.push({ g, ad }); })); _kmListe = a.slice(0, 24); kmOyunRosterYenile(); kmOyunTemaSec('canavar'); });

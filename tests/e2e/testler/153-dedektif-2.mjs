@@ -26,7 +26,7 @@ export default async function ({ log }) {
     const yerler = await p.evaluate((z) => z.map((id) => document.querySelector('.ddk-zarflar [data-v="' + id + '"] .z-yer').textContent), st.zarflar); esit(yerler.length, 3, 'zarflarda yer adı');
     await yaz("st.zarfTip = ['klasik', 'klasik', 'klasik'];"); // v466: vaka türleri ayrı testte (166)
     await seri(0, ['3', '2', '1']); await p.waitForTimeout(800);
-    await yaz("st.finalTip = 'kos'; st.olaylar = [];");
+    await yaz("st.finalTip = 'kos'; st.olaylar = []; st.kamera = null;");
     st = await oku(); esit(st.faz, 'oyun', 'seri bir zarfı açıp soruşturmayı başlatmalı'); dogrula(st.zarflar.indexOf(st.vid) !== -1, 'açılan vaka zarflardan biri olmalı');
     dogrula(!!st.sahne, 'olay yeri olmalı');
 

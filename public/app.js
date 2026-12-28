@@ -18342,7 +18342,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // Yükseliş (2026-09-24) — YETİŞKİN modu: maskot yok, mum grafiği/istatistik. Bkz. kmOyunAnimateYukselis.
             // 🤧 Hapşırık (2026-10-27) — küçükler için ortak oyun: tüylerle gıdıkla, yaratık hapşırsın. Bkz. dagsk-km-hapsirik.js.
             // 🕵️ Dedektif Okçular + 🌋 Yanardağ Hazinesi (v444, 2026-11-22) — kullanıcı 6 fikirden seçti, zorluk seviyeli. Bkz. dagsk-km-dedektif.js / dagsk-km-yanardag.js.
-            dedektif: { ad: 'Dedektif Okçular', ikon: '🕵️', renkler: ['#ffc94a', '#ff8a6a', '#7dd3fc', '#a8e6a1', '#c9a6ff', '#ffb36b'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — iyi atılan her ok bir ipucu kartının kilidini kırar, açılan kart hırsızı anlatır (şapka, gözlük, bıyık, boy…). Sınıf ipuçlarına bakıp şüphelileri eler, hırsızı gösterir. Tren kalkmadan bulun! 5 vaka türü, 5 seviye: Kolay / Normal / Zor / Karmaşık / Efsane.', btn: '🔍 İpucu', finish: '', cp: '', birim: 'ipucu', bitis: '',
+            dedektif: { ad: 'Dedektif Okçular', ikon: '🕵️', renkler: ['#ffc94a', '#ff8a6a', '#7dd3fc', '#a8e6a1', '#c9a6ff', '#ffb36b'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — iyi atılan her ok bir ipucu kartının kilidini kırar, açılan kart hırsızı anlatır (şapka, gözlük, bıyık, boy…). Sınıf ipuçlarına bakıp şüphelileri eler, hırsızı gösterir. Tren kalkmadan bulun! Sorgu lambası, güvenlik kamerası, 74 karakter, 18 olay yeri. 6 seviye: Kolay / Normal / Zor / Karmaşık / Efsane / Usta.', btn: '🔍 İpucu', finish: '', cp: '', birim: 'ipucu', bitis: '',
                 surprizler: [] },
             // 🖼️ Resim Avı + 👻 Hayalet Avcıları (v447, 2026-11-23) — kullanıcı 6 fikirden seçti. Bkz. dagsk-km-resimavi.js / dagsk-km-hayalet.js (+ dagsk-km-oyunkit.js).
             resimavi: { ad: 'Gölge Avı', ikon: '🔦', renkler: ['#ffd23f', '#ff9ec7', '#7dd3fc', '#a8e6a1', '#c9a6ff', '#ffb36b'], aciklama: 'Sporcular gerçekten atış yapar, siz sonucu buradan girersiniz — perdeli sahnede kapkara bir gölge saklanıyor: iyi atılan her ok bir spot ışığı yakar, ışığın düştüğü yer renklenir. Okun hedefte gittiği yön gölgenin o tarafı! Sınıf kim olduğunu tahmin eder, koç şıkka dokunur; bilinen karakter dans eder ve Gölge koleksiyonuna girer. Kolay / Normal / Zor. (v606, eski adı Resim Avı)', btn: '🔦 Işık', finish: '', cp: '', birim: 'ışık', bitis: '',
@@ -21206,7 +21206,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             ['bomba', '💣', 'Fitil Hattı', 'bomba patlayınca takım hep birlikte görev'],
             ['timsah', '🐊', 'Uyuyan Dev', 'timsah uyanınca çark 1–3 kişiyi göreve seçer'],
             ['tahta', '🗺️', 'Dev Tahta', 'yılan kareleri, kötü sürpriz, kara bulut'],
-            ['gerilim', '💓', 'Gerilim (5 oyun)', 'saldırı öncesi sıradakilere görev kartı'],
+            ['gerilim', '💓', 'Gerilim (6 oyun)', 'saldırı öncesi sıradakilere görev kartı'],
+            ['dedektif', '🕵️', 'Dedektif Okçular', 'hırsız kaçtıysa kim olduğunu öğrenmek 10 şınav'],
             ['sinav', '📏', 'Seviye Testi (sınav)', 'serisinde ıska (M) olan sporcuya görev kartı']
         ];
         const KM_CEZA_GOREVLER = [
@@ -21647,7 +21648,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // 🏰 Kale Savunması — kabuk teması; durum + çizim public/dagsk-km-kale.js'te (ilk açılışta tembel yüklenir).
         // 🇹🇷 Fener Alayı — kabuk teması; durum + çizim public/dagsk-km-fener.js'te (ilk açılışta tembel yüklenir).
         // 🪢 Dev Halat Çekme / 🗺️ 81 İl — kabuk temaları; durum + çizim kendi dosyalarında (ilk açılışta tembel yüklenir).
-        function kmOyunDedektifHazir() { return dagskEkYukle('dagsk-km-dedektif-kadro.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dedektif-sahne.js?v=1'); }).then(function() { return dagskEkYukle('dagsk-km-dedektif.js?v=11'); }); }
+        function kmOyunDedektifHazir() { return dagskEkYukle('dagsk-km-dedektif-kadro.js?v=2').then(function() { return Promise.all([dagskEkYukle('dagsk-km-dedektif-kadro2.js?v=1'), dagskEkYukle('dagsk-km-dedektif-sahne.js?v=1')]); }).then(function() { return dagskEkYukle('dagsk-km-dedektif.js?v=12'); }); }
         function kmOyunSahneKurDedektif() { kmOyunDedektifHazir().then(function() { if(_kmOyunAktifTema === 'dedektif' && document.getElementById('km-oyun-panel-dedektif')) ddkSahneKur(); }).catch(function() { showToast('Dedektif Okçular yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncDedektif() { if(typeof ddkGuncelle === 'function' && document.getElementById('ddk-cv')) ddkGuncelle(); else kmOyunSahneKurDedektif(); }
         function kmOyunAnimateDedektif(s, i, kaydedilecek, done) { kmOyunDedektifHazir().then(function() { ddkSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -21685,7 +21686,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=20'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
-        const KM_GR_TEMALAR = ['canavar', 'blok', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
+        const KM_GR_TEMALAR = ['canavar', 'blok', 'hayalet', 'yanardag', 'kale', 'ninja']; // v660: Dedektif çıktı (kullanıcı: "hep birlikte hareket et diyen kısım çok kötü")
         function kmOyunGerilimHazir() { return dagskEkYukle('dagsk-km-gerilim.js?v=9'); }
         // v472: Ninja'nın 'Takım' modu = bütün sınıf tek takım (hep birlikte) → katman çalışır; 'Klan' (takımlar yarışır) → kapalı
         function kmOyunGerilimTazele(t) { let el = document.getElementById('gr-serit'); if(KM_GR_TEMALAR.indexOf(t) === -1 || (_kmOyunTakimModu && _kmOyunCokluMu)) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof grTazele === 'function') { grTazele(t); return; } kmOyunGerilimHazir().then(function() { if(_kmOyunAktifTema === t && typeof grTazele === 'function') grTazele(t); }).catch(function() {}); }

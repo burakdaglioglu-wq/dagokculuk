@@ -34,6 +34,10 @@
         ninja: { grup: 'insan' }, palyaco: { grup: 'insan' }, sovalye: { grup: 'insan' }, astronot: { grup: 'insan' }, korsan: { grup: 'insan' }, dalgic: { grup: 'insan' }
     };
     const KUYRUK = { kedi: 1, tilki: 1, aslan: 1, kopek: 1, kaplan: 1, maymun: 1, fare: 1, kurt: 1, rakun: 1, inek: 1, timsah: 1, ejder: 1 };
+    // v660: ek kadro ve ek olay yerleri (dagsk-km-dedektif-kadro2.js) buraya kaydolur
+    const EK = {}, EK_SAHNE = {};
+    function ekle(k, e) { CINS[k] = { grup: e.grup, ek: true, ad: e.ad, laf: e.laf }; if (e.r) CINS[k].r = e.r; if (e.kuyruk) KUYRUK[k] = 1; EK[k] = e.ciz; }
+    function sahneEkle(k, sabit, canliC) { EK_SAHNE[k] = [sabit, canliC]; }
     function grup(o) { return (CINS[o.cins] || CINS.insan).grup; }
     function boyH(o) { return o.boy === 'uzun' ? 330 : 258; }
 
@@ -59,6 +63,7 @@
     function biyikTel(x, by) { x.strokeStyle = 'rgba(30,20,30,.6)'; x.lineWidth = 1.8; [-1, 1].forEach((s) => { [10, 16, 22].forEach((d, i) => { x.beginPath(); x.moveTo(s * 18, by + 10 + i * 4); x.lineTo(s * 46, by + d - 4 + i * 2); x.stroke(); }); }); }
     function bas(x, o, by, t, op) {
         const c = o.cins || 'insan', R = o.post || (CINS[c] && CINS[c].r && CINS[c].r[0]) || o.ten;
+        if (EK[c]) { EK[c](x, o, by, t, op, R); return; }
         if (c === 'insan') {
             const st = o.sacTip || 0;
             if (st === 1) { yuv(x, -42, by - 36, 84, 92, 34); boya(x, o.sac); }
@@ -261,6 +266,7 @@
     const L = 510, R = 1280, T = 198, B = 640;
     function zemin(x, a, b) { const g = x.createLinearGradient(0, T, 0, B); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(L, T, R - L, B - T); }
     function sahne(x, sa) {
+        if (EK_SAHNE[sa]) { x.save(); x.beginPath(); x.rect(L, T, R - L, B - T); x.clip(); EK_SAHNE[sa][0](x); x.restore(); return true; }
         if (sa === 'sirk') {
             zemin(x, '#7a1c34', '#4a1228'); for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#e8d2a8' : '#b82a3e'; x.beginPath(); x.moveTo(895, 130); x.lineTo(L - 40 + i * 72, 400); x.lineTo(L + 32 + i * 72, 400); x.closePath(); x.fill(); }
             x.fillStyle = 'rgba(30,6,16,.35)'; x.fillRect(L, 398, R - L, 242); el(x, 895, 600, 400, 90); x.fillStyle = '#d9a860'; x.fill(); x.strokeStyle = '#8a2034'; x.lineWidth = 16; x.stroke(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; x.fillStyle = '#ffd34a'; x.beginPath(); x.arc(895 + Math.cos(a) * 400, 600 + Math.sin(a) * 90, 6, 0, 7); x.fill(); }
@@ -284,6 +290,7 @@
     // hareketli katman: her olay yerinin kendi hayatı var (kimsenin arkasında kalacak şekilde önden çizilmez)
     function canli(x, sa, t) {
         x.save(); x.beginPath(); x.rect(L, T, R - L, B - T); x.clip(); const s = t / 1000, G = R - L;
+        if (EK_SAHNE[sa]) { EK_SAHNE[sa][1](x, t); x.restore(); return; }
         if (sa === 'park' || sa === 'hayvanat') { for (let i = 0; i < 3; i++) bulut(x, L - 60 + ((s * (12 + i * 5) + i * 310) % (G + 160)), 226 + i * 22, .8 + i * .15, .75); x.strokeStyle = '#2a3a4a'; x.lineWidth = 3; for (let i = 0; i < 4; i++) { const bx = R + 40 - ((s * 60 + i * 230) % (G + 120)), by = 240 + i * 14 + Math.sin(s * 2 + i) * 8, k = Math.sin(s * 9 + i) * 7; x.beginPath(); x.moveTo(bx - 12, by - k); x.quadraticCurveTo(bx - 5, by - 4, bx, by); x.quadraticCurveTo(bx + 5, by - 4, bx + 12, by - k); x.stroke(); } for (let i = 0; i < 3; i++) { const kx = L + 120 + i * 250 + Math.sin(s * .9 + i * 2) * 60, ky = 470 + Math.sin(s * 1.7 + i) * 26, k = Math.abs(Math.sin(s * 12 + i)) * 8 + 2; x.fillStyle = ['#ffb02e', '#ff6aa8', '#8f7aff'][i]; el(x, kx - k * .6, ky, k, 8); x.fill(); el(x, kx + k * .6, ky, k, 8); x.fill(); } }
         else if (sa === 'gemi') { x.fillStyle = 'rgba(255,255,255,.3)'; for (let r = 0; r < 4; r++) for (let i = 0; i < 10; i++) { const wx = L - 80 + ((i * 100 + s * (24 + r * 10) + r * 37) % (G + 160)); x.fillRect(wx, 352 + r * 24 + Math.sin(s * 2 + i) * 4, 46, 4); } bulut(x, L - 60 + (s * 16 % (G + 160)), 240, 1, .8); x.save(); x.translate(1180, 372 + Math.sin(s * 1.3) * 6); x.fillStyle = '#3a6a9a'; x.beginPath(); x.moveTo(-26, 10); x.quadraticCurveTo(0, -26 - Math.max(0, Math.sin(s * .8)) * 20, 26, 10); x.fill(); x.restore(); }
         else if (sa === 'uzay') { const m = (s % 5) / 1.2; if (m < 1) { x.strokeStyle = 'rgba(255,240,200,' + (1 - m) + ')'; x.lineWidth = 4; const mx = R - m * 700, my = 210 + m * 160; x.beginPath(); x.moveTo(mx, my); x.lineTo(mx + 70, my - 22); x.stroke(); } x.save(); x.translate(L + 90 + Math.sin(s * .4) * 30, 260 + Math.sin(s * .9) * 14); x.fillStyle = 'rgba(120,255,190,.14)'; x.beginPath(); x.moveTo(-14, 8); x.lineTo(14, 8); x.lineTo(44, 130); x.lineTo(-44, 130); x.fill(); el(x, 0, 0, 42, 12); boya(x, '#8fa0c0', 2); x.beginPath(); x.ellipse(0, -4, 20, 16, 0, Math.PI, 0); boya(x, '#a8f0ff', 2); for (let i = 0; i < 5; i++) { x.fillStyle = Math.floor(s * 5 + i) % 3 ? '#ff6a5a' : '#ffe26a'; x.beginPath(); x.arc(-30 + i * 15, 2, 3, 0, 7); x.fill(); } x.restore(); x.save(); x.translate(820, 270); x.rotate(s * .25); x.strokeStyle = 'rgba(200,170,255,.5)'; x.lineWidth = 4; el(x, 0, 0, 44, 12); x.stroke(); x.restore(); el(x, 820, 270, 24); x.fillStyle = '#c88ae0'; x.fill(); }
@@ -310,5 +317,5 @@
         else { const ax = 700 * (1 - yer) + 190, m = Math.sin(t / 90) > 0; x.save(); x.translate(ax, 0); yuv(x, -120, -86, 250, 66, 18); boya(x, '#f4f6fa'); x.fillStyle = '#1f4f9a'; x.fillRect(-119, -62, 248, 18); x.beginPath(); x.moveTo(-70, -84); x.lineTo(-44, -134); x.lineTo(60, -134); x.lineTo(92, -84); x.closePath(); boya(x, '#f4f6fa'); x.fillStyle = '#8fd0f0'; x.beginPath(); x.moveTo(-58, -88); x.lineTo(-38, -126); x.lineTo(4, -126); x.lineTo(4, -88); x.fill(); x.beginPath(); x.moveTo(12, -88); x.lineTo(12, -126); x.lineTo(54, -126); x.lineTo(78, -88); x.fill(); yuv(x, -26, -152, 34, 18, 7); boya(x, m ? '#ff4a3a' : '#6a1a1a'); yuv(x, 10, -152, 34, 18, 7); boya(x, m ? '#16306a' : '#4a8aff'); [-64, 76].forEach((d) => { x.beginPath(); x.arc(d, -18, 26, 0, 7); boya(x, '#23222c'); x.beginPath(); x.arc(d, -18, 11, 0, 7); boya(x, '#c8ccd8'); }); x.font = '22px ' + DF; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('POLİS', 6, -52); x.restore(); x.globalAlpha = .16; x.fillStyle = m ? '#ff3030' : '#3060ff'; x.fillRect(-900, -700, 1800, 900); x.globalAlpha = 1; }
     }
 
-    window.DDKK = { kisi: kisi, parca: parca, kopek: kopek, sahne: sahne, canli: canli, yakala: yakala, CINS: CINS, grup: grup, boyH: boyH, PALTO: PALTO, SAPKA: SAPKA, ATKI: ATKI, shade: shade, yuv: yuv };
+    window.DDKK = { kisi: kisi, parca: parca, kopek: kopek, sahne: sahne, canli: canli, yakala: yakala, CINS: CINS, grup: grup, boyH: boyH, PALTO: PALTO, SAPKA: SAPKA, ATKI: ATKI, shade: shade, yuv: yuv, ekle: ekle, sahneEkle: sahneEkle, yardim: { shade: shade, yuv: yuv, boya: boya, el: el, gozler: gozler, kas: kas, agiz: agiz, kulak: kulak, biyikTel: biyikTel, KON: KON } };
 })();
