@@ -7610,6 +7610,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v656 (2026-12-28) 🏆 Yarışma kurulumu: yalnız dersteki sporcular, ilk ekrandan Başlat
+- Kullanıcı: "bir anda bütün kulüpteki sporcular karşıma çıkıyor, buradan düzeltemiyorum; benim dışımda kimse yapamıyor".
+- Kök neden: `yzMinikSporcular()` derste minik/küçük yoksa `yzMinikKulup()` ile kulübün tamamını (48) seçiyordu. Artık yalnız ders: minik/küçük varsa onlar, yoksa dersteki herkes, ders boşsa kimse. `yzMinikKulup`, `yzKurMinikKulup` ve "Kulüpteki diğer N" düğmesi kalktı; dışarıdan sporcu yalnız "Başka sporcu ekle" ile tek tek.
+- Kurulumda ikinci (5 adımlı) çubuk kalktı, tur sırasında duruyor. Her adımda `.yzr-basla` "▶ Başlat · N sporcu" (TV ile); Kimler ekranında "Ayarları değiştir". Sıralama Turu geçen seferki ayarlarla açılır (`t.sonAyar`), eski `#yz-hizli` şeridi kurulumda yok.
+- Test 296 yeni; 105, 148 uyarlandı; 98 ve 290 yerelde kalmış takım maçından bağımsız oldu. Açık: kurulum akışının tamamının sadeleştirilmesi (önce denenebilir taslak, onaydan sonra).
+
 ## v655 (2026-12-28) — iPad tam ekran + Oyunların sözleri yenilendi (kullanıcı: "oyundaki cümleleri geliştirelim, pekiştirelim")
 
 - **Neden:** ilk ekrandaki oyunların çoğunun kendi sözü yoktu, `genel` havuzdaki kısa bağırışlara düşüyordu; Hapşırık sözlerinin kaydı hiç yoktu; rekor ve bitiş afişlerini robot ses okuyordu.

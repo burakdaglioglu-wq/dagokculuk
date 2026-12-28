@@ -12,7 +12,7 @@ export default async function ({ log }) {
     await karisikSinifArac(p, 'yarisma');
     await p.waitForFunction(() => typeof yzAnahtar === 'function' && typeof yzBaslat === 'function', null, { timeout: 20000 });
     yedek = await p.evaluate(() => ({ yz: localStorage.getItem(yzAnahtar()), g: localStorage.getItem('dag_yz_tv_gorunum'), a: localStorage.getItem('dag_yz_kur_ayrintili') }));
-    const beklenen = await p.evaluate(() => { localStorage.removeItem(yzAnahtar()); _yz.kurulum = null; _yz.mod = 'secim'; _yz.secimAcik = true; kmYarismaGiris(); return yzMinikSporcular().length; });
+    const beklenen = await p.evaluate(() => { const l = []; ['minikler', 'kucukler', 'yildizlar'].forEach((g) => Object.keys(turnuvaDB[g] || {}).filter((ad) => !turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)).slice(0, 3).forEach((ad) => l.push({ g, ad }))); _kmListe = l; localStorage.setItem(kmHatAnahtari(), '{}'); /* derste minik var */ localStorage.removeItem(yzAnahtar()); _yz.kurulum = null; _yz.mod = 'secim'; _yz.secimAcik = true; kmYarismaGiris(); return yzMinikSporcular().length; });
     dogrula(beklenen >= 2, 'testte en az 2 minik/küçük sporcu gerekli (' + beklenen + ')');
     // 1) Ne oynuyoruz → ilk kart minik
     await p.waitForSelector('.yzr-k.yzr-minik');
@@ -20,7 +20,7 @@ export default async function ({ log }) {
     await p.screenshot({ path: O + '1-sec.png', fullPage: true });
     await p.locator('.yzr-k.yzr-minik').click(); await p.waitForTimeout(400);
     const t = await p.evaluate(() => { const t = yzKurulumTaslak(), f = yzFormatBul(t.format); return { n: t.katilimci.length, hepsi: t.katilimci.every((k) => /^(minikler|kucukler)\|/.test(k)), mod: t.siraModu, seri: f.seri, ok: f.ok, sure: t.sure, tv: yzTvGorunum(), minik: t.minik, bant: (document.querySelector('.yz-mr-a.su') || {}).textContent }; });
-    esit(t.n, beklenen, 'bütün minik/küçükler seçili'); dogrula(t.hepsi, 'yalnız minik ve küçükler'); esit(t.mod, 'ilk4', 'İlk 4 kalsın'); esit(t.seri + '×' + t.ok, '6×3', '6 seri × 3 ok'); esit(t.sure, 120, '120 sn'); esit(t.tv, 'kartlar', 'TV Işıklı Kartlar'); dogrula(/Kimler geldi/.test(t.bant || ''), 'bant 1. adımı göstermeli');
+    esit(t.n, beklenen, 'bütün minik/küçükler seçili'); dogrula(t.hepsi, 'yalnız minik ve küçükler'); esit(t.mod, 'ilk4', 'İlk 4 kalsın'); esit(t.seri + '×' + t.ok, '6×3', '6 seri × 3 ok'); esit(t.sure, 120, '120 sn'); esit(t.tv, 'kartlar', 'TV Işıklı Kartlar'); esit(await p.locator('.yz-mr').count(), 0, 'kurulumda ikinci adım çubuğu olmamalı (v656)');
     // gelmeyen: bir yüze dokun
     if (t.n > 2) { await p.locator('.yzr-yuz').first().click(); await p.waitForTimeout(200); esit(await p.evaluate(() => yzKurulumTaslak().katilimci.length), t.n - 1, 'dokununca gelmeyen çıkmalı'); }
     await p.screenshot({ path: O + '2-kimler.png', fullPage: true });
@@ -29,9 +29,7 @@ export default async function ({ log }) {
     await p.screenshot({ path: O + '2-telefon.png', fullPage: true });
     await p.setViewportSize({ width: 1280, height: 900 });
     await p.locator('.yzr-ileri').click(); await p.waitForTimeout(300);
-    dogrula(/Atış ayarı/.test(await p.locator('.yz-mr-a.su').textContent()), 'bant 2. adım');
     await p.locator('.yzr-ileri').click(); await p.waitForTimeout(300);
-    dogrula(/Başlat/.test(await p.locator('.yz-mr-a.su').textContent()), 'bant 3. adım');
     esit(await p.locator('.yzr-k.aktif', { hasText: 'İlk 4 kalsın' }).count(), 1, 'sihirbazda İlk 4 seçili');
     await p.evaluate(() => { yzKurulumTaslak().kayit = false; }); // test karneye yazmasın
     await p.locator('.yzr-ileri').click();

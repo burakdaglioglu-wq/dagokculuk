@@ -183,8 +183,8 @@ export default async function ({ log }) {
 
     // ---- geçen seferki gibi başlat: ayarlar kalır, tek dokunuş
     const sonA = await p.evaluate(() => JSON.stringify(yzOku().sonAyar && { m: yzOku().sonAyar.mesafe, f: yzOku().sonAyar.format })); dogrula(sonA && sonA !== 'null', 'sonAyar saklanmadı');
-    await p.evaluate(() => { yzYeniTur(); _yz.kurulum = null; const t = yzKurulumTaslak(); t.format = yzFormatAnahtar(6, 6); t.mesafe = '70m'; t.kayit = false; yzCiz(); }); await p.waitForSelector('#yz-hizli');
-    await p.locator('#yz-hizli button').click(); await p.waitForTimeout(300);
+    await p.evaluate(() => { yzYeniTur(); _yz.kurulum = null; yzrSiralamaSec(); yzKurulumTaslak().kayit = false; }); await p.waitForSelector('.yzr-basla'); // v656: geçen seferki ayarlar kendiliğinden gelir
+    await p.locator('.yzr-basla').click(); await p.waitForTimeout(600); await p.evaluate(() => { try { yzTvKapat(true); } catch (e) {} if (document.fullscreenElement) return document.exitFullscreen(); });
     const hz = await p.evaluate(() => { const d = yzOku().durum; return JSON.stringify({ m: d.ayar.mesafe, f: d.ayar.format }); }); esit(hz, sonA, 'hızlı başlat ayarları'); esit(await p.evaluate(() => yzOku().durum.ayar.kayit), false, 'kayıt ayarı korunmalı');
 
     // ---- eleme maçı: telefon maçı bulur, set = seri, skor telefondan girilir, süre maça yazılır

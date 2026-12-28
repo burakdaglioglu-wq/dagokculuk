@@ -12,7 +12,7 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => ({ yz: localStorage.getItem(yzAnahtar()), hat: localStorage.getItem(kmHatAnahtari()), ars: localStorage.getItem('dag_yz_arsiv'), g: localStorage.getItem('dag_yz_tv_gorunum'), liste: JSON.stringify(_kmListe) }));
     const n = await p.evaluate(() => {
       const l = []; for (const g of ['minikler', 'kucukler', 'yildizlar', 'buyukler']) { let i = 0; for (const ad of Object.keys(turnuvaDB[g] || {})) if (i < 3 && !turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)) { l.push({ g, ad }); i++; } }
-      _kmListe = l; localStorage.removeItem(yzAnahtar()); localStorage.setItem(kmHatAnahtari(), '{}'); _yz.kurulum = null; return l.length;
+      yzTakimSuren = () => false; /* yerelde önceki koşudan kalan takım maçı girişi kapmasın */ _kmListe = l; localStorage.removeItem(yzAnahtar()); localStorage.setItem(kmHatAnahtari(), '{}'); _yz.kurulum = null; return l.length;
     });
     dogrula(n >= 6, 'yeterli sporcu yok: ' + n);
     // 1) boşken hangi moddan çıkılırsa çıkılsın giriş hep ana ekran

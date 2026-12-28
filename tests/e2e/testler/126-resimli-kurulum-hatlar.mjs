@@ -16,7 +16,7 @@ export default async function ({ log }) {
     // resimli kart: adı tam bu olan (ör. "6 seri", "16 seri" değil)
     const kart = (ad) => p.locator('.yzr-k').filter({ has: p.locator('.yzr-yazi > b').filter({ hasText: new RegExp('^' + ad + '( |$)') }) }).first().click();
     const n = await p.evaluate(() => {
-      const tum = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) tum.push({ g, ad }); }));
+      const tum = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)) tum.push({ g, ad }); }));
       window.__tum = tum; _kmListe = tum.slice(0, 19); localStorage.removeItem(yzAnahtar()); _yz.kurulum = null;
       localStorage.setItem('dag_yz_kur_ayrintili', '0'); _yzr.ayrintili = false; localStorage.removeItem('dag_yz_tv_v418'); localStorage.setItem('dag_yz_tv_gorunum', 'sahne');
       _yz.mod = 'secim'; _yz.secimAcik = true; kmYarismaGiris();
