@@ -1119,6 +1119,7 @@
         return { b, ay, kis, aktif, pasif: kis.length - aktif.length, yeni: aktif.filter(k => k.katilma && k.katilma.slice(0, 7) === ay).length, bugunGelen, son7, haftalar, gelmeyen, dusen, dogum, eksikTel: aktif.filter(k => !k.tel), v, aidatAcik, gruplar: gruplar.filter(g => g.aktif) };
     }
 
+    window.ynVeri = veri; // dagsk-para.js Bugün ekranı aynı hesabı kullanır
     // ---- Genel Bakış ----
     window.ynCiz = function (el) {
         css(); if (!YN.Y || !el) return;

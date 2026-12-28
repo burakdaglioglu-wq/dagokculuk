@@ -11,7 +11,7 @@ export default async function ({ log }) {
   let yedek = null;
   try {
     await uygulamaAc(p);
-    await karisikSinifArac(p, 'yarisma');
+    await karisikSinifArac(p, 'yarisma', 'kmYarismaGiris');
     yedek = await p.evaluate(() => ({ yz: localStorage.getItem(yzAnahtar()), g: localStorage.getItem('dag_yz_tv_gorunum'), r: localStorage.getItem('dag_yz_tv_renk'), a: localStorage.getItem('dag_yz_kur_ayrintili'), liste: JSON.stringify(_kmListe), mod: localStorage.getItem('dag_yz_mod') }));
     // resimli kart: adı tam bu olan (ör. "6 seri", "16 seri" değil)
     const kart = (ad) => p.locator('.yzr-k').filter({ has: p.locator('.yzr-yazi > b').filter({ hasText: new RegExp('^' + ad + '( |$)') }) }).first().click();
@@ -114,13 +114,13 @@ export default async function ({ log }) {
     dogrula(await tasma(), (await p.evaluate(() => yzOku().durum.katilimci.length)) + ' sporcu / 2 kişi hedefte taşıyor');
     await p.screenshot({ path: O + '8-tv-30.png' });
     await p.evaluate(() => yzTvKapat());
-    // ayrıntılı kurulum tercihi hatırlanır
+    // ayrıntılı kurulum açılır; tercih cihazda saklanmaz (v651)
     await p.evaluate(() => { localStorage.removeItem(yzAnahtar()); _yz.kurulum = null; yzCiz(); yzrAyrintili(true); });
-    dogrula(await p.locator('button', { hasText: 'Turu başlat' }).count() === 1 && await p.evaluate(() => localStorage.getItem('dag_yz_kur_ayrintili')) === '1', 'ayrıntılı kurulum açılmadı / hatırlanmadı');
+    dogrula(await p.locator('button', { hasText: 'Turu başlat' }).count() === 1 && await p.evaluate(() => localStorage.getItem('dag_yz_kur_ayrintili')) === '0', 'ayrıntılı kurulum açılmadı / cihazda saklandı');
     await p.locator('button', { hasText: 'Resimli kuruluma dön' }).click(); await p.waitForTimeout(200);
     dogrula(await p.locator('.yzr-yuz').count() > 0, 'resimli kuruluma dönmedi');
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
-    log('resimli 4 adım (tür · yüzler · seri/ok/mesafe/süre · TV+renk) · Başlat ve TV · Hedef hatları 18/24/30 sporcu sığar · ✓ girdi · yeni vurgu · dokun → giriş · renk · Sahne ⇄ Hatlar · 390 px · ayrıntılı hatırlanır');
+    log('resimli 4 adım (tür · yüzler · seri/ok/mesafe/süre · TV+renk) · Başlat ve TV · Hedef hatları 18/24/30 sporcu sığar · ✓ girdi · yeni vurgu · dokun → giriş · renk · Sahne ⇄ Hatlar · 390 px · ayrıntılı saklanmaz');
   } finally {
     if (yedek) await p.evaluate((y) => {
       try { yzTvKapat(); } catch (e) {}

@@ -14,8 +14,8 @@ export default async function ({ log }) {
     await uygulamaAc(p);
     await karisikSinifArac(p, 'oyunlar');
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
-    const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.motor && KM_OYUN_TEMALAR.motor.ad, secici: kmOyunSeciciKartlari().includes('Motor Gösterisi'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_motor_'), kabuk: kmOyun3BMi('motor') }));
-    esit(kur.ad, 'Motor Gösterisi', 'tema'); dogrula(kur.secici, 'seçicide kart'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.kabuk, 'kabuk oyunu (takım modu yok)');
+    const kur = await p.evaluate(() => ({ ad: KM_OYUN_TEMALAR.motor && KM_OYUN_TEMALAR.motor.ad, secici: kmSecTumIdler().includes('motor'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_motor_'), kabuk: kmOyun3BMi('motor') }));
+    esit(kur.ad, 'Motor Gösterisi', 'tema'); dogrula(kur.secici, 'oyun listesinde'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.kabuk, 'kabuk oyunu (takım modu yok)');
     // saf kurallar
     const saf = await p.evaluate(async () => { await dagskEkYukle('dagsk-km-motor.js?v=9'); const I = _mtIc, h = I.hareketAnahtar;
       return [h('X', 8, true), h('10', 3, true), h('9', 3, true), h('3', 8, true), h('3', 6, true), h('3', 4, true), h('7', 4, true), h('M', 3, true), h('3', 4, false), I.HAREKET[10].takla, I.HAREKET.x.takla, !!I.HAREKET[0].kaza].join(','); });

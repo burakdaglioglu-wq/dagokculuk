@@ -9,7 +9,7 @@
      meta personel_odeme         { oid: { pid, tarih, tutar, tur: verilen|alinan, aciklama, t, sil } }
      meta personel_ders_ucret    { pid: { ucret, t } } (dagsk-kisi-yonetimi.js) · egitmen_ders_yoklama → verdiği dersler
    personel_bilgi / personel_odeme oturumlu meta (src/routes/meta.ts); para alanları ekranda aidat PIN'i ile açılır. */
-const PS = { sekme: 'egitmen', profil: null, duzen: false, ay: null, belgeForm: false, odemeForm: false, cekildi: false, slotlar: null };
+const PS = { sekme: 'egitmen', profil: null, duzen: false, ay: null, belgeForm: false, cekildi: false, slotlar: null };
 // sekme, eski ekranın _ky.kisiSekme'siyle tek değer (misafir/tür işlemleri ve eski çağrılar onu ayarlıyor)
 delete PS.sekme;
 Object.defineProperty(PS, 'sekme', { get() { let s = typeof _ky !== 'undefined' ? _ky.kisiSekme : ''; return ['misafir', 'ata', 'para'].includes(s) ? s : 'egitmen'; }, set(v) { if (typeof _ky !== 'undefined') _ky.kisiSekme = v; } });
@@ -24,7 +24,7 @@ const psTl = n => (Math.round((n || 0) * 100) / 100).toLocaleString('tr-TR') + '
 const psIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const psTR = iso => iso ? String(iso).slice(0, 10).split('-').reverse().join('.') : '—';
 const psSecAd = (l, v) => { let x = l.find(y => y[0] === v); return x ? x[1] : ''; };
-const psParaAcik = () => typeof _aidatKilitAcikMi !== 'undefined' && !!_aidatKilitAcikMi;
+const psParaAcik = () => typeof _aidatKilitAcikMi !== 'undefined' && !!_aidatKilitAcikMi && !paraGizliMi(); // PIN + 👁 göz
 
 // ---- veri ----
 function psListe() { return (typeof personelDB !== 'undefined' ? personelDB : []).filter(p => p && p.id && p.ad); }
@@ -35,15 +35,20 @@ function psBilgiYaz(pid, alanlar) {
     kyDepoYazYerel('personel_bilgi', _psBilgi);
     if (kyOturumVar()) kyDepoSenkron('personel_bilgi', () => _psBilgi, true).then(t => { _psBilgi = kyDepoBirlestir(t, _psBilgi); }).catch(() => {});
 }
-function psOdemeler(pid) { return Object.keys(_psOdeme).map(id => Object.assign({ id }, _psOdeme[id])).filter(o => !o.sil && (!pid || o.pid === pid)).sort((a, b) => String(b.tarih).localeCompare(String(a.tarih)) || (b.t || 0) - (a.t || 0)); }
+// v652: ödemeler artık Para › gider/gelir kayıtlarında (personel = pid); eski defter (_psOdeme) okunmaya devam eder
+function psOdemeler(pid) {
+    let bagli = (l, tur, tablo) => (l || []).filter(x => x.personel).map(x => ({ id: x.id, pid: x.personel, tarih: x.tarih, tutar: x.tutar, tur, aciklama: x.aciklama, t: x.t, tablo }));
+    let hepsi = Object.keys(_psOdeme).map(id => Object.assign({ id }, _psOdeme[id])).concat(typeof PR === 'undefined' ? [] : bagli(PR.gider, 'verilen', 'gider').concat(bagli(PR.gelir, 'alinan', 'gelir')));
+    return hepsi.filter(o => !o.sil && (!pid || o.pid === pid)).sort((a, b) => String(b.tarih).localeCompare(String(a.tarih)) || (b.t || 0) - (a.t || 0));
+}
 function psOdemeYaz(id, kayit) {
     _psOdeme[id] = Object.assign({}, kayit, { t: Date.now() });
     kyDepoYazYerel('personel_odeme', _psOdeme);
     if (kyOturumVar()) kyDepoSenkron('personel_odeme', () => _psOdeme, true).then(t => { _psOdeme = kyDepoBirlestir(t, _psOdeme); }).catch(() => {});
 }
 function psCek() {
-    if (!kyOturumVar()) return;
-    let yen = () => { if (typeof yoneticiSekmeAktif !== 'undefined' && yoneticiSekmeAktif === 'kisiler') psCiz(); };
+    if (!kyOturumVar() || (typeof _oturum !== 'undefined' && _oturum && _oturum.rol === 'egitmen')) return; // sunucu da eğitmene vermez (dagMaliMi)
+    let yen = () => { if (typeof prEkranYenile === 'function') prEkranYenile(); else if (yoneticiSekmeAktif === 'kisiler') psCiz(); };
     kyDepoSenkron('personel_bilgi', () => _psBilgi).then(t => { let y = kyDepoBirlestir(t, _psBilgi), d = JSON.stringify(y) !== JSON.stringify(_psBilgi); _psBilgi = y; if (d) yen(); }).catch(() => {});
     kyDepoSenkron('personel_odeme', () => _psOdeme).then(t => { let y = kyDepoBirlestir(t, _psOdeme), d = JSON.stringify(y) !== JSON.stringify(_psOdeme); _psOdeme = y; if (d) yen(); }).catch(() => {});
     try { egUcretCek(yen); egDersCek(yen); } catch (e) {}
@@ -114,6 +119,7 @@ function psCss() {
 .ap .ps-kilit{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;text-align:center;color:var(--ap-soluk)}
 .ap .ps-kilit input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--ap-cizgi);background:var(--ap-zemin);color:var(--ap-yazi);width:150px}
 .ap .ps-para td.g{color:var(--ap-kotu)}.ap .ps-para td.a{color:var(--ap-iyi)}
+.ap .ps-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 6px}.ap .ps-top>b{font-size:clamp(32px,7vw,44px);font-weight:800;line-height:1.1}.ap .ps-top .ap-btn{min-height:44px}#ps-toplam summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--ap-soluk);font-size:13px;font-weight:700}
 .ap .ps-not{font-size:12.5px;color:var(--ap-soluk);line-height:1.45}
 .ap input[type=month],.ap .ap-filtre label input{font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ap-cizgi);background:var(--ap-kart);color:var(--ap-yazi);min-height:36px;color-scheme:dark}
 .ap .ap-filtre>label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ap-soluk)}`;
@@ -208,7 +214,8 @@ function psEkle() {
 
 // ---- 💰 ödemeler & bordro (PIN) ----
 function psKilitHTML(ne) {
-    return `<div class="ps-kilit"><div style="font-size:26px">🔒</div><div>${ne} kilitli. Aidat PIN'i ile aç (sekme değişince yeniden kilitlenir).</div>
+    if (typeof _aidatKilitAcikMi !== 'undefined' && _aidatKilitAcikMi) return `<div class="ps-kilit"><div>${ne} gizli.</div><button class="ap-btn ana" onclick="paraGoster(true)">Göster</button></div>`; // PIN açık, yalnız göz kapalı
+    return `<div class="ps-kilit"><div style="font-size:26px">🔒</div><div>${ne} kilitli. Aidat PIN'i ile aç (yalnız yönetici görür).</div>
         <div class="ap-araclar"><input type="password" id="ps-pin" placeholder="PIN" autocomplete="off" inputmode="numeric" onkeydown="if(event.key==='Enter') psPinAc()"><button class="ap-btn ana" onclick="psPinAc()">🔓 Göster</button></div></div>`;
 }
 async function psPinAc() {
@@ -228,13 +235,13 @@ function psParaHTML() {
             <div class="${top.hak - top.ver > 0 ? 'kotu' : ''}"><small>Kalan</small><b>${psTl(top.hak - top.ver)}</b><span>ay sonu</span></div><div><small>Alınan</small><b>${psTl(top.al)}</b><span>eğitmenden kulübe</span></div></div>
         <div class="ap-panel"><h3>Eğitmen bazında <span>satıra dokun → profil</span></h3>${sat.length ? `<div class="yn-tablo-kap"><table class="yn-tablo"><thead><tr><th>Eğitmen</th><th class="sag">Ders</th><th class="sag">Gün</th><th class="sag">Hakediş</th><th class="sag">Ödenen</th><th class="sag">Kalan</th></tr></thead><tbody>
             ${sat.map(x => `<tr onclick="psProfilAc('${psJs(x.p.id)}')"><td><b class="yn-isim">${psEsc(x.p.ad)}</b></td><td class="sag ap-num">${x.h.dersler.length}</td><td class="sag ap-num">${x.h.gun}</td><td class="sag ap-num">${psTl(x.h.top)}</td><td class="sag ap-num">${psTl(x.h.verilen)}</td><td class="sag ap-num" style="color:${x.h.kalan > 0 ? 'var(--ap-kotu)' : 'var(--ap-iyi)'}">${psTl(x.h.kalan)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="yn-bos">Eğitmen yok.</div>'}</div>
-        <div class="ap-panel"><h3>Ödeme defteri · ${psEsc(new Date(ay + '-15T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }))} <span>ödeme eklemek için eğitmenin profiline gir</span></h3>${psDefterHTML(od, true)}</div>
+        <div class="ap-panel"><h3>Ödeme defteri · ${psEsc(new Date(ay + '-15T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }))} <span>ödeme eklemek için eğitmenin profiline gir ya da Para bölümünde "Para çıktı › Eğitmen" seç</span></h3>${psDefterHTML(od, true)}</div>
         <div class="ap-panel"><h3>Günlük giriş &amp; bordro <span>eski Personel ekranı · geldiği günler ve günlük/ders ücreti</span></h3><div id="ps-bordro"></div></div>`;
 }
 function psDefterHTML(od, adli) {
     if (!od.length) return '<div class="yn-bos">Bu dönemde ödeme kaydı yok.</div>';
     return `<div class="yn-tablo-kap"><table class="yn-tablo ps-para"><thead><tr><th>Tarih</th>${adli ? '<th>Eğitmen</th>' : ''}<th>Açıklama</th><th>Tür</th><th class="sag">Tutar</th><th class="sag yn-pdf-gizle"></th></tr></thead><tbody>
-        ${od.map(o => `<tr style="cursor:default"><td class="ap-num">${psTR(o.tarih)}</td>${adli ? `<td>${psEsc((psBul(o.pid) || {}).ad || '?')}</td>` : ''}<td style="white-space:normal">${psEsc(o.aciklama || '')}</td><td>${o.tur === 'alinan' ? '<span class="ap-etk i">Alınan</span>' : '<span class="ap-etk k">Verilen</span>'}</td><td class="sag ap-num ${o.tur === 'alinan' ? 'a' : 'g'}">${o.tur === 'alinan' ? '+' : '−'}${psTl(o.tutar)}</td><td class="sag yn-pdf-gizle"><button class="ap-btn" onclick="psOdemeSil('${psJs(o.id)}')" aria-label="Ödemeyi sil">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+        ${od.map(o => `<tr style="cursor:default"><td class="ap-num">${psTR(o.tarih)}</td>${adli ? `<td>${psEsc((psBul(o.pid) || {}).ad || '?')}</td>` : ''}<td style="white-space:normal">${psEsc(o.aciklama || '')}${o.tablo ? '' : ' <span class="ps-not">(eski defter, giderde yok)</span>'}</td><td>${o.tur === 'alinan' ? '<span class="ap-etk i">Alınan</span>' : '<span class="ap-etk k">Verilen</span>'}</td><td class="sag ap-num ${o.tur === 'alinan' ? 'a' : 'g'}">${o.tur === 'alinan' ? '+' : '−'}${psTl(o.tutar)}</td><td class="sag yn-pdf-gizle">${o.tablo ? `<button class="ap-btn" onclick="prDuzAc('${o.tablo}', '${psJs(o.id)}')">Düzelt</button>` : `${o.tur !== 'alinan' ? `<button class="ap-btn" onclick="prDefterTasi('${psJs(o.id)}')">Gidere ekle</button> ` : ''}<button class="ap-btn" onclick="psOdemeSil('${psJs(o.id)}')" aria-label="Ödemeyi sil">🗑</button>`}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function psBordroCiz() {
     if (!document.getElementById('ps-bordro') || typeof egitmenRenderPersonel !== 'function') return;
@@ -251,7 +258,7 @@ function psOdemeSil(id) {
 
 // ---- 👤 eğitmen profili (sporcu profiliyle aynı düzen: solda kimlik, sağda özet · bilgiler · belgeler · dersler · ücret) ----
 function psProfilAc(pid, duzen) {
-    PS.profil = pid; PS.duzen = !!duzen; PS.belgeForm = false; PS.odemeForm = false; PS.ay = PS.ay || psBuAy();
+    PS.profil = pid; PS.duzen = !!duzen; PS.belgeForm = false; PS.ay = PS.ay || psBuAy();
     let a = document.getElementById('ps-profil');
     if (!a) { a = document.createElement('div'); a.id = 'ps-profil'; a.className = 'yn-profil-arka'; document.body.appendChild(a); }
     document.addEventListener('keydown', psEsc2);
@@ -284,6 +291,7 @@ function psGirdi(a) {
 function psDeger(a) { if (a.secenekler) return psEsc(psSecAd(a.secenekler, a.deger) || '—'); if (a.tip === 'tarih') return psTR(a.deger); return a.deger ? psEsc(a.deger) : '—'; }
 function psProfilCiz() {
     let a = document.getElementById('ps-profil'); if (!a) return;
+    psCss(); if (typeof ynKulup === 'function') ynKulup(dagYonetimAdaptor());
     let p = psBul(PS.profil);
     if (!p) { a.innerHTML = '<div class="ap yn-profil"><div class="yn-p-ust"><button class="ap-btn" onclick="psProfilKapat()">← Geri</button></div><div class="yn-bos" style="padding:20px">Eğitmen bulunamadı (silinmiş olabilir).</div></div>'; return; }
     let b = psB(p.id), ay = PS.ay || psBuAy(), acik = psParaAcik(), hafta = psHaftaGunleri();
@@ -304,16 +312,16 @@ function psProfilCiz() {
     let dersHTML = ayDers.length ? ayDers.slice(-12).reverse().map(d => `<div class="ps-satir"><b class="ap-num" style="width:70px">${psTR(d.iso).slice(0, 5)}</b><span>${d.s ? psEsc(d.s.baslangicSaat + ' ' + (d.s.grup || '')) : 'ders'}</span></div>`).join('') : '<div class="yn-bos">Bu ay işaretli ders yok. Karışık Sınıf › Yoklama\'da derse giren eğitmeni işaretle.</div>';
     // ücret ve ödemeler
     let para;
-    if (!acik) para = psKilitHTML('Ücret, IBAN ve ödemeler');
+    if (!acik) para = '<div class="ps-not">Ücret, IBAN ve ödemeler kilitli. Yukarıdaki “Bugüne kadar verdiğim” kutusundan aç.</div>'; // tek PIN kutusu
     else {
         let model = [h.u ? `ders başı ${psTl(h.u)}` : '', h.gU ? `günlük ${psTl(h.gU)}` : '', h.aylik ? `aylık ${psTl(h.aylik)}` : ''].filter(Boolean).join(' + ') || 'ücret girilmemiş';
         let du = typeof _egUcret !== 'undefined' && _egUcret[p.id] ? _egUcret[p.id].ucret : '';
         para = `<div class="ap-filtre"><label>Ay <input type="month" value="${ay}" onchange="PS.ay=this.value; psProfilCiz()"></label></div>
             <div class="ap-kpi">${tile('', 'Ücret', psEsc(model.split(' + ')[0]), psEsc(model.indexOf(' + ') > 0 ? model : 'değiştirmek için aşağıda'))}${tile('', 'Hakediş', psTl(h.top), h.dersler.length + ' ders · ' + h.gun + ' gün')}${tile('iyi', 'Ödenen', psTl(h.verilen), psOdemeler(p.id).filter(o => String(o.tarih).slice(0, 7) === ay && o.tur !== 'alinan').length + ' ödeme')}${tile(h.kalan > 0 ? 'kotu' : '', 'Kalan', psTl(h.kalan), h.alinan ? 'alınan ' + psTl(h.alinan) : 'ay sonu')}</div>
             <div class="ps-form"><label>Ders başı ₺<input type="number" min="0" step="10" inputmode="decimal" id="ps-u-ders" value="${psEsc(du)}" style="width:110px"></label><label>Günlük ₺<input type="number" min="0" step="10" inputmode="decimal" id="ps-u-gun" value="${psEsc(p.ucret || '')}" style="width:110px"></label><label>Aylık sabit ₺<input type="number" min="0" step="100" inputmode="decimal" id="ps-u-ay" value="${psEsc(b.aylik || '')}" style="width:120px"></label><label style="flex:1 1 200px">IBAN<input id="ps-u-iban" value="${psEsc(b.iban || '')}" placeholder="TR.."></label><button class="ap-btn" onclick="psUcretKaydet()">💾 Ücreti kaydet</button></div>
-            <div class="ap-araclar yn-pdf-gizle" style="margin:10px 0 6px"><button class="ap-btn iyi" onclick="PS.odemeForm='verilen'; psProfilCiz()">＋ Ödeme yaptım (verilen)</button><button class="ap-btn" onclick="PS.odemeForm='alinan'; psProfilCiz()">＋ Para aldım (alınan)</button></div>
-            ${PS.odemeForm ? `<div class="ps-form"><b style="width:100%;font-size:13px">${PS.odemeForm === 'alinan' ? '＋ Eğitmenden kulübe alınan para' : '＋ Eğitmene yapılan ödeme'}</b><label>Tarih<input type="date" id="ps-o-tarih" value="${psIso(new Date())}" max="${psIso(new Date())}"></label><label>Tutar ₺<input type="number" min="0" step="50" inputmode="decimal" id="ps-o-tutar" style="width:120px" value="${PS.odemeForm === 'verilen' && h.kalan > 0 ? Math.round(h.kalan) : ''}"></label><label style="flex:1 1 200px">Açıklama<input id="ps-o-acik" placeholder="${PS.odemeForm === 'alinan' ? 'ör. özel ders komisyonu' : 'ör. Ekim maaşı, avans'}"></label><button class="ap-btn iyi" onclick="psOdemeKaydet()">✓ Kaydet</button><button class="ap-btn" onclick="PS.odemeForm=false; psProfilCiz()">Vazgeç</button></div>` : ''}
-            <h3 style="margin:12px 0 6px;font-size:13px">Ödeme geçmişi</h3>${psDefterHTML(psOdemeler(p.id).slice(0, 40), false)}`;
+            <div class="ap-araclar yn-pdf-gizle" style="margin:10px 0 6px"><button class="ap-btn ana" onclick="psOdemeAc()">＋ Ödeme yaptım (verilen)</button><button class="ap-btn" onclick="yonParaEkle(1, { k: 'Diğer', per: PS.profil })">＋ Para aldım (alınan)</button></div>
+            ${psBaglaHTML(p)}
+            <h3 style="margin:12px 0 6px;font-size:13px">Ödeme geçmişi</h3>${psDefterHTML(psOdemeler(p.id).slice(0, 100), false)}`;
     }
     // atış kaydı bağlantısı
     let egKayit = (typeof kyTumKisiler === 'function' ? kyTumKisiler() : []).filter(x => kisiTuru(x.g, x.ad) === 'egitmen');
@@ -333,6 +341,7 @@ function psProfilCiz() {
                 <div class="yn-p-hizli yn-pdf-gizle">${tel ? `<a class="ap-btn" href="tel:+${tel}" style="text-decoration:none;text-align:center">📞 Ara</a><button class="ap-btn" onclick="window.open('https://api.whatsapp.com/send?phone=${tel}','_blank')">💬 WhatsApp</button>` : '<span class="ap-etk u" style="grid-column:1/-1;text-align:center">Telefon yok · ✏️ Düzenle</span>'}</div>
             </aside>
             <main class="yn-p-icerik">
+                ${PS.duzen ? '' : psToplamHTML(p, acik)}
                 ${PS.duzen ? '<div class="yn-p-bant">✏️ Düzenleme modu — alanları değiştir, sonra üstten <b>💾 Kaydet</b>. Ücret ve IBAN aşağıdaki 🔒 bölümde.</div>' : ''}
                 <div class="ap-kpi">${tile('', 'Bu hafta', psDersSay(p.id, hafta) + ' ders', 'Yoklama\'dan')}${tile('', 'Bu ay', ayDers.length + ' ders', gun + ' gün geldi')}${tile(bo.cls === 'i' ? 'iyi' : bo.cls === 'u' ? 'uyari' : 'kotu', 'Belgeler', psEsc(bo.metin.split(' · ')[0]), bo.metin.indexOf(' · ') > 0 ? psEsc(bo.metin.split(' · ')[1]) : 'bitişten 30 gün önce uyarır')}${tile('', 'Bu ay hakediş', acik ? psTl(psHakedis(p, psBuAy()).top) : '🔒', acik ? 'ders + gün + aylık' : 'PIN ile')}</div>
                 <div class="ap-panel"><h3>Bilgiler <span>${PS.duzen ? 'değiştir → Kaydet' : 'düzeltmek için ✏️ Düzenle'}</span></h3>${bilgi}</div>
@@ -340,7 +349,7 @@ function psProfilCiz() {
                     <div class="ap-panel"><h3>Belgeler <span>bitişten 30 gün önce uyarır</span></h3>${belgeHTML}</div>
                     <div class="ap-panel"><h3>Bu ay verdiği dersler <span>${ayDers.length} ders</span></h3>${dersHTML}</div>
                 </div>
-                <div class="ap-panel"><h3>💰 Ücret ve ödemeler <span>${acik ? 'açık — sekme değişince kilitlenir' : 'aidat PIN\'i ile'}</span></h3>${para}</div>
+                <div class="ap-panel"><h3>💰 Ücret ve ödemeler <span>${acik ? 'yalnız yönetici görür' : 'aidat PIN\'i ile'}</span></h3>${para}</div>
                 <div class="yn-tehlike yn-pdf-gizle" style="border-color:var(--ap-cizgi)"><h4 style="color:var(--ap-yazi)">Kayıt işlemleri</h4>${islemler}</div>
             </main>
         </div>
@@ -380,14 +389,23 @@ function psUcretKaydet() {
     psBilgiYaz(p.id, { aylik: au, iban });
     showToast('💾 Ücret kaydedildi', 'success'); psProfilCiz();
 }
-function psOdemeKaydet() {
-    if (!psParaAcik() || !PS.odemeForm) return;
-    let tutar = Number(String((document.getElementById('ps-o-tutar') || {}).value || '').replace(',', '.'));
-    let tarih = (document.getElementById('ps-o-tarih') || {}).value || psIso(new Date());
-    if (!(tutar > 0)) return showToast('Tutarı yaz.', 'error');
-    psOdemeYaz('pod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), { pid: PS.profil, tarih, tutar, tur: PS.odemeForm, aciklama: ((document.getElementById('ps-o-acik') || {}).value || '').trim() });
-    showToast(PS.odemeForm === 'alinan' ? '✓ Alınan para kaydedildi' : '✓ Ödeme kaydedildi', 'success');
-    PS.odemeForm = false; PS.ay = tarih.slice(0, 7); psProfilCiz();
+// 💰 v652 (kullanıcı: "şu ana kadar kaç para vermişim oraya göster, yalnız ben göreyim"): profilin en üstü
+function psToplamHTML(p, acik) {
+    if (!acik) return '<div class="ap-panel yn-pdf-gizle"><h3>Bugüne kadar verdiğim <span>yalnız yönetici görür</span></h3>' + psKilitHTML('Eğitmene ödenen para') + '</div>';
+    let z = typeof prEgitmenOzet === 'function' ? prEgitmenOzet(p.id) : null;
+    if (!z) { yonParaYukle().then(() => prYukle()).then(prEkranYenile, () => { let e = document.getElementById('ps-top-ic'); if (e) e.textContent = 'Ödemeler alınamadı, bağlantıyı kontrol et.'; }); return '<div class="ap-panel"><h3>Bugüne kadar verdiğim</h3><div id="ps-top-ic" class="ps-not">Yükleniyor…</div></div>'; }
+    let aylar = {}; psOdemeler(p.id).filter(o => o.tur !== 'alinan').forEach(o => { let a = String(o.tarih).slice(0, 7); aylar[a] = (aylar[a] || 0) + (Number(o.tutar) || 0); });
+    let l = Object.keys(aylar).sort().reverse();
+    return `<div class="ap-panel" id="ps-toplam"><h3>Bugüne kadar verdiğim <span>yalnız yönetici görür</span></h3>
+        <div class="ps-top"><b class="ap-num">${psTl(z.toplam)}</b><button class="ap-btn ana yn-pdf-gizle" onclick="psOdemeAc()">Ödeme yaptım</button></div>
+        <div class="ps-not">${z.n ? `Bu ay ${psTl(z.ay)}, bu yıl ${psTl(z.yil)}. ${z.n} ödeme, son ödeme ${psTR(z.son.tarih)}.` : 'Henüz ödeme yazılmadı. Para bölümünde gidere "Eğitmen" seçip bu ismi işaretlediğinde burada toplanır.'}</div>
+        ${l.length > 1 ? `<details><summary>Ay ay gör</summary>${l.map(a => `<div class="ps-satir"><span>${psEsc(new Date(a + '-15T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }))}</span><b class="sag ap-num">${psTl(aylar[a])}</b></div>`).join('')}</details>` : ''}</div>`;
+}
+function psOdemeAc(pid) { let p = psBul(pid || PS.profil); if (!p) return; let k = psParaAcik() ? Math.round(psHakedis(p, psBuAy()).kalan) : 0; yonParaEkle(0, { k: 'Eğitmen', per: p.id, t: k > 0 ? k.toLocaleString('tr-TR') : '' }); }
+// eski giderlerde adı geçen, henüz bağlanmamış kayıtlar (kendiliğinden bağlanmaz)
+function psBaglaHTML(p) {
+    let l = typeof prAdiGecen === 'function' ? prAdiGecen(p.id) : []; if (!l.length) return '';
+    return `<div class="ps-form" id="ps-bagla" style="display:block"><b style="font-size:13px">Adının geçtiği ${l.length} gider bu eğitmene bağlı değil</b><div class="ps-not">Eğitmene ödediğin parayı bağla, toplamına eklensin.</div>${l.slice(0, 30).map(g => `<div class="ps-satir"><span class="ap-num">${psTR(g.tarih)}</span><span>${psEsc(g.aciklama || g.kategori)}</span><span class="sag"><b class="ap-num">${psTl(g.tutar)}</b><button class="ap-btn" onclick="prBagla('${psJs(p.id)}', ['${psJs(g.id)}'])">Bağla</button></span></div>`).join('')}</div>`;
 }
 function psSporcuBagla(v) { psBilgiYaz(PS.profil, { sporcu: v || '' }); psProfilCiz(); }
 function psDurum(d) { psBilgiYaz(PS.profil, { durum: d, izinBitis: '' }); showToast(d === 'ayrildi' ? 'Ayrıldı olarak işaretlendi' : 'Yeniden aktif', 'success'); psProfilCiz(); }

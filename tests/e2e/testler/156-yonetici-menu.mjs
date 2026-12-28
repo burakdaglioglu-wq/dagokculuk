@@ -32,11 +32,11 @@ export default async function ({ log }) {
     // açık tema + masaüstü
     if (process.env.E2E_EKRAN) { await p.evaluate(() => document.body.classList.add('light-theme')); await menuDugme.click(); await p.waitForTimeout(400); await p.screenshot({ path: process.env.E2E_EKRAN + '-m4.png' }); await p.evaluate(() => { document.body.classList.remove('light-theme'); yoneticiDigerSheetAcKapat(); }); }
     await p.setViewportSize({ width: 1366, height: 900 }); await p.evaluate(() => yoneticiSekme('panel')); await p.waitForTimeout(400);
-    // v573 sade menü: 6 ana satır + Tüm araçlar; açınca hepsi (Canlı Takip artık menüde satır)
-    esit(await p.locator('#yon-sidebar-nav .yon-sidebar-btn').count(), 8, 'sade menü: 7 ana (v612 Kim nerede?) + Tüm araçlar');
-    await p.evaluate(() => { localStorage.setItem('dag_yon_tum', '1'); yoneticiSidebarCiz(); });
-    dogrula(await p.locator('#yon-sidebar-nav .yon-sidebar-btn svg').count() >= o.say, 'Tüm araçlar açıkken bütün ekranlar ikonlu');
-    await p.evaluate(() => { localStorage.removeItem('dag_yon_tum'); yoneticiSidebarCiz(); });
+    // v652: 5 satır; geri kalan her ekran "Menü" sayfasında
+    esit((await p.locator('#yon-sidebar-nav .yon-sidebar-btn').allInnerTexts()).map((x) => x.split('\n')[0].trim()).join(), 'Bugün,Para,Sporcular,Eğitmenler,Menü', 'kenar menüsü 5 satır');
+    await p.locator('#yon-sidebar-nav .yon-sidebar-btn', { hasText: 'Menü' }).click(); await p.waitForSelector('.ym-sayfa .ym-kart');
+    esit(await p.locator('.ym-sayfa .ym-kart svg, .ym-sayfa .ym-oge svg').count(), o.say - 3, 'Menü sayfasında bütün ekranlar ikonlu');
+    dogrula(!/undefined/.test(await p.innerText('.ym-sayfa')), 'adsız kart');
     if (process.env.E2E_EKRAN) await p.screenshot({ path: process.env.E2E_EKRAN + '-m5.png' });
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
   } finally { await ctx.close(); }

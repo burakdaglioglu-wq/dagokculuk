@@ -36,7 +36,7 @@ function kyFetch(url, o) {
 }
 function kyDepoSenkron(anahtar, yerelAl, yazmaGerek, buda) {
     let al = typeof yerelAl === 'function' ? yerelAl : () => yerelAl;
-    let adim = () => kyFetch('/api/meta/' + anahtar).then(r => r.json()).catch(() => null).then(d => {
+    let adim = () => kyFetch('/api/meta/' + anahtar).then(r => r.status === 401 || r.status === 403 ? null : r.json()).catch(() => null).then(d => {
         let uzak = {}; try { uzak = d && d.value ? JSON.parse(d.value) : {}; } catch (e) {}
         let tum = kyDepoBirlestir(uzak, al());
         if (buda) tum = buda(tum);
@@ -767,7 +767,7 @@ setTimeout(() => { kisiTurCek(); egDersCek(); }, 2500);
 // Ders başı ücret maaş bilgisi → oturumlu meta "personel_ders_ucret" ({pid: {ucret, t}}).
 let _egUcret = kyDepoOku('personel_ders_ucret'), _egUcretCekildi = false;
 function egUcretCek(sonra) {
-    if (!kyOturumVar()) return;
+    if (!kyOturumVar() || (typeof _oturum !== 'undefined' && _oturum && _oturum.rol === 'egitmen')) return; // v652: eğitmen ücretleri yalnız yöneticide
     kyDepoSenkron('personel_ders_ucret', () => _egUcret).then(t => { let y = kyDepoBirlestir(t, _egUcret), d = JSON.stringify(y) !== JSON.stringify(_egUcret); _egUcret = y; if (d && sonra) sonra(); }).catch(() => {});
 }
 function egDersUcretAyarla(pid, deger) {

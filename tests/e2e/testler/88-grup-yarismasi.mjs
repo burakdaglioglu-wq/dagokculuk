@@ -8,7 +8,7 @@ export default async function ({ log }) {
   let yedek = null;
   try {
     await uygulamaAc(p);
-    await karisikSinifArac(p, 'yarisma');
+    await karisikSinifArac(p, 'yarisma', 'kmYarismaGiris');
     yedek = await p.evaluate(() => ({ tur: localStorage.getItem(yzAnahtar()), gor: localStorage.getItem('dag_yz_gorunum'), mod: localStorage.getItem('dag_yz_mod') }));
     const kur = await p.evaluate(() => {
       // iki yaş grubundan 3'er sporcu

@@ -18,7 +18,7 @@ export default async function ({ log }) {
   const { ctx, p, hatalar } = await sayfaAc({ genislik: 1366, yukseklik: 860 });
   try {
     await uygulamaAc(p); await yoneticiAc(p, 'kimnerede'); await p.waitForSelector('#kn-panel .kn-kart', { timeout: 15000 });
-    dogrula(await p.locator('.yon-sidebar-btn', { hasText: 'Kim nerede?' }).isVisible(), 'menüde Kim nerede?');
+    await p.locator('.yon-sidebar-btn', { hasText: 'Menü' }).click(); await p.locator('.ym-sayfa .ym-oge', { hasText: 'Kim nerede?' }).click(); await p.waitForSelector('#kn-panel .kn-kart', { timeout: 15000 }); // v652: Menü sayfasında
     dogrula(await p.locator('.kn-kart.canli', { hasText: 'bu cihaz' }).count() >= 1, 'bu cihaz yeşil'); dogrula(/silme/.test(await p.locator('.kn-kart.canli').first().innerText()), 'neler yaptı sayacı');
     dogrula(!(await p.locator('#yon-lig-bar').isVisible().catch(() => false)), 'grup çubuğu gizli');
     dogrula(await p.locator('.kn-kart.canli .gv-chip', { hasText: 'Karışık Sınıf' }).count() >= 1, 'Karışık Sınıf rozeti');

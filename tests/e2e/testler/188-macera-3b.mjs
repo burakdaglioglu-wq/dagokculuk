@@ -18,7 +18,7 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => JSON.stringify(_kmListe));
     const tum = await p.evaluate(() => { const t = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) t.push({ g, ad }); })); window.__tum = t; return t.length; });
     dogrula(tum >= 9, 'en az 9 sporcu gerekli');
-    const kur = await p.evaluate((TID) => ({ ad: TID.map((t) => KM_OYUN_TEMALAR[t] && KM_OYUN_TEMALAR[t].ad).join('|'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_m3_'), secici: ['Hazine Haritası', 'Abordaj', 'Bekçinin Gözü'].every((a) => kmOyunSeciciKartlari().includes(a)), ucb: TID.every(kmOyun3BMi) }), TID);
+    const kur = await p.evaluate((TID) => ({ ad: TID.map((t) => KM_OYUN_TEMALAR[t] && KM_OYUN_TEMALAR[t].ad).join('|'), sifir: KM_OYUN_SIFIR_ONEK.includes('dag_km_m3_'), secici: TID.every((t) => kmSecTumIdler().includes(t)), ucb: TID.every(kmOyun3BMi) }), TID);
     esit(kur.ad, 'Hazine Haritası|Abordaj|Bekçinin Gözü', 'üç tema'); dogrula(kur.sifir, '12 saat kuralı'); dogrula(kur.secici, 'seçicide üç kart'); dogrula(kur.ucb, '3B listesi');
     // saf kurallar
     const saf = await p.evaluate(async () => {

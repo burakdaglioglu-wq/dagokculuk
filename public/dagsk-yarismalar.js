@@ -106,10 +106,11 @@ function yrsAnaKart(grup, ad) {
     let y = bil.y, bugun = yrsBugun(), sd = yrsOku('yarisma_sporcu')[y.id + '|' + k] || {};
     let ht = yrsHedefTarih(y), kal = ht ? ht.getTime() - Date.now() : 0, g = Math.floor(kal / 864e5), sa = Math.floor(kal / 36e5) % 24;
     let durum = y.tarih < bugun ? (sd.sonuc ? '🏅 Sonucun kaydedildi' : '🏁 Sonucunu gir') : y.tarih === bugun ? '⚔️ Bugün yarışma günü · Maç zamanı' : '⏳ ' + (g > 0 ? g + ' gün ' : '') + sa + ' saat kaldı';
-    el.innerHTML = '<button type="button" class="yrs-serit" onclick="_yrs.gorunum=\'benim\';sekmeAc(\'yarisma\')"><span class="yrs-serit-ikon" aria-hidden="true">🏆</span><span><b>' + yrsEsc(y.ad) + '</b><small>' + yrsTarihTR(y.tarih, true) + ' · ' + durum + '</small></span><span class="yrs-serit-ok">Yarışma modu ›</span></button>';
+    el.innerHTML = '<button type="button" class="yrs-serit" onclick="_yrs.gorunum=\'benim\';_yrs.koru=true;sekmeAc(\'yarisma\')"><span class="yrs-serit-ikon" aria-hidden="true">🏆</span><span><b>' + yrsEsc(y.ad) + '</b><small>' + yrsTarihTR(y.tarih, true) + ' · ' + durum + '</small></span><span class="yrs-serit-ok">Yarışma modu ›</span></button>';
 }
 // 🏆 Yarışma sekmesi: üstte yarışma başlığı + geri sayım, altında iki mod: 🎒 Ön hazırlık · ⚔️ Maç zamanı.
 function yrsSekme(grup, ad) {
+    yrsYeniGiris();
     let el = document.getElementById('icerik-yarisma'); if (!el) return;
     yrsCss();
     if (!grup || !ad) { el.innerHTML = '<div class="yrs-bos">Yarışma modu için sporcu olarak giriş yap.</div>'; return; }
@@ -511,6 +512,7 @@ function yrsGirisKapat() {
     let el = document.getElementById('yrs-giris-bant'); if (el) el.remove();
     let l = document.getElementById('skor-liste-gorunumu'); if (l) l.style.display = 'block';
     try { okSayisiGorunumGuncelle(); } catch (e) {}
+    _yrs.koru = true; // skor girişinden dönüş: bulunduğu yarışmaya
     if (typeof sekmeAc === 'function') sekmeAc('yarisma');
 }
 
@@ -519,7 +521,9 @@ function yrsGirisKapat() {
 // görmek istiyorum" + "eğitmen için Yarışma sekmesi: ayarlanmış yarışmalar + yeni yarışma". Üç taslaktan B · Canlı Isı
 // Haritası: herkes × seriler tek tabloda (renk = seri puanı), ± antrenmana göre, Dikkat kutusu, kulüp seri ortalaması.
 // Yarışma günü açıkken 15 sn'de bir tazelenir (yalnız bu ekran açıkken).
+function yrsYeniGiris() { if (!window._yrsYeniGiris) return; window._yrsYeniGiris = false; if (_yrs.koru) { _yrs.koru = false; return; } _yrs.gorunum = null; _yrs.canli = null; _yrs.canliSec = null; _yrs.duzenle = null; }
 function yrsEgitmenSekme() {
+    yrsYeniGiris();
     let el = document.getElementById('icerik-yarisma'); if (!el) return;
     yrsCss();
     _yrs.egitmen = true; _yrs.kim = null;

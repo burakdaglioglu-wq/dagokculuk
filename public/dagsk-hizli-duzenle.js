@@ -297,7 +297,7 @@ function hdAcikMi() { return yoneticiSekmeAktif === 'hizliduzenle' && !!document
     };
     yoneticiPaneliKapat = function () {
         let args = arguments, self = this;
-        // 10 dk hareketsizlik kilidi (_yonYetkiSon=0) soru sormadan kapatır — taslak bellekte kalır, geri gelince durur.
+        // Kilitliyken (_yonYetkiSon=0) soru sormadan kapatır — taslak bellekte kalır, geri gelince durur.
         if (hdAcikMi() && hdDegisiklikSay() && !(typeof _yonYetkiSon !== 'undefined' && _yonYetkiSon === 0)) return hdCikisSor(function () { eskiKapat.apply(self, args); });
         return eskiKapat.apply(this, arguments);
     };

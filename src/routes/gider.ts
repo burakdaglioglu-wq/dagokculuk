@@ -2,6 +2,18 @@ import type { Router } from "../router";
 import { json, badRequest, readJson } from "../lib/json";
 import { listGiderler, createGider, deleteGider, updateGider } from "../db/gider";
 
+const YONTEMLER = ["nakit", "iban", "kart"];
+interface GiderGovde { tarih: string; kategori: string; aciklama?: string | null; tutar: number; giren?: string | null; yontem?: string | null; personel?: string | null; duzenli?: string | null }
+
+function kontrol(b: GiderGovde): string | null {
+  if (!b.tarih || !b.kategori || typeof b.tutar !== "number") return "tarih, kategori and tutar are required";
+  if (!(b.tutar > 0)) return "tutar must be positive";
+  if (b.duzenli && !/^[\w-]{1,60}\|\d{4}-\d{2}$/.test(b.duzenli)) return "duzenli is invalid";
+  return null;
+}
+const yontem = (b: GiderGovde) => (YONTEMLER.includes(b.yontem || "") ? b.yontem! : null);
+const personel = (b: GiderGovde) => (b.personel ? String(b.personel).slice(0, 80) : null);
+
 export function registerGiderRoutes(router: Router): void {
   router.get("/api/gider", async (request, env) => {
     const ay = new URL(request.url).searchParams.get("ay") ?? undefined;
@@ -9,30 +21,39 @@ export function registerGiderRoutes(router: Router): void {
     return json({ giderler });
   });
 
-  router.post("/api/gider", async (request, env) => {
-    const body = await readJson<{ tarih: string; kategori: string; aciklama?: string | null; tutar: number; giren?: string | null }>(request);
-    if (!body.tarih || !body.kategori || typeof body.tutar !== "number") return badRequest("tarih, kategori and tutar are required");
-    if (body.tutar <= 0) return badRequest("tutar must be positive");
-
+  router.post("/api/gider", async (request, env, params) => {
+    const body = await readJson<GiderGovde>(request);
+    const hata = kontrol(body);
+    if (hata) return badRequest(hata);
     const id = "gd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    await createGider(env, {
+    const yazildi = await createGider(env, {
       id,
       tarih: body.tarih,
       kategori: body.kategori,
       aciklama: body.aciklama ?? null,
       tutar: body.tutar,
-      giren: body.giren ?? null,
+      giren: body.giren ?? (params._oturumAd || null),
       t: Date.now(),
+      yontem: yontem(body),
+      personel: personel(body),
+      duzenli: body.duzenli || null,
     });
-    return json({ applied: true, id });
+    // düzenli ödemenin bu ayı başka cihazdan yazılmış: ikinci kayıt açılmaz
+    return yazildi ? json({ applied: true, id }) : json({ applied: false, zatenVar: true });
   });
 
-  // v374 düzenleme: yanlış girilen gider silinip yeniden girilmek zorunda kalmasın.
+  // v374 düzenleme: yanlış girilen gider silinip yeniden girilmek zorunda kalmasın. v652: gönderilmeyen yöntem / eğitmen korunur.
   router.put("/api/gider/:id", async (request, env, params) => {
-    const body = await readJson<{ tarih: string; kategori: string; aciklama?: string | null; tutar: number }>(request);
-    if (!body.tarih || !body.kategori || typeof body.tutar !== "number") return badRequest("tarih, kategori and tutar are required");
-    if (body.tutar <= 0) return badRequest("tutar must be positive");
-    const degisti = await updateGider(env, params.id, { tarih: body.tarih, kategori: body.kategori, aciklama: body.aciklama ?? null, tutar: body.tutar, t: Date.now() });
+    const body = await readJson<GiderGovde>(request);
+    const hata = kontrol(body);
+    if (hata) return badRequest(hata);
+    const eski = await env.DB.prepare("SELECT yontem, personel FROM gider WHERE id = ?").bind(params.id).first<{ yontem: string | null; personel: string | null }>();
+    if (!eski) return json({ applied: false });
+    const degisti = await updateGider(env, params.id, {
+      tarih: body.tarih, kategori: body.kategori, aciklama: body.aciklama ?? null, tutar: body.tutar, t: Date.now(),
+      yontem: body.yontem === undefined ? eski.yontem : yontem(body),
+      personel: body.personel === undefined ? eski.personel : personel(body),
+    });
     return json({ applied: degisti });
   });
 

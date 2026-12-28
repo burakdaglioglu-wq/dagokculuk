@@ -37,6 +37,7 @@ function ksAktifSporcular(g) { let db = turnuvaDB[g] || {}; return Object.keys(d
 
 // ---------------------------------------------------------------- kabuk
 function ksEkranAc(ekran, arg) {
+    if (ekran === 'yarisma') { ksKapat(); return kmAracSec('yarisma'); } // v651 tek kurulum yeri
     ksCss();
     let kap = document.getElementById('ks-ekran');
     if (!kap) {
@@ -74,8 +75,8 @@ function ksImza() { return JSON.stringify(_kmListe || []) + '|' + JSON.stringify
 function ksCiz(odakAra) {
     let kap = document.getElementById('ks-ekran'); if (!kap) return;
     _ks.imza = ksImza();
-    let html = _ks.ekran === 'yoklama' ? ksYoklamaHTML() : _ks.ekran === 'kimne' ? ksKimNeHTML() : _ks.ekran === 'yarisma' ? ksYarismaHTML() : _ks.ekran === 'yeniler' ? ksYenilerHTML() : ksYeniHTML();
-    kap.setAttribute('aria-label', { yoklama: 'Yoklama', kimne: 'Kim ne yapacak', yarisma: 'Yeni yarışma', yeniler: 'Yeni özellikler', yeni: _ks.yeniTur === 'sinif' ? 'Yeni sınıf' : 'Yeni sporcu' }[_ks.ekran] || 'Karışık Sınıf');
+    let html = _ks.ekran === 'yoklama' ? ksYoklamaHTML() : _ks.ekran === 'kimne' ? ksKimNeHTML() : _ks.ekran === 'yeniler' ? ksYenilerHTML() : ksYeniHTML();
+    kap.setAttribute('aria-label', { yoklama: 'Yoklama', kimne: 'Kim ne yapacak', yeniler: 'Yeni özellikler', yeni: _ks.yeniTur === 'sinif' ? 'Yeni sınıf' : 'Yeni sporcu' }[_ks.ekran] || 'Karışık Sınıf');
     kap.innerHTML = '<div class="ks-sayfa">' + html + '</div>';
     if (odakAra) { let a = document.getElementById('ks-ara'); if (a) { a.focus(); try { a.setSelectionRange(a.value.length, a.value.length); } catch (e) {} } }
 }
@@ -345,104 +346,7 @@ function ksKimNeHTML() {
         + '<button type="button" class="ks-ana-btn acik" onclick="ksKapat(); kmAracSec(\'oyunlar\')">Oyun seç</button></div>';
 }
 
-// ---------------------------------------------------------------- 3) yeni yarışma (tek ekran)
-// v442 (kullanıcı ekran görüntüsü: "burası da sıkıntılı, seçme işi sıkıntı"): 18 ok kalıbı eklendi (seçili olan hep bir kartta
-// görünsün; eskiden "Seçili: 18 ok" yazıp hiçbir kart seçili değildi), sporcular grup düğmeleriyle, sıralama ve TV seçimi burada.
-const KS_YZ_HAZIR = [{ k: 's6o3', ok: '18 ok', alt: '6 seri × 3 · minik' }, { k: 'yarim', ok: '36 ok', alt: '6 seri × 6' }, { k: 'salon', ok: '60 ok', alt: 'Salon · 20 × 3' }, { k: 'tam', ok: '72 ok', alt: '12 seri × 6' }];
-const KS_GRUP_SIRA = ['minikler', 'kucukler', 'yildizlar', 'buyukler'];
-function ksYzHavuz(t) { let h = {}; yzRoster().forEach(function (x) { h[x.g + '|' + x.ad] = 1; }); (t.havuz || []).concat(t.katilimci).forEach(function (k) { h[k] = 1; }); return Object.keys(h); }
-function ksYzGrup(g) {
-    let t = yzKurulumTaslak(), havuz = ksYzHavuz(t), l = havuz.filter(function (k) { return k.indexOf(g + '|') === 0; });
-    if (!l.length) { l = ksAktifSporcular(g).map(function (ad) { return g + '|' + ad; }); t.havuz = (t.havuz || []).concat(l); } // derste yoksa kulüpten
-    let hepsi = l.length && l.every(function (k) { return t.katilimci.indexOf(k) !== -1; });
-    if (hepsi) t.katilimci = t.katilimci.filter(function (k) { return l.indexOf(k) === -1; });
-    else l.forEach(function (k) { if (t.katilimci.indexOf(k) === -1) t.katilimci.push(k); });
-    if (t.minik) t.minik = t.katilimci.length > 0 && t.katilimci.every(function (k) { return /^(minikler|kucukler)|/.test(k); }); // yalnız minik+küçük kaldıkça bant sürer
-    ksCiz();
-}
-function ksYzMinik() {
-    let t = yzKurulumTaslak(), l = [];
-    ['minikler', 'kucukler'].forEach(function (g) { ksAktifSporcular(g).forEach(function (ad) { l.push(g + '|' + ad); }); });
-    if (!l.length) return showToast('Kulüpte minik / küçük sporcu bulunamadı.', 'warning');
-    t.havuz = (t.havuz || []).concat(l); t.katilimci = l.slice(); t.tur = 'siralama'; t.minik = true; t.siraModu = 'ilk4'; t.eglence = t.eglence || 'biraz'; t.format = 's6o3'; t.sure = 120; t.mesafe = '18m'; t.hedefBasi = 3;
-    try { yzTvGorunumSec('kartlar', true); } catch (e) {}
-    ksCiz(); showToast('🌟 Minikler & Küçükler: ' + l.length + ' sporcu, 18 ok, ilk 4 kürsüde, TV Işıklı Kartlar', 'success');
-}
-function ksYzTv(g) { try { yzTvGorunumSec(g, true); } catch (e) {} ksCiz(); }
-const KS_YZ_YUZ_KISA = { '6': '6 halka', '10': '10 halka · 122', '10k': '10 halka · 80', '3lu': "3'lü dikey" };
-function ksYzHazirMi() { return typeof yzKurulumTaslak === 'function' && typeof yzBaslat === 'function'; }
-function ksYzTaslak() {
-    let t = yzKurulumTaslak();
-    // Gelmedi işaretlenen sporcu yarışmaya alınmaz (taslak her açılışta derse göre tazelenir).
-    t.katilimci = t.katilimci.filter(function (k) { let i = k.indexOf('|'); return ksYok({ g: k.slice(0, i), ad: k.slice(i + 1) }) !== 'gelmedi'; });
-    return t;
-}
-function ksYzAyar(a, v) {
-    let t = yzKurulumTaslak();
-    if (a === 'format') { t.format = v; t.sure = yzVarsayilanSure(v); }
-    else t[a] = v;
-    ksCiz();
-}
-function ksYarismaHTML() {
-    if (!ksYzHazirMi()) {
-        if (!_ks.yzYukleniyor) {
-            _ks.yzYukleniyor = true;
-            dagskEkYukle('dagsk-km-yarisma-pro.js').then(function () { _ks.yzYukleniyor = false; if (_ks.ekran === 'yarisma') ksCiz(); })
-                .catch(function () { _ks.yzYukleniyor = false; showToast('Yarışma yüklenemedi — internet?', 'error'); });
-        }
-        return ksUst('ksKapat()', 'Yarışma') + '<div class="ks-bos">Yükleniyor…</div>';
-    }
-    let tur = ksTur();
-    if (tur) return ksUst('ksKapat()', 'Yarışma')
-        + '<h1 class="ks-e-baslik">Tur<br>sürüyor</h1><p class="ks-e-alt">' + (tur.katilimci || []).length + ' sporcu · ' + esc((tur.ayar && tur.ayar.mesafe) || '') + '. Yeni yarışma için önce bu turu bitir.</p>'
-        + '<div class="ks-alt-bar"><button type="button" class="ks-ana-btn" onclick="ksKapat(); kmAracSec(\'yarisma\')">' + ksIkon('oynat', 16) + 'Tura dön</button></div>';
-    let t = ksYzTaslak(), dogrudan = t.tur === 'eleme', f = yzFormatBul(t.format), sure = t.sure || yzVarsayilanSure(t.format);
-    let cip = function (ad, aktif, fn, cls) { return '<button type="button" class="ks-cip' + (aktif ? ' on' : '') + (cls ? ' ' + cls : '') + '" aria-pressed="' + !!aktif + '" onclick="' + fn + '">' + ad + '</button>'; };
-    let adlar = t.katilimci.map(function (k) { return k.slice(k.indexOf('|') + 1); });
-    let avatar = adlar.slice(0, 4).map(function (ad) { return '<span class="ks-av mini">' + esc(ksBas(ad)) + '</span>'; }).join('');
-    let karma = typeof kmKarmaMi === 'function' && kmKarmaMi();
-    return ksUst('ksKapat()', 'Yarışma · ' + t.katilimci.length + ' sporcu')
-        + '<h1 class="ks-e-baslik">Yeni<br>yarışma</h1>'
-        + (dogrudan ? '' : '<button type="button" class="ks-minik' + (t.minik ? ' on' : '') + '" onclick="ksYzMinik()"><span class="ks-minik-yildiz">🌟</span><span><b>Minikler &amp; Küçükler' + (t.minik ? ' · seçili' : '') + '</b><i>Tek dokunuş: minik + küçükler, 18 ok, ilk 4 kürsüde, diğerleri karışık, TV Işıklı Kartlar</i></span>' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</button>')
-        + '<div class="ks-segment" role="group" aria-label="Yarışma türü">' + cip('Sıralama turu', !dogrudan, 'ksYzAyar(\'tur\',\'siralama\')') + cip('Doğrudan eleme', dogrudan, 'ksYzAyar(\'tur\',\'eleme\')') + '</div>'
-        + (dogrudan ? '<p class="ks-e-alt">Eşleştirmeli eleme tablosu · set sistemi (World Archery). Tablo boyu ve kura ayarı “Tüm ayarlar”da.</p>'
-            : '<p class="ks-alan-ad">HAZIR</p><div class="ks-hazir-format">' + KS_YZ_HAZIR.map(function (h) {
-                return '<button type="button" class="ks-format' + (t.format === h.k ? ' on' : '') + '" aria-pressed="' + (t.format === h.k) + '" onclick="ksYzAyar(\'format\',\'' + h.k + '\')"><b>' + h.ok + '</b><span>' + h.alt + '</span></button>';
-            }).join('') + '</div>'
-            + (KS_YZ_HAZIR.some(function (h) { return h.k === t.format; }) ? '' : '<p class="ks-e-alt">Seçili: ' + esc(f.ad) + '</p>'))
-        + '<p class="ks-alan-ad">MESAFE</p><div class="ks-cipler">' + ['18m', '20m', '30m', '50m', '60m', '70m'].map(function (m) { return cip(m.replace('m', ' m'), t.mesafe === m, 'ksYzAyar(\'mesafe\',\'' + m + '\')'); }).join('') + '</div>'
-        + '<p class="ks-alan-ad">HEDEF KÂĞIDI</p><div class="ks-cipler">' + Object.keys(YZ_YUZ).map(function (y) { return cip(KS_YZ_YUZ_KISA[y] || YZ_YUZ[y].ad, (t.yuz || '6') === y, 'ksYzAyar(\'yuz\',\'' + y + '\')'); }).join('') + '</div>'
-        + (dogrudan ? '' : '<p class="ks-alan-ad">SERİ SÜRESİ</p><div class="ks-cipler">' + YZ_SURELER.map(function (s) { return cip(s >= 120 && s % 60 === 0 ? (s / 60) + ' dk' : s + ' sn', sure === s, 'ksYzAyar(\'sure\',' + s + ')'); }).join('') + '</div>')
-        + '<p class="ks-alan-ad">SPORCULAR <span class="ks-alan-not">gruba dokun: hepsi girer / çıkar</span></p><div class="ks-cipler">' + KS_GRUP_SIRA.map(function (g) {
-            let havuz = ksYzHavuz(t).filter(function (k) { return k.indexOf(g + '|') === 0; }), sec = havuz.filter(function (k) { return t.katilimci.indexOf(k) !== -1; }).length, top = havuz.length || ksAktifSporcular(g).length;
-            return top ? cip(KS_GRUP_AD[g] + ' <b class="ks-say">' + sec + '/' + top + '</b>', sec && sec === havuz.length, 'ksYzGrup(\'' + g + '\')', sec && sec < havuz.length ? 'yarim' : '') : '';
-        }).join('') + '</div>'
-        + (dogrudan ? '' : '<p class="ks-alan-ad">SIRALAMA <span class="ks-alan-not">yarışma sürerken nasıl görünsün · sonunda gerçek sıralama açılır</span></p><div class="ks-cipler">' + [['normal', 'Normal'], ['ilk4', 'İlk 4 kalsın'], ['karisik', 'Herkes karışık']].map(function (m) { return cip(m[1], (t.siraModu || 'normal') === m[0], 'ksYzAyar(\'siraModu\',\'' + m[0] + '\')'); }).join('') + '</div>'
-            + '<p class="ks-alan-ad">TV</p><div class="ks-cipler">' + [['yayin', 'Yayın' + (typeof yeniRozet === 'function' ? yeniRozet('2027-02-05') : '')], ['perde', 'İki perde'], ['hatlar', 'Hedef hatları'], ['kartlar', 'Işıklı Kartlar'], ['sahne', 'Sahne'], ['tablo', 'Tablo']].map(function (g) { return cip(g[1], yzTvGorunum() === g[0], 'ksYzTv(\'' + g[0] + '\')'); }).join('') + '</div>'
-            // v445 🎉 Eğlence (kullanıcı: "biraz eğlenceli olsun ama seçeneğe göre olsun")
-            + (yzTvGorunum() === 'kartlar' && typeof YZ_EGLENCE !== 'undefined' ? '<p class="ks-alan-ad">EĞLENCE ' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + ' <span class="ks-alan-not">Sade: yalnız kartlar · Biraz: övgü + oklar hedefe konar · Çok: fotoğraf büyük, oklar uçar, konfeti + ses</span></p><div class="ks-cipler">' + [['sade', 'Sade'], ['biraz', 'Biraz eğlenceli'], ['cok', 'Çok eğlenceli']].map(function (e) { return cip(e[1], (t.eglence || 'biraz') === e[0], 'ksYzAyar(\'eglence\',\'' + e[0] + '\')'); }).join('') + '</div>' : ''))
-        + '<div class="ks-ozet-kart"><span class="ks-av-grup">' + (avatar || ksIkon('grup', 20)) + '</span><span class="ks-ozet-yazi"><b>' + t.katilimci.length + ' sporcu</b><i>' + (t.minik ? 'minik + küçükler' : karma ? 'yarışma tarafı' : t.katilimci.length === yzRoster().length ? 'derstekilerin hepsi' : 'seçilenler') + ' · tek tek seçmek için</i></span>'
-        + '<button type="button" class="ks-link" onclick="ksEkranAc(\'kimne\')">Düzenle</button></div>'
-        + '<div class="ks-link-satir"><button type="button" class="ks-link" onclick="ksTumAyarlar()">Tüm ayarlar</button><button type="button" class="ks-link" onclick="ksDigerTurler()">Takım yarışması · diğer türler</button></div>'
-        + '<div class="ks-alt-bar"><button type="button" class="ks-ana-btn buyuk"' + (t.katilimci.length >= (dogrudan ? 2 : 1) ? '' : ' disabled') + ' onclick="ksYarismaBaslat()">' + ksIkon('oynat', 18) + (dogrudan ? 'Elemeyi başlat' : 'Yarışmayı başlat') + '</button>'
-        + '<span class="ks-alt-not">' + (t.katilimci.length >= (dogrudan ? 2 : 1) ? 'Başlayınca TV ekranı da hazır olur' : (dogrudan ? 'Eleme için en az 2 sporcu gerekir' : 'Önce yarışmaya sporcu ekle')) + '</span></div>';
-}
-function ksTumAyarlar() { ksYzTaslak(); try { yzModAyarla('siralama'); } catch (e) {} ksKapat(); kmAracSec('yarisma'); }
-function ksDigerTurler() { try { yzModAyarla('secim'); _yz.secimAcik = true; } catch (e) {} ksKapat(); kmAracSec('yarisma'); }
-function ksYarismaBaslat() {
-    if (!ksYzHazirMi()) return;
-    let t = ksYzTaslak(), dogrudan = t.tur === 'eleme';
-    if (!t.sure) t.sure = yzVarsayilanSure(t.format);
-    try { yzModAyarla('siralama'); } catch (e) {}
-    ksKapat();
-    kmAracSec('yarisma');
-    // kmSekme('yarisma') modülü (zaten yüklü) bir sonraki adımda açar; kurulum ekranı çizilince başlat.
-    let n = 0, dene = function () {
-        if (typeof _kmAktifSekme !== 'undefined' && _kmAktifSekme === 'yarisma' && document.querySelector('#km-icerik .yz')) { if (dogrudan) yzDogrudanBaslat(); else yzBaslat(); return; }
-        if (++n < 40) setTimeout(dene, 50);
-    };
-    setTimeout(dene, 30);
-}
+// 3) "Yeni yarışma" ekranı v651'de kalktı: iki ayrı kurulum ekranı kafa karıştırıyordu. Tek yer Karışık Sınıf › Yarışma (dagsk-km-yarisma-pro.js).
 
 // ---------------------------------------------------------------- 4) yeni sınıf / yeni sporcu
 function ksYeniTur(t) { _ks.yeniTur = t; ksCiz(); setTimeout(function () { let a = document.getElementById(t === 'sinif' ? 'ks-sinif-ad' : 'ks-sp-ad'); if (a && !a.value) a.focus(); }, 30); }

@@ -439,7 +439,7 @@ function yaHatHTML(o) {
         let n = t.katilimci.length || yzRoster().length;
         let kart = '<div class="yz-tk-serit ya-oto"><span><b>🪄 Otomatik kur' + yaYeni() + '</b><br><span class="yz-alt">' + n + ' sporcu · yaşa, yaya ve seviyeye göre hedeflere dağıtır, önce gösterir</span></span><button class="yz-btn ana buyuk" onclick="yaOtoKurAc()"' + (n ? '' : ' disabled') + '>🪄 Kur</button></div>';
         let i = h.indexOf('<div class="yz-tk-serit" id="yz-hizli"'); if (i === -1) i = h.indexOf('<div class="yz-kart yz-tur-sec"');
-        if (i === -1 && h.indexOf('<h2 class="yzr-soru">Kimler') !== -1) { let b = h.indexOf('</p></div>', h.indexOf('class="yzr-bas"')); if (b !== -1) i = b + 10; } // resimli kurulum 1. adım
+        if (i === -1 && h.indexOf('<h2 class="yzr-soru">Kimler') !== -1) { let b = h.indexOf('</div>', h.indexOf('class="yzr-sayi"')); if (b !== -1) i = b + 6; } // resimli kurulum 1. adım
         return i === -1 ? h : h.slice(0, i) + kart + h.slice(i);
     };
     // Otomatik kurulumun hedef düzeni (makaralılar yeni hedeften) — sıralı 1A,1B… atamasının yerine geçer; koç sonra kişi

@@ -59,6 +59,8 @@ export async function sayfaAc({ girisli = true, genislik = 1280, yukseklik = 900
   if (!process.env.E2E_SES) await ctx.addInitScript(() => { try { if (window.speechSynthesis) { window.speechSynthesis.speak = () => {}; } } catch (e) {} });
   // v458: maddi bilgiler her açılışta gizli; testler açık başlar (163 gizliyi dener: sayfaAc({ paraGizli: true }))
   if (!paraGizli) await ctx.addInitScript(() => { window.__testParaAcik = true; });
+  // v652: eski Genel Bakış, Bugün ekranında katlanan "Ayrıntılı bakış"ın içinde; testler açık başlar (#yn-genel)
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem("dag_yon_ayrinti")) localStorage.setItem("dag_yon_ayrinti", "1"); } catch (e) {} });
   const p = await ctx.newPage();
   const hatalar = [];
   p.on('pageerror', (e) => { if (!/Failed to fetch/.test(e.message)) hatalar.push(e.message); });

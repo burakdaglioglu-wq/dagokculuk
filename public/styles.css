@@ -1103,6 +1103,19 @@
             font-size: 9.5px; font-weight: 800; cursor: pointer; touch-action: manipulation; border-radius: 10px;
         }
         .yon-bottom-nav button .yon-bn-icon { font-size: 18px; line-height: 1; }
+        .yon-bottom-nav button.ekle span { width: 52px; height: 52px; border-radius: 17px; background: #ff6b1a; color: #1a0b02; display: grid; place-items: center; margin-top: -14px; box-shadow: 0 0 0 5px var(--bg-main); }
+        .yon-bottom-nav button.ekle .yon-ik { width: 26px; height: 26px; }
+        /* v652 Para sekmeleri (dagsk-para.js) + masaüstü Menü sayfası */
+        .pr-sek { display: flex; gap: 6px; align-items: center; margin-bottom: 14px; max-width: 1240px; flex-wrap: wrap; }
+        .pr-sek > span { flex: 1; }
+        .pr-sek button { font: inherit; font-size: 14.5px; font-weight: 700; min-height: 44px; padding: 0 15px; border-radius: 12px; border: 0; background: none; color: var(--text-muted); cursor: pointer; transform: none !important; white-space: nowrap; margin: 0; }
+        .pr-sek button.on { background: #ff6b1a; color: #1a0b02; }
+        .pr-sek button.ekle { background: var(--surface-2, #252a32); color: var(--text-main); }
+        @media (max-width: 1000px) { .pr-sek { gap: 3px; } .pr-sek button { padding: 0 10px; font-size: 14px; } }
+        @media (max-width: 699px) { .pr-sek { gap: 2px; flex-wrap: nowrap; } .pr-sek button { flex: 1; padding: 0 4px; font-size: 14px; } .pr-sek > span, .pr-sek button.ekle { display: none; } }
+        #yonetici-modal .ap, .yn-profil-arka .ap { --ap-vurgu: #ff6b1a; --ap-vurgu-yazi: #1a0b02; }
+        .ym-sayfa { max-width: 1100px; } .ym-sayfa button { font-family: inherit; transform: none !important; } .ym-sayfa .ym-izgara, .ym-sayfa .ym-kartlar { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .ym-sayfa .ym-ara input { flex: 1; min-width: 0; width: auto; margin: 0; font: inherit; font-size: 16px; height: 46px; padding: 0; border: 0 !important; outline: 0; box-shadow: none !important; background: none !important; color: var(--text-main); }
         .yon-bottom-nav button.aktif { color: var(--accent-orange); background: rgba(255,98,0,0.1); }
         /* "Diğer" alt-menü sayfası (Silinenler/Eğitmen Panosu/Yoklama/Rapor/Aidat/Personel/Yedek) */
         /* Yönetici menüsü (v449): alt çubuk menü açıkken de görünür (z 6) — tekrar dokununca kapanır */
@@ -2552,7 +2565,7 @@
         body.yon-acik #yonetici-modal .modal-content.yon-shell { max-width: none; width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; border: 0; box-shadow: none; margin: 0; }
         body.yon-acik:not(.light-theme) #yonetici-modal { --bg-main: #0f1216; --bg-panel: #1c2027; --bg-card: #1c2027; --border-color: #2b313b; --text-main: #e8ebf0; --text-muted: #8f98a7; }
         body.yon-acik:not(.light-theme) #yonetici-modal .yon-sidebar { background: #14171c; }
-        body.yon-acik #yonetici-modal .yon-sidebar-btn.aktif { background: rgba(212,167,58,.16); color: #f0c860; box-shadow: inset 3px 0 0 #d4a73a; }
+        body.yon-acik #yonetici-modal .yon-sidebar-btn.aktif { background: rgba(255,107,26,.15); color: #ff8a4a; box-shadow: inset 3px 0 0 #ff6b1a; }
         .yon-sidebar { background: color-mix(in srgb, var(--text-main) 4%, var(--bg-main)); }
         .yon-sb-logo { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
         .yon-sb-logo-harf { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-orange); color: var(--bg-main); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0; }
@@ -3046,3 +3059,11 @@
             #km-sinif-karti .kg-atis { grid-column: 2; grid-row: 3 / span 5; }
             #km-sinif-karti [data-kg="yoklama"], #km-sinif-karti [data-kg="isinma"], #km-sinif-karti [data-kg="bitir"], #km-sinif-karti .kg-alt { grid-column: 1; }
         }
+
+/* 🔒 Yönetici hareketsizlik kilidi (v651): panel yerinde kalır, üstünü örter */
+#yon-kilit{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:20px;background:var(--bg-main,#0f1318)}
+#yon-kilit>div{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:380px;text-align:center;color:var(--text-main,#fff)}
+#yon-kilit span{font-size:44px;line-height:1}#yon-kilit b{font-size:24px}#yon-kilit small{font-size:14px;line-height:1.5;color:var(--text-muted,#9aa4b2)}
+#yon-kilit button{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--border-color,#2a323d);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#yon-kilit button.ana{background:var(--accent-orange,#ff6a1a);border-color:transparent;color:#1a0d04}
+body.yon-kilitli #giris-ekrani{z-index:31000}

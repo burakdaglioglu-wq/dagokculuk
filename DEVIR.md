@@ -7610,6 +7610,41 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v652 (2026-12-28) — 💰 Para bölümü, yeni Bugün, eğitmen ödemeleri
+
+- Kullanıcı: "yönetici paneli kötü ve verimsiz… gelir gider kısmına daha fazla önem" → taslak onaylandı ("bunu uygulayalım"); ek istek: "giderde eğitmene tıklayınca para eğitmenin kendi sayfasına işlensin, şu ana kadar kaç para vermişim göster, yalnız ben göreyim".
+- **Menü 5 satır**: Bugün · Para · Sporcular · Eğitmenler · Menü (diğer bütün ekranlar aramalı "Menü" sayfasında, `yonMenuSayfa`). Telefonda alt çubuk: Bugün · Para · ＋ (para kaydı) · Sporcular · Menü. "Tüm araçlar" kalktı.
+- **public/dagsk-para.js** (yeni, `pr*`): sekme anahtarı hâlâ `aidat`; alt sekmeler `_aidatAltSekme`: ozet · panel (Aidat, aynen) · hareket · duzenli. Eski "Bütçe Kontrol" gider ekranı (gd*) ve test 99 silindi; bütçe "Para nereye gitti?" içinde (meta `gider_butce` aynı).
+- Tutarlar paranın girip çıktığı GÜNE göre (aidat: `apOdemeGunu`). Kasa isteğe bağlı: `para_ayar.acilis` {nakit, banka, gun, z}; sonraki hareketler eklenir. Yazılmadıysa "Bu ay kalan" görünür.
+- Düzenli ödemeler: meta `para_ayar` `d:<id>`; ödenince `gider.duzenli = "<id>|YYYY-MM"` (UNIQUE, iki cihazdan iki kez yazılamaz). Fatura kategorisinde tutar değiştiği için form açılır, diğerleri tek dokunuş + Geri al.
+- **Eğitmen ödemesi**: gider formunda "Eğitmen" → "Kime verdin?" zorunlu → `gider.personel` = personel id. Profilin üstünde "Bugüne kadar verdiğim" (`psToplamHTML`), Eğitmenler kartında toplam. `psOdemeler` = eski defter (meta `personel_odeme`) + bağlı giderler. Eski defter kayıtları giderde sayılmaz, "Gidere ekle" ile taşınır; adı geçen eski giderler "Bağla" ile bağlanır. Hiçbiri kendiliğinden yapılmaz.
+- **Yalnız yönetici**: `dagMaliMi` artık `personel_bilgi`, `personel_odeme`, `personel_ders_ucret`, `para_ayar` metalarını da kapatır (eğitmen 401; önceden her oturum okuyabiliyordu). Ekranda PIN + 👁 göz.
+- Migration **0054_para.sql** (gider: yontem, personel, duzenli; gelir: personel) DEPLOY'DAN ÖNCE uygulanır. Gelirde PUT eklendi. Yedeğe `gelir` de girdi (eski yedekte yoksa geri yüklemede dokunulmaz).
+- Eski Genel Bakış, Bugün'ün altında "Ayrıntılı bakış" (katlanır, `dag_yon_ayrinti`). Milo değişmedi (`ynCiz`, `apCiz` ortak).
+- Test 292 (yeni); 46, 68, 156, 258 uyarlandı. Bilinen: 187 v573'ten beri, 33 bu sürümden önce de kalıyordu. Gerçek telefonda denenmedi.
+
+## v651 (2026-12-28) — 🏆 Yarışma: tek giriş, tek kurulum
+
+- Kullanıcı: "iki farklı seçim var; bazen genel bir seçime atıyor, bazen herkesi gösteriyor, bazen bir önceki bitirdiğimi gösteriyor".
+- **Giriş kuralı** (`kmYarismaGiris`; `kmAracSec('yarisma')` → `window._yzGiris`): süren yarışma varsa o, yoksa her zaman "Ne oynuyoruz?" ana ekranı. Son mod artık cihazda saklanmaz (`dag_yz_mod` okunmaz).
+- Biten tur ekranı ele geçirmez: ana ekranda "🏁 Son yarışma" şeridi (`yzAnaSeritHTML`). Başka günden açık kalan tur "⏸ Yarım kalan yarışma" olur (Devam et / Bitir); karta dokununca önce sorar.
+- Kart = her zaman yeni kurulum (`_yz.yeniKur`); eski sonuç yenisi BAŞLAYANA kadar silinmez.
+- **İkinci kurulum ekranı kalktı** (dagsk-km-sade.js `ksYarismaHTML`): "Kim ne yapacak › Yarışmayı kur" da aynı yere gelir. Ayrıntılı ayar yalnız o kurulum için açılır. Doğrudan elemede tür ikinci kez sorulmaz.
+- **Kimler burada?** her zaman dersteki herkesi gösterir (`yzSinif`), taraf yalnız seçimi belirler; düğmeler: Dersteki herkes · Yarışma tarafı · gruplar · Hiçbiri. Oyundan seçilen, başlayınca yarışma tarafına geçer (hat hafızasına yazılmaz). Minikler kartı önce derstekileri alır, kulüptekiler düğmeyle eklenir.
+- Kurulum taslağı sınıfa ve güne bağlı (başka sınıfın taslağı görünmez).
+- 🏆 ana Yarışma sekmesi de her açılışta baştan başlar (eğitmen: pano, sporcu: kendi yarışması).
+- Program ekranı biten turu "devam ediyor" sanmıyor. Test 290 (yeni); 98, 126, 198 uyarlandı, 149 kaldırılan ekranla birlikte silindi. Salonda denenmedi.
+
+### 📅 Her seri kendi gününün kartında
+- Kullanıcı: "perşembe 20 seri attık, sporculara sadece 16 seri gitmiş". Sunucudaki `series` tablosunda 21 serinin hepsi vardı; kart yanlıştı: eski kart kapanmamıştı, 24.12'nin ilk 5 serisi 19.12 kartına eklenmişti.
+- `_kartGunDuzelt(sp)` (`_sporcuSkorTemizle` içinde): kart serilerin KENDİ tarihine göre ayrılır; 30 dakikadan kısa arayla bölünmüş otomatik kartlar birleşir (`KART_BIRLES_BAS` 24.12.2026 ve sonrası + ayrılan parçalar `gunDuz`). Elle bitirilen kartlar birleşmez. Her cihaz bellekte aynı sonuca varır, D1'de toplu değişiklik yapılmadı.
+- `_eskiGunuKapat(sp)`: yeni seri yazılmadan önce kalan önceki gün serileri kapanır. `temizlikYap` `sonSkorZamani` boşsa serinin saatine bakar. `_kartZatenArsivde`: aynı gün aynı puanlı ikinci kart artık atılmaz. `_kartGecmisiDedupe`: yarısı çift kartın fazlası kalır.
+- Canlı verinin kopyasında: 152 sporcu, 13.581 seri önce/sonra aynı, toplam puanlar aynı, karışık gün 0.
+- O akşam 18.46–19.51 arasında laptoptan sunucuya hiçbir kayıt gelmedi (seri ve KM kaydı birlikte): bağlantı kopukluğuna benziyor, kesin değil.
+
+### 🔒 Yönetici kilidi
+- "Yönetici sayfasında çok kalınca ana ekrana atıyor": 10 dk kilidi paneli kapatıyordu. Artık 30 dk (`YON_KILIT_SURE`), fare ve kaydırma da sayılır, panel kapanmaz: üstüne kilit gelir, PIN / parmak izi → kaldığın yer. Aidatın 15 dk kilidi aynen. Test 291 (yeni).
+
 ## v650 (2026-12-27) — 🏯 Ninja Kalesi
 
 - Kullanıcı: "diğer oyunları da geliştir" dizisinin devamı, "Ninja olsun". Eski `ninja` (Ay Işığı Kalesi) silinmedi, `KM_OYUN_GIZLI` içinde; kayıtlı seçimler yeni oyuna taşınır.

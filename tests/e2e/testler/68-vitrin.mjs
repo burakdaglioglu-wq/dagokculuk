@@ -11,7 +11,7 @@ export default async function ({ log }) {
     await uygulamaAc(p);
     await yoneticiAc(p);
     dogrula(await p.evaluate(() => YONETICI_BOLUMLER.some(([, s]) => s.some(([k]) => k === 'vitrin'))), 'menüde Tanıtım Ekranı yok');
-    await p.locator('.yon-sidebar-btn', { hasText: 'Tanıtım Ekranı' }).click();
+    await p.locator('.yon-sidebar-btn', { hasText: 'Menü' }).click(); await p.locator('.ym-sayfa .ym-oge', { hasText: 'Tanıtım Ekranı' }).click(); // v652
     await p.waitForSelector('#vt', { timeout: 20000 });
     dogrula(await p.evaluate(() => !!document.fullscreenElement), 'menüden tıklayınca tam ekran açılmadı');
     await p.waitForTimeout(1500);

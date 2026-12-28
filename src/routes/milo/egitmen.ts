@@ -289,7 +289,10 @@ export async function miloMaliGizle(request: Request, env: Env, path: string): P
 // Okumalar eğitmene 401 döner: sync.js getYetkili bunu "alan yok" sayar ve cihazdaki veriyi OLDUĞU GİBİ bırakır — boş ya da
 // ücretsiz liste dönseydik, aynı cihaza sonra yönetici girdiğinde bu eksik veri senkronla sunucuya geri yazılabilirdi.
 // Personel yazmaları senkronun arka plan gönderimi (fanOutMasterPayload) hata vermesin diye kabul edilir ama ücret alanı yok sayılır.
+// v652: eğitmenin ücreti, IBAN'ı, ödeme defteri ve kulübün kasa ayarı da yalnız yöneticide (kullanıcı: "yalnız ben göreyim").
+const DAG_MALI_META = new Set(["personel_bilgi", "personel_odeme", "personel_ders_ucret", "para_ayar"]);
 export function dagMaliMi(path: string): boolean {
+  if (path.startsWith("/api/meta/")) { try { return DAG_MALI_META.has(decodeURIComponent(path.slice("/api/meta/".length))); } catch { return true; } }
   return path === "/api/dues" || path.startsWith("/api/dues/") || path === "/api/gider" || path.startsWith("/api/gider/")
     || path === "/api/gelir" || path.startsWith("/api/gelir/") || path === "/api/personnel" || path.startsWith("/api/personnel/");
 }

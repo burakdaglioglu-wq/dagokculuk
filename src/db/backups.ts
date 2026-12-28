@@ -34,6 +34,7 @@ const SNAPSHOT_TABLES = [
   "belge_hatirlatma_log",
   "dogum_gunu_hatirlatma_log",
   "gider",
+  "gelir", // v652: unutulmuştu, geri yüklemede aidat dışı gelir eski halinde kalıyordu
 ] as const;
 
 type Snapshot = Record<(typeof SNAPSHOT_TABLES)[number], unknown[]>;
@@ -92,6 +93,7 @@ export async function restoreBackup(env: Env, tarih: string): Promise<{ applied:
   const snapshot = JSON.parse(row.veri_json) as Snapshot;
   const statements = [];
   for (const table of SNAPSHOT_TABLES) {
+    if (!snapshot[table]) continue; // yedek alındığında listede olmayan tablo: silme, olduğu gibi bırak
     statements.push(env.DB.prepare(`DELETE FROM ${table}`));
     for (const record of snapshot[table] as Array<Record<string, unknown>>) {
       const columns = Object.keys(record);

@@ -3,7 +3,7 @@
 // Eğitmen & Misafir'de isme tıklayınca bilgileri düzelteyim, eğitmene verilen/alınan para (şifreyle) · Eğitmen Panosu'nu kaldır ·
 // Bugün skor girenler çalışmıyor, geçmişi de göremiyorum · Öğrenci Defteri'nde ve her yerde sporcuya tıklayınca düzelteyim".
 // Test eğitmeni açılır, ödeme eklenir; sonunda eğitmen silinir, ödeme silindi işaretlenir.
-import { sayfaAc, uygulamaAc, yoneticiAc, benzersiz, dogrula, esit } from '../yardimci.mjs';
+import { api, sayfaAc, uygulamaAc, yoneticiAc, benzersiz, dogrula, esit } from '../yardimci.mjs';
 
 export default async function ({ log }) {
   const { ctx, p, hatalar } = await sayfaAc({ genislik: 1280, yukseklik: 900 });
@@ -54,11 +54,13 @@ export default async function ({ log }) {
     // para kilitli → PIN ister
     dogrula(await p.locator('#ps-profil #ps-pin').count() === 1, 'ücret/ödeme bölümü PIN istemeli');
     dogrula(!/Ödeme yaptım/.test(await p.locator('#ps-profil').textContent()), 'kilitliyken ödeme düğmesi görünmemeli');
-    await p.evaluate(() => { _aidatKilitAcikMi = true; psProfilCiz(); });
+    await p.evaluate(() => { _aidatKilitAcikMi = true; _aidatSon = Date.now(); psProfilCiz(); });
     await p.fill('#ps-u-ders', '400'); await p.locator('#ps-profil button:has-text("Ücreti kaydet")').click();
-    await p.locator('#ps-profil button:has-text("Ödeme yaptım")').click();
-    await p.fill('#ps-o-tutar', '750'); await p.fill('#ps-o-acik', 'e2e avans');
-    await p.locator('#ps-profil .ps-form .ap-btn.iyi').click();
+    // v652: ödeme Para bölümünün formundan girer, gidere yazılır ve eğitmene bağlanır
+    await p.waitForSelector('#ps-toplam'); await p.locator('#ps-toplam .ap-btn.ana').click();
+    await p.waitForSelector('#pr-t'); await p.fill('#pr-t', '750'); await p.fill('#pr-a', 'e2e avans');
+    await p.locator('#pr-ort .btn.a').click();
+    await p.waitForFunction(() => /750/.test((document.querySelector('#ps-toplam .ps-top b') || {}).textContent || ''), null, { timeout: 8000 });
     const od = await p.evaluate((id) => psOdemeler(id).map((o) => ({ tutar: o.tutar, tur: o.tur })), pid);
     dogrula(od.length === 1 && od[0].tutar === 750 && od[0].tur === 'verilen', 'ödeme kaydedilmedi: ' + JSON.stringify(od));
     dogrula(/e2e avans/.test(await p.locator('#ps-profil').textContent()), 'ödeme geçmişinde görünmüyor');
@@ -95,7 +97,8 @@ export default async function ({ log }) {
     }
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
   } finally {
-    if (pid) await p.evaluate((id) => { try { psOdemeler(id).forEach((o) => psOdemeYaz(o.id, Object.assign({}, o, { sil: true }))); let c = window.confirm; window.confirm = () => true; personelSil(id); window.confirm = c; psBilgiYaz(id, { sil: true }); } catch (e) {} }, pid).catch(() => {});
+    if (pid) await p.evaluate((id) => { try { psOdemeler(id).filter((o) => !o.tablo).forEach((o) => psOdemeYaz(o.id, Object.assign({}, o, { sil: true }))); let c = window.confirm; window.confirm = () => true; personelSil(id); window.confirm = c; psBilgiYaz(id, { sil: true }); } catch (e) {} }, pid).catch(() => {});
+    for (const g of (await api('/api/gider')).d.giderler) if (pid && g.personel === pid) await api('/api/gider/' + g.id, { method: 'DELETE' });
     await p.waitForTimeout(1500);
     await ctx.close();
   }

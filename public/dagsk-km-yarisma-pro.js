@@ -22,7 +22,7 @@ const YZ_DEGER = { X: 10, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4':
 const YZ_SIRA = { X: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2, '1': 1, M: 0 };
 const YZ_HAZIRLIK = 10; // WA: hatta geçiş 10 sn (kırmızı), sonra atış (yeşil), son 30 sn sarı, bitince kırmızı
 let _yz = { mod: null, kurulum: null, giris: null, siradaki: true, tv: false, tvPoll: null, tvHam: null, tvSon: {}, timer: null, calinan: {}, kilit: null };
-try { _yz.mod = localStorage.getItem('dag_yz_mod') || null; _yz.siradaki = localStorage.getItem('dag_yz_siradaki') !== '0'; _yz.ses = localStorage.getItem('dag_yz_ses') !== '0'; } catch (e) { _yz.ses = true; }
+try { _yz.siradaki = localStorage.getItem('dag_yz_siradaki') !== '0'; _yz.ses = localStorage.getItem('dag_yz_ses') !== '0'; } catch (e) { _yz.ses = true; }
 
 // ---------------------------------------------------------------- veri
 function yzAnahtar() { return 'dag_km_yarismatur_' + (typeof _kmAktifKonum !== 'undefined' && _kmAktifKonum ? _kmAktifKonum : 'varsayilan'); }
@@ -212,6 +212,8 @@ function yzGelmediMi(k) {
     } catch (e) { return false; }
 }
 function yzRoster() { return (typeof kmYarismaListe === 'function' ? kmYarismaListe() : (typeof _kmListe !== 'undefined' ? _kmListe : [])).filter(function (k) { return turnuvaDB[k.g] && turnuvaDB[k.g][k.ad] && !yzGelmediMi(k.g + '|' + k.ad); }); }
+// Dersteki HERKES (gelmedi işaretliler hariç), yarışma/oyun tarafına bakmadan: "Kimler burada?" adımı her zaman bu listeyi gösterir, taraf yalnız SEÇİMİ belirler (v651)
+function yzSinif() { return (typeof _kmListe !== 'undefined' ? _kmListe : []).filter(function (k) { return turnuvaDB[k.g] && turnuvaDB[k.g][k.ad] && !yzGelmediMi(k.g + '|' + k.ad); }); }
 // Sayaç SANİYE olarak gösterilir (kullanıcı: '1:20 değil, 90'dan geri saysın').
 function yzSaat(sn) { return String(Math.max(0, Math.ceil(sn))); }
 function yzOkRenk(p) { return 'yz-r-' + (p === 'X' || p === '10' || p === '9' ? 'sari' : p === '8' || p === '7' ? 'kirmizi' : p === '6' || p === '5' ? 'mavi' : p === '4' || p === '3' ? 'siyah' : p === '2' || p === '1' ? 'beyaz' : 'kacan'); }
@@ -321,14 +323,28 @@ function yzBekleyenler(o, seri) { let d = o.durum; return d.katilimci.filter(fun
 function yzHedefSirasi(o) { let d = o.durum, h = d.hedefler || {}; return d.katilimci.slice().sort(function (a, b) { return String(h[a]).localeCompare(String(h[b]), 'tr', { numeric: true }); }); }
 
 // ---------------------------------------------------------------- giriş noktası (kmSekme('yarisma'))
-function yzModAyarla(m) { _yz.mod = m; if (m !== 'secim') _yz.secimAcik = false; try { localStorage.setItem('dag_yz_mod', m || ''); } catch (e) {} }
+function yzModAyarla(m) { _yz.mod = m; if (m !== 'secim') _yz.secimAcik = false; }
+// 🚪 TEK GİRİŞ KURALI (v651, kullanıcı: "bazen genel bir seçime atıyor, bazen herkesi gösteriyor, bazen bir önceki bitirdiğimi gösteriyor").
+// Yarışma'ya HER GİRİŞTE (kmAracSec → window._yzGiris) yalnız iki yer vardır: süren yarışma varsa o, yoksa "Ne oynuyoruz?" ana ekranı.
+// Biten tur ekranı ele geçirmez, ana ekranda "Son yarışma" şeridi olur; başka günden yarım kalan tur da şerit olur (Devam et / Bitir).
+// Son kullanılan mod cihazda saklanmaz. Ekran içindeki yeniden çizimler (_yzGiris yokken) bulunduğu yerde kalır.
+function yzSuren(d) { return !!(d && (d.asama === 'tur' || d.asama === 'eleme')); }
+function yzYarim(d) { return yzSuren(d) && !!d.basla && Date.now() - d.basla > 12 * 3600e3 && new Date(d.basla).toDateString() !== new Date().toDateString(); }
+function yzTakimSuren() { return !!((typeof _kmYarismaAktif !== 'undefined' && _kmYarismaAktif) || (typeof _kmYarismaBracketGorunum !== 'undefined' && _kmYarismaBracketGorunum === 'agac' && (_kmYarismaBracketMaclar || []).some(function (m) { return m.durum === 'devam' && !m.isBye; }))); }
+function yzAnaAyarla() { yzModAyarla('secim'); _yz.secimAcik = true; _yz.yeniKur = false; _yzr.adim = 1; }
 function kmYarismaGiris() {
     yzCssYukle();
-    let o = yzOku(), d = o.durum;
+    let d = yzOku().durum, giris = window._yzGiris; window._yzGiris = false;
+    if (giris) {
+        let takim = yzTakimSuren();
+        if (takim && (_yz.mod === 'takim' || !yzSuren(d) || yzYarim(d))) yzModAyarla('takim');
+        else if (yzSuren(d) && !yzYarim(d)) yzModAyarla('siralama');
+        else yzAnaAyarla();
+    }
     let mod = _yz.mod;
     // süren tur varsa her cihaz ona açılır — koç "🏆 Yarışma"ya bilerek döndüyse (secimAcik) tür seçimi açılır, üstte "Tura dön" şeridi
-    if (d && d.asama && d.asama !== 'kurulum' && mod !== 'takim' && !(mod === 'secim' && _yz.secimAcik)) mod = 'siralama';
-    if (!mod) mod = (typeof _kmYarismaAktif !== 'undefined' && _kmYarismaAktif) ? 'takim' : 'secim';
+    if (yzSuren(d) && mod !== 'takim' && !(mod === 'secim' && _yz.secimAcik)) mod = 'siralama';
+    if (!mod) mod = yzTakimSuren() ? 'takim' : 'secim';
     if (mod === 'takim') { yzTakimCiz(); }
     else if (mod === 'siralama') yzCiz();
     else yzSecimCiz();
@@ -346,7 +362,28 @@ function yzTakimCiz() {
     if (_ypEskiYarismaCiz) _ypEskiYarismaCiz();
     yzUstBarEkle(yzTkKirinti(), yzTkBarSag());
 }
-function yzTurlereDon() { yzModAyarla('secim'); _yz.secimAcik = true; kmYarismaGiris(); }
+function yzTurlereDon() { window._yzGiris = false; yzAnaAyarla(); kmYarismaGiris(); try { let ic = document.getElementById('km-icerik'); if (ic) ic.scrollIntoView({ block: 'start' }); } catch (e) {} }
+function yzYeniYarisma() { try { yzTorenKapatYerel(); } catch (e) {} yzTurlereDon(); } // sonuç ekranındaki "Yeni yarışma": sonuç silinmez, ana ekranda şerit olarak durur
+function yzSonucuAc() { _yz.yeniKur = false; yzModAyarla('siralama'); yzCiz(); }
+function yzYarimBitir(sonra) {
+    onayIste('Yarım kalan yarışma bitirilsin mi? Girilen skorlar silinmez, sonuçlar kaydedilir.', function () {
+        let son = yzGuncelle(function (x) { if (x.durum) { x.durum.asama = 'bitti'; x.durum.bitis = Date.now(); } x.sayac = null; });
+        if (son && son.durum && !son.durum.ayar.dogrudan) yzArsivKaydet(son);
+        yzTurlereDon(); if (_yz.tv) yzTvCiz(); if (typeof sonra === 'function') sonra();
+    }, sonra ? 'Bitir, yenisini kur' : 'Bitir');
+}
+function yzGunYazi(t) { let g = new Date(t), b = new Date(); g.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); let f = Math.round((b - g) / 864e5); return f <= 0 ? 'bugün' : f === 1 ? 'dün' : f + ' gün önce'; }
+// Ana ekranın üst şeridi: süren / yarım kalan tur ya da son biten yarışma
+function yzAnaSeritHTML(o) {
+    let d = o.durum; if (!d || !d.asama || d.asama === 'kurulum') return '';
+    let ne = d.ayar && d.ayar.dogrudan ? 'Doğrudan eleme' : 'Sıralama turu', n = (d.katilimci || []).length, t = d.bitis || d.basla, ek = esc((d.ayar && d.ayar.mesafe) || '') + ' · ' + n + ' sporcu';
+    if (yzSuren(d)) {
+        let yer = d.asama === 'eleme' ? 'eleme maçları' : 'seri ' + Math.min(d.seri + 1, yzFormat(d).seri) + '/' + yzFormat(d).seri, yarim = yzYarim(d);
+        return '<div class="yz-tk-serit" id="yz-ana-serit"><span><b>' + (yarim ? '⏸ Yarım kalan yarışma · ' + yzGunYazi(d.basla) : '🏹 ' + ne + ' sürüyor') + '</b><br><span class="yz-alt">' + yer + ' · ' + ek + '</span></span><span style="display:flex;gap:8px;flex-wrap:wrap">' + (yarim ? '<button class="yz-btn" onclick="yzYarimBitir()">Bitir</button>' : '') + '<button class="yz-btn ana" onclick="yzSonucuAc()">' + (yarim ? 'Devam et' : 'Tura dön') + ' →</button></span></div>';
+    }
+    let ilk = ''; try { if (!d.ayar.dogrudan) { let r = yzSiralama(o)[0]; if (r && r.toplam) ilk = ' · 1. ' + esc(yzKisaAd(r.ad)); } } catch (e) {}
+    return '<div class="yz-tk-serit yz-son-serit" id="yz-ana-serit"><span><b>🏁 Son yarışma' + (t ? ' · ' + yzGunYazi(t) : '') + '</b><br><span class="yz-alt">' + ne + ' · ' + ek + ilk + '</span></span><button class="yz-btn" onclick="yzSonucuAc()">Sonuçlara bak</button></div>';
+}
 // 👥 Takım Yarışması / 🥊 Düello doğrudan tür seçiminden (2026-11-01, kullanıcı: "buraya girebilmek çok zor"). Süren maç / eleme
 // ağacı varsa ona dönülür; yoksa sihirbaz seçilen türle, sınıf listesinden yeniden kurulur.
 function yzTurdenAc(t) {
@@ -384,23 +421,27 @@ function yzCiz() {
     if (_yz.mod !== 'siralama') yzModAyarla('siralama');
     let ic = document.getElementById('km-icerik'), o = yzOku(), d = o.durum;
     if (ic) {
-        if (!d || !d.asama || d.asama === 'kurulum') ic.innerHTML = yzKurulumHTML();
+        if (yzSuren(d)) _yz.yeniKur = false;
+        let kur = !d || !d.asama || d.asama === 'kurulum' || (d.asama === 'bitti' && _yz.yeniKur);
+        if (kur) ic.innerHTML = yzKurulumHTML();
         else if (d.asama === 'bitti') ic.innerHTML = yzSonucHTML(o);
         else if (d.asama === 'eleme') ic.innerHTML = yzElemeHTML(o);
         else ic.innerHTML = yzTurHTML(o);
         let yk = ic.querySelector('.yz'); if (yk) yk.setAttribute('data-yzt', yzAnaTema());
-        if (yk && !ic.querySelector('#yz-gun')) { try { let gk = yzGunKartHTML(o); if (gk) { let bas = yk.querySelector('.yz-sayfa-bas'); if (bas) bas.insertAdjacentHTML('afterend', gk); else yk.insertAdjacentHTML('afterbegin', gk); } } catch (e) { console.error(e); } }
-        yzUstBarEkle((d && d.asama && d.asama !== 'kurulum' ? d.ayar && d.ayar.dogrudan : _yz.kurulum && _yz.kurulum.tur === 'eleme') ? '⚔️ Doğrudan Eleme' : '🏹 Sıralama Turu');
+        if (yk && !(kur && yk.classList.contains('yzr')) && !ic.querySelector('#yz-gun')) { try { let gk = yzGunKartHTML(o); if (gk) { let bas = yk.querySelector('.yz-sayfa-bas'); if (bas) bas.insertAdjacentHTML('afterend', gk); else yk.insertAdjacentHTML('afterbegin', gk); } } catch (e) { console.error(e); } }
+        yzUstBarEkle((!kur ? d.ayar && d.ayar.dogrudan : _yz.kurulum && _yz.kurulum.tur === 'eleme') ? '⚔️ Doğrudan Eleme' : '🏹 Sıralama Turu');
     }
     if (_yz.tv) yzTvCiz(); // TV'den yapılan işlemler (skor, süre, sonraki seri) TV'yi de hemen yeniler
     yzTimerBaslat();
 }
 // ---- kurulum (bu cihazda taslak; "Başlat" ile ortak kayda yazılır)
 function yzKurulumTaslak() {
-    let roster = yzRoster();
+    let roster = yzRoster(), anahtar = yzAnahtar() + '|' + new Date().toDateString();
+    if (_yz.kurulum && _yz.kurulum.anahtar && _yz.kurulum.anahtar !== anahtar) _yz.kurulum = null; // başka sınıf ya da dün
     if (!_yz.kurulum) _yz.kurulum = { katilimci: roster.map(function (k) { return k.g + '|' + k.ad; }), mesafe: '18m', sure: 90, yuz: '6', format: 'tam', hedefBasi: 3, kayit: true }; // hazır kalıp: 18 m · 90 sn · 6 halka
     // 2026-10-14: taslak ilk açılışta kuruluyordu → derse SONRADAN eklenen sporcu listede seçilmemiş çıkıyordu. Görülen
     // her ders sporcusu bir kez kendiliğinden seçilir; koç sonra kaldırırsa (bilinen'de olduğu için) geri eklenmez.
+    _yz.kurulum.anahtar = anahtar;
     let t0 = _yz.kurulum; if (!t0.bilinen) { t0.bilinen = {}; t0.katilimci.forEach(function (k) { t0.bilinen[k] = 1; }); roster.forEach(function (r) { t0.bilinen[r.g + '|' + r.ad] = 1; }); }
     roster.forEach(function (r) { let k = r.g + '|' + r.ad; if (!t0.bilinen[k]) { t0.bilinen[k] = 1; if (t0.katilimci.indexOf(k) === -1) t0.katilimci.push(k); } });
     _yz.kurulum.katilimci = _yz.kurulum.katilimci.filter(function (k) { return yzSporcuVar(k); });
@@ -515,6 +556,7 @@ function yzElemeAyarKartHTML(t, dogrudan) {
 // ⚔️ Doğrudan eleme: sıralama turu yok — seçilen sporcular tohum sırasına göre doğrudan eleme tablosuna girer.
 function yzDogrudanBaslat() {
     let t = yzKurulumTaslak(); if (t.katilimci.length < 2) return showToast('Eleme için en az 2 sporcu seç.', 'error');
+    yzSecilenleriHattaAl(t.katilimci);
     let id = 'yp' + Date.now().toString(36), e = t.eleme, sira = yzTohumSirasi(t, true), giren = e.boyut && e.boyut < sira.length ? sira.slice(0, e.boyut) : sira;
     yzGuncelle(function (o) {
         yzTurTemizle(o);
@@ -590,12 +632,22 @@ function yzKurulumHTML() {
         + '</div>';
 }
 function yzKurSporcu(i) { let t = yzKurulumTaslak(), r = yzRoster()[i]; if (!r) return; let k = r.g + '|' + r.ad, j = t.katilimci.indexOf(k); if (j === -1) t.katilimci.push(k); else t.katilimci.splice(j, 1); yzCiz(); }
+function yzKurKisi(kEnc) { let t = yzKurulumTaslak(), k = decodeURIComponent(kEnc), j = t.katilimci.indexOf(k); if (j === -1) t.katilimci.push(k); else t.katilimci.splice(j, 1); yzCiz(); }
+function yzKurKume(tur) {
+    let t = yzKurulumTaslak(), hepsi = yzSinif().map(function (r) { return r.g + '|' + r.ad; });
+    if (tur === 'hepsi') t.katilimci = hepsi; else if (tur === 'taraf') t.katilimci = yzRoster().map(function (r) { return r.g + '|' + r.ad; }); else if (tur === 'hic') t.katilimci = [];
+    else { let l = hepsi.filter(function (k) { return k.indexOf(tur + '|') === 0; }), var_ = l.every(function (k) { return t.katilimci.indexOf(k) !== -1; }); t.katilimci = t.katilimci.filter(function (k) { return l.indexOf(k) === -1; }).concat(var_ ? [] : l); }
+    yzCiz();
+}
+// Karma derste seçilenler Yarışma tarafına geçer (ya yarışma ya oyun). Hat HAFIZASINA yazılmaz: sonraki derslerin seçimini değiştirmesin.
+function yzSecilenleriHattaAl(l) { try { if (typeof kmKarmaMi !== 'function' || !kmKarmaMi()) return; let h = kmHatlar(), fark = false; l.forEach(function (k) { if (h[k] !== 'yarisma') { h[k] = 'yarisma'; fark = true; } }); if (fark) kmHatKaydet(h); } catch (e) {} }
 function yzKurDisCikar(kEnc) { let t = yzKurulumTaslak(), k = decodeURIComponent(kEnc), j = t.katilimci.indexOf(k); if (j !== -1) t.katilimci.splice(j, 1); yzCiz(); }
 function yzKurTumu(hepsi) { let t = yzKurulumTaslak(); t.katilimci = hepsi ? yzRoster().map(function (k) { return k.g + '|' + k.ad; }) : []; yzCiz(); }
 function yzKurAyar(a, v) { yzKurulumTaslak()[a] = v; if (a !== 'kayit') yzCiz(); }
 function yzHedefAta(katilimci, hb) { let h = {}; katilimci.forEach(function (k, i) { h[k] = (Math.floor(i / hb) + 1) + 'ABCD'.charAt(i % hb); }); return h; }
 function yzBaslat() {
     let t = yzKurulumTaslak(); if (!t.katilimci.length) return showToast('Sporcu seç.', 'error');
+    yzSecilenleriHattaAl(t.katilimci);
     let id = 'yp' + Date.now().toString(36);
     yzGuncelle(function (o) {
         yzTurTemizle(o); // önceki turların skorları
@@ -1197,7 +1249,7 @@ function yzSonucHTML(o) {
         + (d.ayar.minik ? (yzMinikCss(), yzMinikRehberHTML('son', d)) : '')
         + (yzSiraModuVardi(d) ? '<div class="yz-tk-serit yz-gercek-sira"><span><b>🏁 Orijinal sıralama açıldı</b><br><span class="yz-alt">Yarışma boyunca ' + (d.ayar.siraModu === 'ilk4' ? 'ilk 4 dışındakiler' : 'herkes') + ' karışık gösterildi; şimdi herkes gerçek yerinde. Eleme tablosu bu sıralamayla kurulur (1–son, 2–sondan bir…).</span></span>' + (elemeVar || n < 2 ? '' : '<button class="yz-btn buyuk" onclick="let e=document.getElementById(\'yz-eleme-kart\'); if(e) e.scrollIntoView({behavior:\'smooth\',block:\'center\'})">⚔️ Eleme tablosu kur</button>') + '</div>' : '')
         + '<div class="yz-sayfa-bas"><div><div class="yz-ust-etiket">' + yzKatEtiket(d) + 'SIRALAMA TURU · ' + esc(d.ayar.mesafe) + ' · ' + f.kisa + '</div><div class="yz-baslik">🏁 Sonuçlar</div></div>'
-        + '<div class="yz-tur-btn yz-sonuc-ana"><button class="yz-btn tv" onclick="yzTvAc()">📺 TV ekranı</button><button class="yz-btn" onclick="yzRaporAc()">📋 Sporcu raporları</button>' + (n >= 2 ? '<button class="yz-btn" id="yz-sonuc-eleme" onclick="yzSonucElemeGit()">⚔️ Eleme</button>' : '') + '<button class="yz-btn" id="yz-sonuc-diger" onclick="yzSonucMenu()">⋯ Diğer</button><button class="yz-btn ana" onclick="yzYeniTur()">🔁 Yeni tur</button></div></div>'
+        + '<div class="yz-tur-btn yz-sonuc-ana"><button class="yz-btn tv" onclick="yzTvAc()">📺 TV ekranı</button><button class="yz-btn" onclick="yzRaporAc()">📋 Sporcu raporları</button>' + (n >= 2 ? '<button class="yz-btn" id="yz-sonuc-eleme" onclick="yzSonucElemeGit()">⚔️ Eleme</button>' : '') + '<button class="yz-btn" id="yz-sonuc-diger" onclick="yzSonucMenu()">⋯ Diğer</button><button class="yz-btn ana" onclick="yzYeniYarisma()">🔁 Yeni yarışma</button></div></div>'
         + (elemeVar ? yzPodyumHTML(o) : yzGruplar(o, sira).map(function (gr) { return yzPodyumGrupHTML(gr); }).join(''))
         + yzYarisGrafikKartHTML(o, sira, true)
         + (n >= 4 ? '<div class="yz-tk-serit"><span><b>👥 Sırada takım yarışması mı?</b><br><span class="yz-alt">Bu sıralamanın puanlarıyla dengeli takımlar hazır gelir (1. ile sonuncu aynı takımda); isim ve süre bir sonraki ekranda.</span></span><button class="yz-btn ana buyuk" onclick="yzSiralamadanTakim()">👥 Takımları kur ve yarıştır →</button></div>' : '')
@@ -2273,7 +2325,7 @@ function yzGunKartHTML(o) {
 function yzGunGizle(idEnc) { try { localStorage.setItem('dag_yz_gun', JSON.stringify({ gizli: decodeURIComponent(idEnc), t: Date.now() })); } catch (e) {} yzCiz(); }
 function yzGunAc(pid) {
     try { localStorage.setItem('dag_yz_gun', JSON.stringify({ id: pid, t: Date.now() })); } catch (e) {}
-    yzCiz(); let k = document.getElementById('yz-gun'); if (k) { try { k.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
+    if (yzSuren(yzOku().durum)) yzCiz(); else yzTurlereDon(); let k = document.getElementById('yz-gun'); if (k) { try { k.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
     showToast('🏁 Yarışma günü hazır — grupları sırayla başlat', 'success');
 }
 function yzGunBaslat(pidEnc, gidEnc, ayarla) {
@@ -2318,7 +2370,7 @@ function yzGunCss() {
     document.head.appendChild(st);
 }
 function yzArsivKartHTML() {
-    if (!_yz.arsivCekildi) { _yz.arsivCekildi = true; yzArsivCek(function () { let d = yzOku().durum; if (_yz.mod === 'siralama' && (!d || !d.asama || d.asama === 'kurulum')) yzCiz(); }); }
+    if (!_yz.arsivCekildi) { _yz.arsivCekildi = true; yzArsivCek(function () { let d = yzOku().durum; if (typeof _kmAktifSekme !== 'undefined' && _kmAktifSekme && _kmAktifSekme !== 'yarisma') return; if (_yz.mod === 'secim') yzSecimCiz(); else if (_yz.mod === 'siralama' && (!d || !d.asama || d.asama === 'kurulum')) yzCiz(); }); }
     let l = yzArsivOku().slice(-8).reverse(); if (!l.length) return '<div class="yz-kart"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>🏆 Yarışmalar</span><button class="yz-btn ana" onclick="yarismaProgramiAc()" title="Kulüp içi yarışma: gruplar, saatler, mesafe, hedef yüzü">📋 Program</button><button class="yz-btn" onclick="yzYarismalarAc()">🏆 Yarışmalar</button><button class="yz-btn" onclick="yzEk(\'yzLigAc\')" title="Kulüp ligi — sezon sıralaması, TV, kupa töreni">🏅 Kulüp ligi</button><button class="yz-btn" onclick="yzOnurKosesi()" title="Molada TV: madalya alanlar ve skor kartları döner">🎖️ Onur Köşesi' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : '') + '</button></div><div class="yz-alt">Hafta sonu yarışmasını ekle; seçtiğin sporcuların kendi ekranında geri sayım, hazırlık, hedef ve analiz çıkar.</div></div>';
     return '<div class="yz-kart"><div class="yz-etiket" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📚 Geçmiş turlar</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="yz-btn ana" onclick="yarismaProgramiAc()" title="Kulüp içi yarışma: gruplar, saatler, mesafe, hedef yüzü">📋 Program</button><button class="yz-btn" onclick="yzYarismalarAc()">🏆 Yarışmalar</button><button class="yz-btn" onclick="yzEk(\'yzLigAc\')" title="Kulüp ligi — sezon sıralaması, TV, kupa töreni">🏅 Kulüp ligi</button><button class="yz-btn" onclick="yzOnurKosesi()" title="Molada TV: madalya alanlar ve skor kartları döner">🎖️ Onur Köşesi' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-15') : '') + '</button><button class="yz-btn" onclick="yzAnalizAc()">📊 Sporcu Analizi</button></span></div><div class="yz-arsiv">' + l.map(function (r) {
         let ilk = (r.sporcular || []).slice(0, 3).map(function (s) { return esc(yzKisaAd(s.ad)) + ' ' + s.toplam; }).join(' · ');
@@ -2668,7 +2720,7 @@ function yzDogrudanSonucHTML(o) {
     let satir = liste.map(function (k) { let y = yerMap[k], s = yzElemeSonucu(el, k) || 'Tabloya girmedi'; return '<div class="yz-dg-sonuc' + (y ? ' y' + y.yer : '') + '"><b>' + (y ? (y.yer === 1 ? '🥇' : y.yer === 2 ? '🥈' : y.yer === 3 ? '🥉' : y.yer + '.') : '·') + '</b><span>' + (el.seedOf[k] ? '<span class="yz-seed">' + el.seedOf[k] + '</span>' : '') + esc(yzKAd(k)) + '</span><small>' + esc(s) + '</small></div>'; }).join('');
     return '<div class="yz">'
         + '<div class="yz-sayfa-bas"><div><div class="yz-ust-etiket">' + yzKatEtiket(d) + 'DOĞRUDAN ELEME · ' + esc(d.ayar.mesafe) + ' · ' + yzSistemEtiket(el) + '</div><div class="yz-baslik">🏁 Sonuçlar</div></div>'
-        + '<div class="yz-tur-btn"><button class="yz-btn tv" onclick="yzTvAc()">📺 TV ekranı</button><button class="yz-btn" onclick="yzElemeyeDon()">⚔️ Eleme tablosu</button><button class="yz-btn toren" onclick="yzTorenBaslat()">🏅 Madalya töreni</button><button class="yz-btn" onclick="yzAnaTemaAc()" title="Ekran teması">🎨 Tema</button><button class="yz-btn ana" onclick="yzYeniTur()">🔁 Yeni yarışma</button></div></div>'
+        + '<div class="yz-tur-btn"><button class="yz-btn tv" onclick="yzTvAc()">📺 TV ekranı</button><button class="yz-btn" onclick="yzElemeyeDon()">⚔️ Eleme tablosu</button><button class="yz-btn toren" onclick="yzTorenBaslat()">🏅 Madalya töreni</button><button class="yz-btn" onclick="yzAnaTemaAc()" title="Ekran teması">🎨 Tema</button><button class="yz-btn ana" onclick="yzYeniYarisma()">🔁 Yeni yarışma</button></div></div>'
         + yzPodyumHTML(o)
         + '<div class="yz-kart"><div class="yz-etiket">Tüm sonuçlar</div><div class="yz-dg-sonuclar">' + satir + '</div></div>'
         + '<div class="yz-kart"><div class="yz-etiket">Eleme tablosu</div><div class="yz-tablo-kap">' + yzBracketHTML(el, { tv: true }) + '</div></div>'
@@ -6308,7 +6360,7 @@ function yzSonCss() {
 // Taslak verisi aynı (_yz.kurulum, yzKurAyar/yzKurSeriOk/yzKurSporcu …); sadece görünüm değişti.
 // ================================================================================================
 let _yzr = { adim: 1, ayrintili: (function () { try { return localStorage.getItem('dag_yz_kur_ayrintili') === '1'; } catch (e) { return false; } })() };
-function yzrAyrintili(v) { _yzr.ayrintili = !!v; try { localStorage.setItem('dag_yz_kur_ayrintili', v ? '1' : '0'); } catch (e) {} yzCiz(); } // cihaz başına hatırlanır
+function yzrAyrintili(v) { _yzr.ayrintili = !!v; yzCiz(); } // yalnız bu kurulum için (v651): hatırlanınca cihazlar farklı kurulum ekranı açıyordu
 const YZR_ADIMLAR = ['Ne oynuyoruz?', 'Kimler burada?', 'Nasıl atılacak?', 'TV nasıl görünsün?'];
 function yzrHedef(cx, cy, r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#f1f1ec"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .8) + '" fill="#25262b"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .6) + '" fill="#2ea5de"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .4) + '" fill="#e8463b"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .2) + '" fill="#f7d23e"/>'; }
 function yzrOkcu(x, y, renk, yon) {
@@ -6362,16 +6414,17 @@ function yzrAvatar(k) {
 // 🌟 Minikler & Küçükler (v441, 2026-11-20; kullanıcı: "minikler küçükler için yarışma sekmesinde nereye tıklayacağım çok karışık,
 // bunları da ekle"). Tek kart: kulübün bütün minik + küçük sporcuları seçili (koç gelmeyene dokunup çıkarır), 6 seri × 3 ok, 18 m,
 // 120 sn, 🏅 İlk 4 kalsın, TV ✨ Işıklı Kartlar, karneye işlenir. t.minik / d.ayar.minik → her adımda yzMinikRehberHTML bandı.
-function yzMinikSporcular() { let l = []; ['minikler', 'kucukler'].forEach(function (g) { Object.keys(turnuvaDB[g] || {}).forEach(function (ad) { if (!turnuvaDB[g][ad].pasif) l.push(g + '|' + ad); }); }); return l; }
+function yzMinikSporcular() { let l = yzSinif().filter(function (r) { return r.g === 'minikler' || r.g === 'kucukler'; }).map(function (r) { return r.g + '|' + r.ad; }); return l.length ? l : yzMinikKulup(); } // önce DERSTEKİLER; derste yoksa kulüp
+function yzMinikKulup() { let l = []; ['minikler', 'kucukler'].forEach(function (g) { Object.keys(turnuvaDB[g] || {}).forEach(function (ad) { if (!turnuvaDB[g][ad].pasif) l.push(g + '|' + ad); }); }); return l; }
 function yzrMinikSec() {
+    if (yzYarim(yzOku().durum)) return yzYarimBitir(yzrMinikSec);
     yzModAyarla('siralama'); let o = yzOku(), d = o.durum;
     if (d && d.asama && d.asama !== 'kurulum' && d.asama !== 'bitti') { yzCiz(); return; } // sürüyorsa oraya git
-    if (d && d.asama === 'bitti') yzGuncelle(function (x) { yzTurTemizle(x); x.durum = null; x.sayac = null; });
-    _yz.kurulum = null; let t = yzKurulumTaslak(), kat = yzMinikSporcular();
+    _yz.yeniKur = true; _yz.kurulum = null; let t = yzKurulumTaslak(), kat = yzMinikSporcular();
     if (!kat.length) kat = t.katilimci.slice();
     t.katilimci = kat; t.havuz = kat.slice(); t.tur = 'siralama'; t.minik = true; t.siraModu = 'ilk4'; t.eglence = t.eglence || 'biraz'; t.format = yzFormatAnahtar(6, 3); t.sure = 120; t.mesafe = '18m'; t.hedefBasi = 3; t.kayit = true;
     t.bilinen = {}; kat.concat(yzRoster().map(function (x) { return x.g + '|' + x.ad; })).forEach(function (k) { t.bilinen[k] = 1; }); // dersteki büyükler kendiliğinden eklenmesin
-    yzTvGorunumSec('kartlar', true); _yzr.ayrintili = false; try { localStorage.setItem('dag_yz_kur_ayrintili', '0'); } catch (e) {}
+    yzTvGorunumSec('kartlar', true); _yzr.ayrintili = false;
     _yzr.adim = 1; yzCiz();
     showToast('🌟 Minikler & Küçükler hazır: ' + kat.length + ' sporcu seçili · gelmeyene dokun', 'success');
 }
@@ -6397,18 +6450,25 @@ function yzMinikCss() {
     document.head.appendChild(st);
 }
 YZR_RES.minik = function () { let s = '<rect width="320" height="200" fill="#121d36"/>', R = ['#ffcc33', '#cfd8e6', '#e0915a', '#7fc8ff']; [[40, 60, 0], [100, 40, 1], [160, 70, 2], [220, 50, 3]].forEach(function (p) { s += '<rect x="' + p[0] + '" y="' + p[1] + '" width="52" height="40" rx="6" fill="#17244a" stroke="' + R[p[2]] + '" stroke-width="3"/><circle cx="' + (p[0] + 26) + '" cy="' + (p[1] + 20) + '" r="10" fill="' + ['#ff8a5c', '#7cc6ff', '#7cf2b4', '#ffd23f'][p[2]] + '"/>'; }); for (let i = 0; i < 6; i++) s += '<path d="M' + (30 + i * 50) + ' ' + (140 + (i % 2) * 20) + ' l5 11 l12 2 l-9 8 l2 12 l-10 -6 l-10 6 l2 -12 l-9 -8 l12 -2 Z" fill="' + ['#ffd23f', '#ff7ab0', '#7cf2b4'][i % 3] + '"/>'; s += '<rect x="96" y="118" width="128" height="18" rx="9" fill="#7cf2b4"/><text x="160" y="131" text-anchor="middle" font-size="12" font-weight="900" fill="#0b2a1c">Harika seri!</text>'; return '<svg viewBox="0 0 320 200" aria-hidden="true">' + s + '</svg>'; };
-function yzrSiralamaSec() { yzModAyarla('siralama'); let o = yzOku(), d = o.durum; if (!d || !d.asama || d.asama === 'kurulum') { let t = yzKurulumTaslak(); t.tur = 'siralama'; _yzr.adim = 1; } yzCiz(); }
-function yzrElemeSec() { yzModAyarla('siralama'); let o = yzOku(), d = o.durum; if (!d || !d.asama || d.asama === 'kurulum') yzKurulumTaslak().tur = 'eleme'; yzCiz(); }
+// Ana ekrandaki kart = her zaman YENİ kurulum (süren tur varsa tura gider). Biten tur olduğu yerde durur, yenisi başlayınca değişir.
+function yzrKurAc(tur) {
+    if (yzYarim(yzOku().durum)) return yzYarimBitir(function () { yzrKurAc(tur); });
+    yzModAyarla('siralama');
+    if (!yzSuren(yzOku().durum)) { _yz.yeniKur = true; if (_yz.kurulum && (_yz.kurulum.minik || _yz.kurulum.programGrup)) _yz.kurulum = null; yzKurulumTaslak().tur = tur; _yzr.adim = 1; _yzr.ayrintili = false; _yz.turSecildi = true; }
+    yzCiz();
+}
+function yzrSiralamaSec() { yzrKurAc('siralama'); }
+function yzrElemeSec() { yzrKurAc('eleme'); }
 yzSecimCiz = function () {
     let ic = document.getElementById('km-icerik'); if (!ic) return;
     yzrCss();
     let o = yzOku(), d = o.durum, suren = d && d.asama && d.asama !== 'kurulum' && d.asama !== 'bitti';
-    let serit = suren ? '<div class="yz-tk-serit"><span>🏹 <b>Sıralama turu sürüyor</b> · ' + (d.asama === 'eleme' ? 'eleme maçları' : 'seri ' + Math.min(d.seri + 1, yzFormat(d).seri) + '/' + yzFormat(d).seri) + ' · ' + d.katilimci.length + ' sporcu</span><button class="yz-btn ana" onclick="yzModAyarla(\'siralama\'); yzCiz()">Tura dön →</button></div>' : '';
+    let serit = yzAnaSeritHTML(o);
     ic.innerHTML = '<div class="yz yzr">' + yzrAdimBar(0)
         + '<div class="yzr-bas"><h2 class="yzr-soru">Ne oynuyoruz?</h2><p class="yzr-alt">Resme dokun. ' + (typeof yeniRozet === 'function' ? yeniRozet() : '') + '</p></div>' + serit + (function () { try { return yzGunKartHTML(o); } catch (e) { return ''; } })()
         + '<div class="yzr-izgara">'
-        + (yzMinikCss(), yzrKart(YZR_RES.minik(), '🌟 Minikler & Küçükler Yarışması' + (typeof yeniRozet === 'function' ? yeniRozet() : ''), 'TEK DOKUNUŞ: minik ve küçük sporcular seçili, ilk 4 kürsüde, diğerleri karışık, TV Işıklı Kartlar, övgüler. Sen sadece gelmeyeni çıkar.', false, 'yzrMinikSec()', ' data-minik="1"').replace('class="yzr-k', 'class="yzr-k yzr-minik'))
-        + yzrKart(YZR_RES.siralama(), 'Sıralama Turu' + (suren ? ' <span class="yzr-rozet">● sürüyor</span>' : ''), 'Herkes aynı serileri atar, puanla sıralanır. TV\'de canlı.', false, 'yzrSiralamaSec()')
+        + (yzMinikCss(), yzrKart(YZR_RES.minik(), '🌟 Minikler & Küçükler Yarışması' + (typeof yeniRozet === 'function' ? yeniRozet() : ''), 'TEK DOKUNUŞ: dersteki minik ve küçükler seçili, ilk 4 kürsüde, diğerleri karışık, TV Işıklı Kartlar, övgüler. Sen sadece gelmeyeni çıkar.', false, 'yzrMinikSec()', ' data-minik="1"').replace('class="yzr-k', 'class="yzr-k yzr-minik'))
+        + yzrKart(YZR_RES.siralama(), 'Sıralama Turu' + (suren && !yzYarim(d) ? ' <span class="yzr-rozet">● sürüyor</span>' : ''), 'Herkes aynı serileri atar, puanla sıralanır. TV\'de canlı.', false, 'yzrSiralamaSec()')
         + yzrKart(YZR_RES.takim(), 'Takım Yarışması', 'Takımlar aynı maçta: sette en yüksek 2, berabere 1 puan.', false, 'yzTurdenAc(\'takim\')')
         + yzrKart(YZR_RES.duello(), 'Düello', 'İki okçu karşı karşıya, set set. Çok kişide eleme ağacı.', false, 'yzTurdenAc(\'duello\')')
         + yzrKart(YZR_RES.hayali(), 'Hayali Rakip', 'Sınıf birlikte robota (ejderha, korsan, uzaylı) karşı.', false, 'yzTurdenAc(\'hayali\')')
@@ -6417,7 +6477,7 @@ yzSecimCiz = function () {
         + '<div class="yzr-blok"><h4>Kamera</h4><div class="yzr-izgara kucuk">'
         + yzrKart(YZR_RES.kamera(), 'Çok Açılı Kamera', '1–4 telefon, aynı Wi-Fi', false, 'yzCokAciAc()')
         + yzrKart(YZR_RES.kamera(), 'Atış Hattı · Canlı İzle', 'Salon kamerası ya da telefon', false, 'yzCanliIzle()')
-        + '</div></div></div>';
+        + '</div></div>' + yzArsivKartHTML() + '</div>';
     yzUstBarEkle(null);
 };
 // ---- 2–4) Sıralama Turu kurulumu
@@ -6425,8 +6485,8 @@ const _yzrEskiKurulumHTML = yzKurulumHTML;
 yzKurulumHTML = function () {
     let t = yzKurulumTaslak();
     if (t.tur === 'eleme' || _yzr.ayrintili) {
-        let geri = '<div class="yzr-geri"><button class="yz-btn" onclick="yzrResimliyeDon()">🖼️ Resimli kuruluma dön</button></div>';
-        return _yzrEskiKurulumHTML().replace('<div class="yz">', '<div class="yz">' + geri);
+        yzrCss(); let geri = t.tur === 'eleme' ? '' : '<div class="yzr-geri"><button class="yz-btn" onclick="yzrResimliyeDon()">🖼️ Resimli kuruluma dön</button></div>';
+        return _yzrEskiKurulumHTML().replace('<div class="yz">', '<div class="yz' + (_yz.turSecildi ? ' yz-tur-gizli' : '') + '">' + geri);
     }
     yzrCss();
     let a = _yzr.adim, govde = '';
@@ -6439,7 +6499,7 @@ yzKurulumHTML = function () {
     return '<div class="yz yzr">' + yzrAdimBar(a) + (t.minik ? yzMinikRehberHTML(a === 1 ? 'kimler' : a === 2 ? 'nasil' : 'tv', null) : '') + govde
         + '<div class="yzr-alt-bar"><button class="yz-btn" onclick="' + (a > 1 ? 'yzrAdim(' + (a - 1) + ')' : 'yzTurlereDon()') + '">← Geri</button>' + ileri + '</div>'
         + '<div class="yzr-dip">' + (a === 3 && t.katilimci.length ? '<button class="yz-link" onclick="yzrBaslat(false)">TV\'siz başlat</button> · ' : '') + '<button class="yz-link" onclick="yzrAyrintili(true)">⚙️ Ayrıntılı ayarlar (kategori yaşları, lig, eleme, tek sayfa)</button></div>'
-        + yzArsivKartHTML() + '</div>';
+        + '</div>';
 };
 function yzrResimliyeDon() { let t = yzKurulumTaslak(); if (t.tur === 'eleme') { t.tur = 'siralama'; yzTurlereDon(); return; } yzrAyrintili(false); }
 function yzrOzet(t) {
@@ -6447,6 +6507,7 @@ function yzrOzet(t) {
     return '<div class="yzr-ozet"><span>🏹 Sıralama Turu</span><span>👥 ' + n + ' sporcu · ' + Math.ceil(n / (t.hedefBasi || 1)) + ' hedef</span><span>🎯 ' + f.seri + ' seri × ' + f.ok + ' ok</span><span>📏 ' + esc(t.mesafe) + '</span><span>⏱ ' + sure + ' sn</span><span>📺 ' + YZ_TV_GORUNUMLER[yzTvGorunum()] + '</span></div>';
 }
 function yzKurMinikDegis(kEnc) { let t = yzKurulumTaslak(), k = decodeURIComponent(kEnc), j = t.katilimci.indexOf(k); if (j === -1) t.katilimci.push(k); else t.katilimci.splice(j, 1); yzCiz(); }
+function yzKurMinikKulup() { let t = yzKurulumTaslak(); yzMinikKulup().forEach(function (k) { if ((t.havuz || []).indexOf(k) === -1) { t.havuz.push(k); if (t.katilimci.indexOf(k) === -1) t.katilimci.push(k); } }); yzCiz(); }
 function yzKurMinikHepsi(hepsi) { let t = yzKurulumTaslak(); t.katilimci = hepsi ? (t.havuz || []).slice() : []; yzCiz(); }
 function yzrMinikKimlerHTML(t) {
     let havuz = (t.havuz || []).slice(), n = t.katilimci.length, hb = t.hedefBasi || 3, ha = yzHedefAta(t.katilimci, hb);
@@ -6459,28 +6520,31 @@ function yzrMinikKimlerHTML(t) {
             return '<button type="button" class="yzr-yuz' + (var_ ? '' : ' yok') + '" onclick="yzKurMinikDegis(\'' + yzEnc(k) + '\')" aria-pressed="' + var_ + '"><span class="yzr-rozet2">' + (var_ ? '✓' : 'yok') + '</span>' + yzrAvatar(k) + '<b>' + esc(yzKisaAd(yzKAd(k))) + '</b><small>' + (var_ ? 'hedef ' + ha[k] : 'gelmedi · dokun: geldi') + '</small></button>';
         }).join('') + '</div></div>';
     }).join('');
-    return '<div class="yzr-bas"><h2 class="yzr-soru">Kimler geldi?</h2><p class="yzr-alt">Bütün minik ve küçükler seçili geldi. Gelmeyenin fotoğrafına dokun, gri olur. Yanlışlıkla dokunduysan tekrar dokun.</p></div>'
+    return '<div class="yzr-bas"><h2 class="yzr-soru">Kimler geldi?</h2><p class="yzr-alt">Minik ve küçükler seçili geldi. Gelmeyenin fotoğrafına dokun, gri olur. Yanlışlıkla dokunduysan tekrar dokun.</p></div>'
         + (yuzler || '<div class="yz-alt">Kulüpte minik / küçük sporcu bulunamadı — aşağıdan sporcu ara.</div>')
-        + '<div class="yz-cipler"><button class="yz-btn" onclick="yzKurMinikHepsi(true)">✓ Hepsi geldi</button><button class="yz-btn" onclick="yzKurMinikHepsi(false)">Hiçbiri</button><button class="yz-btn" onclick="yzSporcuSecici(\'kurulum\')">👥 Başka sporcu ekle</button></div>'
+        + '<div class="yz-cipler"><button class="yz-btn" onclick="yzKurMinikHepsi(true)">✓ Hepsi geldi</button><button class="yz-btn" onclick="yzKurMinikHepsi(false)">Hiçbiri</button>' + (function () { let ek = yzMinikKulup().filter(function (k) { return havuz.indexOf(k) === -1; }).length; return ek ? '<button class="yz-btn" id="yz-minik-kulup" onclick="yzKurMinikKulup()">➕ Kulüpteki diğer ' + ek + ' minik ve küçük</button>' : ''; })() + '<button class="yz-btn" onclick="yzSporcuSecici(\'kurulum\')">👥 Başka sporcu ekle</button></div>'
         + '<div class="yzr-blok"><h4>Bir hedefte kaç kişi?</h4><div class="yzr-izgara kucuk">' + [1, 2, 3, 4].map(function (k) { return yzrKart(YZR_RES.hedefBasi(k), k + ' kişi', n ? Math.ceil(n / k) + ' hedef kullanılır' : '', hb === k, 'yzKurAyar(\'hedefBasi\',' + k + ')'); }).join('') + '</div></div>'
         + '<div class="yzr-sayi">' + n + ' sporcu · ' + Math.ceil(n / hb) + ' hedef</div>';
 }
 function yzrKimlerHTML(t) {
     if (t.minik) return yzrMinikKimlerHTML(t);
-    let roster = yzRoster(), n = t.katilimci.length, hb = t.hedefBasi || 3;
+    let roster = yzSinif(), karma = typeof kmKarmaMi === 'function' && kmKarmaMi(), taraf = karma ? yzRoster().map(function (r) { return r.g + '|' + r.ad; }) : [], n = t.katilimci.length, hb = t.hedefBasi || 3;
     let yuzler = roster.map(function (r, i) {
         let k = r.g + '|' + r.ad, var_ = t.katilimci.indexOf(k) !== -1, h = var_ ? yzHedefAta(t.katilimci, hb)[k] : '';
-        return '<button type="button" class="yzr-yuz' + (var_ ? '' : ' yok') + '" onclick="yzKurSporcu(' + i + ')" aria-pressed="' + var_ + '"><span class="yzr-rozet2">' + (var_ ? '✓' : 'yok') + '</span>' + yzrAvatar(k) + '<b>' + esc(yzKisaAd(r.ad)) + '</b><small>' + (var_ ? 'hedef ' + h : 'dokun: ekle') + '</small></button>';
+        return '<button type="button" class="yzr-yuz' + (var_ ? '' : ' yok') + '" onclick="yzKurKisi(\'' + yzEnc(k) + '\')" aria-pressed="' + var_ + '"><span class="yzr-rozet2">' + (var_ ? '✓' : karma && taraf.indexOf(k) === -1 ? 'oyun' : 'yok') + '</span>' + yzrAvatar(k) + '<b>' + esc(yzKisaAd(r.ad)) + '</b><small>' + (var_ ? 'hedef ' + h : (karma && taraf.indexOf(k) === -1 ? 'oyunda · dokun: ekle' : 'dokun: ekle')) + '</small></button>';
     }).join('') + t.katilimci.filter(function (k) { return !roster.some(function (r) { return r.g + '|' + r.ad === k; }); }).map(function (k) {
         return '<button type="button" class="yzr-yuz" onclick="yzKurDisCikar(\'' + yzEnc(k) + '\')"><span class="yzr-rozet2">✓</span>' + yzrAvatar(k) + '<b>' + esc(yzKisaAd(yzKAd(k))) + '</b><small>misafir · dokun: çıkar</small></button>';
     }).join('');
-    return '<div class="yzr-bas"><h2 class="yzr-soru">Kimler burada?</h2><p class="yzr-alt">Gelmeyenin fotoğrafına dokun, gri olur. Hedefler sırayla kendiliğinden dağıtılır (1A, 1B, …).</p></div>'
-        + yzHizliBaslaHTML(t)
-        + (typeof kmKarmaMi === 'function' && kmKarmaMi() ? '<div class="yz-bilgi">🔀 Karma ders: yalnız <b>Yarışma</b> hattındakiler burada. <button class="yz-link" onclick="kmHatPanelAc()">Hatları düzenle</button></div>' : '')
+    let sinif = roster.map(function (r) { return r.g + '|' + r.ad; }), ayni = function (l) { return l.length === n && l.every(function (k) { return t.katilimci.indexOf(k) !== -1; }); };
+    let cip = function (ad, tur, aktif) { return '<button type="button" class="yz-cip' + (aktif ? ' aktif' : '') + '" data-kume="' + tur + '" onclick="yzKurKume(\'' + tur + '\')">' + ad + '</button>'; };
+    let kume = !roster.length ? '' : '<div class="yzr-kume">' + cip('Dersteki herkes (' + sinif.length + ')', 'hepsi', ayni(sinif)) + (karma ? cip('Yarışma tarafı (' + taraf.length + ')', 'taraf', ayni(taraf)) : '')
+        + [['minikler', 'Minikler'], ['kucukler', 'Küçükler'], ['yildizlar', 'Yıldızlar'], ['buyukler', 'Büyükler']].map(function (g) { let l = sinif.filter(function (k) { return k.indexOf(g[0] + '|') === 0; }), x = l.filter(function (k) { return t.katilimci.indexOf(k) !== -1; }).length; return l.length && l.length < sinif.length ? cip(g[1] + ' ' + x + '/' + l.length, g[0], x === l.length) : ''; }).join('') + cip('Hiçbiri', 'hic', false) + '</div>';
+    return '<div class="yzr-bas"><h2 class="yzr-soru">Kimler burada?</h2><p class="yzr-alt">Derste ' + sinif.length + ' kişi var, <b>' + n + ' kişi seçili</b>' + (karma && ayni(taraf) ? ' (yarışma tarafındakiler)' : '') + '. Fotoğrafa dokun: ekle ya da çıkar.</p></div>'
+        + kume
         + (yuzler ? '<div class="yzr-yuzler">' + yuzler + '</div>' : '<div class="yz-alt">Ders listesi boş — aşağıdan sporcu ara.</div>')
-        + '<div class="yz-cipler"><button class="yz-btn" onclick="yzKurTumu(true)">✓ Hepsi geldi</button><button class="yz-btn" onclick="yzKurTumu(false)">Hiçbiri</button><button class="yz-btn" onclick="yzSporcuSecici(\'kurulum\')">👥 Sporcu ara, ekle</button></div>'
+        + '<div class="yz-cipler"><button class="yz-btn" onclick="yzSporcuSecici(\'kurulum\')">👥 Sporcu ara, ekle</button></div>'
         + '<div class="yzr-blok"><h4>Bir hedefte kaç kişi?</h4><div class="yzr-izgara kucuk">' + [1, 2, 3, 4].map(function (k) { return yzrKart(YZR_RES.hedefBasi(k), k + ' kişi', n ? Math.ceil(n / k) + ' hedef kullanılır' : '', hb === k, 'yzKurAyar(\'hedefBasi\',' + k + ')'); }).join('') + '</div></div>'
-        + '<div class="yzr-sayi">' + n + ' sporcu · ' + Math.ceil(n / hb) + ' hedef</div>';
+        + '<div class="yzr-sayi">' + n + ' sporcu · ' + Math.ceil(n / hb) + ' hedef</div>' + yzHizliBaslaHTML(t);
 }
 function yzrNasilHTML(t) {
     let f = yzFormatBul(t.format), sure = t.sure || yzVarsayilanSure(t.format), dig = ['50m', '60m', '70m'];
@@ -6548,11 +6612,12 @@ function yzrCss() {
         '.yzr-yuz b{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yzr-yuz small{font-size:10.5px;color:var(--text-muted)}',
         '.yzr-av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--bg-main);background-size:cover;background-position:center;color:var(--text-muted);font-weight:800;font-size:19px;box-shadow:0 0 0 3px color-mix(in srgb,#5ec98b 60%,transparent)}',
         '.yzr-yuz.yok{opacity:.4}.yzr-yuz.yok .yzr-av{filter:grayscale(1);box-shadow:none}',
-        '.yzr-rozet2{position:absolute;top:6px;right:8px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#5ec98b 20%,transparent);color:#5ec98b}.yzr-yuz.yok .yzr-rozet2{background:var(--bg-main);color:var(--text-muted)}',
+        '.yzr-rozet2{position:absolute;z-index:1;top:6px;right:8px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#5ec98b 20%,transparent);color:#5ec98b}.yzr-yuz.yok .yzr-rozet2{background:var(--bg-main);color:var(--text-muted)}',
         '.yzr-sayi{font-weight:800;color:var(--text-muted)}',
         '.yzr-ozet{display:flex;flex-wrap:wrap;gap:6px}.yzr-ozet span{padding:6px 11px;border-radius:999px;background:var(--bg-panel);border:1px solid var(--border-color);font-size:12.5px;font-weight:700}',
         '.yzr-alt-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:2;padding:10px 0 4px;background:linear-gradient(transparent,var(--yzt-zemin,var(--bg-main)) 30%)}',
         '.yzr-alt-bar .yzr-ileri{flex:1 1 240px;font-size:16px}',
+        '.yz-tur-gizli .yz-tur-sec{display:none}.yz-son-serit{opacity:.92}.yzr-kume{display:flex;flex-wrap:wrap;gap:8px}',
         '.yzr-dip{text-align:center}.yzr-geri{margin-bottom:6px}',
         '.yzr-elle summary{cursor:pointer;font-weight:700;color:var(--text-muted);font-size:13px;margin-top:4px}',
         '@media (max-width:600px){.yzr-soru{font-size:25px}.yzr-adim span{display:none}.yzr-adim.su span{display:inline}.yzr-izgara{grid-template-columns:1fr 1fr;gap:8px}.yzr-izgara.kucuk{grid-template-columns:1fr 1fr}.yzr-yazi{padding:8px 9px 10px}.yzr-yazi small{font-size:11px}.yzr-yuzler{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.yzr-av{width:46px;height:46px;font-size:15px}.yzr-yuz small{display:none}}'
@@ -6696,7 +6761,7 @@ function yzAmCss() {
 (function () {
     if (typeof dagskEkYukle !== 'function') return;
     // v479: masa ekranı A · Sıradaki odaklı (dagsk-yarisma-masa.js, ym*) arti'nin yzTurHTML sarmalayıcısının üstüne biner → arti'den SONRA
-    dagskEkYukle('dagsk-yarisma-arti.js?v=5').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=3').catch(function () {}); }).then(function () {
+    dagskEkYukle('dagsk-yarisma-arti.js?v=6').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=3').catch(function () {}); }).then(function () {
         try { if (_yz.mod === 'siralama' && document.getElementById('km-icerik') && (typeof _kmAktifSekme === 'undefined' || _kmAktifSekme === 'yarisma')) yzCiz(); } catch (e) {}
     }).catch(function () {});
 })();

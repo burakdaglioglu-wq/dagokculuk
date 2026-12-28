@@ -3897,7 +3897,7 @@
             if(!girilen) return aklMesaj('Önce PIN\'i gir.', true);
             _aklMesgul = true; let k = document.getElementById('akl'); if(k) k.classList.add('bekle');
             let ok = await aidatKilitAc(girilen, true); _aklMesgul = false;
-            if(ok) { _aklBuf = ''; egitmenRenderAidat(); return; }
+            if(ok) { _aklBuf = ''; egitmenRenderAidat(); let b = window._prBekleyen; window._prBekleyen = null; if(b) yonParaYukle().then(() => prYeni(b[0], b[1])); return; } // kilit yüzünden bekleyen kayıt formu
             k = document.getElementById('akl'); if(!k) return showToast(_aklHata, 'error');
             k.classList.remove('bekle', 'salla'); void k.offsetWidth; k.classList.add('salla');
             _aklBuf = ''; aklCiz(); aklMesaj(_aklHata, true);
@@ -3905,8 +3905,8 @@
         }
 
         let _aidatKartSinir = 40;
-        let _aidatAltSekme = 'panel'; // 📊 panel (yonetim-panel.js) · 👥 sporcu kartları ('gelir') · 📤 gider
-        const GIDER_KATEGORILERI = ['Kira','Fatura','Ekipman/Malzeme','Etkinlik/Turnuva','Ulaşım','Bakım/Onarım','Diğer'];
+        let _aidatAltSekme = 'panel'; // 💰 Para (v652, dagsk-para.js): 'ozet' · 'panel' = Aidat (yonetim-panel.js) · 'hareket' · 'duzenli' · 'gelir' = sporcu kartları · eski 'gider' → hareket
+        const GIDER_KATEGORILERI = ['Kira','Fatura','Eğitmen','Ekipman/Malzeme','Etkinlik/Turnuva','Ulaşım','Bakım/Onarım','Vergi/Muhasebe','Reklam','Diğer'];
 
         // ---- 2026-10-04 (kullanıcı: "gelir takibini düzeltelim, 3 aylık paketler, bu ay / son 3 ay ne kazanıldı, kaç gün
         // ve hangi günler geldi"). Gelir sekmesi + Gelir Raporu + Gider'deki Net eskiden SADECE ana ekranda seçili grubu
@@ -4261,9 +4261,9 @@
             if(!aidatAy) aidatAy = bugunISO().slice(0, 7);
             if(!_aidatAyarSenk) { _aidatAyarSenk = true; aidatVarsayilanSenkron(false).then(degisti => { if(degisti && egitmenAltSekme === 'aidat') egitmenRenderAidat(); }); }
 
-            let sekmeBtn = (val, etiket) => `<button onclick="_aidatAltSekme='${val}'; egitmenRenderAidat();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${_aidatAltSekme===val?'var(--gold)':'var(--border-color)'}; background:${_aidatAltSekme===val?'rgba(234,179,8,0.15)':'var(--bg-panel)'}; color:var(--text-main);">${etiket}</button>`;
-            // v573 sade: Panel'de sekme çubuğu yok (Giderler ve Sporcu kartları panelin üstünde); diğerlerinde tek "← Aidat" dönüşü
-            let sekmeler = _aidatAltSekme === 'panel' ? '' : `<div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;"><button onclick="_aidatAltSekme='panel'; egitmenRenderAidat();" style="padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer; border:1px solid var(--border-color); background:var(--bg-panel); color:var(--text-main);">← Aidat</button><b style="font-size:15px;">${_aidatAltSekme === 'gider' ? 'Giderler' : 'Sporcu kartları'}</b></div>`;
+            if(_aidatAltSekme === 'gider') { _aidatAltSekme = 'hareket'; if(typeof PR !== 'undefined') { PR.f = 'cik'; PR.kat = null; } }
+            let paraSek = _aidatAltSekme === 'gelir' ? 'panel' : _aidatAltSekme;
+            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Para girdi</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Para çıktı</button></div>';
             // 📊 Panel (2026-10-21, "bir sürü isim düşünce kasıyor → basit bir site dashboard'u"): yonetim-panel.js, sayfalı liste.
             // Arka plan yenilemesinde kabı koru → açık "Ödendi" formu / arama kaybolmasın (apCiz kendisi korur).
             if(_aidatAltSekme === 'panel') {
@@ -4278,18 +4278,18 @@
                 apCiz(kap, aidatPanelAdaptor());
                 return;
             }
-            // 📤 Gider (v374 Bütçe Kontrol): Panel gibi kendi kabında; kap zaten varsa yalnız yeniden çizilir (açık form kaybolmaz).
-            if(_aidatAltSekme === 'gider') {
-                let kap = document.getElementById('aidat-gider-kap');
-                if(!kap || !alan.contains(kap)) { alan.innerHTML = `<div style="padding:2px;">${sekmeler}<div id="aidat-gider-kap"></div></div>`; gdYukle(); }
-                else if(_gd.ay !== aidatAy) gdYukle(); else gdCiz();
+            // 💰 Özet · Hareketler · Düzenli (v652, dagsk-para.js)
+            if(_aidatAltSekme !== 'gelir') {
+                let kap = document.getElementById('pr-kok');
+                if(!kap || !alan.contains(kap) || kap.dataset.s !== _aidatAltSekme) alan.innerHTML = `<div style="padding:2px;">${sekmeler}<div class="pr" id="pr-kok" data-s="${_aidatAltSekme}"><p class="bos">Yükleniyor…</p></div></div>`;
+                yonParaYukle().then(prCiz).catch(function() { showToast('Para bölümü yüklenemedi, bağlantıyı kontrol et.', 'error'); });
                 return;
             }
             let govde = aidatGelirPaneliHTML();
 
             alan.innerHTML = `<div class="glass-panel" style="padding:14px; border-radius:12px;">
-                <div style="font-weight:800; color:var(--gold); font-size:15px; margin-bottom:8px;">💳 Aidat & Gider</div>
                 ${sekmeler}
+                <div style="font-weight:800; font-size:15px; margin-bottom:8px;">Sporcu kartları</div>
                 <input type="month" value="${aidatAy}" onchange="aidatAy=this.value; egitmenRenderAidat();" style="width:100%; box-sizing:border-box; padding:9px; margin-bottom:12px; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); border-radius:8px; font-weight:700;">
                 ${govde}
             </div>`;
@@ -4363,13 +4363,13 @@
                     if(_aidatGiderOnbellek && Date.now() - _aidatGiderOnbellek.t < 60000) return Promise.resolve(_aidatGiderOnbellek.l);
                     return fetch('/api/gider').then(r => { if(!r.ok) throw new Error('gider'); return r.json(); }).then(d => { _aidatGiderOnbellek = { t: Date.now(), l: d.giderler || [] }; return _aidatGiderOnbellek.l; });
                 },
-                giderGit() { _aidatAltSekme = 'gider'; egitmenRenderAidat(); },
+                giderGit() { yonParaYukle().then(() => { PR.f = 'cik'; prGit('hareket'); }); },
                 gelir() {
                     if(_aidatGelirOnbellek && Date.now() - _aidatGelirOnbellek.t < 60000) return Promise.resolve(_aidatGelirOnbellek.l);
                     return fetch('/api/gelir').then(r => { if(!r.ok) throw new Error('gelir'); return r.json(); }).then(d => { _aidatGelirOnbellek = { t: Date.now(), l: d.gelirler || [] }; return _aidatGelirOnbellek.l; });
                 },
-                gelirEkle(x) { return fetch('/api/gelir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) }).then(r => { if(!r.ok) throw new Error('gelir'); _aidatGelirOnbellek = null; }); },
-                gelirSil(id) { return fetch('/api/gelir/' + encodeURIComponent(id), { method: 'DELETE' }).then(r => { if(!r.ok) throw new Error('gelir'); _aidatGelirOnbellek = null; }); },
+                gelirEkle(x) { return fetch('/api/gelir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) }).then(r => { if(!r.ok) throw new Error('gelir'); _aidatGelirOnbellek = null; if(typeof PR !== 'undefined') PR.z = 0; }); },
+                gelirSil(id) { return fetch('/api/gelir/' + encodeURIComponent(id), { method: 'DELETE' }).then(r => { if(!r.ok) throw new Error('gelir'); _aidatGelirOnbellek = null; if(typeof PR !== 'undefined') PR.z = 0; }); },
                 bildirim: {
                     gun() { let d = typeof kyDepoOku === 'function' ? kyDepoOku('aidat_ayar') : {}; return d && d.bildirimGun ? parseInt(d.bildirimGun.v) || 0 : 0; },
                     gunYaz(g) {
@@ -4385,7 +4385,12 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=29';
+        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=1', PS_DOSYA = 'dagsk-personel.js?v=4';
+        // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
+        function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
+        function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }
+        function yonParaAc() { if(_aidatKilitAcikMi && !aidatKilitSureBak()) { paraGoster(true); return; } yonParaGit('ozet'); }
+        function yonParaEkle(g, ek) { yonParaYukle().then(() => prYeni(g, ek)).catch(() => showToast('Açılamadı, bağlantıyı kontrol et.', 'error')); }
         let _ynGelisOnbellek = null;
         function dagYonetimAdaptor() {
             return {
@@ -4643,203 +4648,6 @@
                 <div id="aidat-borc-raporu-alani" style="margin-top:12px;"></div>`;
         }
 
-        // ===== 📤 GİDER · BÜTÇE KONTROL (v374, 2026-11-04) =====================================================================
-        // Kullanıcı: "aidattaki gideri düzelt — yeni tasarım yap" → 3 taslaktan "B · Bütçe Kontrol" (https://claude.ai/artifact/PQUoSj9Sc6hczKEsHFBXnH).
-        // Aidat panelinin Gece Kontrol stili (.gd = .ap renkleri, hep koyu). Üstte bu ay harcanan / toplam bütçe çubuğu + Net (aidat − gider);
-        // her kategori kendi kartında (harcanan / hedef, yeşil · sarı %80+ · kırmızı aştı, kayıt sayısı), karta dokununca o kategorinin
-        // kayıtları açılır (düzenle / sil), "+" o kategoriye doğrudan gider ekler. Harcaması ve hedefi olmayan kategoriler tek satırda
-        // toplanır. "Hedefleri düzenle" kartlara hedef kutusu açar. Kayıt: /api/gider (GET ay, POST, PUT :id düzenleme, DELETE);
-        // hedefler meta gider_butce { kategori: aylık hedef }. Bağlantı yoksa ekleme eskisi gibi kuyruğa (_giderBekleyenPostlar).
-        let _gd = { ay: null, liste: null, hata: false, butce: {}, acikKat: null, form: null, hedefMod: false, digerAcik: false, istek: 0 };
-        const GD_IKON = {
-            'Kira': '<path d="M4 11 12 4l8 7v9H4z"/>', 'Fatura': '<path d="M13 3 5 14h6l-1 7 9-11h-6l1-7z"/>', 'Ekipman/Malzeme': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',
-            'Etkinlik/Turnuva': '<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 21h8"/>', 'Ulaşım': '<rect x="3" y="7" width="13" height="9" rx="1"/><path d="M16 10h3l2 3v3h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
-            'Bakım/Onarım': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5z"/>', 'Diğer': '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
-        };
-        function gdSvg(d, b, w) { return '<svg width="' + (b || 16) + '" height="' + (b || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-        function gdTl(n) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('tr-TR') + ' ₺'; }
-        function gdKatE(k) { return encodeURIComponent(k).replace(/'/g, '%27'); }
-        function gdAyAd(ay) { let p = ay.split('-'); return ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][+p[1] - 1] + ' ' + p[0]; }
-        function gdAyKaydir(k) { let p = aidatAy.split('-').map(Number), d = new Date(p[0], p[1] - 1 + k, 1); aidatAy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); _gd.form = null; _gd.acikKat = null; gdYukle(); }
-        // "2.400" / "2400,50" / "2400.5" → sayı
-        function gdTutarOku(v) {
-            v = String(v || '').trim().replace(/\s|₺/g, ''); if(!v) return NaN;
-            if(v.indexOf(',') !== -1) v = v.replace(/\./g, '').replace(',', '.');
-            else if(/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
-            return parseFloat(v);
-        }
-        function gdYukle() {
-            let ay = aidatAy, no = ++_gd.istek; _gd.ay = ay; _gd.liste = null; _gd.hata = false; gdCiz();
-            Promise.all([
-                fetch('/api/gider?ay=' + encodeURIComponent(ay)).then(function(r) { if(!r.ok) throw 0; return r.json(); }),
-                fetch('/api/meta/gider_butce').then(function(r) { return r.json(); }).catch(function() { return {}; })
-            ]).then(function(r) {
-                if(no !== _gd.istek) return;
-                _gd.liste = (r[0] && r[0].giderler) || [];
-                let b = {}; try { b = JSON.parse((r[1] && r[1].value) || '{}') || {}; } catch(e) {}
-                _gd.butce = b; gdCiz();
-            }).catch(function() { if(no !== _gd.istek) return; _gd.hata = true; gdCiz(); });
-        }
-        function gdKatAc(kE) { let k = decodeURIComponent(kE); _gd.acikKat = _gd.acikKat === k ? null : k; gdCiz(); }
-        function gdFormAc(kE, id) {
-            let g = id ? (_gd.liste || []).find(function(x) { return x.id === id; }) : null;
-            let bugun = bugunISO(), tarih = bugun.slice(0, 7) === aidatAy ? bugun : (aidatAy < bugun.slice(0, 7) ? aidatAy + '-' + String(new Date(+aidatAy.slice(0, 4), +aidatAy.slice(5, 7), 0).getDate()).padStart(2, '0') : aidatAy + '-01');
-            _gd.form = g ? { id: g.id, tutar: String(g.tutar).replace('.', ','), kategori: g.kategori, tarih: g.tarih, not: g.aciklama || '' }
-                : { id: null, tutar: '', kategori: kE ? decodeURIComponent(kE) : (_gd.acikKat || 'Fatura'), tarih: tarih, not: '' };
-            gdCiz();
-            setTimeout(function() { let el = document.getElementById('gd-tutar'); if(el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e) {} } let f = document.getElementById('gd-form'); if(f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 40);
-        }
-        function gdFormKat(kE) { if(_gd.form) { _gd.form.kategori = decodeURIComponent(kE); gdCiz(); } }
-        async function gdKaydet() {
-            let f = _gd.form; if(!f) return;
-            let tutar = gdTutarOku(f.tutar);
-            if(!f.tarih || !f.kategori || !(tutar > 0)) return showToast('Tutarı ve tarihi kontrol et.', 'warning');
-            let body = { tarih: f.tarih, kategori: f.kategori, aciklama: f.not.trim() || null, tutar: tutar };
-            let btn = document.getElementById('gd-kaydet'); if(btn) btn.disabled = true;
-            if(f.id) {
-                try {
-                    let res = await fetch('/api/gider/' + encodeURIComponent(f.id), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-                    let d = await res.json().catch(function() { return {}; });
-                    if(!res.ok || !d.applied) throw 0;
-                    showToast('Gider güncellendi.', 'success');
-                } catch(e) { if(btn) btn.disabled = false; return showToast('Güncellenemedi — bağlantıyı kontrol et.', 'error'); }
-            } else {
-                body.giren = loggedInSporcu || 'Yönetici';
-                try {
-                    let res = await fetch('/api/gider', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-                    let d = await res.json().catch(function() { return {}; });
-                    if(!res.ok || !d.applied) throw 0;
-                    showToast(gdTl(tutar) + ' · ' + f.kategori + ' kaydedildi.', 'success');
-                } catch(e) {
-                    _giderBekleyenPostlar.push({ body: body }); _giderBekleyenKaydet();
-                    showToast('Bağlantı sorunu — gider kuyruğa alındı, bağlantı gelince otomatik gönderilecek.', 'warning');
-                }
-            }
-            _gd.acikKat = f.kategori; _gd.form = null; gdYukle();
-        }
-        function gdSil(id) {
-            let g = (_gd.liste || []).find(function(x) { return x.id === id; }); if(!g) return;
-            onayIste('<b>' + esc(g.kategori) + ' · ' + gdTl(g.tutar) + '</b>' + (g.aciklama ? '<br>' + esc(g.aciklama) : '') + '<br>Bu gider silinsin mi?', function() {
-                fetch('/api/gider/' + encodeURIComponent(id), { method: 'DELETE' })
-                    .then(function(r) { if(!r.ok) throw 0; showToast('Gider silindi.', 'warning'); _gd.form = null; gdYukle(); })
-                    .catch(function() { showToast('Silinemedi — bağlantıyı kontrol et.', 'error'); });
-            }, 'Sil', 'Vazgeç');
-        }
-        function gdHedefKaydet() {
-            let b = {};
-            GIDER_KATEGORILERI.forEach(function(k) { let el = document.getElementById('gd-hedef-' + gdKatE(k).replace(/%/g, '_')); let v = el ? gdTutarOku(el.value) : NaN; if(v > 0) b[k] = v; });
-            fetch('/api/meta/gider_butce', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ value: JSON.stringify(b) }) })
-                .then(function(r) { if(!r.ok) throw 0; _gd.butce = b; _gd.hedefMod = false; showToast('Aylık hedefler kaydedildi.', 'success'); gdCiz(); })
-                .catch(function() { showToast('Kaydedilemedi (bağlantı hatası).', 'error'); });
-        }
-        function gdFormHTML() {
-            let f = _gd.form;
-            return '<div class="gd-form" id="gd-form">'
-                + '<div class="gd-sat-ust"><b>' + (f.id ? 'Gideri düzenle' : 'Gider ekle') + '</b><input type="date" class="gd-tarih" value="' + esc(f.tarih) + '" aria-label="Tarih" onchange="_gd.form.tarih=this.value"></div>'
-                + '<label class="gd-tutar-kap"><input id="gd-tutar" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Tutar" value="' + esc(f.tutar) + '" oninput="_gd.form.tutar=this.value; let b=document.getElementById(\'gd-kaydet\'); if(b) b.textContent=gdKaydetYazi();" onkeydown="if(event.key===\'Enter\') gdKaydet()"><span>₺</span></label>'
-                + '<div class="gd-cipler">' + GIDER_KATEGORILERI.map(function(k) { return '<button type="button" class="gd-cip' + (f.kategori === k ? ' on' : '') + '" aria-pressed="' + (f.kategori === k) + '" onclick="gdFormKat(\'' + gdKatE(k) + '\')">' + gdSvg(GD_IKON[k] || GD_IKON['Diğer'], 14) + esc(k.split('/')[0]) + '</button>'; }).join('') + '</div>'
-                + '<input type="text" class="gd-not" placeholder="Not (isteğe bağlı) — örn. Ekim elektrik" aria-label="Not" value="' + esc(f.not) + '" oninput="_gd.form.not=this.value" onkeydown="if(event.key===\'Enter\') gdKaydet()">'
-                + '<div class="gd-form-btn">' + (f.id ? '<button type="button" class="gd-btn sil" onclick="gdSil(\'' + esc(f.id) + '\')">Sil</button>' : '') + '<button type="button" class="gd-btn" onclick="_gd.form=null; gdCiz()">Vazgeç</button>'
-                + '<button type="button" class="gd-btn ana" id="gd-kaydet" onclick="gdKaydet()">' + gdKaydetYazi() + '</button></div></div>';
-        }
-        function gdKaydetYazi() { let f = _gd.form; if(!f) return 'Kaydet'; let t = gdTutarOku(f.tutar); return (f.id ? 'Güncelle' : 'Kaydet') + (t > 0 ? ' · ' + gdTl(t) : ''); }
-        function gdCiz() {
-            let kap = document.getElementById('aidat-gider-kap'); if(!kap) return;
-            gdCss();
-            let ay = aidatAy, liste = _gd.liste, b = _gd.butce || {};
-            let bas = '<div class="gd-bas"><div><span class="gd-etiket">AİDAT › GİDER</span><b class="gd-ay">' + gdAyAd(ay) + '</b></div>'
-                + '<div class="gd-ay-btn"><button type="button" onclick="gdAyKaydir(-1)" aria-label="Önceki ay">' + gdSvg('<path d="M15 6l-6 6 6 6"/>', 16, 2.2) + '</button><button type="button" onclick="gdAyKaydir(1)" aria-label="Sonraki ay">' + gdSvg('<path d="M9 6l6 6-6 6"/>', 16, 2.2) + '</button></div></div>';
-            if(!liste) { kap.innerHTML = '<div class="gd">' + bas + '<div class="gd-bos">' + (_gd.hata ? 'Giderler yüklenemedi. <button type="button" class="gd-link" onclick="gdYukle()">Tekrar dene</button>' : 'Yükleniyor…') + '</div></div>'; return; }
-            let top = 0, katTop = {}, katSay = {};
-            liste.forEach(function(g) { let k = GIDER_KATEGORILERI.indexOf(g.kategori) === -1 ? 'Diğer' : g.kategori; top += +g.tutar || 0; katTop[k] = (katTop[k] || 0) + (+g.tutar || 0); katSay[k] = (katSay[k] || 0) + 1; });
-            let butceTop = GIDER_KATEGORILERI.reduce(function(a, k) { return a + (+b[k] || 0); }, 0);
-            let gelir = 0; try { gelir = _aidatGelirOzetHesapla(ay, true).toplam || 0; } catch(e) {}
-            let net = gelir - top, bugun = bugunISO(), buAy = bugun.slice(0, 7) === ay;
-            let gunSon = new Date(+ay.slice(0, 4), +ay.slice(5, 7), 0).getDate(), kalanGun = buAy ? gunSon - (+bugun.slice(8, 10)) : 0;
-            let oran = butceTop ? top / butceTop : 0, renk = function(o) { return o > 1 ? 'kotu' : o >= 0.8 ? 'uyari' : 'iyi'; };
-            let hero = '<div class="gd-hero"><div class="gd-hero-ust"><div><span class="gd-soluk">' + (buAy ? 'Bu ay harcanan' : 'Harcanan') + '</span><b class="gd-dev gd-num">' + gdTl(top) + '</b></div>'
-                + (butceTop ? '<div class="gd-sag"><span class="gd-soluk">Bütçe</span><b class="gd-num">' + gdTl(butceTop) + '</b></div>' : '<button type="button" class="gd-link" onclick="_gd.hedefMod=true; gdCiz()">Bütçe koy</button>') + '</div>'
-                + (butceTop ? '<div class="gd-bar buyuk" aria-hidden="true"><span class="' + renk(oran) + '" style="width:' + Math.min(100, oran * 100).toFixed(1) + '%"></span></div>' : '')
-                + '<div class="gd-hero-alt"><span>' + (butceTop ? '%' + Math.round(oran * 100) + ' kullanıldı' : liste.length + ' kayıt') + (buAy ? ' · ' + kalanGun + ' gün kaldı' : '') + '</span>'
-                + '<span>Net <b class="gd-num ' + (net >= 0 ? 'iyi' : 'kotu') + '" title="Aidat geliri ' + esc(gdTl(gelir)) + ' − gider">' + (net >= 0 ? '+' : '−') + gdTl(Math.abs(net)) + '</b></span></div></div>';
-            let kuyruk = (_giderBekleyenPostlar || []).length ? '<div class="gd-uyari">' + _giderBekleyenPostlar.length + ' gider bağlantı bekliyor — internet gelince kendiliğinden gönderilecek.</div>' : '';
-            let kart = function(k) {
-                let h = +b[k] || 0, t = katTop[k] || 0, n = katSay[k] || 0, o = h ? t / h : 0, acik = _gd.acikKat === k, kE = gdKatE(k);
-                let durum = h ? (t > h ? '<span class="kotu">' + gdTl(t - h) + ' aşıldı</span>' : o >= 0.8 ? '<span class="uyari">%' + Math.round(o * 100) + '</span>' : '%' + Math.round(o * 100)) : 'hedef yok';
-                let kayitlar = acik ? liste.filter(function(g) { return (GIDER_KATEGORILERI.indexOf(g.kategori) === -1 ? 'Diğer' : g.kategori) === k; }).sort(function(x, y) { return String(y.tarih).localeCompare(String(x.tarih)); }) : [];
-                return '<div class="gd-kat' + (h && t > h ? ' asti' : '') + (acik ? ' acik' : '') + '">'
-                    + '<div class="gd-kat-ust"><button type="button" class="gd-kat-ana" onclick="gdKatAc(\'' + kE + '\')" aria-expanded="' + acik + '"><span class="gd-ik ' + (h ? renk(o) : '') + '">' + gdSvg(GD_IKON[k], 17) + '</span>'
-                    + '<span class="gd-kat-ad"><b>' + esc(k) + '</b><i>' + n + ' kayıt · ' + durum + '</i></span><b class="gd-num gd-kat-tutar">' + gdTl(t) + (h ? '<small> / ' + gdTl(h) + '</small>' : '') + '</b></button>'
-                    + (_gd.hedefMod ? '' : '<button type="button" class="gd-arti" onclick="gdFormAc(\'' + kE + '\')" aria-label="' + esc(k) + ' gideri ekle">' + gdSvg('<path d="M12 5v14M5 12h14"/>', 16, 2.4) + '</button>') + '</div>'
-                    + (_gd.hedefMod ? '<label class="gd-hedef-sat"><span>Aylık hedef</span><input class="gd-hedef" id="gd-hedef-' + kE.replace(/%/g, '_') + '" inputmode="decimal" placeholder="Hedef yok" value="' + (h ? String(h) : '') + '"><span>₺</span></label>' : '')
-                    + (h ? '<div class="gd-bar" aria-hidden="true"><span class="' + renk(o) + '" style="width:' + Math.min(100, o * 100).toFixed(1) + '%"></span></div>' : '')
-                    + (acik ? '<div class="gd-kayitlar">' + (kayitlar.length ? kayitlar.map(function(g) {
-                        return '<button type="button" class="gd-kayit" onclick="gdFormAc(null,\'' + esc(g.id) + '\')" aria-label="Düzenle: ' + esc(k) + ' ' + esc(gdTl(g.tutar)) + '"><span class="gd-kayit-yazi"><b>' + esc(g.aciklama || k) + '</b><i>' + esc(formatTarih(g.tarih)) + (g.giren ? ' · ' + esc(g.giren) : '') + '</i></span><b class="gd-num">' + gdTl(g.tutar) + '</b>' + gdSvg('<path d="M4 20h4L19 9l-4-4L4 16z"/>', 14) + '</button>';
-                    }).join('') : '<div class="gd-kayit-bos">Bu ay kayıt yok.</div>') + '</div>' : '')
-                    + '</div>';
-            };
-            let ana = GIDER_KATEGORILERI.filter(function(k) { return katTop[k] || +b[k] || _gd.acikKat === k || _gd.hedefMod || _gd.digerAcik; });
-            let kalan = GIDER_KATEGORILERI.filter(function(k) { return ana.indexOf(k) === -1; });
-            let katHTML = ana.map(kart).join('')
-                + (kalan.length ? '<button type="button" class="gd-kat gd-kalan" onclick="_gd.digerAcik=true; gdCiz()"><span class="gd-ik">' + gdSvg(GD_IKON['Diğer'], 17) + '</span><span class="gd-kat-ad"><b>' + kalan.map(function(k) { return esc(k.split('/')[0]); }).join(' · ') + '</b><i>Bu ay harcama yok · hedef yok</i></span>' + gdSvg('<path d="M9 6l6 6-6 6"/>', 16) + '</button>' : '');
-            let katBas = '<div class="gd-bolum"><b>KATEGORİLER</b>' + (_gd.hedefMod ? '<span><button type="button" class="gd-link" onclick="_gd.hedefMod=false; gdCiz()">Vazgeç</button><button type="button" class="gd-btn ana kucuk" onclick="gdHedefKaydet()">Hedefleri kaydet</button></span>'
-                : '<button type="button" class="gd-link" onclick="_gd.hedefMod=true; _gd.form=null; gdCiz()">Hedefleri düzenle</button>') + '</div>'
-                + (_gd.hedefMod ? '<p class="gd-not-yazi">Her kategori için aylık hedef yaz; boş bırakılan kategoride hedef olmaz. Hedefler her ay için aynıdır.</p>' : '');
-            kap.innerHTML = '<div class="gd">' + bas + hero + kuyruk + (_gd.form ? gdFormHTML() : '') + katBas + '<div class="gd-katlar">' + katHTML + '</div>'
-                + '<div class="gd-alt"><button type="button" class="gd-btn" onclick="aidatKarZararPdf()">' + gdSvg('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>', 16) + 'Kâr-zarar (6 ay)</button>'
-                + '<button type="button" class="gd-btn ana" onclick="gdFormAc()">' + gdSvg('<path d="M12 5v14M5 12h14"/>', 16, 2.6) + 'Gider ekle</button></div></div>';
-        }
-        function gdCss() {
-            if(document.getElementById('gd-css')) return;
-            let st = document.createElement('style'); st.id = 'gd-css';
-            st.textContent = '.gd{--z:#14171c;--k:#1c2027;--k2:#222833;--y:#e8ebf0;--s:#8f98a7;--c:#2b313b;--v:#d4a73a;--vy:#17130a;--bek:#2e3540;--iyi:#3fbf7f;--kotu:#ef6461;--uyari:#e8a33d;'
-                + 'background:var(--z);color:var(--y);border:1px solid var(--c);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:14px;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}'
-                + '.gd *{box-sizing:border-box}.gd-num{font-variant-numeric:tabular-nums}.gd .iyi{color:var(--iyi)}.gd .kotu{color:var(--kotu)}.gd .uyari{color:var(--uyari)}'
-                + '.gd-bas{display:flex;justify-content:space-between;align-items:center;gap:10px}.gd-etiket{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--s)}.gd-ay{font-size:20px;font-weight:800}'
-                + '.gd-ay-btn{display:flex;gap:6px}.gd-ay-btn button{width:44px;height:44px;border-radius:10px;border:1px solid var(--c);background:var(--k);color:var(--y);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}'
-                + '.gd-hero{padding:16px;border-radius:14px;background:var(--k);border:1px solid var(--c);display:flex;flex-direction:column;gap:10px}'
-                + '.gd-hero-ust{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.gd-hero-ust > div{display:flex;flex-direction:column;gap:2px}.gd-sag{align-items:flex-end}'
-                + '.gd-soluk{font-size:12px;color:var(--s)}.gd-dev{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.gd-sag b{font-size:15px}'
-                + '.gd-hero-alt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--s)}'
-                + '.gd-bar{height:6px;border-radius:3px;background:var(--bek);overflow:hidden}.gd-bar.buyuk{height:10px;border-radius:5px}.gd-bar span{display:block;height:100%;border-radius:inherit;background:var(--iyi)}'
-                + '.gd-bar span.uyari{background:var(--uyari)}.gd-bar span.kotu{background:var(--kotu)}.gd-hero .gd-bar span.iyi{background:var(--v)}'
-                + '.gd-uyari{padding:10px 12px;border-radius:10px;background:rgba(232,163,61,.13);color:var(--uyari);font-size:12.5px;font-weight:600}'
-                + '.gd-bolum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}.gd-bolum > b{font-size:12px;letter-spacing:.1em;color:var(--s)}.gd-bolum span{display:flex;gap:6px;align-items:center}'
-                + '.gd-not-yazi{margin:-4px 0 0;font-size:12px;color:var(--s)}'
-                + '.gd-link{border:0;background:transparent;color:var(--v);font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;padding:0 4px}'
-                + '.gd-katlar{display:flex;flex-direction:column;gap:8px}'
-                + '.gd-kat{width:100%;border:1px solid var(--c);background:var(--k);color:var(--y);border-radius:14px;padding:10px 10px 10px 12px;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit}'
-                + '.gd-kat.asti{border-color:var(--kotu)}.gd-kat.acik{border-color:var(--v)}'
-                + '.gd-kat-ust{display:flex;align-items:center;gap:8px}.gd-kat-ana{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-height:44px;border-radius:10px}'
-                + '.gd-ik{width:34px;height:34px;border-radius:10px;background:var(--k2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--v)}.gd-ik.kotu{color:var(--kotu)}.gd-ik.uyari{color:var(--uyari)}'
-                + '.gd-kat-ad{flex:1;min-width:0;display:flex;flex-direction:column}.gd-kat-ad b{font-size:14px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}.gd-kat-ad i{font-style:normal;font-size:11.5px;color:var(--s)}'
-                + '.gd-kat-tutar{font-size:14px;white-space:nowrap}.gd-kat-tutar small{font-size:12px;color:var(--s);font-weight:600}'
-                + '.gd-arti{width:40px;height:40px;border-radius:20px;border:1px solid var(--c);background:var(--k2);color:var(--y);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}'
-                + '.gd-hedef-sat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--s)}.gd-hedef-sat span:first-child{flex:1}'
-                + '.gd-hedef{width:130px;min-height:44px;border-radius:10px;border:1px solid var(--v);background:var(--z);color:var(--y);font:inherit;font-size:15px;font-weight:700;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}'
-                + '.gd-kalan{flex-direction:row;align-items:center;gap:10px;cursor:pointer;min-height:56px}.gd-kalan > svg:last-child{color:var(--s);flex-shrink:0}'
-                + '.gd-kayitlar{display:flex;flex-direction:column;border-top:1px solid var(--c);margin:0 -2px}'
-                + '.gd-kayit{display:flex;align-items:center;gap:10px;min-height:52px;border:0;border-bottom:1px solid var(--c);background:transparent;color:var(--y);font:inherit;text-align:left;cursor:pointer;padding:6px 2px}.gd-kayit:last-child{border-bottom:0}'
-                + '.gd-kayit > svg{color:var(--s);flex-shrink:0}.gd-kayit-yazi{flex:1;min-width:0;display:flex;flex-direction:column}.gd-kayit-yazi b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd-kayit-yazi i{font-style:normal;font-size:11.5px;color:var(--s)}'
-                + '.gd-kayit-bos{padding:10px 2px;font-size:12.5px;color:var(--s)}'
-                + '.gd-form{padding:14px;border-radius:14px;background:var(--k);border:1px solid var(--v);display:flex;flex-direction:column;gap:12px}'
-                + '.gd-sat-ust{display:flex;justify-content:space-between;align-items:center;gap:8px}.gd-tarih{min-height:40px;border-radius:10px;border:1px solid var(--c);background:var(--k2);color:var(--y);font:inherit;font-size:13px;padding:0 8px;color-scheme:dark}'
-                + '.gd-tutar-kap{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--c);padding-bottom:4px}.gd-tutar-kap:focus-within{border-bottom-color:var(--v)}'
-                + '.gd-tutar-kap input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--y);font:inherit;font-size:36px;font-weight:800;padding:0;font-variant-numeric:tabular-nums}.gd-tutar-kap span{font-size:22px;font-weight:700;color:var(--s)}'
-                + '.gd .gd-tutar-kap input:focus{border:0;outline:0;box-shadow:none;background:transparent}'
-                + '.gd-cipler{display:flex;flex-wrap:wrap;gap:6px}.gd-cip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--c);background:var(--k2);color:var(--y);font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}'
-                + '.gd-cip svg{color:var(--s)}.gd-cip.on{background:var(--v);border-color:var(--v);color:var(--vy)}.gd-cip.on svg{color:var(--vy)}'
-                + '.gd-not{min-height:44px;border-radius:10px;border:1px solid var(--c);background:var(--z);color:var(--y);font:inherit;font-size:14px;padding:0 12px}'
-                + '.gd-form-btn{display:flex;gap:8px}.gd-form-btn .ana{flex:1}'
-                + '.gd-btn{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--c);background:var(--k);color:var(--y);font:inherit;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}'
-                + '.gd-btn.ana{border:0;background:var(--v);color:var(--vy);font-weight:800}.gd-btn.sil{color:var(--kotu);border-color:rgba(239,100,97,.45)}.gd-btn.kucuk{min-height:38px;font-size:13px;padding:0 12px}.gd-btn:disabled{opacity:.5}'
-                + '.gd-alt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}'
-                + '.gd-bos{padding:28px 8px;text-align:center;color:var(--s)}'
-                + '.gd button:focus-visible,.gd input:focus-visible{outline:2px solid var(--v);outline-offset:2px}'
-                + '@media (max-width:380px){.gd{padding:12px}.gd-dev{font-size:26px}.gd-kat-tutar small{display:none}}';
-            document.head.appendChild(st);
-        }
-
         // Aynı desen: gider kaydı hiç yerel/senkron kopyası olmayan, doğrudan D1'e yazılan tek bir POST'tu —
         // bağlantı hatasında girilen tutar sessizce (sadece bir toast ile) kayboluyordu. _aidatDuesPut gibi
         // kalıcı kuyruğa alınıp bulutaGonderKontrol() tarafından tekrar denenir.
@@ -4852,7 +4660,7 @@
                     if(!data || !data.applied) return Promise.reject();
                     _giderBekleyenPostlar = _giderBekleyenPostlar.filter(x => x !== item);
                     _giderBekleyenKaydet();
-                    try { if(_aidatAltSekme === 'gider') gdYukle(); } catch(e) {}
+                    try { if(typeof PR !== 'undefined') prTazele(); } catch(e) {}
                 })
                 .catch(() => {});
         }
@@ -6831,11 +6639,56 @@
         }
         // Arşivdeki seri ID'lerinin kümesi
         function _arsivIdSeti(sp) { let set = {}; ((sp && sp.kartGecmisi) || []).forEach(k => (k.seriler || []).forEach(sr => { if(sr.seriId) set[sr.seriId] = 1; })); return set; }
+        // 📅 HER SERİ KENDİ GÜNÜNÜN KARTINDA (v651, 2026-12-28; kullanıcı: "perşembe 20 seri attık, sporculara sadece 16 seri gitmiş").
+        // Kök neden: kapanmamış eski kart açık kalınca yeni günün ilk serileri o karta ekleniyor, kart da İLK serinin tarihiyle
+        // kapanıyordu (24.12'nin 5 serisi 19.12 kartında). Ham kayıt (D1 series) hep doğruydu. Kural: kartın tarihi = serinin tarihi.
+        // Yanlış gündeki seriler kendi gününe ayrılır; 30 dakikadan kısa arayla bölünmüş otomatik kartlar birleşir (24.12.2026'dan beri).
+        // Hiçbir seri silinmez, toplam puan değişmez; aynı girdi hep aynı sonucu verir → bütün cihazlar aynı kartı görür.
+        const KART_BIRLES_BAS = '2026-12-24', KART_ARA_MS = 30 * 60 * 1000;
+        function _kartHesapla(k) { let v = 0, x = 0; (k.seriler || []).forEach(s => (s.oklar || []).forEach(o => { o = String(o); if(o === 'X') { v += 10; x++; } else if(o !== 'M') v += parseInt(o) || 0; })); k.toplamSkor = v; k.xAdet = x; return k; }
+        function _kartGunDuzelt(sp) {
+            if(!sp || !Array.isArray(sp.kartGecmisi) || !sp.kartGecmisi.length) return false;
+            let degisti = false, l = [];
+            sp.kartGecmisi.forEach(k => {
+                let sr = (k && k.seriler) || [];
+                if(!k || !k.tarih || !sr.some(s => s && s.tarih && s.tarih !== k.tarih)) { l.push(k); return; }
+                let gun = {}; sr.forEach(s => { let g = (s && s.tarih) || k.tarih; (gun[g] = gun[g] || []).push(s); });
+                let okGun = {}; (k.detayliOklar || []).forEach(o => { let g = o && o.t ? bugunISO(new Date(o.t)) : k.tarih; if(!gun[g]) g = gun[k.tarih] ? k.tarih : Object.keys(gun)[0]; (okGun[g] = okGun[g] || []).push(o); });
+                Object.keys(gun).sort().forEach(g => { let y = _kartHesapla(Object.assign({}, k, { tarih: g, seriler: gun[g], detayliOklar: okGun[g] || [] })); if(g !== k.tarih) { y.otomatik = true; y.gunDuz = 1; } l.push(y); });
+                degisti = true;
+            });
+            let ts = k => (k.seriler || []).map(s => s && s.t).filter(Boolean), bas = k => Math.min(...ts(k)), son = k => Math.max(...ts(k));
+            let uygun = (k, o) => k.otomatik && (k.tarih >= KART_BIRLES_BAS || k.gunDuz || o.gunDuz) && ts(k).length;
+            for(let i = 0; i < l.length; i++) for(let j = i + 1; j < l.length; j++) {
+                let a = l[i], b = l[j]; if(!a || !b || a.tarih !== b.tarih || !uygun(a, b) || !uygun(b, a)) continue;
+                if(Math.max(bas(a), bas(b)) - Math.min(son(a), son(b)) >= KART_ARA_MS) continue;
+                let id = {}, sr = (a.seriler || []).concat(b.seriler || []).filter(s => { if(!s.seriId) return true; if(id[s.seriId]) return false; return id[s.seriId] = 1; }).sort((p, r) => (p.t || 0) - (r.t || 0));
+                let y = _kartHesapla(Object.assign({}, a, { seriler: sr, detayliOklar: (a.detayliOklar || []).concat(b.detayliOklar || []) })); if(b.gunDuz) y.gunDuz = 1;
+                l[i] = y; l.splice(j, 1); j = i; degisti = true;
+            }
+            if(degisti) { let sira = new Map(l.map((k, i) => [k, i])); sp.kartGecmisi = l.sort((a, b) => ((a && a.tarih) || '').localeCompare((b && b.tarih) || '') || sira.get(a) - sira.get(b)); }
+            return degisti;
+        }
+        // Aktif kart zaten arşivde mi? Numaralı serilerde numaraya bakılır (aynı günün aynı puanlı ikinci kartı kaybolmasın).
+        function _kartZatenArsivde(sp, gun, puan) {
+            if((sp.seriler || []).length && sp.seriler.every(s => s && s.seriId)) { let ars = _arsivIdSeti(sp); return sp.seriler.every(s => ars[s.seriId]); }
+            return (sp.kartGecmisi || []).some(k => k.tarih === gun && k.toplamSkor === puan);
+        }
+        // Aktif kartta kalmış ÖNCEKİ GÜN serileri, yeni seri yazılmadan önce kendi günlerine kapanır (yeni gün temiz kartla başlar).
+        function _eskiGunuKapat(sp) {
+            let b = bugunISO(), eski = ((sp && sp.seriler) || []).filter(s => s && s.tarih && s.tarih < b); if(!eski.length) return false;
+            let ars = _arsivIdSeti(sp), yeni = eski.filter(s => !(s.seriId && (ars[s.seriId] || seriIptalMi(s.seriId)))), gunBas = new Date(b + 'T00:00:00').getTime(), okEski = (sp.detayliOklar || []).filter(o => o && (!o.t || o.t < gunBas));
+            if(!Array.isArray(sp.kartGecmisi)) sp.kartGecmisi = [];
+            if(yeni.length) sp.kartGecmisi.push(_kartHesapla({ tarih: yeni[0].tarih, seriler: yeni, detayliOklar: okEski, otomatik: true }));
+            sp.seriler = sp.seriler.filter(s => eski.indexOf(s) < 0); sp.detayliOklar = (sp.detayliOklar || []).filter(o => okEski.indexOf(o) < 0);
+            let simdi = _kartHesapla({ seriler: sp.seriler }); sp.toplamSkor = simdi.toplamSkor; sp.xAdet = simdi.xAdet; sp.devamModu = false;
+            _kartGunDuzelt(sp); return true;
+        }
         // İptal edilen + arşivde olan serileri aktiften çıkar, puanları yeniden hesapla
         function _kartGecmisiDedupe(sp) {
             if(!sp || !Array.isArray(sp.kartGecmisi) || sp.kartGecmisi.length < 2) return;
             let kartlar = [...sp.kartGecmisi].sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
-            let tut = [];
+            let tut = [], degisti = false;
             let imza = (k) => (k.seriler || []).length + '|' + (k.toplamSkor || 0) + '|' + (k.seriler || []).map(s => (s.oklar || []).join(',')).join(';');
             kartlar.forEach(k => {
                 let kIds = new Set((k.seriler || []).map(s => s.seriId).filter(Boolean));
@@ -6846,13 +6699,18 @@
                     if(!kIds.size && imza(o) === imza(k) && (k.seriler || []).length >= 3) return true;
                     return false;
                 });
-                if(!cift) tut.push(k);
+                if(!cift) { tut.push(k); return; }
+                // v651: kart yalnız KISMEN çiftse tamamı atılmaz — başka kartta olmayan numaralı serileri kalır (eskiden onlar da kayboluyordu)
+                let var_ = {}; tut.forEach(o => (o.seriler || []).forEach(s => { if(s && s.seriId) var_[s.seriId] = 1; }));
+                let kalan = (k.seriler || []).filter(s => s && s.seriId && !var_[s.seriId]); degisti = true;
+                if(kalan.length) tut.push(_kartHesapla(Object.assign({}, k, { seriler: kalan, detayliOklar: [] })));
             });
-            if(tut.length !== sp.kartGecmisi.length) sp.kartGecmisi = tut;
+            if(degisti) sp.kartGecmisi = tut;
         }
         function _sporcuSkorTemizle(sp) {
             if(!sp) return sp;
             _kartGecmisiDedupe(sp); // çift arşiv kartları klasmanı şişirmesin
+            try { _kartGunDuzelt(sp); } catch(e) { console.error('kart gün', e); }
             let ars = _arsivIdSeti(sp);
             sp.seriler = (sp.seriler || []).filter(sr => !(sr.seriId && (seriIptalMi(sr.seriId) || ars[sr.seriId])));
             // Numarasız kopya temizliği (2026-10-02): eski "Buluttan yenile" hatası her sporcuya, numaralı bir serinin
@@ -7465,6 +7323,7 @@
             let arsivde = (sp.kartGecmisi||[]).some(k => (k.seriler||[]).some(sr => sr.seriId === s.id));
             if(arsivde) return;
             if(!sp.seriler) sp.seriler = [];
+            try { _eskiGunuKapat(sp); } catch(e) {}
             if(sp.seriler.some(sr => sr.seriId === s.id)) return; // duplicate ID
             // DÜZELTME: Eskiden aynı puanlı MEŞRU seriler (60sn içinde iki kez 9-9-9 gibi) yanlışlıkla düşürülüyordu.
             // Artık seriId her yerel kopyada saklandığı için bu koruma sadece ID'siz ESKİ kayıtlara uygulanır.
@@ -8159,6 +8018,7 @@
         let _oturumDustuUyarildi = false;
         // Yönetici yetkisi zamana bağlı: son PIN doğrulamasından (ya da panelde son hareketten) 10 dk sonra düşer.
         let _yonYetkiSon = 0;
+        const YON_KILIT_SURE = 30 * 60 * 1000; // v651: 10 dk → 30 dk (kullanıcı: "yönetici sayfasında çok kaldığımda buraya atıyor")
         (function() {
             let orijinalFetch = window.fetch;
             window.fetch = function(url, opts) {
@@ -8238,7 +8098,7 @@
             platformGeri();
             document.getElementById('giris-ekrani').style.display = 'flex';
         }
-        function yoneticiYetkiVarMi() { return !!(_oturum && _oturum.rol === 'yonetici' && Date.now() - _yonYetkiSon < 10 * 60 * 1000); }
+        function yoneticiYetkiVarMi() { return !!(_oturum && _oturum.rol === 'yonetici' && Date.now() - _yonYetkiSon < YON_KILIT_SURE); }
         // Platform kartına dokununca: hatırlanan oturum varsa PIN sormadan geçer.
         async function girisPlatformAc(hedef) {
             _girisHedef = hedef;
@@ -8338,6 +8198,7 @@
             document.getElementById('giris-sifre').style.display = 'none';
             document.getElementById('giris-platform').style.display = 'flex';
             document.getElementById('giris-baslik').innerText = 'Platform Seçin';
+            if(document.getElementById('yon-kilit')) { document.getElementById('giris-ekrani').style.display = 'none'; _girisDogrulaSonra = null; } // v651: kilitten gelen PIN ekranında geri = kilide dön
         }
         document.addEventListener('keydown', function(e) {
             let kap = document.getElementById('giris-sifre');
@@ -8408,9 +8269,11 @@
                 document.getElementById('giris-platform').style.display = 'flex';
                 document.getElementById('giris-baslik').innerText = 'Platform Seçin';
                 document.getElementById('giris-ekrani').style.display = 'none';
+                if(document.getElementById('yon-kilit')) { _girisDogrulaSonra = null; yonKilitKaldir(); if(yoneticiSekmeAktif === 'aidat') yoneticiSekme('aidat'); return; } // v651: parmak iziyle de kaldığı yer
                 _yoneticiPaneliAcIc();
                 return;
             }
+            if(document.getElementById('yon-kilit')) yoneticiPaneliKapat(); // v651: kilitten eğitmen olarak girildiyse yönetici sayfası arkada açık kalmaz
             aktifPlatform = 'egitmen'; loggedInSporcu = null;
             document.body.classList.remove('sporcu-uye-modu');
             // TABLET DÜZELTMESİ (2026-09-30): hatırlanan cihazda platform düğmeleri açık kalıyor, Lig listesi onların
@@ -8515,19 +8378,29 @@
             showToast('🔑 PIN değişti — diğer cihazlardaki oturumların kapatıldı.', 'success'); if(_oturum) _oturum.pinDegistir = false;
             let hm = document.getElementById('hesabim-modal'); if(hm) hm.remove();
         }
-        // ---- Yönetici paneli: hareketsizlik kilidi (10 dk) ----
+        // ---- Yönetici paneli: hareketsizlik kilidi (30 dk). v651: panel KAPANMAZ, ana ekrana atılmaz; sayfa yerinde kalır, üstüne kilit gelir → PIN → kaldığın yer ----
         let _yonSonHareket = Date.now();
-        ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(t) { document.addEventListener(t, function() { _yonSonHareket = Date.now(); }, { passive: true, capture: true }); });
+        ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function(t) { document.addEventListener(t, function() { if(!document.getElementById('yon-kilit')) _yonSonHareket = Date.now(); }, { passive: true, capture: true }); });
         setInterval(function() {
             let m = document.getElementById('yonetici-modal');
-            if(!m || m.style.display === 'none') return;
-            if(Date.now() - _yonSonHareket < 10 * 60 * 1000) { _yonYetkiSon = Math.max(_yonYetkiSon, _yonSonHareket); return; }
+            if(!m || m.style.display === 'none' || document.getElementById('yon-kilit')) return;
+            if(Date.now() - _yonSonHareket < YON_KILIT_SURE) { _yonYetkiSon = Math.max(_yonYetkiSon, _yonSonHareket); return; }
             {
-                _yonYetkiSon = 0;
-                yoneticiPaneliKapat();
-                showToast('🔒 10 dakika işlem yapılmadı — yönetici paneli kilitlendi.', 'warning');
+                yonKilitle();
             }
         }, 30000);
+        function yonKilitle() {
+            _yonYetkiSon = 0; try { paraGoster(false, true); } catch(e) {}
+            let m = document.getElementById('yonetici-modal'); if(!m || document.getElementById('yon-kilit')) return;
+            let k = document.createElement('div'); k.id = 'yon-kilit'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Yönetici kilitli');
+            k.innerHTML = '<div><span>🔒</span><b>Yönetici kilitlendi</b><small>30 dakika işlem yapılmadı. Sayfa olduğu yerde duruyor, PIN girince kaldığın yerden devam edersin.</small><button type="button" class="ana" onclick="yonKilitAc()">PIN gir, devam et</button><button type="button" onclick="yoneticiPaneliKapat()">Ana ekrana dön</button></div>';
+            m.appendChild(k); document.body.classList.add('yon-kilitli'); let ge = document.getElementById('giris-ekrani'); if(ge) ge.style.display = 'none';
+        }
+        function yonKilitKaldir() { let k = document.getElementById('yon-kilit'); if(k) k.remove(); document.body.classList.remove('yon-kilitli'); _yonSonHareket = Date.now(); }
+        function yonKilitAc() {
+            _girisDogrulaSonra = function() { yonKilitKaldir(); if(yoneticiSekmeAktif === 'aidat') yoneticiSekme('aidat'); };
+            yoneticiGirisIste();
+        }
         window.addEventListener('load', function() { oturumYukle(); });
         // ---- Yönetici → 🔐 Güvenlik: kullanıcılar, cihazlar, parmak izleri, aidat PIN'i, işlem günlüğü ----
         let _guvenlikVeri = null, _guvenlikGunlukTumu = false;
@@ -8860,6 +8733,7 @@
             _yoneticiPaneliAcIc();
         }
         function _yoneticiPaneliAcIc() {
+            yonKilitKaldir();
             knEkranBildir('yonetici');
             _yonSonHareket = Date.now();
             // DÜZELTME ("Çıkış farklı yere atıyor"): yönetici şifresiyle doğrudan girişte ana uygulamanın
@@ -8889,6 +8763,7 @@
         // yeniden yüklemek gerekmiyordu. yoneticiKaldigiYerdenDevam()'daki reload'sız kapatma deseni
         // (modal.style.display='none' + elle state sıfırlama) buraya da uygulandı.
         function yoneticiPaneliKapat() {
+            yonKilitKaldir();
             if(!window.__testParaAcik) try { paraGoster(false, true); } catch(e) {}
             _aidatKilitAcikMi = false;
             try { _kilitKaldir(); } catch(e) {}
@@ -8935,9 +8810,9 @@
         // taşan buton kaydırılarak görülüyor, sabit sütun sayısı yok.
         // v449: işe göre gruplar (telefon menüsü ve masaüstü kenar menüsü aynı listeden)
         const YONETICI_BOLUMLER = [
-            ['DERS', [['panel','📊','Genel Bakış'],['__canli','📡','Canlı Takip'],['yoklama','✅','Yoklama'],['yokcikti','🖨️','Yoklama Çıktısı'],['program','📅','Antrenman Programı'],['bugunskor','🎯','Skor Girenler'],['defter','📒','Öğrenci Defteri'],['gunluk','📝','Ders Günlüğü']]],
+            ['DERS', [['panel','📊','Bugün'],['__canli','📡','Canlı Takip'],['yoklama','✅','Yoklama'],['yokcikti','🖨️','Yoklama Çıktısı'],['program','📅','Antrenman Programı'],['bugunskor','🎯','Skor Girenler'],['defter','📒','Öğrenci Defteri'],['gunluk','📝','Ders Günlüğü']]],
             ['SPORCULAR', [['kullanicilar','👥','Sporcular & Skor'],['girisler','🔑','Sporcu Girişleri'],['hizliduzenle','📝','Hızlı Düzenle'],['belge','📋','Belge Takibi'],['deneme','🌱','Deneme Dersleri']]],
-            ['VELİ & KULÜP', [['velilink','💌','Velilere Gönder'],['aidat','💳','Aidat'],['rapor','📄','Aile Raporu'],['duyuru','📢','Duyuru Gönder'],['ihtiyac','💬','Öneri, Övgü & Şikayet'],['kisiler','🪪','Eğitmen & Misafir'],['vitrin','📺','Tanıtım Ekranı']]],
+            ['VELİ & KULÜP', [['velilink','💌','Velilere Gönder'],['aidat','💰','Para'],['rapor','📄','Aile Raporu'],['duyuru','📢','Duyuru Gönder'],['ihtiyac','💬','Öneri, Övgü & Şikayet'],['kisiler','🪪','Eğitmen & Misafir'],['vitrin','📺','Tanıtım Ekranı']]],
             ['BAKIM', [['ciftkayit','🧹','Çift Kayıt'],['silinenler','🗑️','Silinenler'],['yedek','💾','Yedek'],['kimnerede','🛡️','Kim nerede?'],['guvenlik','🔐','Güvenlik']]]
         ];
         // DÜZELTME: eskiden 9 sekme butonu HER ZAMAN ekranda açık duruyordu — telefonda modalın
@@ -8945,22 +8820,24 @@
         // varsayılan kapalı, sadece o an açık sekmenin adı görünüyor; menüye dokununca aşılıyor,
         // bir sekme seçilince otomatik kapanıyor.
         function yoneticiAktifSekmeBilgi() {
+            if(yoneticiSekmeAktif === '__menu') return { k: '__diger', ikon: '⋯', l: 'Menü' };
             for(const [, sekler] of YONETICI_BOLUMLER) {
                 for(const [k, ikon, l] of sekler) { if(k === yoneticiSekmeAktif) return { k, ikon, l }; }
             }
-            return { k: 'panel', ikon: '📊', l: 'Genel Bakış' };
+            return { k: 'panel', ikon: '📊', l: 'Bugün' };
         }
         // MOBİL ALT NAVİGASYON — 4 sabit sekme (Ana Sayfa/Skorlar/Canlı/Diğer). "Canlı" bir modal
         // sekmesi DEĞİL — paneli kapatıp ana uygulamanın kendi "Canlı Takip" sekmesine köprü kurar
         // (tüm ligler, tüm sporcular — zaten var olan tek doğruluk kaynağı, burada tekrar üretilmiyor).
         // Az kullanılan 7 bölüm (Silinenler, Eğitmen Panosu, Bugün Skor Girenler, Yoklama, Aile Raporu,
         // Aidat, Personel, Yedek) "⋯ Diğer" sayfasına toplanır.
-        const YON_ALT_NAV = [ ['panel','🏠','Bugün'], ['aidat','💳','Aidat'], ['egitmenler','🪪','Eğitmenler'], ['__diger','⋯','Menü'] ]; // v573 sade (Skorlar ve Canlı Menü'de)
+        const YON_ALT_NAV = [ ['panel','🏠','Bugün'], ['aidat','💰','Para'], ['__ekle','＋','Ekle'], ['kullanicilar','👥','Sporcular'], ['__diger','⋯','Menü'] ]; // v652 (Eğitmenler Menü'de; ＋ = para kaydı)
         function yoneticiAltNavCiz() {
             let nav = document.getElementById('yon-bottom-nav'); if(!nav) return;
             nav.innerHTML = YON_ALT_NAV.map(([k, ikon, l]) => {
                 let aktif = (k === '__diger') ? _yonDigerAcik : (k === yoneticiSekmeAktif && !_yonDigerAcik);
-                return `<button onclick="${k === '__canli' ? 'yoneticiCanliyaGit()' : k === '__diger' ? 'yoneticiDigerSheetAcKapat()' : `yoneticiSekme('${k}')`}" class="${aktif ? 'aktif' : ''}"><span class="yon-bn-icon">${yonIkon(k === 'kullanicilar' ? 'bugunskor' : k) || ikon}</span>${l}</button>`;
+                if(k === '__ekle') return `<button onclick="yonParaEkle(0)" class="ekle" aria-label="Para kaydı ekle"><span>${yonIkon('__ekle')}</span></button>`;
+                return `<button onclick="${k === '__diger' ? 'yoneticiDigerSheetAcKapat()' : k === 'aidat' ? 'yonMenuGit(\'aidat\')' : `yoneticiSekme('${k}')`}" class="${aktif ? 'aktif' : ''}"><span class="yon-bn-icon">${yonIkon(k) || ikon}</span>${l}</button>`;
             }).join('');
         }
         let _yonDigerAcik = false;
@@ -8993,16 +8870,16 @@
             yokcikti: '<path d="M7 9V3.5h10V9M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6.5H7z"/>',
             velilink: '<path d="M3.5 6h17v12.5h-17zM3.5 7l8.5 6.5L20.5 7"/>',
             __canli: '<circle cx="12" cy="12" r="2"/><path d="M8 16a5.6 5.6 0 0 1 0-8M16 8a5.6 5.6 0 0 1 0 8M5 19a9.8 9.8 0 0 1 0-14M19 5a9.8 9.8 0 0 1 0 14"/>',
-            __diger: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+            __diger: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>', __ekle: '<path d="M12 5v14M5 12h14"/>',
             ara: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>', kapat: '<path d="m6 6 12 12M18 6 6 18"/>'
         };
         function yonIkon(k) { return YON_IKON[k] ? '<svg class="yon-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + YON_IKON[k] + '</svg>' : ''; }
-        const YON_MENU_KART = ['yoklama', 'kullanicilar', 'program', 'bugunskor']; // v573: Aidat alt çubukta
+        const YON_MENU_KART = ['yoklama', 'egitmenler', 'program', 'bugunskor']; // v652: Para ve Sporcular ana menüde
         const YON_MENU_RENK = { DERS: 'iyi', SPORCULAR: 'mavi', 'VELİ & KULÜP': 'altin', BAKIM: 'gri' };
-        const YON_MENU_KELIME = { yoklama: 'geldi gelmedi devam rapor', yokcikti: 'fiziksel yazdır kağıt liste pdf çizelge aylık çıktı al', aidat: 'ödeme para borç tahsilat kasa gider', program: 'ders saat takvim', bugunskor: 'bugün puan seri', velilink: 'veli link gönder whatsapp numara telefon aidat takip', girisler: 'kod pin şifre', hizliduzenle: 'telefon doğum tarihi toplu', fiziksel: 'boy kilo ölçüm', ciftkayit: 'birleştir aynı isim', silinenler: 'geri al', guvenlik: 'pin şifre kullanıcı', kisiler: 'personel maaş bordro antrenör', rapor: 'veli karne pdf', deneme: 'aday yeni kayıt', duyuru: 'bildirim mesaj', ihtiyac: 'istek', belge: 'evrak sağlık lisans', vitrin: 'tv salon', yedek: 'geri yükle', defter: 'telafi', gunluk: 'not' };
-        const YON_MENU_AD = { program: 'Program', bugunskor: 'Skor Girenler', yoklama: 'Yoklama', aidat: 'Aidat' };
+        const YON_MENU_KELIME = { yoklama: 'geldi gelmedi devam rapor', yokcikti: 'fiziksel yazdır kağıt liste pdf çizelge aylık çıktı al', aidat: 'aidat ödeme borç tahsilat kasa gelir gider kira fatura', program: 'ders saat takvim', bugunskor: 'bugün puan seri', velilink: 'veli link gönder whatsapp numara telefon aidat takip', girisler: 'kod pin şifre', hizliduzenle: 'telefon doğum tarihi toplu', fiziksel: 'boy kilo ölçüm', ciftkayit: 'birleştir aynı isim', silinenler: 'geri al', guvenlik: 'pin şifre kullanıcı', kisiler: 'personel maaş bordro antrenör', rapor: 'veli karne pdf', deneme: 'aday yeni kayıt', duyuru: 'bildirim mesaj', ihtiyac: 'istek', belge: 'evrak sağlık lisans', vitrin: 'tv salon', yedek: 'geri yükle', defter: 'telafi', gunluk: 'not' };
+        const YON_MENU_AD = { program: 'Program', bugunskor: 'Skor Girenler', yoklama: 'Yoklama', egitmenler: 'Eğitmenler' };
         let _yonMenuDers = null;
-        function yonMenuGit(k) { if(_yonDigerAcik) yoneticiDigerSheetAcKapat(); yoneticiSekme(k); }
+        function yonMenuGit(k) { if(_yonDigerAcik) yoneticiDigerSheetAcKapat(); if(k === 'aidat') return yonParaGit('ozet'); yoneticiSekme(k); }
         function yonMenuSporcu(id) { if(_yonDigerAcik) yoneticiDigerSheetAcKapat(); sporcuProfilAc(id); }
         // kart / satır durumu: [metin, dikkat mi]
         function yonMenuDurum(k) {
@@ -9013,6 +8890,7 @@
             if(k === 'bugunskor') return s.seri ? ['bugün <b>' + s.atan + '</b> kişi · ' + s.seri + ' seri'] : ['bugün skor girilmedi'];
             if(k === 'program') { let d = _yonMenuDers; if(!d) return ['ders saatleri']; return d.length ? [(d[0].simdi ? 'şimdi ' : 'sıradaki ') + '<b>' + esc(d[0].s.baslangicSaat) + '</b> ' + esc(d[0].s.grup || 'Ders')] : ['bugün kalan ders yok']; }
             if(k === 'kullanicilar') return s.aktif ? [s.aktif + ' aktif sporcu'] : null;
+            if(k === 'egitmenler') { let n = typeof megBekleyenIzin === 'function' ? megBekleyenIzin().length : 0; return n ? [n + ' izin isteği bekliyor', 1] : [s.personel ? 'bugün <b>' + s.personel + '</b> eğitmen geldi' : 'saatler, izinler, ödemeler']; }
             if(k === 'kisiler') return s.personelToplam && s.personel ? ['bugün ' + s.personel + ' eğitmen geldi'] : null;
             if(k === 'deneme') { let n = denemeDikkatSayisi(); return n ? [n + ' aday dönüş bekliyor', 1] : null; }
             return null;
@@ -9060,33 +8938,29 @@
             try { sekmeAc('canlitakip'); } catch(e) {}
         }
         // MASAÜSTÜ SIDEBAR — ≥900px'te her zaman açık, tüm bölümler tek bakışta (hamburger'a gerek yok).
-        // v573 SADE MENÜ (kullanıcı: "yönetim kısmını sadeleştirelim"): 6 ana satır, gerisi "Tüm araçlar" altında (açık/kapalı cihazda kalır)
-        const YON_ANA = [['panel', 'Bugün'], ['yoklama', 'Yoklama'], ['kullanicilar', 'Sporcular'], ['aidat', 'Aidat'], ['egitmenler', 'Eğitmenler'], ['program', 'Ders programı'], ['kimnerede', 'Kim nerede?']];
-        function yonTumAcik() { try { return localStorage.getItem('dag_yon_tum') === '1'; } catch(e) { return false; } }
-        function yonTumDegis() { try { localStorage.setItem('dag_yon_tum', yonTumAcik() ? '0' : '1'); } catch(e) {} yoneticiSidebarCiz(); }
+        // v652: 5 satır (taslak onaylandı); geri kalan her araç "Menü" sayfasında, aramalı (telefondaki Menü ile aynı liste)
+        const YON_ANA = [['panel', 'Bugün'], ['aidat', 'Para'], ['kullanicilar', 'Sporcular'], ['egitmenler', 'Eğitmenler'], ['__menu', 'Menü']];
+        function yonMenuSayfa() {
+            let alan = document.getElementById('yonetici-liste'), sheet = document.getElementById('yon-diger-sheet'); if(!alan) return;
+            if(sheet) sheet.innerHTML = '';
+            alan.innerHTML = '<div class="ym-sayfa"><label class="ym-ara">' + yonIkon('ara') + '<input type="search" id="ym-ara" placeholder="Ekran ya da sporcu ara" aria-label="Ekran ya da sporcu ara" autocomplete="off" oninput="yonMenuAra(this.value)" onkeydown="if(event.key===\'Enter\'){let b=document.querySelector(\'#ym-liste button\'); if(b) b.click();}"></label><div id="ym-liste">' + yonMenuListeHTML('') + '</div></div>';
+            if(typeof kmProgramSlotlariGetir === 'function') kmProgramSlotlariGetir().then(sl => { _yonMenuDers = kmBugunDersleri(sl || []); let a = document.getElementById('ym-ara'); if(yoneticiSekmeAktif === '__menu' && a && !a.value) yonMenuAra(''); }).catch(() => {});
+        }
         function yoneticiSidebarCiz() {
             let nav = document.getElementById('yon-sidebar-nav'); if(!nav) return;
             let html = '';
-            let anaK = YON_ANA.map(x => x[0]), tumAcik = yonTumAcik() || !anaK.includes(yoneticiSekmeAktif);
+            let anaK = YON_ANA.map(x => x[0]), aktif = anaK.includes(yoneticiSekmeAktif) ? yoneticiSekmeAktif : '__menu';
             let satir = (k, ikon, l) => {
                     let s = _yonSayilarSon, rozet = '';
                     if(s && k === 'kullanicilar') rozet = `<span class="yon-sb-rozet">${s.aktif}</span>`;
                     if(s && k === 'aidat' && s.aidat) rozet = `<span class="yon-sb-rozet kirmizi">${s.aidat}</span>`;
                     if(s && k === 'yoklama' && s.gelen) rozet = `<span class="yon-sb-rozet">${s.gelen}</span>`;
                     if(k === 'egitmenler' && typeof megBekleyenIzin === 'function') { let n = megBekleyenIzin().length + ((typeof MEG !== 'undefined' && MEG.basvuru) ? MEG.basvuru.length : 0); if(n) rozet = `<span class="yon-sb-rozet turuncu">${n}</span>`; }
-                    if(k === 'velilink') { let o = typeof vgOzet === 'function' ? vgOzet() : null; if(o && o.kalan) rozet = `<span class="yon-sb-rozet turuncu">${o.kalan}</span>`; }
-                    if(k === 'deneme') { let n = denemeDikkatSayisi(); if(n) rozet = `<span class="yon-sb-rozet kirmizi">${n}</span>`; }
-                    if(k === 'kimnerede') rozet = yeniRozet('2027-01-23');
-                    return `<button onclick="${k === '__canli' ? 'yoneticiCanliyaGit()' : `yoneticiSekme('${k}')`}" class="yon-sidebar-btn${yoneticiSekmeAktif === k ? ' aktif' : ''}"${yoneticiSekmeAktif === k ? ' aria-current="page"' : ''}><span class="yon-sb-icon">${yonIkon(k) || ikon}</span>${l}${rozet}</button>`;
+                    if(k === '__menu') { let o = typeof vgOzet === 'function' ? vgOzet() : null, n = denemeDikkatSayisi() + (o && o.kalan ? 1 : 0); if(n) rozet = `<span class="yon-sb-rozet turuncu">${n}</span>`; }
+                    if(k === 'aidat' && !rozet) rozet = yeniRozet('2027-01-28');
+                    return `<button onclick="yonMenuGit('${k}')" class="yon-sidebar-btn${aktif === k ? ' aktif' : ''}"${aktif === k ? ' aria-current="page"' : ''}><span class="yon-sb-icon">${yonIkon(k === '__menu' ? '__diger' : k) || ikon}</span>${l}${rozet}</button>`;
             };
             YON_ANA.forEach(([k, l]) => { let x = YONETICI_BOLUMLER.flatMap(b => b[1]).find(y => y[0] === k); html += satir(k, x ? x[1] : '•', l); });
-            html += `<button onclick="yonTumDegis()" class="yon-sidebar-btn yon-tum-btn" aria-expanded="${tumAcik}" style="margin-top:10px; color:var(--text-muted);"><span class="yon-sb-icon">${tumAcik ? '▾' : '›'}</span>Tüm araçlar</button>`;
-            if(!tumAcik) { nav.innerHTML = html; return; }
-            YONETICI_BOLUMLER.forEach(([baslik, sekler]) => {
-                let kalan = sekler.filter(x => !anaK.includes(x[0])); if(!kalan.length) return;
-                html += `<div class="yon-sidebar-group-title">${baslik}</div>`;
-                kalan.forEach(([k, ikon, l]) => { html += satir(k, ikon, l); });
-            });
             nav.innerHTML = html;
         }
         // Deneme Dersleri rozeti: dönüş/hatırlatma bekleyen aday sayısı (yerel kopyadan; ekran açılınca sunucuyla eşitlenir).
@@ -9143,6 +9017,7 @@
         }
         function yoneticiSekme(k) {
             if(k === '__canli') { yoneticiCanliyaGit(); return; } // v573: menüde satır
+            if(k !== 'aidat') window._prBekleyen = null; // PIN girilmeden vazgeçildi
             // 📺 Tanıtım Ekranı (2026-10-27): sekme değil — salondaki bilgisayar boştayken tam ekran oyun vitrini (dagsk-vitrin.js)
             if(k === 'vitrin') { vitrinAc(); return; }
             if(k === 'yokcikti') { yoklamaCiktiAc(); return; } // 🖨️ v461: sekme değil, pencere
@@ -9153,11 +9028,12 @@
             try { let la = document.getElementById('yonetici-liste'); if(la) { if(k === 'yoklama') sadeYoklamaCss(); la.classList.toggle('sade-yok', k === 'yoklama'); } } catch(e) {}
             let arama = document.getElementById('yonetici-arama');
             let ligBar = document.getElementById('yon-lig-bar');
-            if(ligBar) ligBar.style.display = (k === 'kullanicilar' || k === 'velilink' || k === 'girisler' || k === 'yedek' || k === 'silinenler' || k === 'panel' || k === 'rapor' || k === 'yoklama' || k === 'personel' || k === 'bugunskor' || k === 'duyuru' || k === 'ihtiyac' || k === 'belge' || k === 'ciftkayit' || k === 'kisiler' || k === 'aidat' || k === 'deneme') ? 'none' : 'grid'; // Aidat kendi grup seçimini kullanır (aidatGrupCipleriHTML)
+            if(ligBar) ligBar.style.display = (k === 'kullanicilar' || k === 'velilink' || k === 'girisler' || k === 'yedek' || k === 'silinenler' || k === 'panel' || k === 'rapor' || k === 'yoklama' || k === 'personel' || k === 'bugunskor' || k === 'duyuru' || k === 'ihtiyac' || k === 'belge' || k === 'ciftkayit' || k === 'kisiler' || k === 'aidat' || k === 'deneme' || k === '__menu') ? 'none' : 'grid'; // Aidat kendi grup seçimini kullanır (aidatGrupCipleriHTML)
             yoneticiLigButonGuncelle();
             if(k === 'kullanicilar') { renderHedefId = 'yonetici-liste'; if(arama) arama.style.display = 'block'; yoneticiPaneliCiz(); return; }
             if(arama) arama.style.display = 'none';
             if(k === 'panel') { yoneticiOzetCiz(); return; }
+            if(k === '__menu') { yonMenuSayfa(); return; }
             if(k === 'egitmen') {
                 // EĞİTMEN PANOSU artık yönetici platformunun içinde yaşıyor
                 let alan = document.getElementById('yonetici-liste'); if(!alan) return;
@@ -9198,7 +9074,7 @@
             if(k === 'kisiler') {
                 let la = document.getElementById('yonetici-liste');
                 if(typeof psCiz !== 'function' && la) la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">Yükleniyor…</div>';
-                dagskEkYukle('dagsk-personel.js?v=3').then(() => { if(window._psIlkSekme) { PS.sekme = window._psIlkSekme; window._psIlkSekme = null; } if(yoneticiSekmeAktif === 'kisiler') psCiz(); }).catch(() => { if(la) la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--neon-red)">Yüklenemedi — bağlantıyı kontrol et.</div>'; });
+                dagskEkYukle(PS_DOSYA).then(() => { if(window._psIlkSekme) { PS.sekme = window._psIlkSekme; window._psIlkSekme = null; } if(yoneticiSekmeAktif === 'kisiler') psCiz(); }).catch(() => { if(la) la.innerHTML = '<div style="padding:30px;text-align:center;color:var(--neon-red)">Yüklenemedi — bağlantıyı kontrol et.</div>'; });
                 return;
             }
             // 🌱 Deneme Dersleri (2026-10-05) — siteden/WhatsApp'tan gelen adaylar → deneme → kayıt (dagsk-deneme.js)
@@ -9363,7 +9239,8 @@
             if(!degisti) { paraDugmeCiz(); return; }
             if(!_paraAcik && yoneticiSekmeAktif === 'aidat' && _aidatKilitAcikMi && document.body.classList.contains('yon-acik')) { _aidatKilitAcikMi = false; if(!cizme) yoneticiSekme('aidat'); }
             paraDugmeCiz(); if(cizme) return;
-            try { if(document.body.classList.contains('yon-acik')) { let sheet = _yonDigerAcik; _yonSayilarSon = yoneticiSayilar(); yoneticiSidebarCiz(); yoneticiSeritCiz(_yonSayilarSon); if(sheet) yonMenuAra((document.getElementById('ym-ara') || {}).value || ''); if(yoneticiSekmeAktif === 'panel') yoneticiOzetCiz(); else if(yoneticiSekmeAktif === 'velilink' && typeof vgPara === 'function') vgPara(); } } catch(e) {}
+            try { if(document.body.classList.contains('yon-acik')) { let sheet = _yonDigerAcik; _yonSayilarSon = yoneticiSayilar(); yoneticiSidebarCiz(); yoneticiSeritCiz(_yonSayilarSon); if(sheet) yonMenuAra((document.getElementById('ym-ara') || {}).value || ''); if(yoneticiSekmeAktif === 'panel') yoneticiOzetCiz(); else if(yoneticiSekmeAktif === 'velilink' && typeof vgPara === 'function') vgPara(); else if((yoneticiSekmeAktif === 'egitmenler' || yoneticiSekmeAktif === 'kisiler') && typeof prEkranYenile === 'function') prEkranYenile(); } } catch(e) {}
+            try { if(typeof PS !== 'undefined' && PS.profil && !PS.duzen) psProfilCiz(); } catch(e) {}
             try { if(typeof ynKartYenile === 'function') ynKartYenile(); } catch(e) {}
             try { if(document.body.classList.contains('koc-ana') && typeof kocAnaCiz === 'function') kocAnaCiz(document.getElementById('icerik-ana')); } catch(e) {}
         }
@@ -9404,12 +9281,12 @@
         function yoneticiOzetCiz() {
             let alan = document.getElementById('yonetici-liste'); if(!alan) return;
             _yonSayilarSon = yoneticiSayilar();
-            if(typeof ynCiz !== 'function') {
+            if(typeof ynCiz !== 'function' || typeof prBugun !== 'function') {
                 alan.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-muted);">Panel yükleniyor…</div>';
-                dagskEkYukle(YN_DOSYA).then(function() { if(yoneticiSekmeAktif === 'panel') yoneticiOzetCiz(); }).catch(function() { alan.innerHTML = '<div style="padding:40px; text-align:center;">Panel yüklenemedi — bağlantıyı kontrol edip yenile.</div>'; });
+                yonParaYukle().then(function() { if(yoneticiSekmeAktif === 'panel') yoneticiOzetCiz(); }).catch(function() { alan.innerHTML = '<div style="padding:40px; text-align:center;">Panel yüklenemedi — bağlantıyı kontrol edip yenile.</div>'; });
                 return;
             }
-            ynKulup(dagYonetimAdaptor()); ynCiz(alan);
+            prBugun(alan); // v652 dagsk-para.js; eski Genel Bakış (ynCiz) altta "Ayrıntılı bakış"ta
             try { yoneticiSidebarCiz(); } catch(e) {}
         }
         // Bugünün dersine tek dokunuş (yönetici): paneli kapat, eğitmen panelindeki ile aynı akış.
@@ -12764,15 +12641,13 @@
                 Object.keys(db).forEach(ad => {
                     let sp = db[ad];
                     if(!sp.seriler || sp.seriler.length === 0) return;
-                    let sonZaman = sp.sonSkorZamani || 0;
+                    let sonZaman = sp.sonSkorZamani || Math.max(0, ...sp.seriler.map(s => (s && s.t) || 0)); // v651: zamanı boş kalan kart hiç kapanmıyor, ertesi günün serileri ona ekleniyordu
                     if(!sonZaman) return;
                     if(simdi - sonZaman < otuzDakika) return;
                     let seriTarih = (sp.seriler[0] && sp.seriler[0].tarih) || bugunISO();
                     let mevcutPuan = sp.toplamSkor || 0;
                     // KLASMAN KORUMASI: Aynı tarihte aynı puan zaten arşivde varsa tekrar ekleme
-                    let zatenArsivde = (sp.kartGecmisi||[]).some(k =>
-                        k.tarih === seriTarih && k.toplamSkor === mevcutPuan
-                    );
+                    let zatenArsivde = _kartZatenArsivde(sp, seriTarih, mevcutPuan); // v651: aynı puanlı ikinci kart yanlışlıkla atılmasın
                     if(!zatenArsivde && mevcutPuan > 0) {
                         if(!Array.isArray(sp.kartGecmisi)) sp.kartGecmisi = [];
                         sp.kartGecmisi.push({
@@ -12785,6 +12660,7 @@
                         });
                     }
                     sp.seriler = []; sp.detayliOklar = [];
+                    try { _kartGunDuzelt(sp); } catch(e) {}
                     sp.toplamSkor = 0; sp.xAdet = 0;
                     sp.sonSkorZamani = null; sp.lastModified = simdi;
                     degisti = true;
@@ -13352,7 +13228,7 @@
         function hareketAc(ops) { dagskEkYukle('dagsk-hareket.js').then(function() { window.hkAc(ops); }).catch(function() { showToast('Atış Ölçer yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🎓 Analizli Video Ders (v482, dagsk-video-ders.js): havuz bu cihazda (IndexedDB) — siteye video yüklenmez
         // 📋 Yarışma Programı (v492, dagsk-yarisma-program.js): gruplar, saatler, mesafe, hedef yüzü, seri × ok; grubu Yarışma kurulumuna aktarır
-        function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=17').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=18').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🏅 v554 Madalya Onur Köşesi (molada madalya alanlar + skor kartları döner) — dagsk-onur-kosesi.js
         function onurKosesiYukle(sec) { dagskEkYukle('dagsk-onur-kosesi.js?v=3').then(function() { window.onurKosesiAc(sec || {}); }).catch(function() { showToast('Onur Köşesi yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=13').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
@@ -13386,6 +13262,7 @@
             if(id === 'videoanaliz') { kmAracKullanildi(id); dagskEkYukle('dagsk-cokaci-analiz.js?v=3').then(function() { window.caAc(); }).catch(function() { showToast('Video Analiz yüklenemedi — bağlantıyı kontrol et.', 'error'); }); return; } // v426 kayıtlar + analiz stüdyosu
             if(id === 'okhizi') { kmAracKullanildi(id); okHiziAcYukle({ km: true }); return; } // v391 tam ekran, sporcu dersten seçilir
             if(id === 'atisolcer') { kmAracKullanildi(id); hareketAc({ km: true }); return; } // tam ekran, sekme açmaz; sporcu dersten seçilir
+            if(id === 'yarisma') window._yzGiris = true; // v651: her giriş aynı yere açılır (süren yarışma ya da ana ekran) — kmYarismaGiris
             document.getElementById('km-sinif-karti').style.display = 'none';
             document.getElementById('km-arac-izgara').style.display = 'none';
             document.getElementById('karisik-platform').classList.remove('ks-ana-acik');
@@ -33166,10 +33043,10 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     let sp = turnuvaDB[item.g]&&turnuvaDB[item.g][item.ad]; if(!sp) return;
                     if(!sp.seriler||!sp.seriler.length) return;
                     let mevcutPuan = sp.toplamSkor||0;
-                    let zaten = (sp.kartGecmisi||[]).some(function(k){return k.tarih===bugun&&k.toplamSkor===mevcutPuan;});
+                    let zaten = _kartZatenArsivde(sp, bugun, mevcutPuan);
                     if(!zaten && mevcutPuan>0){
                         if(!Array.isArray(sp.kartGecmisi)) sp.kartGecmisi=[];
-                        sp.kartGecmisi.push({tarih:bugun,seriler:sp.seriler.slice(),detayliOklar:(sp.detayliOklar||[]).slice(),toplamSkor:mevcutPuan,xAdet:sp.xAdet||0});
+                        sp.kartGecmisi.push({tarih:bugun,seriler:sp.seriler.slice(),detayliOklar:(sp.detayliOklar||[]).slice(),toplamSkor:mevcutPuan,xAdet:sp.xAdet||0}); _kartGunDuzelt(sp);
                     }
                     if(mevcutPuan>0) arsivlenenler.push({ g: item.g, ad: item.ad });
                     sp.seriler=[]; sp.detayliOklar=[]; sp.toplamSkor=0; sp.xAdet=0; sp.sonSkorZamani=null; sp.lastModified=Date.now(); sp.sonSifirlamaZamani=sp.lastModified;
@@ -35410,10 +35287,10 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             islemYukleniyorGoster('Kaydediliyor...');
             setTimeout(function() {
                 let bugun=bugunISO(), mevcutPuan=sp.toplamSkor||0;
-                let zaten=(sp.kartGecmisi||[]).some(function(k){return k.tarih===bugun&&k.toplamSkor===mevcutPuan;});
+                let zaten=_kartZatenArsivde(sp, bugun, mevcutPuan);
                 if(!zaten&&mevcutPuan>0){
                     if(!Array.isArray(sp.kartGecmisi)) sp.kartGecmisi=[];
-                    sp.kartGecmisi.push({tarih:bugun,seriler:sp.seriler.slice(),detayliOklar:(sp.detayliOklar||[]).slice(),toplamSkor:mevcutPuan,xAdet:sp.xAdet||0});
+                    sp.kartGecmisi.push({tarih:bugun,seriler:sp.seriler.slice(),detayliOklar:(sp.detayliOklar||[]).slice(),toplamSkor:mevcutPuan,xAdet:sp.xAdet||0}); _kartGunDuzelt(sp);
                 }
                 sp.seriler=[]; sp.detayliOklar=[]; sp.toplamSkor=0; sp.xAdet=0; sp.sonSkorZamani=null; sp.lastModified=Date.now(); sp.sonSifirlamaZamani=sp.lastModified;
                 let localKaydedildi = true;
@@ -36789,6 +36666,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function _skorKaydetCekirdek(grup, sporcu, kaydedilecek, okAraliklari) {
             let grupData = turnuvaDB[grup] && turnuvaDB[grup][sporcu];
             if(!grupData) return { ok: false, sebep: 'sporcu-yok' };
+            let _dm = grupData.devamModu; try { if(_eskiGunuKapat(grupData)) grupData.devamModu = _dm; } catch(e) {}
             let limit = parseInt(document.getElementById('toplam-seri-ayar').value) || 12;
             if(!grupData.devamModu && bugunkuSeriSayisi(grupData) >= limit) return { ok: false, sebep: 'limit-doldu', grupData, limit };
 
@@ -37285,6 +37163,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         // ======= SPORCU ANA EKRAN =======
         // 🏆 Yarışma sekmesi (yalnız sporcu kendi kimliğiyle girince): 🎒 Ön hazırlık · ⚔️ Maç zamanı (dagsk-yarismalar.js)
         function yrsSekmeYukle() {
+            window._yrsYeniGiris = true; // v651: sekme her açılışta baştan başlar (eğitmen: pano, sporcu: kendi yarışması)
             let ad = loggedInSporcu, f = ad ? basariSporcuBul(ad) : null;
             let calis = function() { try { if(!ad && aktifPlatform === 'egitmen' && typeof yrsEgitmenSekme === 'function') yrsEgitmenSekme(); else yrsSekme(f ? f.grup : null, ad); } catch(e) {} };
             if(typeof yrsSekme === 'function' && typeof yrsEgitmenSekme === 'function') return calis();

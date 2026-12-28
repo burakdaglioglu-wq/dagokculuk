@@ -443,14 +443,14 @@
             t.tur = b.tur === 'eleme' ? 'eleme' : 'siralama';
             t.eleme = Object.assign({}, t.eleme || {}, { sistem: b.sistem === 'toplam' ? 'toplam' : 'set', boyut: b.tur === 'siralama' ? 0 : (b.boyut || 0), kura: b.kura === 'kura' ? 'kura' : 'ort', bronz: b.bronz !== false, hedefler: Object.assign({}, b.hedefler), turSor: !!b.turSor });
             t.programGrup = { program: p.id, grup: g.id, ad: g.ad, bicim: b.tur };
-            yzCiz(); showToastGuvenli('▶ ' + g.ad + ' kuruldu (' + BICIM[b.tur][0] + ') — sporcuları kontrol edip başlat');
+            _yz.yeniKur = true; yzModAyarla('siralama'); yzCiz(); showToastGuvenli('▶ ' + g.ad + ' kuruldu (' + BICIM[b.tur][0] + ') — sporcuları kontrol edip başlat');
         };
         if (typeof kmAracSec !== 'function') return alert('Yarışma, Karışık Sınıf içinden açılır. Önce Karışık Sınıf\'a gir.');
         ypKapat(); try { kmAracSec('yarisma'); } catch (e) { }
         let n = 0; const bekle = setInterval(() => {
             if (typeof yzKurulumTaslak === 'function' && typeof yzCiz === 'function' && typeof yzOku === 'function') {
                 clearInterval(bekle);
-                if (yzOku().durum) { alert('Şu an devam eden bir yarışma turu var. Önce onu bitir (⋯ › Bitir), sonra "' + g.ad + '" grubunu başlat.'); return; }
+                if (yzSuren(yzOku().durum)) { alert('Şu an devam eden bir yarışma turu var. Önce onu bitir (⋯ › Bitir), sonra "' + g.ad + '" grubunu başlat.'); return; }
                 uygula();
             } else if (++n > 60) { clearInterval(bekle); alert('Yarışma ekranı açılamadı — Karışık Sınıf › Yarışma\'dan tekrar dene.'); }
         }, 250);

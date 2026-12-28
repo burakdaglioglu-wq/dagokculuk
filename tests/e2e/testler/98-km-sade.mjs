@@ -68,12 +68,13 @@ export default async function ({ log }) {
 
     // ---- Yeni yarışma
     await p.locator('#ks-ekran .ks-ana-btn', { hasText: 'Yarışmayı kur' }).click();
-    await p.waitForSelector('#ks-ekran .ks-format', { timeout: 20000 });
-    await p.locator('#ks-ekran .ks-format', { hasText: '36 ok' }).click();
+    await p.waitForSelector('.yzr-k', { timeout: 20000 }); esit(await p.locator('#ks-ekran').count(), 0, 'ikinci kurulum ekranı yok'); // v651 tek kurulum yeri
+    await p.locator('.yzr-k', { hasText: 'Sıralama Turu' }).click(); await p.waitForSelector('.yzr-yuz'); esit(await p.locator('.yzr-yuz:not(.yok)').count(), 1, 'yalnız yarışma tarafı seçili'); await p.locator('.yzr-ileri').click();
+    await p.locator('.yzr-k').filter({ has: p.locator('b', { hasText: /^6 seri$/ }) }).click(); await p.locator('.yzr-k').filter({ has: p.locator('b', { hasText: /^6 ok$/ }) }).click();
     esit(await p.evaluate(() => yzKurulumTaslak().format), 'yarim', '36 ok seçilmedi');
-    await p.locator('#ks-ekran .ks-cip', { hasText: '20 m' }).click();
+    await p.locator('.yzr-k', { hasText: '20 metre' }).click();
     dogrula(await tasmaYok(), 'yeni yarışma yatay taşma');
-    await p.locator('#ks-ekran .ks-ana-btn', { hasText: 'Yarışmayı başlat' }).click();
+    await p.locator('.yzr-ileri').click(); await p.locator('button', { hasText: 'TV\'siz başlat' }).click();
     await p.waitForFunction(() => _kmAktifSekme === 'yarisma' && yzOku().durum && yzOku().durum.asama === 'tur', null, { timeout: 15000 });
     const tur = await p.evaluate(() => { const d = yzOku().durum; return { n: d.katilimci.length, mesafe: d.ayar.mesafe, format: d.ayar.format }; });
     esit(tur.n, 1, 'turda yalnız yarışma tarafı (1)'); esit(tur.mesafe, '20m', 'mesafe'); esit(tur.format, 'yarim', 'format');
