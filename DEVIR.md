@@ -7610,6 +7610,8 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v654 (2026-12-28) — Para › Hareketler'e "Gelir ekle" ve "Gider ekle" düğmeleri (telefonda sayfanın üstünde, geniş ekranda sekme satırında)
+
 ## v653 (2026-12-28) — Gider › "Kime verdin?" listesi boştu
 
 - Telefonda "Kadroda eğitmen yok" çıkıyordu; canlı kadroda 6 kişi vardı. `personelDB` yalnız genel eşitlemede geliyor, o an oturum yoksa (401) boş kalıyordu. `psKadroCek` kadroyu `/api/personnel`'den doğrudan alır (Para açılınca ve `psCek`).

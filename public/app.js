@@ -4263,7 +4263,7 @@
 
             if(_aidatAltSekme === 'gider') { _aidatAltSekme = 'hareket'; if(typeof PR !== 'undefined') { PR.f = 'cik'; PR.kat = null; } }
             let paraSek = _aidatAltSekme === 'gelir' ? 'panel' : _aidatAltSekme;
-            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Para girdi</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Para çıktı</button></div>';
+            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
             // 📊 Panel (2026-10-21, "bir sürü isim düşünce kasıyor → basit bir site dashboard'u"): yonetim-panel.js, sayfalı liste.
             // Arka plan yenilemesinde kabı koru → açık "Ödendi" formu / arama kaybolmasın (apCiz kendisi korur).
             if(_aidatAltSekme === 'panel') {
@@ -4385,7 +4385,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=2', PS_DOSYA = 'dagsk-personel.js?v=5';
+        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=3', PS_DOSYA = 'dagsk-personel.js?v=5';
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }

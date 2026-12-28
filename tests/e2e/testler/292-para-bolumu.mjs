@@ -61,7 +61,7 @@ export default async function ({ log }) {
     const k = (await giderler()).filter((x) => x.aciklama === im + ' kira'); esit(k.length, 1, 'kira gidere bir kez yazılmalı');
     esit((await api('/api/gider', { method: 'POST', body: JSON.stringify({ tarih: g.tarih, kategori: 'Kira', aciklama: im + ' kira', tutar: 15000, duzenli: k[0].duzenli }) })).d.zatenVar, true, 'aynı ay ikinci kez yazıldı');
     // gelir + hareketler + arama (Türkçe harf) + düzelt
-    await p.evaluate(() => yonParaEkle(1)); await p.waitForSelector('#pr-t'); await p.fill('#pr-t', '2.000,50'); await p.locator('#pr-ort .cip button', { hasText: 'Forma' }).click(); await p.fill('#pr-a', im + ' şört'); await p.locator('#pr-ort .btn.a').click(); await bekle(1000);
+    await p.evaluate(() => yonParaGit('hareket')); await p.locator('#pr-kok .telb .btn', { hasText: 'Gelir ekle' }).click(); await p.waitForSelector('#pr-t'); dogrula(await p.locator('#pr-ort .yon .on.g').count() === 1, 'Gelir ekle gelir formunu açmalı'); await p.fill('#pr-t', '2.000,50'); await p.locator('#pr-ort .cip button', { hasText: 'Forma' }).click(); await p.fill('#pr-a', im + ' şört'); await p.locator('#pr-ort .btn.a').click(); await bekle(1000);
     await p.evaluate(() => yonParaGit('hareket')); await p.fill('#pr-ara', im.toLowerCase() + ' sort'); await p.locator('#pr-hl .sat').first().waitFor(); esit(await p.locator('#pr-hl .sat').count(), 1, 'aramada tek kayıt'); await cek('hareket-390');
     await p.locator('#pr-hl .sat').click(); await p.fill('#pr-t', '1800'); await p.locator('#pr-ort .btn.a').click(); await bekle(1000);
     esit((await api('/api/gelir')).d.gelirler.find((x) => x.aciklama === im + ' şört').tutar, 1800, 'gelir düzeltilmedi');

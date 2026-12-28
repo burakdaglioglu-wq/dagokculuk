@@ -109,7 +109,8 @@ const PR_S = {
     },
     hareket() {
         if (!PR.ay) PR.ay = prBuAy();
-        return '<div class="ust"><div class="sag"><button class="btn kare" data-pr="ay" data-n="-1" aria-label="Önceki ay">‹</button><b class="ayad">' + prAyAd(PR.ay) + ' ' + PR.ay.slice(0, 4) + '</b><button class="btn kare" data-pr="ay" data-n="1" aria-label="Sonraki ay"' + (PR.ay >= prBuAy() ? ' disabled' : '') + '>›</button></div><div class="cip">' + [['hepsi', 'Hepsi'], ['gir', 'Giren'], ['cik', 'Çıkan']].map(x => '<button type="button" class="' + (PR.f === x[0] && !PR.kat ? 'on' : '') + '" data-pr="f" data-f="' + x[0] + '">' + x[1] + '</button>').join('') + (PR.kat ? '<button type="button" class="on" data-pr="kat" data-k="" aria-label="' + prE(PR.kat) + ' süzgecini kaldır">' + prE(PR.kat) + ' ✕</button>' : '') + '</div></div>'
+        // telefonda ekle düğmeleri burada; geniş ekranda aynı düğmeler sekme satırında (app.js pr-sek)
+        return '<div class="telb"><button class="btn" data-pr="yeni" data-g="1">' + prIk('gir') + 'Gelir ekle</button><button class="btn a" data-pr="yeni" data-g="0">' + prIk('cik') + 'Gider ekle</button></div><div class="ust"><div class="sag"><button class="btn kare" data-pr="ay" data-n="-1" aria-label="Önceki ay">‹</button><b class="ayad">' + prAyAd(PR.ay) + ' ' + PR.ay.slice(0, 4) + '</b><button class="btn kare" data-pr="ay" data-n="1" aria-label="Sonraki ay"' + (PR.ay >= prBuAy() ? ' disabled' : '') + '>›</button></div><div class="cip">' + [['hepsi', 'Hepsi'], ['gir', 'Giren'], ['cik', 'Çıkan']].map(x => '<button type="button" class="' + (PR.f === x[0] && !PR.kat ? 'on' : '') + '" data-pr="f" data-f="' + x[0] + '">' + x[1] + '</button>').join('') + (PR.kat ? '<button type="button" class="on" data-pr="kat" data-k="" aria-label="' + prE(PR.kat) + ' süzgecini kaldır">' + prE(PR.kat) + ' ✕</button>' : '') + '</div></div>'
             + '<input class="ara" id="pr-ara" type="search" autocomplete="off" placeholder="İsim, kira, fatura… ara (bütün aylarda)" aria-label="Hareketlerde ara" value="' + prE(PR.q) + '"><section class="kart" id="pr-hl">' + prHareketListe() + '</section>'
             + '<div class="cip"><button type="button" data-pr="csv">Excel indir</button><button type="button" data-pr="pdf">Kâr zarar PDF (6 ay)</button></div>';
     },
@@ -403,8 +404,9 @@ body.light-theme .pr{--k:#fff;--k2:#eef0f3;--c:#d9dde3;--y:#15181d;--s:#5a6472;-
 .pr .secili{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--k2);border-radius:12px;padding:8px 8px 8px 14px}.pr .secili small{display:block}
 #pr-tost{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f1f3f6;color:#111;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:32000;font-size:14.5px;font-weight:650;width:max-content;max-width:calc(100vw - 24px)}#pr-tost.duz{padding:14px 16px}#pr-tost button{min-height:44px;padding:0 12px;font:inherit;font-weight:800;color:#a53800;background:none;border:0;cursor:pointer;white-space:nowrap}
 #pr-ip{position:fixed;z-index:33000;background:#000;color:#f1f3f6;border:1px solid #2f343d;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.5;pointer-events:none}
+.pr .telb{display:none;grid-template-columns:1fr 1fr;gap:8px}.pr .telb .btn{min-height:50px}
 @media(max-width:900px){.pr .iki{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:699px){.pr .pcb{display:none}.pr .kasa{grid-template-columns:minmax(0,1fr);padding:18px;gap:16px}.pr .kart{padding:16px}.pr .sat:has(.btn) .ik{display:none}
+@media(max-width:699px){.pr .telb{display:grid}.pr .pcb{display:none}.pr .kasa{grid-template-columns:minmax(0,1fr);padding:18px;gap:16px}.pr .kart{padding:16px}.pr .sat:has(.btn) .ik{display:none}
 #pr-ort{align-items:flex-end;padding:0}#pr-ort form{border-radius:22px 22px 0 0;max-width:none;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}`;
     document.head.appendChild(s);
 }
