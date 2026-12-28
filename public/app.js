@@ -21247,7 +21247,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let kay = (k, et, alt, deneme) => '<div class="kmses-sat"><label for="kmses-' + k + '"><b>' + et + '</b><small>' + alt + '</small></label><input type="range" id="kmses-' + k + '" min="0" max="100" step="5" value="' + y(a[k]) + '" style="--p:' + y(a[k]) + '%" oninput="dagSes.ayarla(\'' + k + '\', this.value / 100); this.style.setProperty(\'--p\', this.value + \'%\'); this.nextElementSibling.textContent = this.value + \'%\'" aria-label="' + et + ' ses düzeyi"><span class="kmses-y">' + y(a[k]) + '%</span>' + (deneme ? '<button type="button" class="kmses-dene" onclick="dagSes.dene(\'' + deneme + '\')" aria-label="' + et + ' dene">▶</button>' : '<span></span>') + '</div>';
             let ac = (k, et, alt) => '<button type="button" class="kmses-ac' + (a[k] ? ' aktif' : '') + '" aria-pressed="' + !!a[k] + '" onclick="dagSes.ayarla(\'' + k + '\', ' + !a[k] + '); kmOyunAyarAc(\'gelismis\')"><b>' + (a[k] ? '✓ ' : '') + et + '</b><small>' + alt + '</small></button>';
             return '<div class="kmses"><div class="kmoa-bas"><b>🔊 Ses düzeyi' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-05') : '') + '</b><small>bu cihazda · bütün oyunlar ve spiker</small></div>'
-                + kay('genel', 'Genel', 'hepsi birden', '') + kay('konusma', '🗣️ Konuşma', 'spiker, anlatıcı, isimler, kurallar', 'konusma') + kay('efekt', '🎵 Efekt ve müzik', 'ok, patlama, alkış, müzik', 'efekt')
+                + kay('genel', 'Genel', 'hepsi birden', '') + kay('konusma', '🗣️ Konuşma', 'spiker, anlatıcı, isimler, kurallar · oyun sözleri yenilendi' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-28') : ''), 'konusma') + kay('efekt', '🎵 Efekt ve müzik', 'ok, patlama, alkış, müzik', 'efekt')
                 + '<div class="kmses-ac-l">' + ac('sira', 'Konuşmalar sırayla', 'biri bitmeden öteki başlamaz · üst üste binmez') + ac('kis', 'Konuşurken efektleri kıs', 'spiker konuşunca müzik ve efektler alçalır') + '</div>'
                 + '<button type="button" class="kmses-sifir" onclick="dagSes.varsayilan(); kmOyunAyarAc(\'gelismis\')">↺ Varsayılana dön</button></div>';
         }
@@ -21672,7 +21672,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"
         const KM_AN_TEMALAR = ['topsavasi', 'kacis', 'filo', 'catikosu', 'ejderkule', 'tahta', 'timsah', 'bomba', 'blok', 'canavar']; // v648: zombi, v649: hapşırık çıktı (3B sahne kendi anlatır, ekran sade)
-        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=18'); }
+        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=19'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
         const KM_GR_TEMALAR = ['canavar', 'blok', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
@@ -22651,6 +22651,9 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             document.getElementById('km-oyun-banner-t').textContent = baslik;
             document.getElementById('km-oyun-banner-s').textContent = alt;
             b.classList.remove('goster'); void b.offsetWidth; b.classList.add('goster');
+            // v655: rekor, harika seri ve bitiş anlarını robot ses değil, hazır doğal kayıt söyler (dagsk-km-an.js b_*). Ayrıntı zaten ekranda yazar.
+            let kayit = { rekor: 'b_rekor', harika: 'b_harika', bitis: 'b_bitis', 'canavar-oldu': 'b_bitis' }[kategori || ''];
+            if(_kmOyunSesliMod && kayit && typeof window.anSoyle === 'function') { window.anSoyle(kayit, baslik + (alt ? '. ' + alt : '')); return; }
             if(_kmOyunSesliMod) {
                 let onSoz = kategori ? kmOyunSpikerRastgele(kategori) : '';
                 kmOyunSesliSoyle((onSoz ? onSoz + ' ' : '') + baslik + (alt ? '. ' + alt : ''));

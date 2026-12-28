@@ -7610,6 +7610,18 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v655 (2026-12-28) — iPad tam ekran + Oyunların sözleri yenilendi (kullanıcı: "oyundaki cümleleri geliştirelim, pekiştirelim")
+
+- **Neden:** ilk ekrandaki oyunların çoğunun kendi sözü yoktu, `genel` havuzdaki kısa bağırışlara düşüyordu; Hapşırık sözlerinin kaydı hiç yoktu; rekor ve bitiş afişlerini robot ses okuyordu.
+- **Sözler:** `dagsk-km-an.js` `AN_CUMLE`: canavarlar, dojo, firtina, kup, parkur, gizlikelime, resimavi, baskin, kale, ninjakale, dedektif, hayalet, hapsirik, zombi (her biri iyi 5 · orta 4 · zayıf 5) + `genel` (6·6·6) + `b_rekor`, `b_harika`, `b_bitis` (3'er). Hepsi v617'de onaylanan antrenör sohbeti tonunda. Söz, oyunda kesin olmayan bir olayı ("dev saldırdı") iddia etmez; yalnız serinin iyi / orta / zayıf olduğuna göre konuşur.
+- **Sıklık:** oyunun üç kademede de kaydı varsa genel sohbetin payı %75 → %40 (`kendiSozu`), oyunun kendi sözü duyulur.
+- **Afiş:** `kmOyunBanner` rekor / harika / bitis için `anSoyle('b_*')` çalar; kayıt yoksa eski yol.
+- **Kayıt üretimi:** `node scripts/an-ses-toplu.mjs [tema…]` (istek başına ~15 söz, kalan modele geçer) → `node scripts/ses-metinle-bol.mjs <temalar>` → `node scripts/ses-denetle.mjs <temalar>`. Bölme betiği artık sözü sonradan değişmiş arşiv kayıtlarını atlar (yoksa eski sözü yeni dosya adına yazıyordu). Söz değişirse ilgili mp3 silinir, `AN_SES_V` +1.
+- **Eski tonda kalanlar:** topsavasi, kacis, filo, catikosu, ejderkule, blok, tahta, timsah, bomba, canavar ve `k_*` havuzları.
+- **Kota bitince:** `SES_YEREL=<@huggingface/transformers kurulu klasör>` ile `ses-metinle-bol.mjs` dinlemeyi bilgisayarda yapar (whisper-small). Kısa parçada bazen "Bu dizinin betimlemesi…" uydurur, o parçayı bozuk sanma.
+- **🖥️ iPad tam ekran** (kullanıcı: "tabletten açtığımda tam ekran yapamıyorum"): ana ekrandan açılan uygulamada Fullscreen API çalışmıyor. `dagsk-tam-ekran.js` (app.js'ten ÖNCE yüklenir) `requestFullscreen` / `exitFullscreen` / `fullscreenElement` / `fullscreenchange` yerine geçer: iOS uygulamasında öğeyi popover ile en üst katmana alır, `:fullscreen` kurallarını `[data-sahte-tam]` için kopyalar. Diğer dokunmatiklerde önce gerçek tam ekran denenir, açılmazsa sahte; bilgisayarda yalnız gerçek. Deneme anahtarı `dag_sahte_tam=1`. Test 295 (chromium + webkit iPad taklidi). Gerçek iPad'de denenmedi.
+- Test 294, 295 (yeni), 172, 173, 189, 259. 120 bu işten önce de düşüyor (yeni özellikler sırası).
+
 ## v654 (2026-12-28) — Para › Hareketler'e "Gelir ekle" ve "Gider ekle" düğmeleri (telefonda sayfanın üstünde, geniş ekranda sekme satırında)
 
 ## v653 (2026-12-28) — Gider › "Kime verdin?" listesi boştu
