@@ -28,9 +28,9 @@ export default async function ({ log }) {
     dogrula(e.x && !e.y, 'aynı efekt bir kez: ' + JSON.stringify(e));
     // panel
     await karisikSinifArac(p, 'oyunlar'); await p.evaluate(() => kmOyunAyarAc('gelismis')); await p.waitForSelector('.kmses', { timeout: 10000 });
-    esit(await p.locator('.kmses input[type=range]').count(), 3, '3 kaydırıcı'); esit(await p.locator('#kmses-genel').inputValue(), '50', 'genel %50 gösteriliyor');
+    esit(await p.locator('.kmses input[type=range]').count(), 4, '4 kaydırıcı'); esit(await p.locator('#kmses-genel').inputValue(), '50', 'genel %50 gösteriliyor');
     await p.locator('#kmses-efekt').fill('20'); await p.locator('#kmses-efekt').dispatchEvent('input'); dogrula(Math.abs((await p.evaluate(() => dagSes.ayar().efekt)) - 0.2) < 0.001, 'efekt kaydırıcısı kaydedildi');
-    await p.locator('.kmses-ac').first().click(); await p.waitForTimeout(300); esit(await p.evaluate(() => dagSes.ayar().sira), false, 'sırayla kapatıldı');
+    await p.locator('.kmses [role=switch][aria-label="Konuşmalar sırayla"]').click(); await p.waitForTimeout(300); esit(await p.evaluate(() => dagSes.ayar().sira), false, 'sırayla kapatıldı');
     await p.locator('.kmses').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'tests/e2e/_cikti/251-panel.png' });
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400); esit(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, '390 px taşma yok');
     await p.locator('.kmses').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'tests/e2e/_cikti/251-tel.png' });

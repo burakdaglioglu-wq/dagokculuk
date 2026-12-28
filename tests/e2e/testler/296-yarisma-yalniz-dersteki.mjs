@@ -6,18 +6,18 @@ export default async function ({ log }) {
   try {
     await uygulamaAc(p); await karisikSinifArac(p, 'yarisma', 'kmYarismaGiris');
     const kur = (gruplar) => p.evaluate((gruplar) => { const l = []; gruplar.forEach((g) => Object.keys(turnuvaDB[g] || {}).filter((ad) => !turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)).slice(0, 3).forEach((ad) => l.push({ g, ad }))); _kmListe = l; localStorage.setItem(kmHatAnahtari(), '{}'); localStorage.removeItem(yzAnahtar()); _yz.kurulum = null; yzTurlereDon(); return l.length; }, gruplar);
-    const sec = () => p.evaluate(() => ({ k: yzKurulumTaslak().katilimci.slice().sort().join(), d: _kmListe.map((s) => s.g + '|' + s.ad).sort().join(), yuz: document.querySelectorAll('.yzr-yuz').length, cubuk: document.querySelectorAll('.yzr-adimlar').length + document.querySelectorAll('.yz-mr').length }));
+    const sec = () => p.evaluate(() => ({ k: yzKurulumTaslak().katilimci.slice().sort().join(), d: _kmListe.map((s) => s.g + '|' + s.ad).sort().join(), yuz: document.querySelectorAll('.yz1-yuz').length, cubuk: document.querySelectorAll('.yzr-adimlar').length + document.querySelectorAll('.yz-mr').length }));
     const n = await kur(['yildizlar', 'buyukler']); dogrula(n >= 2, 'sporcu az');
-    await p.locator('.yzr-k.yzr-minik').click(); await p.waitForTimeout(300); let r = await sec();
-    esit(r.k, r.d, 'derste minik yok: yalnız dersteki ' + n); esit(r.yuz, n, 'ekranda yalnız dersteki yüzler'); esit(r.cubuk, 1, 'tek adım çubuğu');
+    await p.waitForTimeout(300); let r = await sec();
+    esit(r.k, r.d, 'derste minik yok: yalnız dersteki ' + n); esit(r.yuz, n, 'ekranda yalnız dersteki yüzler'); esit(r.cubuk, 0, 'adım çubuğu yok');
     await p.screenshot({ path: 'tests/e2e/_cikti/296-kimler.png' });
-    await kur([]); await p.locator('.yzr-k.yzr-minik').click(); await p.waitForTimeout(300); esit((await sec()).k, '', 'boş derste kimse seçilmez'); dogrula(await p.locator('.yzr-basla').isDisabled(), 'sporcu yokken Başlat kapalı');
-    await kur(['yildizlar', 'buyukler']); await p.locator('.yzr-k', { hasText: 'Sıralama Turu' }).click(); await p.waitForTimeout(300);
-    await p.evaluate(() => { yzKurulumTaslak().kayit = false; }); await p.locator('.yzr-yuz').first().click(); await p.waitForTimeout(150);
-    dogrula((await p.textContent('.yzr-basla')).includes((n - 1) + ' sporcu'), 'düğmede sayı'); await p.screenshot({ path: 'tests/e2e/_cikti/296-siralama.png' });
+    await kur([]); await p.waitForTimeout(300); esit((await sec()).k, '', 'boş derste kimse seçilmez'); dogrula(await p.locator('.yzr-basla').isDisabled(), 'sporcu yokken Başlat kapalı');
+    await kur(['yildizlar', 'buyukler']); await p.waitForTimeout(300);
+    await p.evaluate(() => { yzKurulumTaslak().kayit = false; }); await p.locator('.yz1-yuz').first().click(); await p.waitForTimeout(150);
+    dogrula((await p.textContent('.yz1-ust')).includes((n - 1) + ' sporcu'), 'sayı'); await p.screenshot({ path: 'tests/e2e/_cikti/296-siralama.png' });
     await p.locator('.yzr-basla').click(); await p.waitForTimeout(1000);
-    const d = await p.evaluate(() => ({ a: yzOku().durum.asama, n: yzOku().durum.katilimci.length, tv: !!_yz.tv })); esit(JSON.stringify(d), JSON.stringify({ a: 'tur', n: n - 1, tv: true }), 'ilk ekrandan başladı');
-    await p.evaluate(() => { yzTvKapat(true); localStorage.removeItem(yzAnahtar()); });
+    const d = await p.evaluate(() => ({ a: yzOku().durum.asama, n: yzOku().durum.katilimci.length, tv: !!_yz.tv })); esit(JSON.stringify(d), JSON.stringify({ a: 'tur', n: n - 1, tv: false }), 'ilk ekrandan başladı');
+    await p.evaluate(() => { localStorage.removeItem(yzAnahtar()); });
     esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | ')); log('yalnız dersteki ' + n + ' sporcu · tek çubuk · ilk ekrandan Başlat ✓');
   } finally { await ctx.close(); }
 }

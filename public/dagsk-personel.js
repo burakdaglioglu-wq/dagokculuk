@@ -108,6 +108,7 @@ function psCss() {
     if (document.getElementById('ps-css')) return;
     let s = document.createElement('style'); s.id = 'ps-css';
     s.textContent = `
+#ps-giris .ap-araclar{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}#ps-giris .ap-btn{min-height:44px}.ps-gir-yeni{display:grid;gap:2px;padding:14px;margin:8px 0 12px;border-radius:12px;border:2px solid var(--ap-iyi,#22c55e)}.ps-gir-yeni small{font-size:14px;opacity:.8}.ps-gir-yeni b{font-size:18px}.ps-gir-yeni b.buyuk{font-size:34px;letter-spacing:.12em}.ps-gir-uyar{margin:10px 0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ap-kotu,#ef4444);font-weight:700}
 .ap .ps-sekmeler{display:flex;gap:4px;border-bottom:1px solid var(--ap-cizgi);flex-wrap:wrap}
 .ap .ps-sekmeler button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;cursor:pointer;color:var(--ap-soluk);font-weight:700;font-size:13px;transform:none!important}
 .ap .ps-sekmeler button[aria-pressed=true]{color:#f0c860;border-color:var(--ap-vurgu)}
@@ -271,10 +272,10 @@ function psProfilAc(pid, duzen) {
     let a = document.getElementById('ps-profil');
     if (!a) { a = document.createElement('div'); a.id = 'ps-profil'; a.className = 'yn-profil-arka'; document.body.appendChild(a); }
     document.addEventListener('keydown', psEsc2);
-    psProfilCiz(); a.scrollTop = 0;
+    PS.gir.yeni = null; PS.gir.bekleyen = null; PS.gir.durum = ''; psProfilCiz(); a.scrollTop = 0; psGirYukle();
 }
 function psEsc2(e) { if (e.key === 'Escape' && !PS.duzen && !document.querySelector('#onay-modal[style*="flex"]')) psProfilKapat(); }
-function psProfilKapat() { let a = document.getElementById('ps-profil'); if (a) a.remove(); PS.profil = null; PS.duzen = false; document.removeEventListener('keydown', psEsc2); if (yoneticiSekmeAktif === 'kisiler') psCiz(); }
+function psProfilKapat() { let a = document.getElementById('ps-profil'); if (a) a.remove(); PS.profil = null; PS.duzen = false; PS.gir.yeni = null; document.removeEventListener('keydown', psEsc2); if (yoneticiSekmeAktif === 'kisiler') psCiz(); }
 function psAlanlar(p, b) {
     return [
         { id: 'ad', et: 'Ad soyad', tip: 'metin', deger: p.ad },
@@ -350,7 +351,7 @@ function psProfilCiz() {
                 <div class="yn-p-hizli yn-pdf-gizle">${tel ? `<a class="ap-btn" href="tel:+${tel}" style="text-decoration:none;text-align:center">📞 Ara</a><button class="ap-btn" onclick="window.open('https://api.whatsapp.com/send?phone=${tel}','_blank')">💬 WhatsApp</button>` : '<span class="ap-etk u" style="grid-column:1/-1;text-align:center">Telefon yok · ✏️ Düzenle</span>'}</div>
             </aside>
             <main class="yn-p-icerik">
-                ${PS.duzen ? '' : psToplamHTML(p, acik)}
+                ${PS.duzen ? '' : psToplamHTML(p, acik) + '<div class="ap-panel yn-pdf-gizle" id="ps-giris">' + psGirIc(p) + '</div>'}
                 ${PS.duzen ? '<div class="yn-p-bant">✏️ Düzenleme modu — alanları değiştir, sonra üstten <b>💾 Kaydet</b>. Ücret ve IBAN aşağıdaki 🔒 bölümde.</div>' : ''}
                 <div class="ap-kpi">${tile('', 'Bu hafta', psDersSay(p.id, hafta) + ' ders', 'Yoklama\'dan')}${tile('', 'Bu ay', ayDers.length + ' ders', gun + ' gün geldi')}${tile(bo.cls === 'i' ? 'iyi' : bo.cls === 'u' ? 'uyari' : 'kotu', 'Belgeler', psEsc(bo.metin.split(' · ')[0]), bo.metin.indexOf(' · ') > 0 ? psEsc(bo.metin.split(' · ')[1]) : 'bitişten 30 gün önce uyarır')}${tile('', 'Bu ay hakediş', acik ? psTl(psHakedis(p, psBuAy()).top) : '🔒', acik ? 'ders + gün + aylık' : 'PIN ile')}</div>
                 <div class="ap-panel"><h3>Bilgiler <span>${PS.duzen ? 'değiştir → Kaydet' : 'düzeltmek için ✏️ Düzenle'}</span></h3>${bilgi}</div>
@@ -416,6 +417,75 @@ function psBaglaHTML(p) {
     let l = typeof prAdiGecen === 'function' ? prAdiGecen(p.id) : []; if (!l.length) return '';
     return `<div class="ps-form" id="ps-bagla" style="display:block"><b style="font-size:13px">Adının geçtiği ${l.length} gider bu eğitmene bağlı değil</b><div class="ps-not">Eğitmene ödediğin parayı bağla, toplamına eklensin.</div>${l.slice(0, 30).map(g => `<div class="ps-satir"><span class="ap-num">${psTR(g.tarih)}</span><span>${psEsc(g.aciklama || g.kategori)}</span><span class="sag"><b class="ap-num">${psTl(g.tutar)}</b><button class="ap-btn" onclick="prBagla('${psJs(p.id)}', ['${psJs(g.id)}'])">Bağla</button></span></div>`).join('')}</div>`;
 }
+// ---- 🔑 uygulamaya giriş (v657, kullanıcı: "antrenörlerin şifrelerini bilmiyorum; eğitmenin içine girdiğimde bunu da halledebilmeliyiz").
+// Şifre sunucuda geri okunamaz özet olarak durur: eskisi GÖSTERİLEMEZ, yenisi verilir. Verilen şifre geçicidir (ilk girişte kendi şifresini seçer),
+// yalnız bu ekranda bir kez görünür, hiçbir yere yazılmaz. Hesap ↔ kadro eşi: personel_bilgi.hesap (id), yoksa isim.
+PS.gir = { v: null, durum: '', yeni: null };
+function psGirKatla(s) { return String(s || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+function psHesapBul(p) {
+    let l = (PS.gir.v && PS.gir.v.kullanicilar) || [], b = psB(p.id), k = b.hesap && l.find(x => x.id === +b.hesap); if (k) return k;
+    let ad = psGirKatla(p.ad), ayni = l.filter(x => psGirKatla(x.ad) === ad); if (ayni.length) return ayni.find(x => x.aktif) || ayni[0];
+    let ilk = l.filter(x => ad.startsWith(psGirKatla(x.ad) + ' ')); return ilk.length === 1 && psListe().filter(y => psGirKatla(y.ad).startsWith(psGirKatla(ilk[0].ad) + ' ')).length === 1 ? ilk[0] : null; // hesap "Melek", kadro "Melek Porsuk"
+}
+function psGirSifreUret() { // 6 rakam; sıralı ya da hep aynı olmaz (sunucu kuralı)
+    for (;;) { let d = Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x % 10).join(''); if (!/^(\d)\1+$/.test(d) && !'01234567890123'.includes(d) && !'98765432109876'.includes(d)) return d; }
+}
+function psGirCiz() { let e = document.getElementById('ps-giris'), p = psBul(PS.profil); if (e && p) e.innerHTML = psGirIc(p); }
+async function psGirYukle() {
+    if (typeof _oturum === 'undefined' || !_oturum || !(_oturum.id > 0) || _oturum.rol !== 'yonetici') { PS.gir.durum = 'hesap'; return psGirCiz(); }
+    let r; try { r = await girisApi('/yonetim'); } catch (e) { r = { status: 0, data: {} }; }
+    if (r.ok) { PS.gir.v = r.data; PS.gir.durum = 'tamam'; } else PS.gir.durum = r.status === 403 && r.data.error === 'yetki-tazele' ? 'pin' : r.status === 401 ? 'hesap' : 'hata';
+    psGirCiz();
+}
+async function psGirPin() {
+    let e = document.getElementById('ps-gir-pin'), pin = e && e.value; if (!pin) return e && e.focus();
+    let r = await girisApi('/dogrula', { pin }).catch(() => ({ ok: false, status: 0, data: {} }));
+    if (!r.ok) { showToast(r.status ? girisHataMesaji(r) : 'Bağlantı yok, tekrar dene.', 'error'); if (e) { e.value = ''; e.focus(); } return; }
+    let is = PS.gir.bekleyen; PS.gir.bekleyen = null; if (is) return is(); psGirYukle();
+}
+async function psGirIstek(yol, govde, metod, sonra) {
+    if (PS.gir.mesgul) return; PS.gir.mesgul = true;
+    let r = await girisApi(yol, govde, metod).catch(() => ({ ok: false, status: 0, data: {} })); PS.gir.mesgul = false;
+    if (r.status === 403 && r.data.error === 'yetki-tazele') { PS.gir.durum = 'pin'; PS.gir.bekleyen = () => psGirIstek(yol, govde, metod, sonra); return psGirCiz(); }
+    if (!r.ok) return showToast(r.status ? girisHataMesaji(r) : 'Bağlantı yok, tekrar dene.', 'error');
+    if (sonra) sonra(); psGirYukle();
+}
+function psGirSifreVer(kid) { // yeni geçici şifre; hesap yoksa açar
+    let p = psBul(PS.profil), k = kid && PS.gir.v.kullanicilar.find(x => x.id === kid); if (!p) return;
+    let pin = psGirSifreUret(), ad = k ? k.ad : p.ad.replace(/\s+/g, ' ').trim().slice(0, 40), yap = () => psGirIstek(k ? '/yonetim/kullanici/' + k.id : '/yonetim/kullanici', k ? { pin } : { ad, rol: 'egitmen', pin }, k ? 'PUT' : 'POST', () => { PS.gir.yeni = { pid: p.id, ad, pin }; });
+    if (!k) return yap();
+    onayIste('<b>' + psEsc(k.ad) + '</b> için yeni şifre verilsin mi?<br><small>Eski şifresi geçersiz olur, açık olduğu cihazlardan çıkar.</small>', yap, 'Yeni şifre ver');
+}
+function psGirErisim(kid, ac) {
+    let k = PS.gir.v.kullanicilar.find(x => x.id === kid); if (!k) return;
+    let yap = () => psGirIstek('/yonetim/kullanici/' + kid, { aktif: ac }, 'PUT', () => { PS.gir.yeni = null; showToast(ac ? 'Girişi açıldı.' : 'Girişi kapatıldı.', 'success'); });
+    if (ac) return yap(); onayIste('<b>' + psEsc(k.ad) + '</b> artık uygulamaya giremesin mi?<br><small>Bütün cihazlardan çıkar. İstediğinde yeniden açarsın.</small>', yap, 'Girişi kapat');
+}
+function psGirEsle(v) { psBilgiYaz(PS.profil, { hesap: v ? +v : '' }); PS.gir.yeni = null; psGirCiz(); }
+function psGirMesaj() { let y = PS.gir.yeni; return 'DAĞ Spor Kulübü uygulaması\n' + location.origin + '/app.html\n\nGiriş adın: ' + y.ad + '\nGeçici şifren: ' + y.pin + '\n\nİlk girişte kendi şifreni belirleyeceksin.'; }
+function psGirKopyala() { navigator.clipboard.writeText(psGirMesaj()).then(() => showToast('Kopyalandı.', 'success'), () => showToast('Kopyalanamadı, şifreyi elle yaz.', 'error')); }
+function psGirWhatsapp() { let b = psB(PS.profil), tel = b.tel ? psTel(b.tel) : ''; window.open('https://api.whatsapp.com/send?' + (tel ? 'phone=' + tel + '&' : '') + 'text=' + encodeURIComponent(psGirMesaj()), '_blank'); }
+function psGirIc(p) {
+    let G = PS.gir, bas = '<h3>Uygulamaya giriş' + (typeof yeniRozet === 'function' ? yeniRozet('2027-01-28') : '') + ' <span>giriş adı ve şifre</span></h3>';
+    if (G.durum === 'hesap') return bas + '<div class="ps-not">Bunun için kendi yönetici hesabınla giriş yapmalısın.</div>';
+    if (G.durum === 'pin') return bas + '<div class="ps-not">Şifre işlemleri için önce kendi şifreni yaz.</div><form class="ps-form" style="display:flex" onsubmit="psGirPin(); return false"><label>Senin şifren<input id="ps-gir-pin" type="password" autocomplete="current-password" maxlength="64"></label><button class="ap-btn ana" type="submit">Devam</button></form>';
+    if (G.durum === 'hata') return bas + '<div class="ps-not">Bilgiler alınamadı.</div><button class="ap-btn" onclick="psGirYukle()">Tekrar dene</button>';
+    if (!G.v) return bas + '<div class="ps-not">Yükleniyor…</div>';
+    let k = psHesapBul(p), y = G.yeni && G.yeni.pid === p.id ? G.yeni : null, ayrildi = psB(p.id).durum === 'ayrildi', h = '';
+    if (y) h += '<div class="ps-gir-yeni" role="status"><small>Giriş adı</small><b>' + psEsc(y.ad) + '</b><small>Geçici şifre</small><b class="ap-num buyuk">' + y.pin + '</b><div class="ap-araclar"><button class="ap-btn ana" onclick="psGirWhatsapp()">WhatsApp’tan gönder</button><button class="ap-btn" onclick="psGirKopyala()">Kopyala</button></div><div class="ps-not">Bu şifre bir daha gösterilmez. İlk girişte kendi şifresini belirler.</div></div>';
+    if (!k) {
+        if (y) return bas + h;
+        let bos = G.v.kullanicilar.filter(x => x.aktif && x.rol === 'egitmen' && !psListe().some(q => q.id !== p.id && (psHesapBul(q) || {}).id === x.id));
+        return bas + '<div class="ps-not">Giriş hesabı yok, uygulamaya giremez.</div>' + (ayrildi ? '' : '<div class="ap-araclar"><button class="ap-btn ana" onclick="psGirSifreVer(0)">Hesap aç, şifre ver</button></div>') + (bos.length ? '<label class="ps-not">Başka adla hesabı varsa seç <select onchange="psGirEsle(this.value)"><option value="">Seç</option>' + bos.map(x => '<option value="' + x.id + '">' + psEsc(x.ad) + '</option>').join('') + '</select></label>' : '');
+    }
+    let cih = G.v.cihazlar.filter(c => c.kullanici_id === k.id).length, ben = k.id === G.v.ben;
+    h += '<dl class="yn-dl"><dt>Giriş adı</dt><dd>' + psEsc(k.ad) + '</dd><dt>Durum</dt><dd>' + (k.aktif ? 'Girebilir' : 'Girişi kapalı') + '</dd><dt>Son giriş</dt><dd>' + (k.son_giris ? psEsc(guvenlikZaman(k.son_giris)) : 'Hiç girmedi') + '</dd><dt>Açık cihaz</dt><dd>' + cih + '</dd></dl>';
+    if (ayrildi && k.aktif) h += '<div class="ps-gir-uyar">Kadrodan ayrıldı ama uygulamaya hâlâ girebiliyor.</div>';
+    if (ben) h += '<div class="ap-araclar"><button class="ap-btn" onclick="hesabimAc()">Kendi şifreni değiştir</button></div>';
+    else h += '<div class="ap-araclar">' + (k.aktif ? (y ? '' : '<button class="ap-btn' + (ayrildi ? '' : ' ana') + '" onclick="psGirSifreVer(' + k.id + ')">Yeni şifre ver</button>') + '<button class="ap-btn' + (ayrildi ? ' ana' : '') + '" onclick="psGirErisim(' + k.id + ', false)">Girişini kapat</button>' : '<button class="ap-btn ana" onclick="psGirErisim(' + k.id + ', true)">Girişini aç</button>') + '</div>' + (y ? '' : '<div class="ps-not">Eski şifre güvenlik için hiçbir yerde görünmez. Unuttuysa yenisini ver.</div>');
+    return bas + h;
+}
+function psGirAc(pid) { psProfilAc(pid); setTimeout(() => { let e = document.getElementById('ps-giris'); if (e) e.scrollIntoView({ block: 'center' }); }, 60); }
 function psSporcuBagla(v) { psBilgiYaz(PS.profil, { sporcu: v || '' }); psProfilCiz(); }
 function psDurum(d) { psBilgiYaz(PS.profil, { durum: d, izinBitis: '' }); showToast(d === 'ayrildi' ? 'Ayrıldı olarak işaretlendi' : 'Yeniden aktif', 'success'); psProfilCiz(); }
 function psSil() {

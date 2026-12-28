@@ -15,12 +15,13 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => ({ yz: localStorage.getItem(yzAnahtar()), g: localStorage.getItem('dag_yz_tv_gorunum'), liste: JSON.stringify(_kmListe), a: localStorage.getItem('dag_yz_kur_ayrintili') }));
     // 12 sporcuyla kayıtsız tur, kurulumda "İlk 4 kalsın"
     const n = await p.evaluate(() => {
-      const tum = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif) tum.push({ g, ad }); }));
+      yzGelmediMi = () => false; localStorage.setItem(kmHatAnahtari(), '{}'); /* önceki testin gelmedi / oyun tarafı kaydı karışmasın */
+      const tum = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => {  if (!turnuvaDB[g][ad].pasif) tum.push({ g, ad }); }));
       _kmListe = tum.slice(0, 12); localStorage.removeItem(yzAnahtar()); _yz.kurulum = null; localStorage.setItem('dag_yz_kur_ayrintili', '0'); _yzr.ayrintili = false;
       _yz.mod = 'secim'; _yz.secimAcik = true; kmYarismaGiris(); return _kmListe.length;
     });
     dogrula(n >= 8, 'testte en az 8 sporcu gerekli (' + n + ')');
-    await p.locator('.yzr-k').filter({ has: p.locator('.yzr-yazi > b').filter({ hasText: /^Sıralama Turu( |$)/ }) }).first().click(); await p.waitForTimeout(300);
+    await p.evaluate(() => { yz1Tur('tek'); yz1Ayrinti(); }); await p.waitForTimeout(300);
     await p.evaluate(() => yzrAdim(3)); await p.waitForTimeout(300);
     dogrula(await p.locator('.yzr-k', { hasText: 'Işıklı Kartlar' }).count() === 1, 'kurulumda Işıklı Kartlar kartı yok');
     esit(await p.locator('.yzr-k', { hasText: 'İlk 4 kalsın' }).count(), 1, 'kurulumda sıralama seçimi yok');

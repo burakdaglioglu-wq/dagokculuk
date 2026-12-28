@@ -16,7 +16,7 @@ export default async function ({ log }) {
     // resimli kart: adı tam bu olan (ör. "6 seri", "16 seri" değil)
     const kart = (ad) => p.locator('.yzr-k').filter({ has: p.locator('.yzr-yazi > b').filter({ hasText: new RegExp('^' + ad + '( |$)') }) }).first().click();
     const n = await p.evaluate(() => {
-      const tum = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)) tum.push({ g, ad }); }));
+      yzGelmediMi = () => false; localStorage.setItem(kmHatAnahtari(), '{}'); /* önceki testin gelmedi / oyun tarafı kaydı karışmasın */ const tum = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (!turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)) tum.push({ g, ad }); }));
       window.__tum = tum; _kmListe = tum.slice(0, 19); localStorage.removeItem(yzAnahtar()); _yz.kurulum = null;
       localStorage.setItem('dag_yz_kur_ayrintili', '0'); _yzr.ayrintili = false; localStorage.removeItem('dag_yz_tv_v418'); localStorage.setItem('dag_yz_tv_gorunum', 'sahne');
       _yz.mod = 'secim'; _yz.secimAcik = true; kmYarismaGiris();
@@ -26,9 +26,9 @@ export default async function ({ log }) {
     // varsayılan TV görünümü bir kez Hedef hatları olur
     esit(await p.evaluate(() => yzTvGorunum()), 'hatlar', 'v418 sonrası TV varsayılanı Hedef hatları olmalı');
     // 1) Ne oynuyoruz?
-    dogrula(await p.locator('#km-icerik .yzr-k svg').count() >= 7, 'tür kartlarında resim yok');
+    esit(await p.locator('#km-icerik .yz1-tur svg').count(), 3, 'tür kartlarında resim yok');
     await p.screenshot({ path: O + '1-tur.png', fullPage: true });
-    await kart('Sıralama Turu'); await p.waitForTimeout(300);
+    await p.evaluate(() => { yz1Tur('tek'); yz1Ayrinti(); }); await p.waitForTimeout(300);
     // 2) Kimler burada?
     dogrula(/Kimler burada/.test(await p.locator('.yzr-soru').textContent()), '2. adım açılmadı');
     esit(await p.locator('.yzr-yuz').count(), 19, 'her sporcunun yüz kartı');

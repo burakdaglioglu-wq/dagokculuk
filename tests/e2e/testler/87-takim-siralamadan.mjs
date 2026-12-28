@@ -13,6 +13,7 @@ export default async function ({ log }) {
     yedek = await p.evaluate(() => ({ tur: localStorage.getItem(yzAnahtar()), arsiv: localStorage.getItem('dag_yz_arsiv'), mod: localStorage.getItem('dag_yz_mod'), liste: JSON.stringify(_kmListe), hat: localStorage.getItem(kmHatAnahtari()) }));
     const sec = await p.evaluate(() => {
       const l = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (l.length < 8 && !turnuvaDB[g][ad].pasif) l.push({ g, ad }); }));
+      _kmYarismaAktif = false; _kmYarismaBitis = 0; yzGelmediMi = () => false; // önceki testin yarım maçı / gelmedi kaydı karışmasın
       localStorage.removeItem(yzAnahtar()); localStorage.removeItem(kmHatAnahtari());
       const a = JSON.parse(localStorage.getItem('dag_yz_arsiv') || '[]');
       a.push({ id: 'test87', t: Date.now() - 600000, g: Date.now() - 60000, tarih: bugunISO(), mesafe: '18m', format: 'tam', sporcular: l.map((s, i) => ({ k: s.g + '|' + s.ad, toplam: 300 - i * 10, sira: i + 1 })) });

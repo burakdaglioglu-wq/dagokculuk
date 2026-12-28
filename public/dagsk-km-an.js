@@ -161,6 +161,7 @@
         spikerHazirla(kat, 0, j, '', yedek)();
     }
     window.anSoyle = anSoyle;
+    const motivCalsin = (ks) => !window.dagSes || !dagSes.motivSirasi || dagSes.motivSirasi(!!ks && (ks.kat === 'rekor' || ks.kat === 'ilksari')); // v657: 🔊 Ses paneli › Motivasyon
     window._anKisi = { kisiKategori, kisiSec, kisiGecmis, sohbetTur, sohbetSec };
     let _spiker = [];
     function spikerDur() { _spiker.forEach((a) => { try { a.onended = a.onerror = null; a.pause(); } catch (e) { } }); _spiker = []; }
@@ -340,7 +341,7 @@
         const cj = ks ? ks.j : cumleSec(tema, sk), spikerCumle = cj >= 0 ? AN_CUMLE[st][ssk][cj] : '';
         const tamAd = tamAdTR(s && s.ad) || ad; // spiker ad soyad söyler (v476)
         const ekranCumle = spikerCumle ? (tamAd ? tamAd + '! ' : '') + spikerCumle : T.ozet[sk].replace('{ad}', ad);
-        const spikerCal = cj >= 0 && sesVarMi(st, ssk, cj) ? spikerHazirla(st, ssk, cj, s && s.ad, ekranCumle) : null;
+        const sesli = motivCalsin(ks), spikerCal = sesli && cj >= 0 && sesVarMi(st, ssk, cj) ? spikerHazirla(st, ssk, cj, s && s.ad, ekranCumle) : null;
         liste.forEach((v, j) => zl.push(setTimeout(() => {
             const k = kademe(v);
             const d = daireler[j]; d.textContent = String(v).toUpperCase(); d.style.background = RENK[k]; d.style.borderColor = '#fff'; if (k === 'siyah') { d.style.background = '#1d222b'; d.style.color = '#fff'; } if (k === 'iska') { d.style.background = '#2b3a48'; d.style.color = '#fff'; } d.classList.add('on');
@@ -349,7 +350,7 @@
         }, bas + j * adim)));
         zl.push(setTimeout(() => {
             const ye = _yeniEsya; alt.textContent = ekranCumle + (ye ? '  ' + ye[1] + ' YENİ: ' + ye[2] + '!' : '');
-            if (spikerCal) spikerCal(); else soyle(ekranCumle + (ye ? ' ' + ad + ' derse ' + ye[0] + '. kez geldi, ' + ye[2] + ' kazandı!' : ''), true);
+            if (spikerCal) spikerCal(); else if (sesli) soyle(ekranCumle + (ye ? ' ' + ad + ' derse ' + ye[0] + '. kez geldi, ' + ye[2] + ' kazandı!' : ''), true);
         }, bas + liste.length * adim + 80));
         zl.push(setTimeout(sonla, bas + liste.length * adim + 1050));
     }
@@ -566,6 +567,7 @@
         if (!ks && t !== 'genel' && !sesliSay(t) && sesliSay('genel')) t = 'genel';
         const j = ks ? ks.j : cumleSec(t, sk); if (j < 0) return false;
         const tamAd = tamAdTR(s.ad), metin = (tamAd ? tamAd + '! ' : '') + AN_CUMLE[t][sk][j];
+        if (!motivCalsin(ks)) return;
         if (sesVarMi(t, sk, j)) { const cal = spikerHazirla(t, sk, j, s.ad, metin); setTimeout(cal, 350); } else soyle(metin, true);
         return true;
     }

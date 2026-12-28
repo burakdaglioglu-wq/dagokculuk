@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v657 (2026-12-28) 🏆 Tek ekranda yarışma, 🔊 oyunlarda ses paneli, 🥋 dojo vuruşları
+
+- **🔑 Eğitmenin uygulamaya girişi (dagsk-personel.js, `psGir*`)**: Yönetim › Eğitmenler › Şifre (ya da profil) → `#ps-giris`: giriş adı, son giriş, açık cihaz; Yeni şifre ver / Hesap aç / Girişini kapat-aç. Sunucu ucu `/api/giris/yonetim*` (yeni uç yok). Eski şifre gösterilemez (özet); verilen 6 rakam geçicidir, bir kez görünür, hiçbir yere YAZMA. `yetki-tazele` gelirse şifre aynı kutuda sorulur, iş kaldığı yerden sürer. Hesap ↔ kadro: isim, farklıysa `personel_bilgi.hesap`. Test 300 (test oturumunun yönetici doğrulaması 15 dk'dan yeni olmalı).
+- **Yarışma (dagsk-km-yarisma-pro.js, `yz1*`)**: kullanıcı taslağı onayladı ("Evet uygula"). `yzSecimCiz` artık tek ekran: üç kart (tek / takım / bire bir), dersteki yüzler, ayar cümlesi, tek Başlat. Kim yarışıyor üç türde ortak (`yzKurulumTaslak().katilimci` → `_yzK.haric`). `yz1Hazirla` takımları kurar; süren maç varken (`yzTakimSuren`) `_kmTakimlar`'a DOKUNMAZ. Takım sayısı `_yzK.n`. Bire birde ekrandaki eşler aynen 1. tur maçları olur. Eski adımlar "Ayrıntılı ayarlar"da, eleme / robot / kameralar "Diğer yarışmalar"da. Başlat masayı açar, TV'yi kendiliğinden açmaz. Yayın görünümü ve sade masa bir kez varsayılan yapılır (`dag_yz_tv_v657`).
+- **Eşit olmayan takımlar (app.js `_kmYarismaKisiBasi`)**: set ve toplam kişi başı ortalamayla karşılaştırılır; ekrandaki toplamlar ham kalır. "Toplam X puana ilk ulaşan" kuralı değişmedi.
+- **Ses (dagsk-ses.js)**: oyunların üst çubuğunda 🔊 Ses (`dagSes.panelAc`). Genel, motivasyon (/ses/an, /ses/ad), anlatıcı, efekt: düzey + aç/kapa + dene; motivasyon sıklığı her seride / arada bir / yalnız özel anlarda. Kapalı kanal ötekileri bekletmez. iOS'ta `audio.volume` salt okunur → Web Audio kazancı (deneme: `dag_sahte_ios_ses=1`); gerçek iPad'de denenmedi.
+- **Gölge Dojo**: puan başına 2–3 hareket (`ES`), harekete göre vuruş şekli (`SEKIL`, `sekCiz`), üst üste aynı hareket gelmez. Kural ve puan aynı.
+- Testler: 297 ses paneli, 298 dojo, 299 tek ekran; 90, 98, 126, 146, 148, 251, 290, 296 uyarlandı.
+
 ## v656 (2026-12-28) 🏆 Yarışma kurulumu: yalnız dersteki sporcular, ilk ekrandan Başlat
 - Kullanıcı: "bir anda bütün kulüpteki sporcular karşıma çıkıyor, buradan düzeltemiyorum; benim dışımda kimse yapamıyor".
 - Kök neden: `yzMinikSporcular()` derste minik/küçük yoksa `yzMinikKulup()` ile kulübün tamamını (48) seçiyordu. Artık yalnız ders: minik/küçük varsa onlar, yoksa dersteki herkes, ders boşsa kimse. `yzMinikKulup`, `yzKurMinikKulup` ve "Kulüpteki diğer N" düğmesi kalktı; dışarıdan sporcu yalnız "Başka sporcu ekle" ile tek tek.

@@ -15,20 +15,19 @@ export default async function ({ log }) {
     const beklenen = await p.evaluate(() => { const l = []; ['minikler', 'kucukler', 'yildizlar'].forEach((g) => Object.keys(turnuvaDB[g] || {}).filter((ad) => !turnuvaDB[g][ad].pasif && !yzGelmediMi(g + '|' + ad)).slice(0, 3).forEach((ad) => l.push({ g, ad }))); _kmListe = l; localStorage.setItem(kmHatAnahtari(), '{}'); /* derste minik var */ localStorage.removeItem(yzAnahtar()); _yz.kurulum = null; _yz.mod = 'secim'; _yz.secimAcik = true; kmYarismaGiris(); return yzMinikSporcular().length; });
     dogrula(beklenen >= 2, 'testte en az 2 minik/küçük sporcu gerekli (' + beklenen + ')');
     // 1) Ne oynuyoruz → ilk kart minik
-    await p.waitForSelector('.yzr-k.yzr-minik');
-    esit(await p.evaluate(() => document.querySelector('.yzr-izgara .yzr-k').classList.contains('yzr-minik')), true, 'minik kartı ilk sırada olmalı');
+    await p.waitForSelector('[data-minik]');
     await p.screenshot({ path: O + '1-sec.png', fullPage: true });
-    await p.locator('.yzr-k.yzr-minik').click(); await p.waitForTimeout(400);
+    await p.locator('[data-minik]').click(); await p.waitForTimeout(400);
     const t = await p.evaluate(() => { const t = yzKurulumTaslak(), f = yzFormatBul(t.format); return { n: t.katilimci.length, hepsi: t.katilimci.every((k) => /^(minikler|kucukler)\|/.test(k)), mod: t.siraModu, seri: f.seri, ok: f.ok, sure: t.sure, tv: yzTvGorunum(), minik: t.minik, bant: (document.querySelector('.yz-mr-a.su') || {}).textContent }; });
     esit(t.n, beklenen, 'bütün minik/küçükler seçili'); dogrula(t.hepsi, 'yalnız minik ve küçükler'); esit(t.mod, 'ilk4', 'İlk 4 kalsın'); esit(t.seri + '×' + t.ok, '6×3', '6 seri × 3 ok'); esit(t.sure, 120, '120 sn'); esit(t.tv, 'kartlar', 'TV Işıklı Kartlar'); esit(await p.locator('.yz-mr').count(), 0, 'kurulumda ikinci adım çubuğu olmamalı (v656)');
     // gelmeyen: bir yüze dokun
-    if (t.n > 2) { await p.locator('.yzr-yuz').first().click(); await p.waitForTimeout(200); esit(await p.evaluate(() => yzKurulumTaslak().katilimci.length), t.n - 1, 'dokununca gelmeyen çıkmalı'); }
+    if (t.n > 2) { await p.locator('.yz1-yuz').first().click(); await p.waitForTimeout(200); esit(await p.evaluate(() => yzKurulumTaslak().katilimci.length), t.n - 1, 'dokununca gelmeyen çıkmalı'); }
     await p.screenshot({ path: O + '2-kimler.png', fullPage: true });
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(250);
     dogrula(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '390 px kimler taşıyor');
     await p.screenshot({ path: O + '2-telefon.png', fullPage: true });
     await p.setViewportSize({ width: 1280, height: 900 });
-    await p.locator('.yzr-ileri').click(); await p.waitForTimeout(300);
+    await p.evaluate(() => yz1Ayrinti()); await p.locator('.yzr-ileri').click(); await p.waitForTimeout(300);
     await p.locator('.yzr-ileri').click(); await p.waitForTimeout(300);
     esit(await p.locator('.yzr-k.aktif', { hasText: 'İlk 4 kalsın' }).count(), 1, 'sihirbazda İlk 4 seçili');
     await p.evaluate(() => { yzKurulumTaslak().kayit = false; }); // test karneye yazmasın

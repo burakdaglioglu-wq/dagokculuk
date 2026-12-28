@@ -12,7 +12,7 @@ export default async function ({ log }) {
     await karisikSinifArac(p, 'yarisma');
     yedek = await p.evaluate(() => ({ tur: localStorage.getItem(yzAnahtar()), mod: localStorage.getItem('dag_yz_mod'), sure: localStorage.getItem('dag_yz_tk_sure'), liste: JSON.stringify(_kmListe), ses: _yz.ses }));
     const n = await p.evaluate(() => {
-      _yz.ses = false;
+      yzGelmediMi = () => false; localStorage.setItem(kmHatAnahtari(), '{}'); /* önceki testin gelmedi / oyun tarafı kaydı karışmasın */ _yz.ses = false;
       const l = []; ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach((g) => Object.keys(turnuvaDB[g] || {}).forEach((ad) => { if (l.length < 10 && !turnuvaDB[g][ad].pasif) l.push({ g, ad }); }));
       _kmListe = l; kmYarismaSifirla(); _kmYarismaBracketGorunum = null; _yzK.tur = null; _yzK.haric = {}; _yzK.kaynak = null;
       // süren sıralama turu
@@ -26,7 +26,7 @@ export default async function ({ log }) {
     // süren tur ekranından 🏆 Yarışma → tür seçimi (eskiden tura geri atıyordu)
     await p.evaluate(() => yzTurlereDon()); await p.waitForTimeout(200);
     dogrula(await p.locator('.yz-tk-serit', { hasText: 'Sıralama turu sürüyor' }).count() === 1, '"Tura dön" şeridi yok — tür seçimi açılmadı');
-    await p.locator('.yzr-k', { hasText: 'Takım Yarışması' }).click(); await p.waitForTimeout(300);
+    await p.locator('.yz1-tur [data-tur=takim]').click(); await p.locator('.yz1-link', { hasText: 'Ayrıntılı ayarlar' }).click(); await p.waitForTimeout(300);
     dogrula(await p.evaluate(() => _yz.mod === 'takim' && _yzK.tur === 'takim' && !!document.querySelector('.yz-tk-ad-gir')), 'Takım Yarışması kurulumu açılmadı');
     dogrula(/Takım Yarışması/.test(await p.locator('.yz-ust-bar').textContent()), 'üst çubukta "Takım Yarışması" yok');
     // 5v5 → 2 takım

@@ -4385,7 +4385,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=3', PS_DOSYA = 'dagsk-personel.js?v=5';
+        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=3', PS_DOSYA = 'dagsk-personel.js?v=6';
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }
@@ -19826,7 +19826,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 let spikerKonusuyor = Date.now() < _kmSpikerTTS;
                 if(sp || !spikerKonusuyor) window.speechSynthesis.cancel(); // spiker konuşuyorsa iptal etme, sıraya gir
                 let u = new SpeechSynthesisUtterance(metin);
-                u.lang = 'tr-TR'; u.rate = 0.88; u.pitch = 0.96;
+                u.lang = 'tr-TR'; u.rate = 0.88; u.pitch = 0.96; u.__dagMotiv = !!sp; // seri sonu sözü motivasyon kanalında
                 if(!_kmOyunSesliSes) _kmOyunSesliSes = kmOyunSesliSesSec();
                 if(_kmOyunSesliSes) u.voice = _kmOyunSesliSes;
                 if(sp) { _kmSpikerTTS = Date.now() + 9000; u.onend = u.onerror = function() { _kmSpikerTTS = 0; }; }
@@ -20809,6 +20809,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     </div>
                     <div class="km-oyun-topbar-sag">
                         <div class="km-oyun-sayac km-oyun-sayac-ust" id="km-oyun-sayac-oyun" onclick="kmOyunSayacDokun()" title="Dokun: Başlat / Duraklat" style="display:none;"></div>
+                        <button class="km-oyun-tam-btn dag-ses-dug" type="button" id="km-oyun-ses-dug" onclick="dagSes.panelAc()" aria-label="Ses ayarları"><i style="font-style:normal">${kmOyunSessiz() ? '🔇' : '🔊'}</i><span class="km-uzun"> Ses</span>${typeof yeniRozet === 'function' ? yeniRozet('2027-01-28') : ''}</button>
                         <div class="km-oyun-diger" id="km-oyun-diger"><button ${g} onclick="kmOyunDigerAcKapat(event)" aria-haspopup="true" aria-label="Diğer seçenekler">⋯</button><div class="km-oyun-diger-menu" role="menu" onclick="kmOyunDigerKapat()">
                             <div class="km-oyun-mn-bas">Sınıf</div>
                             <button ${g} id="km-kv-btn" onclick="kmKvAc()">👥 Kimler var <b>${kmOyunListe().length}</b></button>
@@ -20846,6 +20847,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                     <div class="km-oyun-topbar-sag">
                         <!-- v353 (kullanıcı: "üst üste binmiş ve kötü"): sayaç rozeti sahnenin sağ üstünde oyunların kendi HUD'unun (Fener, Kale…) üstüne biniyordu — artık düğme satırında -->
                         <div class="km-oyun-sayac km-oyun-sayac-ust" id="km-oyun-sayac-oyun" onclick="kmOyunSayacDokun()" title="Dokun: Başlat / Duraklat" style="display:none;"></div>
+                        <button class="km-oyun-tam-btn dag-ses-dug" type="button" id="km-oyun-ses-dug" onclick="dagSes.panelAc()" aria-label="Ses ayarları"><i style="font-style:normal">${kmOyunSessiz() ? '🔇' : '🔊'}</i><span class="km-uzun"> Ses</span>${typeof yeniRozet === 'function' ? yeniRozet('2027-01-28') : ''}</button>
                         <div class="km-oyun-diger" id="km-oyun-diger"><button class="km-oyun-tam-btn" onclick="kmOyunDigerAcKapat(event)" aria-haspopup="true" title="Spiker, dramatik, sayaç, tören, özet, oyun öner…">⋯ Diğer</button><div class="km-oyun-diger-menu" role="menu" onclick="kmOyunDigerKapat()">
                         <button class="km-oyun-tam-btn${_kmOyunSesliMod ? ' aktif' : ''}" id="km-oyun-sesli-btn" onclick="kmOyunSesliDegistir()" title="Sesli Spiker — sonuçları yüksek sesle okur">${kmOyunSesliBtnHTML()}</button>
                         <button class="km-oyun-tam-btn${_kmOyunDramatikMod ? ' aktif' : ''}" id="km-oyun-dramatik-btn" onclick="kmOyunDramatikDegistir()" title="Dramatik Açıklama — sonucu davul sesiyle, gerilimli açıklar">🎬<span class="km-oyun-btn-etiket"> Dramatik</span></button>
@@ -21243,23 +21245,18 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         }
         // 🔊 v603 Ses düzeyi (kullanıcı: "oyunların ses ayarlarını yapabileyim, çok ses geliyor, bazı sesler üst üste biniyor") — dagsk-ses.js
         function kmSesPaneliHTML() {
-            if(!window.dagSes) return ''; let a = dagSes.ayar(), y = v => Math.round(v * 100);
-            let kay = (k, et, alt, deneme) => '<div class="kmses-sat"><label for="kmses-' + k + '"><b>' + et + '</b><small>' + alt + '</small></label><input type="range" id="kmses-' + k + '" min="0" max="100" step="5" value="' + y(a[k]) + '" style="--p:' + y(a[k]) + '%" oninput="dagSes.ayarla(\'' + k + '\', this.value / 100); this.style.setProperty(\'--p\', this.value + \'%\'); this.nextElementSibling.textContent = this.value + \'%\'" aria-label="' + et + ' ses düzeyi"><span class="kmses-y">' + y(a[k]) + '%</span>' + (deneme ? '<button type="button" class="kmses-dene" onclick="dagSes.dene(\'' + deneme + '\')" aria-label="' + et + ' dene">▶</button>' : '<span></span>') + '</div>';
-            let ac = (k, et, alt) => '<button type="button" class="kmses-ac' + (a[k] ? ' aktif' : '') + '" aria-pressed="' + !!a[k] + '" onclick="dagSes.ayarla(\'' + k + '\', ' + !a[k] + '); kmOyunAyarAc(\'gelismis\')"><b>' + (a[k] ? '✓ ' : '') + et + '</b><small>' + alt + '</small></button>';
-            return '<div class="kmses"><div class="kmoa-bas"><b>🔊 Ses düzeyi' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-05') : '') + '</b><small>bu cihazda · bütün oyunlar ve spiker</small></div>'
-                + kay('genel', 'Genel', 'hepsi birden', '') + kay('konusma', '🗣️ Konuşma', 'spiker, anlatıcı, isimler, kurallar · oyun sözleri yenilendi' + (typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-01-28') : ''), 'konusma') + kay('efekt', '🎵 Efekt ve müzik', 'ok, patlama, alkış, müzik', 'efekt')
-                + '<div class="kmses-ac-l">' + ac('sira', 'Konuşmalar sırayla', 'biri bitmeden öteki başlamaz · üst üste binmez') + ac('kis', 'Konuşurken efektleri kıs', 'spiker konuşunca müzik ve efektler alçalır') + '</div>'
-                + '<button type="button" class="kmses-sifir" onclick="dagSes.varsayilan(); kmOyunAyarAc(\'gelismis\')">↺ Varsayılana dön</button></div>';
+            return window.dagSes ? dagSes.panelHTML() : ''; // v657: tek panel (dagsk-ses.js); oyunun üst çubuğundaki 🔊 Ses de aynısını açar
         }
         // 🔊 Tek yerden ses: 'dag_km_oyun_sessiz' her oyunun kendi ses kontrolünden önce bakılır. Açınca oyunların kendi
         // kapalı tercihleri de açılır ("Ses açık" gerçekten açık olsun).
         function kmOyunSessiz() { try { return localStorage.getItem('dag_km_oyun_sessiz') === '1'; } catch(e) { return false; } }
-        function kmOyunSesTumuDegis() {
+        function kmOyunSesTumuDegis(panelden) {
             let kapat = !kmOyunSessiz();
             try {
                 if(kapat) { localStorage.setItem('dag_km_oyun_sessiz', '1'); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e) {} }
                 else { localStorage.removeItem('dag_km_oyun_sessiz'); ['dag_kale_ses', 'dag_akv_ses', 'dag_fener_ses', 'dag_halat_ses', 'dag_hps_ses', 'dag_il_ses', 'dag_ddk_ses', 'dag_yng_ses', 'dag_rsm_ses', 'dag_hyl_ses'].forEach(function(k) { localStorage.setItem(k, '1'); }); localStorage.setItem('dag_cnv_ses', '1'); _kmCnvSesAcik = true; }
             } catch(e) {}
+            if(window.dagSes) dagSes.tazele(); if(panelden) return;
             showToast(kapat ? '🔇 Bütün oyunların sesi kapandı' : '🔊 Bütün oyunların sesi açıldı', 'success');
             kmOyunAyarAc('gelismis');
         }
@@ -21672,7 +21669,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"
         const KM_AN_TEMALAR = ['topsavasi', 'kacis', 'filo', 'catikosu', 'ejderkule', 'tahta', 'timsah', 'bomba', 'blok', 'canavar']; // v648: zombi, v649: hapşırık çıktı (3B sahne kendi anlatır, ekran sade)
-        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=19'); }
+        function kmOyunAnHazir() { return dagskEkYukle('dagsk-km-an.js?v=20'); }
         function kmOyunAnTazele(t) { let el = document.getElementById('an-simdi'); if(KM_AN_TEMALAR.indexOf(t) === -1) { if(el) { el.classList.remove('ac'); el.innerHTML = ''; } return; } if(typeof anTazele === 'function') { anTazele(t); return; } kmOyunAnHazir().then(function() { if(_kmOyunAktifTema === t && typeof anTazele === 'function') anTazele(t); }).catch(function() {}); }
         // ❤️ Gerilim katmanı (v471, dagsk-km-gerilim.js) — kullanıcı: "çocuklar sıkılıyor" → sınıfın 3 kalbi + öfke + tahmin + kalkan görevi + sürpriz kart + yol ayrımı
         const KM_GR_TEMALAR = ['canavar', 'blok', 'dedektif', 'hayalet', 'yanardag', 'kale', 'ninja'];
@@ -21746,7 +21743,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunResyncFirtina() { if(typeof frGuncelle === 'function' && document.querySelector('#km-oyun-panel-firtina .fr-sahne')) frGuncelle(); else kmOyunSahneKurFirtina(); }
         function kmOyunAnimateFirtina(s, i, kaydedilecek, done) { kmOyunFirtinaHazir().then(function() { frSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
         // 🥋 Gölge Dojo (v610, dagsk-km-dojo.js)
-        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-kalici.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dojo.js?v=6'); }); }
+        function kmOyunDojoHazir() { return dagskEkYukle('dagsk-km-kalici.js?v=1').then(function() { return dagskEkYukle('dagsk-km-dojo.js?v=7'); }); }
         function kmOyunSahneKurDojo() { kmOyunDojoHazir().then(function() { if(_kmOyunAktifTema === 'dojo' && document.getElementById('km-oyun-panel-dojo')) djSahneKur(); }).catch(function() { showToast('Gölge Dojo yüklenemedi. İnternet bağlantını kontrol et.', 'error'); }); }
         function kmOyunResyncDojo() { if(typeof djGuncelle === 'function' && document.querySelector('#km-oyun-panel-dojo .dj-sahne')) djGuncelle(); else kmOyunSahneKurDojo(); }
         function kmOyunAnimateDojo(s, i, kaydedilecek, done) { kmOyunDojoHazir().then(function() { djSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
@@ -33782,7 +33779,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let bitti = m.durum === 'bitti';
             let aKazandi = bitti && m.kazananIdx === m.aIdx, bKazandi = bitti && m.kazananIdx === m.bIdx;
             let aTurlar = _kmYarismaBracketMacTurBazliPuanlar(m, 'a'), bTurlar = _kmYarismaBracketMacTurBazliPuanlar(m, 'b');
-            let setSonuc = _kmYarismaSetPuanlariHesapla([aTurlar, bTurlar]);
+            let setSonuc = _kmYarismaSetPuanlariHesapla([aTurlar, bTurlar].map((l, i) => l.map(p => _kmYarismaKisiBasi([{ t: _kmTakimlar[m.aIdx] }, { t: _kmTakimlar[m.bIdx] }])(p, i))));
             // Toplam-puan hedefinde kartta set puanı değil kümülatif toplam gösterilir (2026-09-19).
             let kural = kmYarismaMacKuralSecimi([{ t: a, idx: m.aIdx }, { t: b, idx: m.bIdx }]);
             let gosterilen = (kural.hedefTip === 'toplam' || kural.hedefTip === 'tur')
@@ -33819,7 +33816,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 { t: a, idx: aktifMac.aIdx, turlar: _kmYarismaBracketMacTurBazliPuanlar(aktifMac, 'a'), bireyselFark: (u) => _kmYarismaBracketBireyselFark(aktifMac, u), puan: _kmYarismaBracketMacPuani(aktifMac, 'a'), oran: null },
                 { t: b, idx: aktifMac.bIdx, turlar: _kmYarismaBracketMacTurBazliPuanlar(aktifMac, 'b'), bireyselFark: (u) => _kmYarismaBracketBireyselFark(aktifMac, u), puan: _kmYarismaBracketMacPuani(aktifMac, 'b'), oran: null },
             ];
-            let setSonuc = _kmYarismaSetPuanlariHesapla([taraflar[0].turlar, taraflar[1].turlar]);
+            let setSonuc = _kmYarismaSetPuanlariHesapla(taraflar.map((x, i) => x.turlar.map(p => _kmYarismaKisiBasi(taraflar)(p, i))));
             let onerilenIdx = setSonuc.setPuanlari[0] === setSonuc.setPuanlari[1] ? null : (setSonuc.setPuanlari[0] > setSonuc.setPuanlari[1] ? aktifMac.aIdx : aktifMac.bIdx);
             let kazananBtnHTML = `<div style="display:flex; gap:8px; margin-top:12px;">
                 <button onclick="kmYarismaBracketKazananSec('${aktifMac.id}','a')" style="flex:1; padding:10px; border-radius:10px; border:1.5px solid ${a.renk}; background:${onerilenIdx === aktifMac.aIdx ? a.renk + '22' : 'var(--bg-panel)'}; color:${a.renk}; font-weight:800; font-size:11.5px; cursor:pointer;">${esc(a.ad)} Kazandı</button>
@@ -34357,10 +34354,17 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
                 return Math.max(0, (sp.seriler || []).length - (snap.seriSayisi || 0));
             }));
         }
+        // v657: takımlar eşit sayıda değilse set ve toplam KİŞİ BAŞI ortalamayla karşılaştırılır (ekrandaki toplamlar ham kalır).
+        function _kmYarismaKisiBasi(taraflar) {
+            let n = taraflar.map(function(x) { return ((x.t && x.t.uyeler) || []).length; });
+            let esit = n.some(function(a) { return !a; }) || n.every(function(a) { return a === n[0]; });
+            return function(p, i) { return esit || p === undefined ? p : p / n[i]; };
+        }
         function _kmYarismaCokluDegerlendir(taraflar, kural) {
+            let kb = _kmYarismaKisiBasi(taraflar);
             kural.cokTaraf = true;
             let tamam = taraflar.map(_kmYarismaTakimTamamTur);
-            let normal = taraflar.map(function(x, i) { return x.turlar.slice(0, Math.min(tamam[i], kural.maxSet)); });
+            let normal = taraflar.map(function(x, i) { return x.turlar.slice(0, Math.min(tamam[i], kural.maxSet)).map(function(p) { return kb(p, i); }); });
             let setSonuc = _kmYarismaSetPuanlariHesapla(normal);
             let toplamlar = taraflar.map(function(x, i) { return x.turlar.slice(0, Math.min(tamam[i], kural.maxSet)).reduce(function(a, b) { return a + b; }, 0); });
             let sonuc = { kural: kural, setSonuc: setSonuc, toplamlar: toplamlar, durum: 'devam', kazananIdx: null, shootoffAktif: false, ekAtisanlar: [], tamamTur: tamam };
@@ -34371,7 +34375,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             sonuc.shootoffAktif = true;
             for(let s = kural.maxSet; ; s++) {
                 if(onde.some(function(i) { return tamam[i] <= s; })) { sonuc.durum = 'shootoff'; sonuc.ekAtisanlar = onde; return sonuc; }
-                let p = onde.map(function(i) { return taraflar[i].turlar[s] || 0; }), m = Math.max.apply(null, p);
+                let p = onde.map(function(i) { return kb(taraflar[i].turlar[s] || 0, i); }), m = Math.max.apply(null, p);
                 let yeni = onde.filter(function(i, j) { return p[j] === m; });
                 if(yeni.length === 1) { sonuc.durum = 'bitti'; sonuc.kazananIdx = yeni[0]; return sonuc; }
                 onde = yeni;
@@ -34401,6 +34405,8 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             let kural = kmYarismaMacKuralSecimi(taraflar);
             let turlarListesi = taraflar.map(function(x) { return x.turlar; });
             if(taraflar.length > 2 && kural.hedefTip === 'set') return _kmYarismaCokluDegerlendir(taraflar, kural);
+            let kb = _kmYarismaKisiBasi(taraflar), hamTurlar = turlarListesi;
+            if(kural.hedefTip !== 'toplam') turlarListesi = turlarListesi.map(function(t, i) { return t.map(function(p) { return kb(p, i); }); });
             let normalTurlar = turlarListesi.map(function(t) { return t.slice(0, kural.maxSet); });
             let setSonuc = _kmYarismaSetPuanlariHesapla(normalTurlar);
             // TOPLAM PUAN yarışı (2026-09-19): İLK k turunda (her iki taraf da o turu tamamlamışken) en az
@@ -34426,11 +34432,11 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             // toplam puanı yüksek olan önde (bracket'ta ilerlemek için bir "kazanan" gerekir), eşitlikte
             // ek atış. Hayali/flat ekranda bitiş afişi "ANTRENMAN TAMAMLANDI" der, "KAZANDI" demez.
             if(kural.hedefTip === 'tur') {
-                let toplamlar = turlarListesi.map(function(t) { return t.slice(0, kural.hedefTur).reduce(function(a, b) { return a + b; }, 0); });
+                let toplamlar = hamTurlar.map(function(t) { return t.slice(0, kural.hedefTur).reduce(function(a, b) { return a + b; }, 0); }), kiyas = toplamlar.map(kb);
                 let tamam = turlarListesi.every(function(t) { return t.length >= kural.hedefTur; });
                 if(!tamam) return { kural: kural, setSonuc: setSonuc, toplamlar: toplamlar, durum: 'devam', kazananIdx: null, shootoffAktif: false };
-                let maxP = Math.max.apply(null, toplamlar);
-                if(toplamlar.filter(function(p) { return p === maxP; }).length === 1) return { kural: kural, setSonuc: setSonuc, toplamlar: toplamlar, durum: 'bitti', kazananIdx: toplamlar.indexOf(maxP), shootoffAktif: false };
+                let maxP = Math.max.apply(null, kiyas);
+                if(kiyas.filter(function(p) { return p === maxP; }).length === 1) return { kural: kural, setSonuc: setSonuc, toplamlar: toplamlar, durum: 'bitti', kazananIdx: kiyas.indexOf(maxP), shootoffAktif: false };
                 let so = _kmYarismaShootoffDegerlendir(turlarListesi, { maxSet: kural.hedefTur });
                 if(so.bittiMi) return { kural: kural, setSonuc: setSonuc, toplamlar: toplamlar, durum: 'bitti', kazananIdx: so.kazananIdx, shootoffAktif: true };
                 return { kural: kural, setSonuc: setSonuc, toplamlar: toplamlar, durum: 'shootoff', kazananIdx: null, shootoffAktif: true };
