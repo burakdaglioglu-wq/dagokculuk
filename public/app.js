@@ -4263,7 +4263,7 @@
 
             if(_aidatAltSekme === 'gider') { _aidatAltSekme = 'hareket'; if(typeof PR !== 'undefined') { PR.f = 'cik'; PR.kat = null; } }
             let paraSek = _aidatAltSekme === 'gelir' ? 'panel' : _aidatAltSekme;
-            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
+            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli'], ['yerler', '<span class="pr-uz">Yerler ve fiyat' + yeniRozet('2027-01-28') + '</span><span class="pr-ks">Yerler</span>']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
             // 📊 Panel (2026-10-21, "bir sürü isim düşünce kasıyor → basit bir site dashboard'u"): yonetim-panel.js, sayfalı liste.
             // Arka plan yenilemesinde kabı koru → açık "Ödendi" formu / arama kaybolmasın (apCiz kendisi korur).
             if(_aidatAltSekme === 'panel') {
@@ -4276,6 +4276,13 @@
                 if(!kap || !alan.contains(kap)) { alan.innerHTML = `<div style="padding:2px;">${sekmeler}<div id="aidat-panel-kap"></div></div>`; kap = document.getElementById('aidat-panel-kap'); }
                 ynKulup(dagYonetimAdaptor());
                 apCiz(kap, aidatPanelAdaptor());
+                return;
+            }
+            // 🎯 Yerler ve fiyat (v658, ucret-plani.js; Milo ile ortak)
+            if(_aidatAltSekme === 'yerler') {
+                let kap = document.getElementById('up-kok');
+                if(!kap || !alan.contains(kap)) alan.innerHTML = `<div style="padding:2px;">${sekmeler}<div id="up-kok"><p style="color:var(--text-muted);">Yükleniyor…</p></div></div>`;
+                dagskEkYukle(UP_DOSYA).then(() => { let k = document.getElementById('up-kok'); if(k) upCiz(k, ucretPlaniAdaptor()); }).catch(function() { showToast('Bölüm yüklenemedi, bağlantıyı kontrol et.', 'error'); });
                 return;
             }
             // 💰 Özet · Hareketler · Düzenli (v652, dagsk-para.js)
@@ -4385,7 +4392,13 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=3', PS_DOSYA = 'dagsk-personel.js?v=6';
+        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=3', PS_DOSYA = 'dagsk-personel.js?v=6', UP_DOSYA = 'ucret-plani.js?v=1';
+        function ucretPlaniAdaptor() {
+            let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
+            return { kulup: 'dag', url: '/api/ucret-plani', istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
+                dersler: () => al('/api/antrenman-programi').then(d => { _programSlotlar = d.slots || []; return _programSlotlar; }),
+                sinirYaz: (id, n) => al('/api/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n, deviceId: _cihazId }) }) };
+        }
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }

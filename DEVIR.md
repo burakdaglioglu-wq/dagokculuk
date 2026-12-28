@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v658 (2026-12-28) 🎯 Yerler ve fiyat: Dağ (Para) ve Milo (Aidat), yalnız yönetici
+
+- Kullanıcı (ücret raporundan sonra): "sınıf kapasitelerini düşün", "bunu da yönetici aidat kısmına ekleyelim, biz görelim, iki taraf için de".
+- Ortak dosya `public/ucret-plani.js` (`up*`, `upCiz(kap, Y)`): Boş yerler (ders ders dolu/sınır, sınır burada yazılır → `antrenman_programi.kapasite`) · Fiyatlar (yeni gelen / eski veli, 3 ve 6 ay peşin, kurallar) · Kime ne kadar (son ödeme + gün tahmini → zamlı ücret; kişi elle düzeltilir).
+- Sunucu `src/routes/ucretPlani.ts`: `/api/ucret-plani`, `/api/milo/ucret-plani`, meta `ucret_plani` (kayıt kayıt birleşir). Fiyat koda yazılmaz (ne public/ ne src/): yönetici Fiyatlar'dan girer, yalnız veritabanında durur; boşken ekran uyarır. `dagMaliMi` / `miloMaliMi` içinde.
+- Bir derste birden çok gün olabilir (`antrenman_programi_gun` / `s.gunler`): her gün ayrı yer. `gun` sütunu tek başına okunmaz. 8 ders = iki AYRI günde yer (`upSigan`).
+- Yalnız plan: aidat kaydını değiştirmez, mesaj göndermez. DAĞ derslerinde kişi sınırı henüz yazılmadı, kullanıcı ekrandan yazacak.
+- Test 301.
+
 ## v657 (2026-12-28) 🏆 Tek ekranda yarışma, 🔊 oyunlarda ses paneli, 🥋 dojo vuruşları
 
 - **🔑 Eğitmenin uygulamaya girişi (dagsk-personel.js, `psGir*`)**: Yönetim › Eğitmenler › Şifre (ya da profil) → `#ps-giris`: giriş adı, son giriş, açık cihaz; Yeni şifre ver / Hesap aç / Girişini kapat-aç. Sunucu ucu `/api/giris/yonetim*` (yeni uç yok). Eski şifre gösterilemez (özet); verilen 6 rakam geçicidir, bir kez görünür, hiçbir yere YAZMA. `yetki-tazele` gelirse şifre aynı kutuda sorulur, iş kaldığı yerden sürer. Hesap ↔ kadro: isim, farklıysa `personel_bilgi.hesap`. Test 300 (test oturumunun yönetici doğrulaması 15 dk'dan yeni olmalı).

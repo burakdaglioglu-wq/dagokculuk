@@ -756,7 +756,7 @@ async function miloAidatAyTemizle(ad, ay) {
 // 📊 Aidat paneli (2026-10-21, DAĞ ile ortak /yonetim-panel.js): tahmin, kaçan para, gecikme, "ödemiş olabilir", tek tık ödendi.
 function miloAidatSekmelerHTML() {
     let b = (k, et) => `<button onclick="miloAidatGorunum='${k}'; miloAidatCiz();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${miloAidatGorunum === k ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloAidatGorunum === k ? 'color-mix(in srgb, var(--neon-pink) 14%, transparent)' : 'var(--bg-panel)'}; color:var(--text-main);">${et}</button>`;
-    return `<div style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}</div>`;
+    return `<div style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}${b('yerler', '🎯 Yerler ve fiyat' + (bugunISO() <= '2027-01-28' ? '<i class="dag-yeni">YENİ</i>' : ''))}</div>`;
 }
 function miloAidatPanelAdaptor() {
     let dues = {}, devam = {}, aylikMemo = {};
@@ -935,6 +935,17 @@ function miloAidatCiz() {
             _miloApDevamYukleniyor = true;
             miloApi('/attendance/auto').then(r => { miloAttendanceTum = r.attendance || []; if (miloAktifSekme === 'aidat' && miloAidatGorunum === 'panel') miloAidatCiz(); }).catch(() => {}).finally(() => { _miloApDevamYukleniyor = false; });
         }
+        return;
+    }
+    // 🎯 Yerler ve fiyat (v658, /ucret-plani.js; DAĞ ile ortak)
+    if (miloAidatGorunum === 'yerler') {
+        let kap = document.getElementById('up-kok');
+        if (!kap || !alan.contains(kap)) { alan.innerHTML = miloAidatSekmelerHTML() + '<div id="up-kok"></div>'; kap = document.getElementById('up-kok'); }
+        if (typeof upCiz !== 'function') { kap.textContent = 'Bölüm yüklenemedi, sayfayı yenile.'; return; }
+        let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
+        upCiz(kap, { kulup: 'milo', url: '/ucret-plani', istek: (yol, o) => miloApi(yol, o), kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
+            dersler: async () => { let r = await Promise.all([miloApi('/antrenman-programi'), miloAttendanceTum.length ? null : miloApi('/attendance/auto')]); miloProgram = r[0].slots || []; if (r[1]) miloAttendanceTum = r[1].attendance || []; return miloProgram; },
+            sinirYaz: (id, n) => miloApi('/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n }) }) });
         return;
     }
     let aramaNorm = miloAidatAramaFiltre.trim().toLocaleLowerCase('tr');

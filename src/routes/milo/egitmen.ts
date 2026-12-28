@@ -272,8 +272,8 @@ function saatKontrol(tarih?: string, giris?: string, cikis?: string | null, bugu
 
 // 💰 Mali işler yalnız yöneticide (index.ts): aidat, personel ücreti, kulüp aidat tutarı, paket ödemeleri.
 export function miloMaliMi(path: string): boolean {
-  if (path.startsWith("/api/milo/dues") || path === "/api/milo/personnel" || path.startsWith("/api/milo/personnel/")) return true;
-  if (path.startsWith("/api/milo/meta/")) { const k = decodeURIComponent(path.slice("/api/milo/meta/".length)); return k === "aidat_ayar" || k === "paket_odeme"; }
+  if (path.startsWith("/api/milo/dues") || path === "/api/milo/ucret-plani" || path === "/api/milo/personnel" || path.startsWith("/api/milo/personnel/")) return true;
+  if (path.startsWith("/api/milo/meta/")) { const k = decodeURIComponent(path.slice("/api/milo/meta/".length)); return k === "aidat_ayar" || k === "paket_odeme" || k === "ucret_plani"; }
   return false;
 }
 // Eğitmene: okumalarda boş/ücretsiz cevap (ekranlar bozulmasın), yazmalarda 403.
@@ -290,10 +290,10 @@ export async function miloMaliGizle(request: Request, env: Env, path: string): P
 // ücretsiz liste dönseydik, aynı cihaza sonra yönetici girdiğinde bu eksik veri senkronla sunucuya geri yazılabilirdi.
 // Personel yazmaları senkronun arka plan gönderimi (fanOutMasterPayload) hata vermesin diye kabul edilir ama ücret alanı yok sayılır.
 // v652: eğitmenin ücreti, IBAN'ı, ödeme defteri ve kulübün kasa ayarı da yalnız yöneticide (kullanıcı: "yalnız ben göreyim").
-const DAG_MALI_META = new Set(["personel_bilgi", "personel_odeme", "personel_ders_ucret", "para_ayar"]);
+const DAG_MALI_META = new Set(["personel_bilgi", "personel_odeme", "personel_ders_ucret", "para_ayar", "ucret_plani"]);
 export function dagMaliMi(path: string): boolean {
   if (path.startsWith("/api/meta/")) { try { return DAG_MALI_META.has(decodeURIComponent(path.slice("/api/meta/".length))); } catch { return true; } }
-  return path === "/api/dues" || path.startsWith("/api/dues/") || path === "/api/gider" || path.startsWith("/api/gider/")
+  return path === "/api/ucret-plani" || path === "/api/dues" || path.startsWith("/api/dues/") || path === "/api/gider" || path.startsWith("/api/gider/")
     || path === "/api/gelir" || path.startsWith("/api/gelir/") || path === "/api/personnel" || path.startsWith("/api/personnel/");
 }
 export async function dagMaliGizle(request: Request, env: Env, path: string): Promise<Response> {

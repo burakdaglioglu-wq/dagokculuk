@@ -1,0 +1,146 @@
+/* 🎯 Yerler ve fiyat (v658, 2026-12-28) — up* önekli, DAĞ (Para › Yerler ve fiyat) ve Milo (Aidat › Yerler ve fiyat) ORTAK.
+   Kullanıcı: "sınıf kapasitelerini düşün" → "bunu da yönetici aidat kısmına ekleyelim, biz görelim, iki taraf için de".
+   Yalnız yönetici: veri /api/ucret-plani (sunucuda mali kapı). FİYAT ve İSİM bu dosyaya yazılmaz (dosya herkese açık).
+   upCiz(kap, Y): Y = { kulup, url, istek(yol, opt) → json, kisiler(), odemeler(), gelisler(), dersler() → Promise<slot[]>, sinirYaz(id, n), bildir(m, tur) }
+   Bir derste birden çok gün olabilir (s.gunler) → her gün ayrı "yer" sayılır. */
+const UP = { plan: null, ders: null, Y: null, s: 'yer', q: '', acik: null, hata: false, p: null, z: 0 };
+const UP_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const UP_PAKET = { dag: ['Haftada 1 gün', 'Haftada 2 gün', 'Haftada 3 gün'], milo: ['4 ders (haftada 1)', '8 ders (haftada 2)', '12 ders (haftada 3)'] };
+const upE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), upTl = n => Math.round(+n || 0).toLocaleString('tr-TR') + ' ₺';
+const upIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const upOnce = n => { let d = new Date(); d.setDate(d.getDate() - n); return upIso(d); };
+const upR = (x, k) => Math.round(x / k) * k, upNorm = s => String(s || '').toLocaleLowerCase('tr').replace(/i̇|ı/g, 'i').replace(/\s+/g, ' ').trim();
+const upSayi = s => { s = String(s || '').replace(/[^\d]/g, ''); return s ? +s : NaN; };
+
+function upYukle(zorla) {
+    if (UP.p) return UP.p;
+    if (!zorla && UP.plan && UP.ders && Date.now() - UP.z < 60000) return Promise.resolve();
+    UP.p = Promise.all([UP.Y.istek(UP.Y.url), UP.Y.dersler()]).then(r => { UP.plan = r[0].plan || {}; UP.ders = r[1] || []; UP.z = Date.now(); UP.hata = false; }, () => { UP.hata = true; }).finally(() => { UP.p = null; });
+    return UP.p;
+}
+function upYaz(k, v) {
+    let y = Object.assign({}, UP.plan[k], v, { t: Math.max(Date.now(), ((UP.plan[k] || {}).t || 0) + 1) });
+    return UP.Y.istek(UP.Y.url, { method: 'PUT', body: JSON.stringify({ kayitlar: { [k]: y } }) }).then(() => { UP.plan[k] = y; UP.Y.bildir('Kaydedildi', 'success'); }, () => UP.Y.bildir('Kaydedilemedi, bağlantıyı kontrol et.', 'error')).then(upTazele);
+}
+
+// ---------------------------------------------------------------- hesap
+// Haftada n gün gelecek en çok kaç yeni kişi sığar: bir kişi aynı grubun n AYRI dersinde birer yer kullanır.
+function upSigan(bos, n) { let k = 0; while (bos.reduce((t, b) => t + Math.min(b, k + 1), 0) >= n * (k + 1)) k++; return k; }
+function upDersler() {
+    let ak = new Set(UP.Y.kisiler().map(k => upNorm(k.ad))), l = [];
+    (UP.ders || []).forEach(s => {
+        let kis = [...new Set((s.katilimcilar || []).map(k => k.ad))].filter(a => ak.has(upNorm(a))), gun = (s.gunler && s.gunler.length ? s.gunler : [s.gun]).map(Number);
+        gun.forEach(g => l.push({ id: s.id, g, bas: s.baslangicSaat, bit: s.bitisSaat, ad: s.grup || 'Ders', n: kis.length, kis, sinir: +s.kapasite || 0, ozel: /özel|ozel/i.test(s.grup || ''), kenar: g >= 1 && g <= 5 && (s.baslangicSaat < '17:00' || s.baslangicSaat >= '19:00') }));
+    });
+    return l.sort((a, b) => ((a.g + 6) % 7) - ((b.g + 6) % 7) || a.bas.localeCompare(b.bas));
+}
+const upBos = x => x.sinir ? Math.max(0, x.sinir - x.n) : 0;
+function upGruplar(L) { let m = {}; L.forEach(x => (m[x.ad] = m[x.ad] || []).push(x)); return Object.keys(m).map(ad => { let d = m[ad], b = d.map(upBos); return { ad, d, dolu: d.reduce((t, x) => t + x.n, 0), top: d.reduce((t, x) => t + x.sinir, 0), s1: upSigan(b, 1), s2: upSigan(b, 2), s3: upSigan(b, 3) }; }); }
+function upKisiler() {
+    let G = UP.Y.gelisler() || {}, a = UP.plan.ayar, O = {}, L = upDersler(), dag = UP.Y.kulup === 'dag', soy = {}, bugun = upIso(new Date());
+    UP.Y.odemeler().forEach(o => { if (o.rec && o.rec.odendi && +o.rec.tutar >= 1000) (O[o.ad] = O[o.ad] || []).push([o.ay, +o.rec.tutar]); });
+    let kis = UP.Y.kisiler().filter(k => !k.muaf); kis.forEach(k => { let s = upNorm(k.ad).split(' ').pop(); soy[s] = (soy[s] || 0) + 1; });
+    let enBuyuk = Math.max(...[1, 2, 3].map(g => +(UP.plan['f:' + g] || {}).yeni || 0)) || Infinity;
+    return kis.map(k => {
+        let e = UP.plan['k:' + k.ad] || {}, od = (O[k.ad] || []).sort((x, y) => y[0].localeCompare(x[0]))[0], gel = G[k.ad] || [];
+        // son ödeme en pahalı aylık paketi aşıyorsa toplu ödemedir → aylık sayılmaz, elle yazılır
+        let toplu = !!od && od[1] > enBuyuk * 1.25, simdi = e.simdi != null ? e.simdi : od && !toplu ? od[1] : 0;
+        let bas = [gel[0], upOnce(88)].sort().pop() || upOnce(88), hafta = Math.max(2, (Date.parse(bugun) - Date.parse(bas) + 864e5) / 6048e5), haft = gel.filter(t => t >= bas).length / hafta;
+        let gun = e.gun || (dag ? haft < 1.4 ? 1 : haft < 2.5 ? 2 : 3 : 2), f = UP.plan['f:' + gun] || {}, hedef = (+f.eski || 0) * (e.kardes ? 1 - a.kardes / 100 : 1);
+        let yeni = !simdi ? hedef : !hedef ? simdi : simdi >= hedef ? simdi : a.sinir ? Math.min(hedef, upR(simdi * (1 + a.sinir / 100), 50)) : hedef;
+        let ilk = k.katilma || gel[0] || '', ay = new Date(a.bas + 'T12:00:00'); ay.setMonth(ay.getMonth() - 2); let taze = ilk >= upIso(ay);
+        let yazili = L.filter(x => x.kis.some(n => upNorm(n) === upNorm(k.ad))).length;
+        return { k, e, simdi, gun, yeni, taze, toplu, yazili, son: gel[gel.length - 1] || '', ay3: upR(yeni * 3 * (1 - a.ind3 / 100), 100), ay6: upR(yeni * 6 * (1 - a.ind6 / 100), 100), soyad: soy[upNorm(k.ad).split(' ').pop()] > 1 };
+    }).filter(x => x.son >= upOnce(45) || x.e.gun || x.e.simdi != null || (O[x.k.ad] || []).some(o => o[0] >= upOnce(45).slice(0, 7))) // 45 gündür ne gelen ne ödeyen listede durmasın
+        .sort((x, y) => x.k.ad.localeCompare(y.k.ad, 'tr'));
+}
+
+// ---------------------------------------------------------------- çizim
+const UP_S = {
+    yer() {
+        let L = upDersler(), D = L.filter(x => !x.ozel), dag = UP.Y.kulup === 'dag', eksik = D.filter(x => !x.sinir), g = upGruplar(D), top = D.reduce((t, x) => t + x.sinir, 0), dolu = D.reduce((t, x) => t + x.n, 0);
+        if (!D.length) return '<section class="up-k"><p class="up-n">Ders programı boş. Önce ders ekle.</p></section>';
+        let bosT = f => D.filter(f).reduce((t, x) => t + upBos(x), 0), s2 = g.reduce((t, x) => t + x.s2, 0), s3 = g.reduce((t, x) => t + x.s3, 0), f = UP.plan['f:' + (dag ? 1 : 2)] || {}, sig = dag ? bosT(x => !x.kenar) : s2;
+        let ust = '<section class="up-k">' + (top ? '<div class="up-uc"><div><b>' + sig + '</b><span>' + (dag ? 'yoğun saatte boş yer' : 'yeni çocuk sığar (8 ders)') + '</span></div><div><b>' + (dag ? bosT(x => x.kenar) : s3) + '</b><span>' + (dag ? 'kenar saatte boş yer' : 'çocuğa 12 ders satılabilir') + '</span></div><div><b>' + (+f.yeni ? upTl(sig * f.yeni) : '–') + '</b><span>' + (dag ? 'yoğun yerler dolarsa ayda (haftada 1 gün)' : 'hepsi dolarsa ayda') + '</span></div></div>' : '') + '<p class="up-n">Haftada ' + D.length + ' ders' + (top ? ', ' + top + ' yer' : '') + ', ' + dolu + ' yazılı.' + (dag ? ' Kenar saat: hafta içi 17.00’den önce ve 19.00’dan sonra başlayan dersler.' : ' 8 ders alan çocuk iki ayrı derste yer kullanır; iki günü de boş olan gruplar sayıldı.') + '</p></section>';
+        let sor = eksik.length ? '<section class="up-k up-uy"><h3>' + eksik.length + ' derste kişi sınırı yazılmamış</h3><p class="up-n">Bir derse en fazla kaç kişi alıyorsun? Yazınca boş yerler hesaplanır. Sonra ders ders değiştirebilirsin.</p><div class="up-sr"><input id="up-hep" inputmode="numeric" placeholder="Kaç kişi" aria-label="Bir derse en fazla kaç kişi"><button type="button" class="up-b a" data-up="hep">Bu derslere yaz</button></div></section>' : '';
+        let gun = [1, 2, 3, 4, 5, 6, 0].map(d => { let l = L.filter(x => x.g === d); return l.length ? '<section class="up-k"><h3>' + UP_GUN[d] + '</h3>' + l.map(x => { let b = x.sinir - x.n, dr = !x.sinir ? 'sınır yok' : b < 0 ? -b + ' fazla' : b === 0 ? 'dolu' : b + ' boş', o = x.sinir ? Math.min(100, x.n / x.sinir * 100) : 0; return '<div class="up-d"><div class="up-ds"><b>' + upE(x.bas) + '</b><small>' + upE(x.ad) + '</small></div><div class="up-dc"><i class="' + (b <= 0 && x.sinir ? 'dl' : '') + '" style="width:' + o + '%"></i></div><span class="up-dr' + (x.sinir && b <= 0 ? ' dl' : '') + '">' + x.n + (x.sinir ? '/' + x.sinir : '') + ' · ' + dr + '</span><label class="up-ln">Sınır<input inputmode="numeric" data-sinir="' + x.id + '" value="' + (x.sinir || '') + '" placeholder="–" aria-label="' + upE(UP_GUN[d] + ' ' + x.bas + ' ' + x.ad) + ' kişi sınırı"></label></div>'; }).join('') + '</section>' : ''; }).join('');
+        let grp = dag ? '' : '<section class="up-k"><h3>Gruplara göre kaç yeni çocuk alınır</h3><div class="up-kay"><table><tr><th>Grup</th><th>Dolu yer</th><th>8 ders</th><th>12 ders</th></tr>' + g.sort((a, b) => b.s2 - a.s2 || a.ad.localeCompare(b.ad, 'tr')).map(x => '<tr><td>' + upE(x.ad) + '</td><td>' + x.dolu + '/' + x.top + '</td><td><b>' + (x.s2 || (x.d.length < 2 ? '–' : 'dolu')) + '</b></td><td>' + (x.d.length < 3 ? '–' : x.s3 || 'dolu') + '</td></tr>').join('') + '</table></div></section>';
+        let G = UP.Y.gelisler() || {}, sn = upOnce(30), yok = {}; D.forEach(x => x.kis.forEach(a => { let s = (G[a] || []).slice(-1)[0]; if (!s || s < sn) yok[a] = s || ''; })); let ya = Object.keys(yok).sort((a, b) => a.localeCompare(b, 'tr'));
+        let gel = ya.length ? '<section class="up-k"><h3>Yer tutuyor ama 30 gündür gelmiyor (' + ya.length + ')</h3><p class="up-n">Bırakanları dersten çıkarırsan yerleri boşalır.</p><div class="up-ad">' + ya.map(a => '<span>' + upE(a) + '<small>' + (yok[a] ? 'son ' + yok[a].split('-').reverse().slice(0, 2).join('.') : 'hiç gelmedi') + '</small></span>').join('') + '</div></section>' : '';
+        return sor + ust + grp + '<div class="up-gn">' + gun + '</div>' + gel;
+    },
+    fiyat() {
+        let a = UP.plan.ayar, P = UP_PAKET[UP.Y.kulup], inp = (k, al, v, et) => '<input inputmode="numeric" data-plan="' + k + '" data-alan="' + al + '" placeholder="Yaz" value="' + (v == null || (!+v && al !== 'ind3' && al !== 'ind6' && al !== 'sinir' && al !== 'kardes') ? '' : (+v).toLocaleString('tr-TR')) + '" aria-label="' + upE(et) + '">';
+        let tab = (al, bas, alt) => '<section class="up-k"><h3>' + bas + '</h3><p class="up-n">' + alt + '</p><div class="up-kay"><table><tr><th>Ders</th><th>Aylık</th><th>3 ay peşin</th><th>6 ay peşin</th></tr>' + P.map((ad, i) => { let v = +(UP.plan['f:' + (i + 1)] || {})[al] || 0; return '<tr><td>' + ad + '</td><td>' + inp('f:' + (i + 1), al, v, bas + ' ' + ad) + '</td><td>' + upTl(upR(v * 3 * (1 - a.ind3 / 100), 100)) + '</td><td>' + upTl(upR(v * 6 * (1 - a.ind6 / 100), 100)) + '</td></tr>'; }).join('') + '</table></div></section>';
+        let ay = (al, et) => '<label class="up-a">' + et + inp('ayar', al, a[al], et) + '</label>';
+        return tab('yeni', 'Yeni gelenler', 'Yeni kayıtta söylenecek fiyat. Kutuya yazınca kaydolur.') + tab('eski', 'Eski veliler', 'Zam gününden sonra varılacak fiyat. Kişi kişi tutarlar “Kime ne kadar”da.')
+            + '<section class="up-k"><h3>Kurallar</h3><div class="up-ay">' + ay('ind3', '3 ay peşin indirimi (%)') + ay('ind6', '6 ay peşin indirimi (%)') + ay('sinir', 'Eski veliye en çok zam (%), 0 = sınır yok') + ay('kardes', 'Kardeş indirimi (%)') + '<label class="up-a">Zam günü<input type="date" data-plan="ayar" data-alan="bas" value="' + upE(a.bas) + '"></label></div></section><p class="up-n">Bu ekran yalnız plandır: aidat kayıtlarını değiştirmez, velilere mesaj göndermez.</p>';
+    },
+    kim() {
+        let T = upKisiler(), b = T.filter(x => x.simdi), c = b.reduce((t, x) => t + x.simdi, 0), y = b.reduce((t, x) => t + x.yeni, 0), dag = UP.Y.kulup === 'dag', gt = s => s.split('-').reverse().join('.'), sonra = new Date(UP.plan.ayar.bas + 'T12:00:00'); sonra.setMonth(sonra.getMonth() + 1);
+        return ([1, 2, 3].some(g => !+(UP.plan['f:' + g] || {}).eski) ? '<section class="up-k up-uy"><h3>Eski veli fiyatları eksik</h3><p class="up-n">Zamlı ücretlerin hesaplanması için önce fiyatları yaz.</p><button type="button" class="up-b a" data-up="sek" data-s="fiyat" style="margin-top:10px">Fiyatları yaz</button></section>' : '') + '<section class="up-k"><div class="up-uc"><div><b>' + upTl(c) + '</b><span>şimdi, ' + b.length + ' kişi</span></div><div><b>' + upTl(y) + '</b><span>zamdan sonra, kimse ayrılmazsa</span></div><div><b>+ ' + upTl(y - c) + '</b><span>ayda fark</span></div></div><p class="up-n">“Şimdi” son ödemedir; ' + (dag ? 'gün sayısı son üç ayın gelişinden tahmin edilir.' : 'herkes 8 derslik pakette sayılır.') + ' Yanlışsa isme dokunup düzelt. Yeni başlayanlara zam ' + gt(upIso(sonra)) + '’te.</p></section>'
+            + '<input class="up-ara" id="up-ara" type="search" autocomplete="off" placeholder="İsim ara" aria-label="İsim ara" value="' + upE(UP.q) + '"><section class="up-k" id="up-kl">' + upKimListe(T) + '</section>';
+    }
+};
+function upKimListe(T) {
+    let q = upNorm(UP.q), dag = UP.Y.kulup === 'dag', P = dag ? ['1 gün', '2 gün', '3 gün'] : ['4 ders', '8 ders', '12 ders']; T = (T || upKisiler()).filter(x => !q || upNorm(x.k.ad).includes(q));
+    return T.map(x => { let ac = UP.acik === x.k.ad, n = [P[x.gun - 1], x.e.kardes ? 'kardeş' : '', x.taze ? 'yeni başladı' : '', x.toplu && x.e.simdi == null ? 'toplu ödemiş, aylığını yaz' : !x.simdi ? 'ödeme yok' : '', dag && x.yazili > x.gun ? x.yazili + ' derse yazılı' : ''].filter(Boolean).join(' · ');
+        return '<div class="up-p' + (ac ? ' ac' : '') + '"><button type="button" class="up-ps" data-up="kisi" data-ad="' + upE(x.k.ad) + '" aria-expanded="' + ac + '"><span><b>' + upE(x.k.ad) + '</b><small>' + upE(n) + '</small></span><span class="up-pt"><b>' + upTl(x.yeni) + '</b><small>' + (x.simdi ? x.yeni > x.simdi ? 'şimdi ' + upTl(x.simdi) : 'değişmiyor' : 'şimdi ?') + '</small></span></button>'
+            + (ac ? '<div class="up-pa"><div class="up-c" role="group" aria-label="' + (dag ? 'Haftada kaç gün' : 'Paket') + '">' + P.map((p, i) => '<button type="button" class="' + (x.gun === i + 1 ? 'on' : '') + '" aria-pressed="' + (x.gun === i + 1) + '" data-up="gun" data-n="' + (i + 1) + '">' + p + '</button>').join('') + '<button type="button" class="' + (x.e.kardes ? 'on' : '') + '" aria-pressed="' + !!x.e.kardes + '" data-up="kardes">Kardeş indirimi</button></div><label class="up-a">Şimdi ödediği aylık<input inputmode="numeric" data-simdi="1" value="' + (x.simdi ? x.simdi.toLocaleString('tr-TR') : '') + '" placeholder="Yaz"></label><p class="up-n">3 ay peşin <b>' + upTl(x.ay3) + '</b> · 6 ay peşin <b>' + upTl(x.ay6) + '</b>' + (x.soyad && !x.e.kardes ? '<br>Aynı soyadlı biri daha var; kardeşse yukarıdan işaretle.' : '') + '</p></div>' : '') + '</div>'; }).join('') || '<p class="up-n">Bu isimde kimse yok.</p>';
+}
+function upCiz(kap, Y) {
+    if (UP.Y && UP.Y.url !== Y.url) { UP.plan = UP.ders = null; } UP.Y = Y; upCss();
+    kap.classList.add('up'); kap.id = 'up-kok';
+    if (kap.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // yazarken arka plan yenilemesi silmesin
+    if (!UP.plan || !UP.ders) {
+        kap.innerHTML = UP.hata ? '<section class="up-k"><h3>Bilgiler alınamadı</h3><p class="up-n">İnternet bağlantısını kontrol et.</p><button type="button" class="up-b" data-up="yenile">Tekrar dene</button></section>' : '<p class="up-n">Yükleniyor…</p>';
+        if (!UP.hata) upYukle().then(upTazele); return;
+    }
+    kap.innerHTML = '<div class="up-c up-sek" role="group" aria-label="Yerler ve fiyat bölümleri">' + [['yer', 'Boş yerler'], ['fiyat', 'Fiyatlar'], ['kim', 'Kime ne kadar']].map(x => '<button type="button" class="' + (UP.s === x[0] ? 'on' : '') + '" aria-pressed="' + (UP.s === x[0]) + '" data-up="sek" data-s="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + UP_S[UP.s]();
+    if (Date.now() - UP.z > 60000 && !UP.p) upYukle().then(() => { if (!UP.hata) upTazele(); });
+}
+function upTazele() { let k = document.getElementById('up-kok'); if (k && UP.Y) upCiz(k, UP.Y); }
+function upSinirYaz(ids, n) {
+    return Promise.all(ids.map(id => UP.Y.sinirYaz(id, n).then(() => { let s = UP.ders.find(x => x.id === id); if (s) s.kapasite = n; }))).then(() => UP.Y.bildir('Kişi sınırı kaydedildi', 'success'), () => UP.Y.bildir('Kaydedilemedi, bağlantıyı kontrol et.', 'error')).then(upTazele);
+}
+const UP_A = {
+    sek(d) { UP.s = d.s; UP.acik = null; upTazele(); },
+    yenile() { UP.hata = false; upTazele(); },
+    kisi(d) { UP.acik = UP.acik === d.ad ? null : d.ad; document.getElementById('up-kl').innerHTML = upKimListe(); },
+    gun(d) { upYaz('k:' + UP.acik, { gun: +d.n }); },
+    kardes() { upYaz('k:' + UP.acik, { kardes: !(UP.plan['k:' + UP.acik] || {}).kardes }); },
+    hep() { let n = upSayi(document.getElementById('up-hep').value); if (!(n >= 1 && n <= 99)) return UP.Y.bildir('1 ile 99 arasında bir sayı yaz.', 'warning'); upSinirYaz([...new Set(upDersler().filter(x => !x.sinir && !x.ozel).map(x => x.id))], n); }
+};
+document.addEventListener('click', e => { let b = e.target.closest && e.target.closest('#up-kok [data-up]'); if (b && UP_A[b.dataset.up]) UP_A[b.dataset.up](b.dataset); });
+document.addEventListener('input', e => { if (e.target.id === 'up-ara') { UP.q = e.target.value; document.getElementById('up-kl').innerHTML = upKimListe(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#up-kok input') && e.target.id !== 'up-ara') { if (e.target.id === 'up-hep') UP_A.hep(); else e.target.blur(); } });
+document.addEventListener('change', e => {
+    let i = e.target, d = i.dataset || {}; if (!i.closest || !i.closest('#up-kok')) return;
+    let kotu = m => { UP.Y.bildir(m, 'warning'); i.blur(); upTazele(); };
+    if (d.sinir) { let n = i.value.trim() ? upSayi(i.value) : null; if (n !== null && !(n >= 1 && n <= 99)) return kotu('1 ile 99 arasında bir sayı yaz.'); i.blur(); upSinirYaz([+d.sinir], n); }
+    else if (d.plan) {
+        if (d.alan === 'bas') { if (i.value) { i.blur(); upYaz('ayar', { bas: i.value }); } return; }
+        let n = upSayi(i.value), ust = d.plan !== 'ayar' ? 1e6 : d.alan === 'sinir' ? 200 : 60; if (!(n >= 0 && n <= ust)) return kotu(d.plan === 'ayar' ? 'Yüzde 0 ile ' + ust + ' arasında olmalı.' : 'Tutarı rakamla yaz.'); i.blur(); upYaz(d.plan, { [d.alan]: n });
+    } else if (d.simdi) { let n = i.value.trim() ? upSayi(i.value) : null; if (n !== null && !(n >= 0 && n <= 1e6)) return kotu('Tutarı rakamla yaz.'); i.blur(); upYaz('k:' + UP.acik, { simdi: n }); }
+});
+function upCss() {
+    if (document.getElementById('up-css')) return; let s = document.createElement('style'); s.id = 'up-css';
+    s.textContent = `
+.up{--v:#3b8fd9;--dl:#e07a3f;color:var(--text-main);font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:14px;max-width:1240px;text-align:left}.up *{box-sizing:border-box;min-width:0}
+.up h3{font-size:16px;margin:0 0 6px;font-weight:700}.up p{margin:0}.up small{font-size:13px;color:var(--text-muted);font-weight:500}.up .up-n{font-size:13.5px;color:var(--text-muted)}
+.up button{font:inherit;color:inherit;border:0;cursor:pointer;margin:0;transform:none!important}.up :focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.up-k{background:var(--bg-panel);border:1px solid var(--border-color);border-radius:16px;padding:16px}.up-uy{border-color:var(--dl)}
+.up-c{display:flex;flex-wrap:wrap;gap:8px}.up .up-c button,.up .up-b{min-height:44px;padding:0 15px;border-radius:12px;background:var(--bg-main);border:1.5px solid var(--border-color);font-weight:700}.up .up-c .on{border-color:var(--v);background:color-mix(in srgb,var(--v) 18%,transparent)}.up .up-b.a{background:var(--v);border-color:var(--v);color:#04121f}
+.up-uc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px}.up-uc b{display:block;font-size:clamp(19px,3.4vw,30px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.up-uc span{font-size:13px;color:var(--text-muted)}
+.up input{min-height:44px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font:inherit;font-size:16px;padding:0 10px;margin:0;width:100%}
+.up-sr{display:flex;gap:8px;margin-top:10px}.up-sr input{max-width:130px}.up-gn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;align-items:start}
+.up-d{display:grid;grid-template-columns:118px 1fr 92px 58px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border-color)}.up h3+.up-d{border-top:0}.up-ds b,.up-ds small{display:block}.up-ds small{overflow-wrap:anywhere;line-height:1.25}
+.up-dc{height:12px;border-radius:4px;background:color-mix(in srgb,var(--v) 20%,transparent);overflow:hidden}.up-dc i{display:block;height:100%;background:var(--v)}.up-dc i.dl{background:var(--dl)}.up-dr{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.up-ln{font-size:11px;color:var(--text-muted);display:grid;text-align:center}.up .up-ln input{text-align:center;padding:0 4px}
+.up-kay{overflow-x:auto}.up table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.up th,.up td{padding:8px 5px;text-align:right;border-top:1px solid var(--border-color)}.up th{color:var(--text-muted);font-weight:600;font-size:13px;border-top:0}.up th:first-child,.up td:first-child{text-align:left}.up td input{width:88px;text-align:right;font-weight:700}
+.up-ad{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.up-ad span{background:var(--bg-main);border-radius:10px;padding:7px 11px;font-weight:600;font-size:14px}.up-ad small{display:block}
+.up-ay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}.up-a{display:grid;gap:5px;font-size:13px;color:var(--text-muted);font-weight:600}
+.up-p{border-top:1px solid var(--border-color)}.up-p:first-child{border-top:0}.up .up-ps{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:58px;align-items:center;background:none;text-align:left;padding:8px 0}.up-ps b,.up-ps small{display:block}.up-pt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.up-pa{display:grid;gap:12px;padding:4px 0 16px}.up-pa .up-a{max-width:240px}
+@media(max-width:699px){.up-k{padding:14px}.up-d{grid-template-columns:104px 1fr 54px;gap:6px 10px}.up-dc{grid-column:2;grid-row:1}.up-dr{grid-column:2;grid-row:2}.up-ds{grid-row:1/3}.up-ln{grid-column:3;grid-row:1/3}.up td input{width:74px;padding:0 6px}.up th,.up td{padding:8px 3px;font-size:13.5px}.up-sek button{flex:1;padding:0 6px!important;font-size:14px}}`;
+    document.head.appendChild(s);
+}
