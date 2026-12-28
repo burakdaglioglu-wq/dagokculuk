@@ -21168,7 +21168,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
             kale: { ad: '🏰 Kale Savunması', not: 'Kapatılan düşman sahnedeyse goblin olur · zırhlı/kalkanlı ve yavru ejderha yalnız Heyecanlı/Korkutucu\'da çıkar', liste: [
                 ['yarasa', '🦇', 'Yarasa'], ['sapanci', '🎯', 'Sapancı Goblin'], ['balcik', '🟢', 'Balçık (ikiye bölünür)'], ['hayalet', '👻', 'Hayalet'],
                 ['zirhli', '🛡️', 'Zırhlı Goblin + Kalkanlı Trol'], ['yavruejder', '🐉', 'Yavru Ejderha'], ['saman', '🧙', 'Goblin Şaman'], ['ejderha', '🐲', 'Ejderha (her 3. dalga)'],
-                ['ozelOk', '⚡', 'Özel oklar (yıldırım, buz, delici)'], ['atolye', '🔨', 'Atölye (altınla güçlendirme)'], ['konusma', '💬', 'Düşmanlar konuşsun']] },
+                ['ozelOk', '⚡', 'Özel oklar (yıldırım, buz, delici)'], ['hedef', '🎯', 'Hedef seçme (sınıf karar verir)'], ['atolye', '🔨', 'Atölye (altınla güçlendirme)'], ['konusma', '💬', 'Düşmanlar konuşsun']] },
             yol: { ad: '🏝️ Yol oyunları', not: 'Yalnız "Yol oyunları heyecanı" Heyecanlı ya da Korkutucu iken', liste: [
                 ['kovalayan', '👾', 'Arkadan kovalayan'], ['kapi', '🚧', 'Sarı kapılar'], ['konusma', '💬', 'Karakterler konuşsun']] },
             hapsirik: { ad: '🤧 Hapşırık', liste: [['rastgele', '🔀', 'Sıra rastgele (turda herkes bir kez · çocuğa dokunup seçebilirsin)'], ['gizli', '🤫', 'Gizli hassas nokta'], ['sahte', '😮', '"…hıh. Geçti!" şakası'], ['biber', '🌶️', 'Karabiber (sınıfın sarı okları doldurur)'], ['don', '👁️', '"Donun!": yaratık ara ara gözünü açar, 3 saniye kimse kıpırdamaz'], ['gorev', '👐', 'Bekleyenlere küçük görev'], ['anlatici', '🗣️', 'Anlatıcı sesi']] },
@@ -21677,7 +21677,7 @@ div.km-oyun-siradaki-vurgu{ outline:2px solid #fff; outline-offset:1px; border-r
         function kmOyunSahneKurFener() { kmOyunFenerHazir().then(function() { if(_kmOyunAktifTema === 'fener' && document.getElementById('km-oyun-panel-fener')) fenerSahneKur(); }).catch(function() { showToast('Fener Alayı yüklenemedi — internet bağlantısını kontrol et.', 'error'); }); }
         function kmOyunResyncFener() { if(typeof fenerGuncelle === 'function' && document.getElementById('fener-svg')) fenerGuncelle(); else kmOyunSahneKurFener(); }
         function kmOyunAnimateFener(s, i, kaydedilecek, done) { kmOyunFenerHazir().then(function() { fenerSeri(s, i, kaydedilecek, done); }).catch(function() { done(); }); }
-        function kmOyunKaleHazir() { return dagskEkYukle('dagsk-km-kale-sahne.js?v=1').catch(function() {}).then(function() { return dagskEkYukle('dagsk-km-kale.js?v=2'); }); }
+        function kmOyunKaleHazir() { return dagskEkYukle('dagsk-km-kale-sahne.js?v=1').catch(function() {}).then(function() { return dagskEkYukle('dagsk-km-kale.js?v=3'); }); }
         // ⚔️ Yol oyunları heyecanı + A görünümü (v340–341, dagsk-km-heyecan.js) — kmOyunKabukGuncelle her sahne kurulumu/resync'te tazeler
         function kmOyunHeyecanHazir() { return dagskEkYukle('dagsk-km-heyecan.js'); }
         // 🎬 Ok anı + ŞİMDİ cümlesi + anlatıcı (v423, dagsk-km-an.js) — son haftalardaki oyunlar; kullanıcı: "çocuklar sıkılıyor, okun etkisi görünmüyor, anlamıyorlar"

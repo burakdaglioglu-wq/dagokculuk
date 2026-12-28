@@ -7610,6 +7610,17 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v659 (2026-12-29) 🏰 Kale Savunması 3B, 🎯 sınıf hedef seçer
+
+- Kullanıcı: "🏰 Kale Savunması geliştir". Zombi, Hapşırık ve Ninja Kalesi 3B olmuştu, kale düz çizimdi; sınıfın seri sırasında verdiği bir karar da yoktu.
+- `dagsk-km-kale-3b.js` (yeni, `klS3`, altyapı `dagsk-km-sahne3b.js`): masal kalesi, 9 bölge (renkler `kaleYerler`den), 14 düşmanın 3B modeli (evre 2 miğfer, 3 taç), gerçek yol eğrisi. Kurallar ve `dag_km_kale_*` durumu aynı (x: kapı 360).
+- SVG katmanı 3B'nin üstünde kalır ama yalnız yazı, can çubuğu ve balon taşır; `#kale-d…` gruplarının yeri her karede `kare3` ile 3B'den gelir. Yeni efekt eklerken `yerAl(e)` iki görünümde de çalışır.
+- 🎯 `st.hedef` (düşman id): düşmana dokununca oklar önce ona gider. Düşünce, görünmez olunca, kapıya varınca ya da dalga bitince en öndekine döner. İki görünümde de var; Oyunun içeriği › Hedef seçme ile kapanır.
+- 💥 Kale Topu ateşlenmeden önce ekranda 3-2-1 (salon birlikte sayar, yaklaşık 2 sn). Merdivenli Ork artık burca tırmanır, skor panelinin arkasında kalmaz.
+- Düzeltme: dalga başında tanıtım kartı ile Atölye üst üste biniyordu; Atölye şimdi kartlar bitince açılır.
+- Eski görünüm duruyor: WebGL yoksa, hareket azaltma açıksa ya da ⋯ › Sade görünüm (`dag_kale_2b`). Playwright'ta varsayılan 2B; 3B için `window.__kl3 = 1`.
+- Test 302 (yeni); 70, 78, 81, 84, 85, 92, 286 geçti. Çocuklarla, televizyonda ve gerçek tablette denenmedi.
+
 ## v658 (2026-12-28) 🎯 Yerler ve fiyat: Dağ (Para) ve Milo (Aidat), yalnız yönetici
 
 - Kullanıcı (ücret raporundan sonra): "sınıf kapasitelerini düşün", "bunu da yönetici aidat kısmına ekleyelim, biz görelim, iki taraf için de".

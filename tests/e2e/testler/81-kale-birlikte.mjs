@@ -108,7 +108,7 @@ export default async function ({ log }) {
     esit(rozet1, rozet0 + 1, 'son atmayan ama dalgaya vuran sporcu rozet almadı');
     const bt = await birlikte; dogrula(/HEP BİRLİKTE/.test(bt) && bt.indexOf(ki.digerAd) >= 0 && !/düşüren/.test(bt), 'tören birlikte vuranları söylemiyor: "' + bt + '"');
     dogrula(await p.evaluate(() => !document.querySelector('#kale-cocuklar text') || ![...document.querySelectorAll('#kale-cocuklar text')].some((t) => t.textContent === '👑')), 'tek kişiye taç takıldı');
-    await p.waitForTimeout(5200);
+    await p.waitForFunction(() => document.getElementById('kale-atolye').classList.contains('goster'), null, { timeout: 25000 }).catch(() => {}); // v659: tanıtım kartları bitince açılır
     dogrula(await p.evaluate(() => document.getElementById('kale-atolye').classList.contains('goster')), 'tören sonrası altın varken atölye açılmadı');
 
     // 📜 Defter + WhatsApp
