@@ -58,6 +58,12 @@
             { s: 'Nişanın sakin ama hep sağda ya da solda. Neye bakarsın?', c: ['Kabza tutuşuma', 'Ön ağırlığa', 'Okun rengine'], n: 'Ağırlık yalnız aşağı çeker, yayı yana itemez.' },
             { s: 'Bir seferde kaç şeyi değiştirirsin?', c: ['Yalnız birini', 'Hepsini', 'İkisini birden'], n: 'İki şeyi birden değiştirirsen hangisi işe yaradı bilemezsin.' },
             { s: 'Başta iyi, sonra nişan düşüyor. Neden?', c: ['Kolum yoruluyor, yay ağır geliyor', 'Hedef hareket ediyor', 'Ok çok hafif'], n: 'O zaman ağırlığı biraz azaltırız.' },
+            { s: 'Duvar ne demek?', c: ['Yayın artık daha fazla gelmediği yer', 'Hedefin arkası', 'Yayın sapı'], n: 'Duvara gelince sırtınla yaslanırsın.' },
+            { s: 'Makaralı yayda en ağır yer neresi?', c: ['Çekişin ortası', 'Çekişin sonu', 'Hep aynı'], n: 'Sonra makaralar döner ve yük azalır.' },
+            { s: 'Çekerken başparmağın nerede durur?', c: ['Tetikten uzakta', 'Tetiğin düğmesinde', 'Kirişte'], n: 'Tetik erken açılmasın diye. Bu bir güvenlik kuralıdır.' },
+            { s: 'Tetiği ne açmalı?', c: ['Sırtımın çalışması', 'Başparmağımın birden basması', 'Yay kolum'], n: 'Birden basınca nişan kaçar.' },
+            { s: 'Nişangâhın yuvarlağı nerede durmalı?', c: ['Bakış deliğinin tam ortasında', 'Bakış deliğinin altında', 'Fark etmez'], n: 'İki yuvarlak iç içe durursa her okta aynı yere bakarsın.' },
+            { s: 'Kabarcık yana kaçtı. Ne olmuş?', c: ['Yay yana yatmış', 'Ok bitmiş', 'Hedef oynamış'], n: 'Kabarcık ortadaysa yay diktir.' },
             { s: 'Makaralı yay boşa (oksuz) bırakılır mı?', c: ['Asla', 'Isınırken bırakılır', 'Yavaşça bırakılır'], n: 'Oksuz bırakmak yayı kırabilir, seni de yaralayabilir.' }
         ],
         moti: [

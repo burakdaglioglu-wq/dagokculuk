@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v663 (2026-12-29) 🦴 Anatomili teknik animasyonları: 13 klasik + 13 makaralı
+
+- Kullanıcı: "neden böyle teknik animasyonlar yapmıyoruz"; çene altı ve sırta taşıma, en az 12 teknik, klasik ve makaralı; yalnız kulüp içi eğitim.
+- 26 yeni dikey video, havuzun başında iki yeni grup: **Klasik Teknik** (`tk01`–`tk13`) ve **Makaralı Teknik** (`tm01`–`tm13`). Konular: çene altı/sırta taşıma, duruş, kabza, kanca/tetik tutuşu, yay omzu, yay kolu dirseği, çekiş, çeken dirsek, baş ve göz, nefes, klikır/sırtla tetik, bırakış, atıştan sonra. `surum` artırılmadı.
+- Mola › Teknik önce Klasik Teknik'i, Mola › Makaralı önce Makaralı Teknik'i açar (`VID`, `dagsk-km-mola.js`). `dagsk-mola-ders.js`: 6 yeni makaralı teknik sorusu.
+- Motor: `_reklam/anatomi/` (gitignored). `senaryo.js` metin ve sahne, `uret.mjs` çizim, `ses.mjs` Gemini ses, `bitir.mjs` müzik + ses, `entegre.mjs` havuza ekler. Model: BodyParts3D (CC BY 4.0), her videonun altında yazar, kaldırma.
+- Bu sürümde videolar altyazılı ve müzikli; Türkçe ses ücretsiz kota yenilenince eklenir.
+- Salonda denenmedi; teknik ayrıntılar antrenör gözünden geçmeli.
+
 ## v662 (2026-12-29) 🎬 Video Ders: sade tam ekran
 
 - Kullanıcı (telefon ekran görüntüsü): tam ekranda bizim büyük yazılar ve düğmeler videonun kendi altyazısını örtüyor.

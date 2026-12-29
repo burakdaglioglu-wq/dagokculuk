@@ -16,7 +16,7 @@
     const SLAYT_SN = 10;
     // bir slayta sığan satır: telefonda ~6, 720 px ekranda 6, TV'de 9 (satır yüksekliği genişlikle büyür)
     const sayfa = () => { const tel = innerWidth < 640; return Math.max(4, Math.min(10, Math.floor((innerHeight - (tel ? 420 : 328)) / (tel ? 66 : Math.max(58, 23 + innerWidth * .0295))))); };
-    const VID = { teknik: ['Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], makarali: ['Makaralı Yay'], antrenman: ['DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi'] }; // v577: + DAĞ Kondisyon (k01–k13) // v576: Antrenman Bilgisi b01–b12 (ısınma, düdük, ok toplama, puan, duruş, tutuş, ok takma, lastik, rutin, bakım, esneme)
+    const VID = { teknik: ['Klasik Teknik', 'Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], makarali: ['Makaralı Teknik', 'Makaralı Yay'], antrenman: ['DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi'] }; // v577: + DAĞ Kondisyon (k01–k13) // v576: Antrenman Bilgisi b01–b12 (ısınma, düdük, ok toplama, puan, duruş, tutuş, ok takma, lastik, rutin, bakım, esneme)
     let M = null;
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sayi = (n) => Number(n || 0).toLocaleString('tr-TR');
@@ -168,7 +168,7 @@
             + '<div class="ml-alt"><div class="ml-nav"><div class="ml-nok" aria-hidden="true"></div>'
             + '<button type="button" class="ml-k" data-git="-1" aria-label="Önceki">◀</button><button type="button" class="ml-k" data-oto>' + (M.oto ? '⏸ Dur' : '▶ Döndür') + '</button><button type="button" class="ml-k" data-git="1" aria-label="Sonraki">▶</button>'
             + '<button type="button" class="ml-k" data-tam>⛶ Tam ekran</button></div>'
-            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span></button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="makarali">▶ Makaralı<span class="ml-uzun"> yay</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
+            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="makarali">▶ Makaralı<span class="ml-uzun"> yay</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
         sahneCiz(); tik();
     }
     function tikla(e) {
@@ -190,7 +190,7 @@
         const ac = () => { if (M) videoDersAc({ ust: 'DAĞ S.K. · MOLA · ' + (tur === 'teknik' ? 'TEKNİK VİDEOLAR' : tur === 'antrenman' ? 'ANTRENMAN VİDEOLARI' : tur === 'makarali' ? 'MAKARALI YAY' : 'VİDEOLAR'), molaDongu: true, gruplar: VID[tur] || null, sabit: tur === 'makarali', // v661: her açılışta sabitlenen (ilk) videodan başlar
            
             mola: { kalan: () => (M ? kalan() : 0), calisiyor: () => !!(M && M.calisiyor), bitti: () => !!(M && M.bittiGoster), sure: () => (M ? M.sure : 1), basDur: () => { if (!M) return; if (M.bittiGoster) { M.bittiGoster = false; M.kalan = M.sure; } basDur(); }, ekle: (sn) => { if (!M) return; ekle(sn); if (!M.calisiyor) basDur(); }, derseDon: () => { try { vdKapat(); } catch (e) { } mlKapat(); } } }); };
-        dagskEkYukle('dagsk-mola-ders.js?v=2').then(ac, ac); // içerik gelmezse yalnız videolar döner
+        dagskEkYukle('dagsk-mola-ders.js?v=3').then(ac, ac); // içerik gelmezse yalnız videolar döner
     }
 
     function mlAc() {

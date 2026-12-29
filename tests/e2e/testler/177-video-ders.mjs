@@ -32,10 +32,10 @@ export default async function ({ log }) {
     esit(await p.evaluate(() => fetch('/ders-havuzu/havuz.json', { cache: 'no-store' }).then((r) => r.status)), 404, 'oturumsuz havuz.json açılmamalı');
     esit(await p.evaluate(() => fetch('/ders-havuzu/01-durus-ayaklar.mp4', { cache: 'no-store' }).then((r) => r.status)), 404, 'oturumsuz video açılmamalı');
     await p.evaluate(() => kmAracSec('videoders'));
-    await p.waitForFunction(() => (document.getElementById('vd-baslik') || {}).textContent === 'DAĞ Sporcuları · Oku yaya takma', null, { timeout: 60000 });
+    await p.waitForFunction(() => (document.getElementById('vd-baslik') || {}).textContent === 'Klasik Teknik · Çene altı ve sırta taşıma', null, { timeout: 60000 });
     await p.waitForFunction(() => document.querySelectorAll('#vd-kok .vd-yuk').length === 0, null, { timeout: 60000 });
-    let hz = null; for (let d = 0; d < 120; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 47) break; await p.waitForTimeout(500); }
-    dogrula(hz.n >= 47 && hz.sil === 0, 'hazır havuz 47 video (21 DAĞ + 26 pro), silinemez: ' + JSON.stringify(hz));
+    let hz = null; for (let d = 0; d < 120; d++) { await p.click('#vd-havuz-btn'); hz = await p.evaluate(() => ({ n: document.querySelectorAll('.vd-havuz [data-i]').length, sil: document.querySelectorAll('.vd-havuz [data-sil]').length })); await p.click('#vd-havuz-btn'); if (hz.n >= 154) break; await p.waitForTimeout(500); }
+    dogrula(hz.n >= 154 && hz.sil === 0, 'hazır havuz 154 video, silinemez: ' + JSON.stringify(hz));
     // v485 dokunma: tek tık durdur/devam, çift tık tam ekran, tekerlek yakınlaştır + sıfırla
     await p.evaluate(() => vdIc.bastan(0)); await p.waitForTimeout(800); // havuz inerken ilk klip bitmiş olabilir (son kartı tuvali örter)
     const tr = await p.locator('#vd-tuval').boundingBox(), mx = tr.x + tr.width / 2, my = tr.y + tr.height / 2;

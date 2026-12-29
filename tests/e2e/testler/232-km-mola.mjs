@@ -37,7 +37,7 @@ export default async function ({ log }) {
       dogrula(await yataydaTasmaYok(p), 'yatay taşma');
       // video: teknik gruplar + sayaç şeridi
       await p.click('#ml [data-vid="teknik"]');
-      await p.waitForFunction(() => /Şampiyonlardan Teknik|Profesyoneller|Eğitim Animasyonları/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
+      await p.waitForFunction(() => /Klasik Teknik|Şampiyonlardan Teknik|Profesyoneller|Eğitim Animasyonları/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
       // v643: saat videonun yanında büyük, tam ekranda da görünür ve işler; konu şeridi; soru + sen dene; "Mola bitti"
       const saat = () => p.evaluate(() => { const b = document.querySelector('#vd-saat b'), r = b.getBoundingClientRect(), u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { y: b.textContent, gor: !!(u && u.closest('#vd-saat')), alt: r.bottom <= innerHeight && r.right <= innerWidth }; });
       const sny = (y) => { const [a, b] = y.split(':').map(Number); return a * 60 + b; };
@@ -57,12 +57,12 @@ export default async function ({ log }) {
       await p.click('#ml [data-vid="antrenman"]');
       await p.waitForFunction(() => /DAĞ Sporcuları|Antrenman Bilgisi/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
       await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
-      // v661: Makaralı = yeni bölüm; iki kez açılınca da sabitlenen video ile başlar, sorular makaralı
+      // v661+v663: Makaralı bölümü; iki kez açılınca da sabitlenen video ile başlar, sorular makaralı
       const vids = await p.evaluate(() => [...document.querySelectorAll('#ml .ml-vid')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.vid, b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth && r.height >= 44]; }));
       esit(JSON.stringify(vids), JSON.stringify(['teknik', 'antrenman', 'makarali', 'hepsi'].map((x) => [x, true])), 'dört video düğmesi sığar');
       for (let k = 0; k < 2; k++) {
         await p.click('#ml [data-vid="makarali"]');
-        await p.waitForFunction(() => /Makaralı Yay · Denge ağırlığı/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 60000 });
+        await p.waitForFunction(() => /Makaralı Teknik · Elin yeri ve sırtla tutma/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 60000 });
         if (!k) {
           await p.waitForFunction(() => [...document.querySelectorAll('#vd-kok canvas')].some((c) => { if (!c.width || !c.height) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 400) if (d[i] > 180 && d[i + 2] < 110) n++; return n > 5; }), null, { timeout: 30000 }); // turuncu yay tuvalde çiziliyor
           await p.waitForTimeout(1500); await p.screenshot({ path: 'tests/e2e/_cikti/makarali-' + w + '.png' });

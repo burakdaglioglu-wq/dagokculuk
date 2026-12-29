@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // ✏️ v537 Video Ders sade sahne + anlatım (2026-12-09; kullanıcı: "durdurunca büyük işaret orada kalıp duruyor, çocuklara bir şey göstermek
 // istiyorum; ekran çok büyük ve kalabalık, sadeleştir, önemli yerleri daha net gösterebilelim"). Durunca ortada büyük daire YOK (köşede küçük
 // DURDU), araç çubuğu (Çiz / Spot / Büyüt / Temizle / Devam) açılır, oynarken gizli; üstte 3 düğme + ⋯ menü; tam ekranda durunca şerit gizlenir.
@@ -14,6 +15,10 @@ export default async function ({ log }) {
     await p.goto(B + '/app.html'); await p.waitForFunction(() => typeof videoDersAc === 'function'); await p.waitForTimeout(800);
     await p.evaluate(() => kmAracSec('videoders'));
     await p.waitForFunction(() => document.querySelectorAll('#vd-kok .vd-yuk').length === 0 && (document.getElementById('vd-baslik') || {}).textContent !== 'Analizli video', null, { timeout: 90000 });
+    // v663: ilk sıradaki anatomi videoları koyu zeminli; spot ışığı ölçümü için aydınlık bir salon videosu aç
+    const dn = JSON.parse(fs.readFileSync('public/ders-havuzu/havuz.json', 'utf8')).videolar.findIndex((v) => v.grup === 'DAĞ Sporcuları');
+    for (let d = 0; d < 180; d++) { await p.click('#vd-havuz-btn'); const ok = await p.evaluate((n) => { const e = document.querySelectorAll('.vd-havuz [data-i]')[n]; if (e) e.click(); return !!e; }, dn); if (ok) break; await p.click('#vd-havuz-btn'); await p.waitForTimeout(500); }
+    await p.waitForFunction(() => /DAĞ Sporcuları/.test(document.getElementById('vd-baslik').textContent), null, { timeout: 30000 });
     await p.waitForTimeout(2500);
     // üst çubuk sade: Havuz, Tam ekran, ⋯, ✕ görünür; diğerleri menüde
     const ust = await p.$$eval('#vd-kok .vd-ust .sp > .vd-btn, #vd-kok .vd-ust .vd-menu-k > .vd-btn', (l) => l.filter((b) => b.offsetParent).length);

@@ -2,6 +2,816 @@
   "aciklama": "DAĞ S.K. Video Ders havuzu — sunucuda, yalnız antrenör oturumuyla açılır (src/index.ts /ders-havuzu/). Yeni video: dosyayı buraya koy, aşağıya ekle, surum artır (cihazlar yeniden indirir).",
   "videolar": [
     {
+      "grup": "Klasik Teknik",
+      "dosya": "tk01-cene-alti-sirta-tasima-klasik.mp4",
+      "ad": "Çene altı ve sırta taşıma",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇENE ALTI VE SIRTA TAŞIMA",
+      "maddeler": [
+        "İŞARET PARMAĞI ÇENE KEMİĞİNİN ALTINA OTURUR",
+        "KİRİŞ ÇENEYE VE BURNUN UCUNA DOKUNUR",
+        "DİRSEK ARKAYA DÖNER, YÜK KÜREK KEMİĞİNİN ARASINA GEÇER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 1.9,
+          "ad": "Kol kasları"
+        },
+        {
+          "t": 6.4,
+          "ad": "İşaret parmağı"
+        },
+        {
+          "t": 11.7,
+          "ad": "Burun ucu"
+        },
+        {
+          "t": 16.5,
+          "ad": "Yük kolda kaldı"
+        },
+        {
+          "t": 21.4,
+          "ad": "Dirsek arkaya"
+        },
+        {
+          "t": 27.2,
+          "ad": "Eşkenar kaslar"
+        },
+        {
+          "t": 33.2,
+          "ad": "Trapez, orta lif"
+        },
+        {
+          "t": 37.9,
+          "ad": "Omuz kalktı"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk02-durus-klasik.mp4",
+      "ad": "Duruş",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DURUŞ",
+      "maddeler": [
+        "AYAKLAR OMUZ GENİŞLİĞİNDE, AĞIRLIK İKİ AYAKTA EŞİT",
+        "KARIN HAFİF SIKI, BEL DÜZ",
+        "ÇEKERKEN GÖVDE GERİYE YATMAZ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 15.2,
+          "ad": "Ön bacak kasları"
+        },
+        {
+          "t": 20.5,
+          "ad": "Yan karın kasları"
+        },
+        {
+          "t": 25,
+          "ad": "Gövde geriye yattı"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk03-kabza-klasik.mp4",
+      "ad": "Kabza tutuşu",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "KABZA TUTUŞU",
+      "maddeler": [
+        "KABZA, BAŞPARMAĞIN ALTINDAKİ ETLİ YERE OTURUR",
+        "PARMAKLAR GEVŞEK KALIR, YAY SIKILMAZ",
+        "YAYI PARMAK BAĞI TUTAR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 6,
+          "ad": "Baskı noktası"
+        },
+        {
+          "t": 10.6,
+          "ad": "Eklemler eğik"
+        },
+        {
+          "t": 15.5,
+          "ad": "Bilek düz"
+        },
+        {
+          "t": 20.4,
+          "ad": "Kabza sıkılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk04-parmak-kancasi-klasik.mp4",
+      "ad": "Parmak kancası",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "PARMAK KANCASI",
+      "maddeler": [
+        "İŞARET PARMAĞI OKUN ÜSTÜNDE, İKİ PARMAK ALTINDA",
+        "KİRİŞ İLK BOĞUMA OTURUR",
+        "ELİN ARKASI VE BİLEK DÜZ KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.9,
+          "ad": "Bir parmak üstte"
+        },
+        {
+          "t": 7.6,
+          "ad": "İlk boğum"
+        },
+        {
+          "t": 12.3,
+          "ad": "Ok serbest"
+        },
+        {
+          "t": 17.5,
+          "ad": "Parmakları büken kaslar"
+        },
+        {
+          "t": 22.5,
+          "ad": "Bilek kırık"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk05-yay-omzu-klasik.mp4",
+      "ad": "Yay omzu aşağıda",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "YAY OMZU AŞAĞIDA",
+      "maddeler": [
+        "OMUZ ÇEKİŞTEN ÖNCE İNDİRİLİR",
+        "KÜREK KEMİĞİ KABURGAYA YAPIŞIK KALIR",
+        "YÜKÜ KAS DEĞİL, KEMİK HATTI TAŞIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 1.7,
+          "ad": "Omuz kası"
+        },
+        {
+          "t": 5.8,
+          "ad": "Omuz kalktı"
+        },
+        {
+          "t": 14.1,
+          "ad": "Ön testere kası"
+        },
+        {
+          "t": 18.5,
+          "ad": "Trapez, alt lif"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk06-yay-kolu-dirsegi-klasik.mp4",
+      "ad": "Yay kolunun dirseği",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "YAY KOLUNUN DİRSEĞİ",
+      "maddeler": [
+        "DİRSEK ÇUKURU YUKARI DEĞİL, YANA BAKAR",
+        "KİRİŞ ÖNKOLA ÇARPMAZ",
+        "KOLU ÜST KOLUN ARKASINDAKİ KAS UZATIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 6.6,
+          "ad": "Dirsek kirişin yolunda"
+        },
+        {
+          "t": 11.5,
+          "ad": "Dirsek döner"
+        },
+        {
+          "t": 20.4,
+          "ad": "Üç başlı kol kası"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk07-cekis-yolu-klasik.mp4",
+      "ad": "Çekiş yolu",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKİŞ YOLU",
+      "maddeler": [
+        "ÇEKİŞ AYNI ANDA İTMEK VE ÇEKMEKTİR",
+        "EL DÜZ BİR ÇİZGİDE GERİ GELİR",
+        "EN AĞIR YER TAM ÇEKİŞTİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 9.8,
+          "ad": "El dolaşıyor"
+        },
+        {
+          "t": 13.7,
+          "ad": "Arka omuz kası"
+        },
+        {
+          "t": 17.1,
+          "ad": "Trapez kası"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk08-ceken-dirsek-klasik.mp4",
+      "ad": "Çeken dirsek",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKEN DİRSEK",
+      "maddeler": [
+        "YUKARIDAN BAKINCA OK, EL VE DİRSEK TEK ÇİZGİDİR",
+        "DİRSEK OKUN BİRAZ ÜSTÜNDE DURUR",
+        "DİRSEĞİ KOL DEĞİL, KÜREK KEMİĞİ GÖTÜRÜR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 6.8,
+          "ad": "Dirsek dışarıda"
+        },
+        {
+          "t": 16.5,
+          "ad": "Biraz yukarıda"
+        },
+        {
+          "t": 20.8,
+          "ad": "Dirsek düştü"
+        },
+        {
+          "t": 25.5,
+          "ad": "Arka omuz kası"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk09-bas-goz-klasik.mp4",
+      "ad": "Baş ve göz hizası",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "BAŞ VE GÖZ HİZASI",
+      "maddeler": [
+        "BAŞ HEDEFE DÖNER VE ORADA KALIR",
+        "KİRİŞ BAŞA GELİR, BAŞ KİRİŞE GİTMEZ",
+        "BULANIK KİRİŞ HEP YAYIN AYNI YERİNDE GÖRÜNÜR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 1.5,
+          "ad": "Başı döndüren kas"
+        },
+        {
+          "t": 9.2,
+          "ad": "Baş öne uzandı"
+        },
+        {
+          "t": 23.5,
+          "ad": "Kiriş çizgisi kaydı"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk10-nefes-govde-klasik.mp4",
+      "ad": "Nefes ve gövde",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NEFES VE GÖVDE",
+      "maddeler": [
+        "KALDIRIRKEN NEFES AL, ÇAPADA YARISINI VER",
+        "KARIN HAFİF SIKI, OMUZLAR AŞAĞIDA",
+        "VAKİT UZARSA YAYI İNDİR VE BAŞTAN BAŞLA"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 6.9,
+          "ad": "Omuzlar kalktı"
+        },
+        {
+          "t": 15.9,
+          "ad": "Yan karın kasları"
+        },
+        {
+          "t": 20.1,
+          "ad": "Çok beklendi"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk11-genisleme-klikir-klasik.mp4",
+      "ad": "Sırtla genişleme ve klikır",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "SIRTLA GENİŞLEME VE KLİKIR",
+      "maddeler": [
+        "ÇAPADA DURULMAZ, GENİŞLEMEYE DEVAM EDİLİR",
+        "HAREKET BİRKAÇ MİLİMETREDİR",
+        "TIK SESİNDEN SONRA DA SIRT ÇALIŞIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 10.6,
+          "ad": "Eşkenar kaslar"
+        },
+        {
+          "t": 14.9,
+          "ad": "Kolla çekiliyor"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk12-birakis-klasik.mp4",
+      "ad": "Bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ",
+      "maddeler": [
+        "PARMAKLAR AÇILMAZ, GEVŞER",
+        "SIRT ÇEKTİĞİ İÇİN EL GERİYE KAYAR",
+        "EL BOYNUN YANINDA BİTER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7,
+          "ad": "Bu kas gevşer"
+        },
+        {
+          "t": 11.9,
+          "ad": "El yüzden kaçtı"
+        },
+        {
+          "t": 20.3,
+          "ad": "Sırt çalışıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "tk13-takip-klasik.mp4",
+      "ad": "Atıştan sonra bekleme",
+      "tur": "izle",
+      "faz": "takip",
+      "baslik": "ATIŞTAN SONRA BEKLEME",
+      "maddeler": [
+        "OK HEDEFE VARANA KADAR DURUŞ BOZULMAZ",
+        "YAY KOLU HEDEFİ GÖSTERMEYE DEVAM EDER",
+        "EL BOYNUN YANINDA, SIRT HÂLÂ SIKI"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.8,
+          "ad": "Kol düştü"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm01-elin-yeri-sirtla-tutma-makarali.mp4",
+      "ad": "Elin yeri ve sırtla tutma",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ELİN YERİ VE SIRTLA TUTMA",
+      "maddeler": [
+        "EL, ÇENE KEMİĞİNİN ARKASINA YASLANIR",
+        "KİRİŞ BURNUN UCUNA DOKUNUR",
+        "DUVARA KOLLA DEĞİL, SIRTLA YASLANILIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 11.2,
+          "ad": "El burada"
+        },
+        {
+          "t": 16.8,
+          "ad": "Burun ucu"
+        },
+        {
+          "t": 21.8,
+          "ad": "Sırt gevşedi"
+        },
+        {
+          "t": 25.8,
+          "ad": "Dirsek arkaya"
+        },
+        {
+          "t": 29.9,
+          "ad": "Eşkenar kaslar"
+        },
+        {
+          "t": 33.8,
+          "ad": "Trapez, orta lif"
+        },
+        {
+          "t": 37.1,
+          "ad": "Omuz kalktı"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm02-durus-makarali.mp4",
+      "ad": "Duruş ve ağırlık dengesi",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DURUŞ VE AĞIRLIK DENGESİ",
+      "maddeler": [
+        "AĞIRLIK İKİ AYAKTA EŞİT, TOPUĞA YASLANILMAZ",
+        "AĞIR YAY GERİYE YATARAK DENGELENMEZ",
+        "KARIN VE KALÇA GÖVDEYİ SABİT TUTAR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.4,
+          "ad": "Yayın ağırlığı"
+        },
+        {
+          "t": 7.1,
+          "ad": "Gövde geriye yattı"
+        },
+        {
+          "t": 21.5,
+          "ad": "Ön bacak kasları"
+        },
+        {
+          "t": 26.3,
+          "ad": "Yan karın kasları"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm03-kabza-makarali.mp4",
+      "ad": "Kabza tutuşu",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "KABZA TUTUŞU",
+      "maddeler": [
+        "KABZA, BAŞPARMAĞIN ALTINDAKİ ETLİ YERE OTURUR",
+        "EL DÖNERSE SU TERAZİSİ KAÇAR",
+        "YAYI EL BAĞI TUTAR, PARMAKLAR GEVŞEK"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.3,
+          "ad": "El yayı döndürüyor"
+        },
+        {
+          "t": 6.5,
+          "ad": "Baskı noktası"
+        },
+        {
+          "t": 11,
+          "ad": "Eklemler eğik"
+        },
+        {
+          "t": 16.2,
+          "ad": "Kabza sıkılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm04-tetik-tutusu-makarali.mp4",
+      "ad": "Tetik tutuşu",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "TETİK TUTUŞU",
+      "maddeler": [
+        "KANCA, KİRİŞTEKİ KÜÇÜK HALKAYA TAKILIR",
+        "TETİK PARMAKLARIN ORTA BOĞUMUNDA DURUR",
+        "ÇEKERKEN BAŞPARMAK TETİKTEN UZAK KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.1,
+          "ad": "Tetik"
+        },
+        {
+          "t": 6.1,
+          "ad": "Kiriş halkası"
+        },
+        {
+          "t": 15.1,
+          "ad": "Başparmak uzakta"
+        },
+        {
+          "t": 20,
+          "ad": "El sıkılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm05-yay-omzu-makarali.mp4",
+      "ad": "Yay omzu aşağıda",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "YAY OMZU AŞAĞIDA",
+      "maddeler": [
+        "OMUZ EN ÇOK ÇEKİŞİN BAŞINDA KALKAR",
+        "OMUZ ÇEKİŞTEN ÖNCE İNDİRİLİR",
+        "DUVARDA DA AŞAĞIDA KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.7,
+          "ad": "Omuz kalktı"
+        },
+        {
+          "t": 12,
+          "ad": "Ön testere kası"
+        },
+        {
+          "t": 16.4,
+          "ad": "Trapez, alt lif"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm06-yay-kolu-dirsegi-makarali.mp4",
+      "ad": "Yay kolunun dirseği",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "YAY KOLUNUN DİRSEĞİ",
+      "maddeler": [
+        "DİRSEK HAFİF YUMUŞAK OLABİLİR AMA HEP AYNI KALIR",
+        "DİRSEK ÇUKURU YANA BAKAR",
+        "KOL ATIŞ BİTENE KADAR DEĞİŞMEZ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7.9,
+          "ad": "Üç başlı kol kası"
+        },
+        {
+          "t": 12.3,
+          "ad": "Kol büküldü"
+        },
+        {
+          "t": 16.2,
+          "ad": "Dirsek kirişin yolunda"
+        },
+        {
+          "t": 21.1,
+          "ad": "Dirsek döner"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm07-cekis-duvar-makarali.mp4",
+      "ad": "Çekiş ve duvar",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKİŞ VE DUVAR",
+      "maddeler": [
+        "YAY HEP HEDEFE DOĞRU ÇEKİLİR",
+        "YÜK ORTADA EN AĞIR, SONDA HAFİFTİR",
+        "BOŞ ATIŞ YAPILMAZ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 11.7,
+          "ad": "Makara"
+        },
+        {
+          "t": 21.3,
+          "ad": "Yay ağır geliyor"
+        },
+        {
+          "t": 29.1,
+          "ad": "Boş atış yok"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm08-ceken-dirsek-makarali.mp4",
+      "ad": "Çeken dirsek",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKEN DİRSEK",
+      "maddeler": [
+        "DUVARDA OK, EL VE DİRSEK TEK ÇİZGİDİR",
+        "DİRSEK OKUN BİRAZ ÜSTÜNDE DURUR",
+        "DİRSEK İÇERİ YA DA AŞAĞI KAÇARSA TETİK SARSILIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7.4,
+          "ad": "Dirsek dışarıda"
+        },
+        {
+          "t": 17,
+          "ad": "Biraz yukarıda"
+        },
+        {
+          "t": 21.8,
+          "ad": "Dirsek düştü"
+        },
+        {
+          "t": 26.4,
+          "ad": "Arka omuz kası"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm09-bakis-deligi-makarali.mp4",
+      "ad": "Baş, göz ve bakış deliği",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "BAŞ, GÖZ VE BAKIŞ DELİĞİ",
+      "maddeler": [
+        "KİRİŞ BURNUN UCUNA DOKUNUR",
+        "NİŞANGÂH ÇEMBERİ BAKIŞ DELİĞİNİN TAM ORTASINDA DURUR",
+        "KABARCIK ORTADAYSA YAY DİKTİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.4,
+          "ad": "Başı döndüren kas"
+        },
+        {
+          "t": 7.4,
+          "ad": "Bakış deliği"
+        },
+        {
+          "t": 12.6,
+          "ad": "Baş eğildi"
+        },
+        {
+          "t": 21.4,
+          "ad": "Yuvarlaklar ayrıldı"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm10-nefes-govde-makarali.mp4",
+      "ad": "Nefes ve gövde",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NEFES VE GÖVDE",
+      "maddeler": [
+        "ÇEKMEDEN ÖNCE NEFES AL, DUVARDA YARISINI VER",
+        "KARIN SIKI, OMUZLAR AŞAĞIDA",
+        "VAKİT UZARSA YAYI YAVAŞÇA, OKLA BİRLİKTE GERİ BIRAK"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7.5,
+          "ad": "Yan karın kasları"
+        },
+        {
+          "t": 20.4,
+          "ad": "Çok beklendi"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm11-sirtla-tetik-makarali.mp4",
+      "ad": "Sırtla tetik",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "SIRTLA TETİK",
+      "maddeler": [
+        "TETİĞE PARMAKLA BASILMAZ, SIRTLA AÇILIR",
+        "KÜREK KEMİĞİ KAYAR, EL HAFİFÇE DÖNER",
+        "ÖNCE YAKINDA, KÂĞITSIZ ÇALIŞILIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.3,
+          "ad": "Tetiğin düğmesi"
+        },
+        {
+          "t": 11.1,
+          "ad": "Eşkenar kaslar"
+        },
+        {
+          "t": 19.7,
+          "ad": "Tetiğe basılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm12-birakis-makarali.mp4",
+      "ad": "Bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ",
+      "maddeler": [
+        "TETİK AÇILINCA YALNIZ KİRİŞ GİDER",
+        "SIRT ÇEKTİĞİ İÇİN EL GERİYE GELİR",
+        "YAY KOLU ATIŞTAN SONRA DA YERİNDE KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 10.7,
+          "ad": "Sırt durmuş"
+        },
+        {
+          "t": 14,
+          "ad": "Sırt çalışıyor"
+        },
+        {
+          "t": 17.4,
+          "ad": "Kol düştü"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm13-takip-makarali.mp4",
+      "ad": "Atıştan sonra bekleme",
+      "tur": "izle",
+      "faz": "takip",
+      "baslik": "ATIŞTAN SONRA BEKLEME",
+      "maddeler": [
+        "OK HEDEFE VARANA KADAR NİŞAN SÜRER",
+        "YAY KOLU VE SIRT GEVŞEMEZ",
+        "İKİ SAYANA KADAR BEKLENİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.7,
+          "ad": "Duruş bozuldu"
+        }
+      ]
+    },
+    {
       "grup": "DAĞ Sporcuları",
       "dosya": "d03-oku-takma.mp4",
       "ad": "Oku yaya takma",
