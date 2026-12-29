@@ -13244,7 +13244,7 @@
         function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=18').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🏅 v554 Madalya Onur Köşesi (molada madalya alanlar + skor kartları döner) — dagsk-onur-kosesi.js
         function onurKosesiYukle(sec) { dagskEkYukle('dagsk-onur-kosesi.js?v=3').then(function() { window.onurKosesiAc(sec || {}); }).catch(function() { showToast('Onur Köşesi yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
-        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=16').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=17').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }
         function kmEkCalistir(dosya, fnAd) {
@@ -13550,7 +13550,14 @@
         // ☕ MOLA (v566, dagsk-km-mola.js): skorlar, kulüp sayıları, en iyiler, sınıf sınıf skala, mola sayacı, videolar. Düğmede bugünün özeti.
         function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=6').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         let _kmMolaOzet = { t: 0, y: '' };
+        // 📥 v666: kulüp cihazında (geniş ekran) Karışık Sınıf açıldıktan 40 sn sonra mola videoları sessizce cihaza iner → molada beklenmez
+        let _kmVidOn = false;
+        function kmVideoOnHazirla() {
+            if(_kmVidOn || Math.min(innerWidth, innerHeight) < 600) return; _kmVidOn = true;
+            setTimeout(function() { dagskEkYukle('dagsk-video-ders.js?v=17').then(function() { window.vdOnIndir(['Klasik Teknik', 'Makaralı Teknik', 'Makaralı Yay', 'Şampiyonlardan Teknik', 'DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi', 'Eğitim Animasyonları']); }).catch(function() { _kmVidOn = false; }); }, window.KM_VIDEO_BEKLE || 40000);
+        }
         function kmMolaOzet() {
+            kmVideoOnHazirla();
             if(Date.now() - _kmMolaOzet.t < 60000) return _kmMolaOzet.y;
             let ok = 0, sari = 0, b = bugunISO();
             try { ['buyukler', 'yildizlar', 'kucukler', 'minikler'].forEach(function(g) { Object.keys(turnuvaDB[g] || {}).forEach(function(ad) { (typeof istSeriler === 'function' ? istSeriler(turnuvaDB[g][ad]) : []).forEach(function(s) { if(s.tarih !== b) return; s.oklar.forEach(function(o) { ok++; if(o === 'X' || o === '10' || o === '9') sari++; }); }); }); }); } catch(e) {} // mola ekranıyla aynı sayım (arşivlenen kartlar dahil)

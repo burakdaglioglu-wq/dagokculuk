@@ -56,7 +56,8 @@ import { checkAndSendReminders, checkAndSendAidatReminders, checkAndSendBelgeRem
 import { checkAndSendAidatYoneticiOzet } from "./lib/aidatYonetici";
 import { checkAndSendYarismaReminders } from "./lib/yarismaHatirlatma";
 import { archiveOldAttendance } from "./lib/attendanceArchive";
-import { siteVideo } from "./lib/siteVideo";
+import { siteVideo, parcaliVideo } from "./lib/siteVideo";
+import { OTURUM_BASLIGI } from "./lib/giris";
 
 export { ClubSync } from "./durable-objects/ClubSync";
 
@@ -229,9 +230,15 @@ export default {
     // profesyonel kesitler ve çocuk görüntüleri var, link bilen herkes açamasın. wrangler.toml run_worker_first bu yolu Worker'a getirir.
     if (url.pathname.startsWith("/ders-havuzu/")) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Bulunamadı", { status: 404 });
-      if (!(await yetkiliOturum(request, env, false))) return new Response("Bulunamadı", { status: 404, headers: { "cache-control": "no-store" } });
-      const r = await env.ASSETS.fetch(request);
+      // v666: <video src> başlık gönderemez → havuz.json başlıkla istenince aynı oturum yalnız bu klasöre giden, sayfanın okuyamadığı
+      // (HttpOnly) bir çereze de yazılır; video böylece inerken oynar. Oturum kapanınca çerez de işe yaramaz (her istek sunucuda denetlenir).
+      const baslik = request.headers.get(OTURUM_BASLIGI), cerez = /(?:^|;\s*)dag_havuz=([A-Za-z0-9_-]{20,100})(?:;|$)/.exec(request.headers.get("cookie") || "");
+      const kapi = !baslik && cerez ? new Request(request, { headers: { ...Object.fromEntries(request.headers), [OTURUM_BASLIGI]: cerez[1] } }) : request;
+      if (!(await yetkiliOturum(kapi, env, false))) return new Response("Bulunamadı", { status: 404, headers: { "cache-control": "no-store" } });
+      const r = await env.ASSETS.fetch(new Request(url.origin + url.pathname));
+      if (r.ok && /^video\//.test(r.headers.get("content-type") || "")) return parcaliVideo(request, r, "private, no-store");
       const h = new Headers(r.headers); h.set("cache-control", "private, no-store");
+      if (baslik && /^[A-Za-z0-9_-]{20,100}$/.test(baslik)) h.append("set-cookie", `dag_havuz=${baslik}; Path=/ders-havuzu/; Max-Age=43200; HttpOnly; Secure; SameSite=Strict`);
       return new Response(r.body, { status: r.status, headers: h });
     }
 

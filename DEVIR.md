@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v666 (2026-12-29) 📥 Video havuzu beklemeden açılır
+
+- İstek: "havuzdan çekmek derste biraz uzun sürecek". Neden: hangi düğmeye basılırsa basılsın bütün havuz (480 MB) sırayla iniyor, video tam inmeden başlamıyordu.
+- `dagsk-video-ders.js?v=17`: `sunucuHavuz` listeyi hemen verir (`uzak: true` = cihazda yok, inerken oynar); `arkadanIndir` yalnız açılan bölümü, sıradakinden başlayarak IndexedDB'ye yazar (dar ekran/mobil hatta yalnız sıradaki 2). Oynayan videonun adresi değişmez (`k.sonraki`). `videoGelsin`: video gelmezse cihazda hazır olana geçer. İnternet yoksa liste `dag_vd_liste`den, yalnız cihazdakiler.
+- Dersten önce: Karışık Sınıf ana ekranı açıldıktan 40 sn sonra (`kmVideoOnHazirla`, kısa kenar 600+ piksel, mobil hat değil) `vdOnIndir` mola videolarını sessizce indirir. ☰ Havuz panelinde "Bu cihazda hazır: x / y".
+- Sunucu `/ders-havuzu/*`: `<video src>` başlık gönderemediği için havuz.json yanıtı aynı oturumu HttpOnly, yalnız bu klasöre giden çereze yazar; her istekte oturum yine sunucuda denetlenir, çerez API açmaz. Parçalı (206) yanıt: `parcaliVideo` (siteVideo.ts).
+- 26 teknik animasyonu 720×1280'e küçültüldü (adlar aynı; eskiyi indirmiş cihaz yeniden indirmez). Test: 305.
+
 ## v665 (2026-12-29) 🎬 Sporcuya özel teknik video ödevi
 
 - Kullanıcı: "Evet ekle" (öneri listesinin birincisi). Teknik Koçluk'ta odak seçilince o hataya uygun animasyon sporcunun yayına göre kendiliğinden ödev olur (`HATA` eşlemesi); "Değiştir" ile 13 konudan seçilir, kısa not yazılır, "Düzeltti" ödevi de kaldırır. Aynı kutu sporcu profilinin Gelişim bölümünde.

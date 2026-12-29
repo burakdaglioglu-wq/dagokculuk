@@ -478,32 +478,64 @@
             };
             if (sn) basla();
             const cihaz = (await dbHepsi()).filter((r) => r.blob && !/^sv_/.test(r.id)).sort((a, b) => (a.t || 0) - (b.t || 0) || (a.sira == null ? 9999 : a.sira) - (b.sira == null ? 9999 : b.sira) || a.ad.localeCompare(b.ad, 'tr', { numeric: true }));
-            if (sec.sunucuHavuz !== false) await sunucuHavuz((k) => { if (!S || !grupUygun(k)) return; S.havuz.splice(sn, 0, k); if (basladi && S.i >= sn) S.i++; sn++; basla(); }, (i, n, ad) => { if (S && !basladi) yukleniyor('📥 Kulübün video havuzu iniyor', (i + 1) + ' / ' + n + ' · ' + ad + ' — yalnız ilk açılışta', i / n); });
+            if (sec.sunucuHavuz !== false) await sunucuHavuz((k) => { if (!S) return; S.havuz.splice(sn, 0, k); if (basladi && S.i >= sn) S.i++; sn++; }, grupUygun);
+            if (S && sn) { bitti = true; basla(); arkadanIndir(); }
             if (!S) return; cihaz.forEach((r) => { const k = kayittanKaynak(r); if (grupUygun(k)) S.havuz.push(k); }); bitti = true; basla(); if (S && S.sec.mola && S.sen) seritCiz();
             if (!S.havuz.length) yukleniyor('Havuz boş', '📁 Klasör ekle ile video klasörünü seç (havuz.json varsa başlıklar oradan gelir), 📂 tek video yükle ya da 📹 Çek ile şimdi çek.', null);
         })();
     }
     // 🌐 Sunucu havuzu: /ders-havuzu/havuz.json + videolar, yalnız antrenör oturumuyla (başlık). Kayıt kimliği sürüme bağlı: sürüm artınca yeniden iner, eskisi silinir.
     function oturumTok() { try { return localStorage.getItem('dag_oturum') || sessionStorage.getItem('dag_oturum') || ''; } catch (e) { return ''; } }
-    async function sunucuHavuz(ekle, ilerle) {
+    // v666 (kullanıcı: "havuzdan çekmek derste biraz uzun sürecek"): eskiden bütün havuz (480 MB) sırayla inmeden video başlamıyordu. Artık
+    // liste hemen gelir, cihazda olmayan video inerken oynar; arkada yalnız açılan bölümün videoları, sıradakinden başlayarak cihaza kaydedilir.
+    const svId = (m, surum) => 'sv_' + m.dosya + '_' + surum;
+    async function havuzListe(tok) {
+        try { const r = await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': tok }, cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); try { localStorage.setItem('dag_vd_liste', JSON.stringify(j)); } catch (e) { } return j; }
+        catch (e) { try { const j = JSON.parse(localStorage.getItem('dag_vd_liste') || 'null'); return j ? Object.assign(j, { yerel: true }) : null; } catch (x) { return null; } } // internet yok → cihazdakiler
+    }
+    async function sunucuHavuz(ekle, uygun) {
         const tok = oturumTok(); if (!tok) return;
-        let j; try { const r = await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': tok }, cache: 'no-store' }); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
-        const l = j.videolar || [], surum = j.surum || 1, gecerli = {};
-        for (let i = 0; i < l.length; i++) {
-            const m = l[i]; if (!m || !m.dosya) continue; const id = 'sv_' + m.dosya + '_' + surum; gecerli[id] = 1;
-            let rec = await dbGetir(id).catch(() => null);
-            if (!rec || !rec.blob) {
-                if (ilerle) ilerle(i, l.length, m.ad || m.dosya);
-                try {
-                    const r = await fetch('/ders-havuzu/' + encodeURIComponent(m.dosya), { headers: { 'x-dagsk-oturum': tok } }); if (!r.ok) continue;
-                    rec = { id, ad: m.ad || m.dosya, blob: await r.blob(), meta: Object.assign({ tur: 'analiz' }, m, { sunucu: true }), t: 0, sira: i };
-                    try { await dbKaydet(rec); } catch (e) { /* kota → yine bu oturumda oynar */ }
-                } catch (e) { continue; }
-            }
-            else rec.meta = Object.assign({ tur: 'analiz' }, m, { sunucu: true }); // başlık / anlar değişince indirmeden güncellenir
-            ekle(kayittanKaynak(rec));
+        const j = await havuzListe(tok); if (!j) return; const l = (j.videolar || []).filter((m) => m && m.dosya), surum = j.surum || 1;
+        const kayit = {}; (await dbHepsi()).forEach((r) => { if (/^sv_/.test(r.id) && r.blob) kayit[r.id] = r; });
+        l.forEach((m) => {
+            const id = svId(m, surum), rec = kayit[id], meta = Object.assign({ tur: 'analiz' }, m, { sunucu: true }); if (uygun && !uygun({ meta })) return;
+            if (rec) { rec.meta = meta; ekle(kayittanKaynak(rec)); } else if (!j.yerel) ekle({ id, ad: m.ad || m.dosya, url: '/ders-havuzu/' + encodeURIComponent(m.dosya), meta, uzak: true });
+        });
+        if (!j.yerel) { const gecerli = {}; l.forEach((m) => { gecerli[svId(m, surum)] = 1; }); Object.keys(kayit).forEach((id) => { if (!gecerli[id]) dbSil(id).catch(() => { }); }); }
+    }
+    async function cihazaIndir(k) {
+        const r = await fetch('/ders-havuzu/' + encodeURIComponent(k.meta.dosya), { headers: { 'x-dagsk-oturum': oturumTok() } }); if (!r.ok) throw new Error(r.status);
+        const rec = { id: k.id, ad: k.ad, blob: await r.blob(), meta: k.meta, t: 0 }; await dbKaydet(rec); return rec;
+    }
+    const mobilHat = () => { const c = navigator.connection; return !!(c && (c.saveData || c.type === 'cellular')); };
+    // açık oynatıcı: sıradakinden başla. Telefonda (dar ekran ya da mobil hat) yalnız sıradaki iki video; tablet, bilgisayar ve TV'de bölümün hepsi.
+    async function arkadanIndir() {
+        const s = S; if (!s || s.indiriyor) return; s.indiriyor = true; const bekle = (ms) => new Promise((ok) => setTimeout(ok, ms)); let hata = 0;
+        while (S === s && hata < 5) {
+            const n = s.havuz.length, az = Math.min(innerWidth, innerHeight) < 600 || mobilHat(); let k = null;
+            for (let a = 1; a <= (az ? Math.min(2, n) : n) && !k; a++) { const x = s.havuz[(Math.max(0, s.i) + a) % n]; if (x && x.uzak && !x.olmadi) k = x; }
+            if (!k) { await bekle(2000); continue; }
+            const v = s.video, su = s.havuz[s.i]; if (su && su.uzak && !v.paused && v.readyState < 4) { await bekle(500); continue; } // önce ekrandaki video aksın
+            try {
+                const rec = await cihazaIndir(k), url = URL.createObjectURL(rec.blob);
+                if (s.havuz[s.i] !== k) { [_onbellek, _izleKar].forEach((o) => { if (o.has(k.url)) o.set(url, o.get(k.url)); }); k.url = url; } else k.sonraki = url; // oynayan videonun adresi değişmez
+                k.uzak = false; k.cihaz = true; hata = 0;
+            } catch (e) { if (e && e.name === 'QuotaExceededError') return; k.deneme = (k.deneme || 0) + 1; k.olmadi = k.deneme > 1; hata++; await bekle(4000 * hata); }
         }
-        (await dbHepsi()).forEach((r) => { if (/^sv_/.test(r.id) && !gecerli[r.id]) dbSil(r.id).catch(() => { }); });
+    }
+    // dersten önce: Karışık Sınıf açıkken kulüp cihazına (geniş ekran) sessizce indirir; oynatıcı açılırsa sırayı ona bırakır
+    let _on = false;
+    async function onIndir(gruplar) {
+        const tok = oturumTok(); if (_on || !tok || mobilHat() || Math.min(innerWidth, innerHeight) < 600) return; _on = true;
+        try {
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+            const j = await havuzListe(tok); if (!j || j.yerel) return; const var_ = new Set(await dbIs('readonly', (st) => st.getAllKeys()));
+            for (const m of (j.videolar || [])) {
+                if (gruplar.indexOf(m.grup) < 0) continue; const id = svId(m, j.surum || 1); if (var_.has(id)) continue;
+                while (S) await new Promise((ok) => setTimeout(ok, 5000));
+                await cihazaIndir({ id, ad: m.ad || m.dosya, meta: Object.assign({ tur: 'analiz' }, m, { sunucu: true }) });
+            }
+        } catch (e) { } finally { _on = false; }
     }
     function donguBtn() { const b = S.kok.querySelector('#vd-dongu-btn'); b.classList.toggle('acik', S.dongu); b.innerHTML = '🔁<span class="yz"> Molada döndür' + (S.dongu ? ': AÇIK' : '') + '</span>'; b.title = 'Molada döndür'; }
     // ▶▶ Kesintisiz (v489, kullanıcı: "tekte hepsini durdurmadan oynatabileceğimiz bir şey"): giriş kartı + dondurmalar atlanır, karne 6 sn, sonra sıradaki video, liste bitince baştan
@@ -544,7 +576,7 @@
         h = document.createElement('div'); h.className = 'vd-havuz';
         const tur = (k) => (k.meta && k.meta.tur === 'izle') ? '👁 ' + ((FAZ[k.meta.faz] || FAZ.moti).ad) : '🦴 analiz';
         h.innerHTML = '<b style="font-size:22px">🎞 Video havuzu (' + S.havuz.length + ')</b>' + (S.havuz.map((k, i) => ((k.meta && k.meta.grup) !== ((S.havuz[i - 1] || {}).meta || {}).grup && k.meta && k.meta.grup ? '<div style="margin:8px 2px 0;font:800 13px system-ui;letter-spacing:.12em;color:#7dd3fc">' + esc(k.meta.grup).toLocaleUpperCase('tr-TR') + '</div>' : '') + '<div style="display:flex;gap:6px"><button class="vd-btn' + (i === S.i ? ' on' : '') + '" style="flex:1" data-i="' + i + '"><span>' + esc(k.ad) + '</span><span style="font-size:13px;color:#94a3b8;white-space:nowrap">' + tur(k) + (i === S.i ? ' ▶' : '') + '</span></button>' + (k.cihaz && !(k.meta && k.meta.sunucu) ? '<button class="vd-btn" data-sil="' + i + '" title="Bu cihazdan sil">🗑</button>' : '') + '</div>').join('') || '<small>Henüz video yok.</small>')
-            + '<small style="color:#94a3b8;font:500 13px system-ui">Videolar yalnız bu cihazda saklanır, siteye yüklenmez. Molada döndür açıkken her video bitince sıradaki başlar.</small>';
+            + '<small style="color:#94a3b8;font:500 13px system-ui">📥 Bu cihazda hazır: ' + S.havuz.filter((k) => !k.uzak).length + ' / ' + S.havuz.length + '. Ötekiler internetten inerken oynar. Videolar yalnız bu cihazda saklanır, siteye yüklenmez. Molada döndür açıkken her video bitince sıradaki başlar.</small>';
         h.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { h.remove(); kaynakAc(+b.dataset.i); }; });
         h.querySelectorAll('[data-sil]').forEach((b) => { b.onclick = async () => { const i = +b.dataset.sil, k = S.havuz[i]; if (!k || !confirm('"' + k.ad + '" bu cihazın havuzundan silinsin mi?')) return; await dbSil(k.id).catch(() => { }); S.havuz.splice(i, 1); if (S.i >= S.havuz.length) S.i = 0; h.remove(); havuzAcKapa(); }; });
         katman().appendChild(h);
@@ -579,6 +611,14 @@
     }
 
     /* ------------------------------------------------------------------ ▶ oynatma */
+    // video ekrana hazır olana kadar; internet yetişmezse cihazda hazır olan sıradaki videoya geçer
+    async function videoGelsin(k) {
+        const benim = () => !!S && S.havuz[S.i] === k; if (k.sonraki) { [_onbellek, _izleKar].forEach((o) => { if (o.has(k.url)) o.set(k.sonraki, o.get(k.url)); }); k.url = k.sonraki; k.sonraki = null; }
+        S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 15000); if (!benim()) return false; if (!k.uzak || S.video.readyState >= 2) return true;
+        yukleniyor('📡 İnternet yavaş', 'Video geliyor…', null); if (S.video.error) S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 20000); if (!benim()) return false; if (S.video.readyState >= 2) return true;
+        const n = S.havuz.length; for (let a = 1; a < n; a++) { const j = (S.i + a) % n; if (!S.havuz[j].uzak) { kaynakAc(j); return false; } }
+        yukleniyor('📡 Video gelmedi', 'İnterneti kontrol et, sonra ⏭ ile yeniden dene.', null); return false;
+    }
     async function kaynakAc(i) {
         if (S) { S.arac = null; notTemizle(true); }
         if (!S) return; const k = S.havuz[i]; if (!k) return; S.i = i; S.adim = -1; clearTimeout(S.zam); S.video.pause();
@@ -588,7 +628,7 @@
         arkaRozet(k, null);
         const m = k.meta || {}; S.kok.classList.toggle('vd-kendi', !!m.altyazi);
         if (m.tur === 'izle') {
-            yukleniyor('▶', '', null); S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 15000); if (!S || S.havuz[S.i] !== k) return;
+            yukleniyor('▶', '', null); if (!(await videoGelsin(k))) return;
             S.A = { tamam: false, izle: true, sure: S.video.duration || 10, olcum: [], kar: _izleKar.get(k.url) || null }; S.sen = izleSenaryo(m, S.A.sure);
             yukleniyor(null); seritCiz(); adimaGit(0); arkaHazirla(); return;
         }
@@ -606,7 +646,7 @@
             if (!A.hata) _onbellek.set(k.url, A);
         }
         if (!S || S.havuz[S.i] !== k) return;
-        S.video.src = k.url; await bir(S.video, ['loadeddata', 'error'], 15000);
+        if (!(await videoGelsin(k))) return;
         if (!A.sure) { A.sure = S.video.duration || 5; A.fazlar = esitBol(A.sure); A.W = S.video.videoWidth; A.H = S.video.videoHeight; }
         S.A = A; if (!S.sec.mola || !window.MOLA_DERS) S.molaSoru = false; S.sen = senaryo(A.tamam ? A : Object.assign({ tr: A.sure * 0.7 }, A));
         if (S.sec.mola && S.molaSoru) S.sen.push(molaEk(S.molaN++ % 2 ? 'dene' : 'soru', Object.assign({ faz: 'birakis' }, k.meta)));
@@ -1059,5 +1099,5 @@
         }
     }
 
-    window.vdAc = vdAc; window.vdKapat = vdKapat; window.vdAnaliz = analiz; window.vdOnbellek = _onbellek; window.vdIzleKar = _izleKar;
+    window.vdOnIndir = onIndir; window.vdAc = vdAc; window.vdKapat = vdKapat; window.vdAnaliz = analiz; window.vdOnbellek = _onbellek; window.vdIzleKar = _izleKar;
 })();
