@@ -7610,6 +7610,16 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v665 (2026-12-29) 🎬 Sporcuya özel teknik video ödevi
+
+- Kullanıcı: "Evet ekle" (öneri listesinin birincisi). Teknik Koçluk'ta odak seçilince o hataya uygun animasyon sporcunun yayına göre kendiliğinden ödev olur (`HATA` eşlemesi); "Değiştir" ile 13 konudan seçilir, kısa not yazılır, "Düzeltti" ödevi de kaldırır. Aynı kutu sporcu profilinin Gelişim bölümünde.
+- Sporcu: "Bugün yapacakların" listesinin ilk satırı → video (ileri sarma yok, sona gelmek = izlemek) → tek soru. İzlenen ödev o gün üstü çizili durur, ertesi gün kalkar. İnternet yoksa işaret cihazda bekler.
+- `public/dagsk-teknik-video.js` (tv*): konu adları, 26 soru, antrenör kutusu, seçim penceresi, oynatıcı. `src/routes/videoOdev.ts`: sporcu ad + giriş koduyla yalnız kendi ödevini okur, yalnız ödevi olan videoyu açar; ders havuzunun kalanı yine yalnız antrenöre. Ödevde dosya adı değil video kodu (k08) durur, dosya havuz.json'dan bulunur.
+- Meta `video_odev`, `video_izle`: oturumsuz kapalı, sunucuda kayıt kayıt birleşir.
+- Düzeltme: yalın sporcu ekranında fotoğraf ve "ok ort." kutusu biçimsizdi (`spkCss` çağrılmıyordu).
+- Giriş ekranındaki sürüm yazısı 19 maddeye uzamış, küçük telefonda ekranı taşırıyordu (test 158): artık yalnız son iki yenilik yazılır, eskisi silinir.
+- Test 304. Eski düzen kullanan sporcuda ödev satırı yok. Gerçek sporcuyla denenmedi.
+
 ## v664 (2026-12-29) 🔊 Teknik animasyonlarına Türkçe ses + ✕ Geç
 
 - Kullanıcı: "sorular çok güzel ama geçmemi sağlayacak bir yer ayarla". Soru kartında süre çubuğunun yanında, "Deneyelim"de sol üstte **✕ Geç** (`molaGec`, `.vd-gec`): beklemeden sıradaki adıma geçer, durdurulmuşken de çalışır.

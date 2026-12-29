@@ -172,12 +172,13 @@ function kcOdakSec(kk, hataId) {
     let [g, ...r] = decodeURIComponent(kk).split('|'), ad = r.join('|'), h = kcHata(hataId); if (!h) return;
     let yas = kcYasGrubu(g), kim = (typeof _oturum !== 'undefined' && _oturum && _oturum.ad) || '';
     kcOdakYaz(g, ad, { hata: h.id, hataAd: h.ad, cumle: h.cumle[yas], tarih: bsIsoTarih(new Date()), kim: kim });
-    _kc.secim = null; showToast('🗣️ ' + ad.split(' ')[0] + ' için odak kaydedildi — bütün eğitmenler bu cümleyi görecek', 'success');
+    let vid = typeof tvOdaktan === 'function' ? tvOdaktan(g, ad, h.id) : ''; // 🎬 v665: odağa uygun teknik video kendiliğinden ödev olur
+    _kc.secim = null; showToast('🗣️ ' + ad.split(' ')[0] + ' için odak kaydedildi' + (vid ? ' · 🎬 video ödevi: ' + vid : ' — bütün eğitmenler bu cümleyi görecek'), 'success');
     kmKoclukCiz();
 }
 function kcOdakBitir(kk) {
     let [g, ...r] = decodeURIComponent(kk).split('|'), ad = r.join('|');
-    onayIste('<b>' + kcEsc(ad) + '</b> bu hatayı düzeltti mi?<br><span style="font-size:12px;color:var(--text-muted)">Odak kaldırılır; sıradaki hatayı seçebilirsin.</span>', () => { kcOdakYaz(g, ad, null); showToast('🎉 Harika — sıradaki hataya geçebilirsiniz', 'success'); kmKoclukCiz(); }, '✅ Evet, düzeltti');
+    onayIste('<b>' + kcEsc(ad) + '</b> bu hatayı düzeltti mi?<br><span style="font-size:12px;color:var(--text-muted)">Odak kaldırılır; sıradaki hatayı seçebilirsin.</span>', () => { kcOdakYaz(g, ad, null); if (typeof tvOdevKaldir === 'function') tvOdevKaldir(g, ad); showToast('🎉 Harika — sıradaki hataya geçebilirsiniz', 'success'); kmKoclukCiz(); }, '✅ Evet, düzeltti');
 }
 
 // ---- görsel katman v2 (2026-10-02, kullanıcı: "çok güzel olmuş, daha da geliştirelim, güzel görselleştirelim")
@@ -234,6 +235,7 @@ function kmKoclukCiz() {
     kcCss();
     let el = document.getElementById('km-icerik'); if (!el) return;
     if (typeof rhOkcu !== 'function' && typeof dagskEkYukle === 'function' && !_kc.rehberIstendi) { _kc.rehberIstendi = true; dagskEkYukle('dagsk-km-rehber.js').then(() => { if (_kmAktifSekme === 'kocluk') kmKoclukCiz(); }).catch(() => {}); }
+    if (typeof tvKocHTML !== 'function' && !_kc.videoIstendi) { _kc.videoIstendi = true; dagskEkYukle('dagsk-teknik-video.js?v=1').then(() => { if (_kmAktifSekme === 'kocluk') kmKoclukCiz(); }).catch(() => { _kc.videoIstendi = false; }); }
     if (!_kc.senk) { _kc.senk = true; kyDepoSenkron('teknik_odak', () => kcOdaklar(), false).then(() => { if (_kmAktifSekme === 'kocluk') kmKoclukCiz(); }).catch(() => {}); }
     let L = kcRoster(), od = kcOdaklar(), odakli = L.filter(k => { let o = od[k.g + '|' + k.ad]; return o && !o.sil && o.hata; }).length;
     let sek = (id, ikon, ad) => `<button class="${_kc.sekme === id ? 'aktif' : ''}" role="tab" aria-selected="${_kc.sekme === id}" onclick="_kc.sekme='${id}'; _kc.secim=null; kmKoclukCiz()"><span aria-hidden="true">${ikon}</span>${ad}</button>`;
@@ -270,7 +272,7 @@ function kcOdakHTML() {
             let izHTML = iz ? `<div class="kc-iz">${kcMiniHedef(oklar, { kucuk: true })}<div><b>Hedefteki iz (son ${iz.n} ok)</b><span>${iz.aciklama.length ? kcEsc(iz.aciklama.join(' · ')) : 'belirgin bir sapma yok'}</span>${iz.oneri.length ? `<span>Olası: <b>${iz.oneri.map(id => kcEsc(kcHata(id).ad)).join(', ')}</b></span>` : ''}<small>Kesin teşhis değil — gözünle doğrula.</small></div></div>` : '<div class="kc-mini">Hedefteki iz önerisi için en az 10 okun konumu gerekli (Ok Analizi ya da hedefe dokunarak giriş).</div>';
             secim = `<div class="kc-secim">${izHTML}<div class="kc-secenekler">${uygun.map(x => `<button class="kc-secenek${iz && iz.oneri.includes(x.id) ? ' oneri' : ''}" onclick="kcOdakSec('${kk}','${x.id}')">${kcMiniHedef(kcDesenNoktalari(x.id), { kucuk: true, artisiz: true, renk: '#64748b' })}<span><b>${kcEsc(x.ad)}</b><span>“${kcEsc(x.cumle[kcYasGrubu(k.g)])}”</span></span></button>`).join('')}</div></div>`;
         }
-        return `<div class="kc-sp${aktif ? ' odakli' : ''}">${ust}${govde}${secim}</div>`;
+        return `<div class="kc-sp${aktif ? ' odakli' : ''}">${ust}${govde}${secim}${typeof tvKocHTML === 'function' ? tvKocHTML(k.g, k.ad) : ''}</div>`;
     }).join('') + '</div>';
 }
 function kcRehberHTML() {

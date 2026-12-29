@@ -4579,7 +4579,7 @@
                 ustBant: () => yonVeliBantHTML() + yokCiktiBantHTML(),
                 fotoDegistir: k => { if(k) ysFotoSec(k.grup, k.ad); }, // profil avatarındaki 📷
                 veliLink: k => { if(k) veliLinkGonder(k.grup, k.ad); }, // profilde 🔗 Veliye link gönder (ödeme + gelişim, tek mesaj)
-                ekPanel: k => (typeof gelisimPanelHTML === 'function' ? gelisimPanelHTML(k.grup, k.ad) : '') + (typeof yrsKarneHTML === 'function' ? yrsKarneHTML(k.grup, k.ad) : ''), // 📈 Gelişim (plan · grup · his) + 🏆 sezon karnesi (v313)
+                ekPanel: k => (typeof tvKocHTML === 'function' ? '<div class="ap-panel yn-pdf-gizle"><h3>Teknik video ödevi</h3>' + tvKocHTML(k.grup, k.ad) + '</div>' : '') + (typeof gelisimPanelHTML === 'function' ? gelisimPanelHTML(k.grup, k.ad) : '') + (typeof yrsKarneHTML === 'function' ? yrsKarneHTML(k.grup, k.ad) : ''), // 📈 Gelişim (plan · grup · his) + 🏆 sezon karnesi (v313)
                 dogumKarti: k => dogumGunuKartPaylas(k.grup, k.ad), // 🎉 Kutla → fotoğraflı kart
                 avatar: k => typeof fotoAvatarHTML === 'function' ? fotoAvatarHTML(fotoAnahtar(k.grup, k.ad), k.ad, 'yn-mav', true) : '', // Genel Bakış tablolarında yüz
                 ekDikkat() {
@@ -4620,7 +4620,7 @@
             Promise.all(isler).then(yenile, yenile);
         }
         // Profilin ek modülleri (yonetim-panel.js ynKartAc → kartHazirla): giriş kodu, gelişim planı, yarışma, 🏹 ok haritası + teknik koçluk metinleri
-        function kartModulleri() { return Promise.all(['dagsk-gelisim-plan.js?v=1', 'dagsk-yarismalar.js', 'dagsk-sporcu-giris.js?v=4', 'dagsk-km-kocluk.js', 'dagsk-ok-haritasi.js?v=1'].map(function(f) { return dagskEkYukle(f).catch(function() {}); })); }
+        function kartModulleri() { return Promise.all(['dagsk-gelisim-plan.js?v=1', 'dagsk-yarismalar.js', 'dagsk-sporcu-giris.js?v=4', 'dagsk-km-kocluk.js', 'dagsk-ok-haritasi.js?v=1', 'dagsk-teknik-video.js?v=1'].map(function(f) { return dagskEkYukle(f).catch(function() {}); })); }
         function sporcuProfilAc(id) { Promise.all([dagskEkYukle(YN_DOSYA), kartModulleri()]).then(function() { ynKulup(dagYonetimAdaptor()); ynKartAc(id); }).catch(function() { showToast('Profil yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         window.ynDisDelege = true;
         document.addEventListener('click', function(e) {
@@ -13499,7 +13499,7 @@
         // 🆕 KARIŞIK SINIF YENİLERİ (v640, kullanıcı: "yeni yaptıklarına yeni niye demedin"). TEK LİSTE: araç → rozetin son günü (dahil).
         // Yeni araç ya da büyük değişiklik çıkınca YALNIZ buraya yaz; ana ekran, Tüm araçlar, grup başlığı ve araç kutusu kendiliğinden gösterir.
         // Yeni OYUN ise KM_SEC_YENI'ye yazılır ('oyunlar' rozeti oradan gelir). 'son' sınıfı: sade düzende gizlenmeyen rozet.
-        const KM_YENI_ARAC = { hareketli: '2027-01-31', sakin: '2027-01-31', istasyon: '2027-01-31', performans: '2027-01-25', yarisma: '2027-02-05', karakter: '2027-02-05' };
+        const KM_YENI_ARAC = { kocluk: '2027-01-28', hareketli: '2027-01-31', sakin: '2027-01-31', istasyon: '2027-01-31', performans: '2027-01-25', yarisma: '2027-02-05', karakter: '2027-02-05' };
         function kmYeniArac(id) { let b = id === 'oyunlar' ? KM_SEC_YENI.bitis : KM_YENI_ARAC[id]; return !!b && bugunISO() <= b; }
         function kmYeniAracRozet(id) { return kmYeniArac(id) ? yeniRozet(id === 'oyunlar' ? KM_SEC_YENI.bitis : KM_YENI_ARAC[id], 'son') : ''; }
         function kmYeniRozet(sinif) { return kmYeniMi() ? '<i class="km-yeni' + (sinif ? ' ' + sinif : '') + '">YENİ</i>' : ''; }

@@ -101,7 +101,7 @@ function syDuzenSec(eski) {
 
 // ---- 🏠 ana ekran ----
 function syAnaHTML(o) {
-    syCss();
+    syCss(); if (typeof spkCss === 'function') spkCss(); // v665: fotoğraf ve "ok ort." kutusu bu stili kullanır
     let sp = o.sp || {}, oz = null;
     try { if (typeof istVeri === 'function') oz = istVeri(sp, 30).oz; } catch (e) {}
     let ort = oz && oz.ok ? (+oz.okOrt).toFixed(1).replace('.', ',') : '—';
@@ -128,11 +128,12 @@ function sySkorGir() {
 }
 
 // "Bugün yapacakların": anket · ev ödevi · günlük görev · bugün nasıldı (bugün seri attıysa). Yapılan üstü çizili, en alta.
-let _sySenk = false;
+let _sySenk = false, _syTv = false;
 function syBugunIsler() {
     let ad = loggedInSporcu, g = aktifGrup, sp = turnuvaDB[g] && turnuvaDB[g][ad]; if (!sp) return [];
     let bugun = bugunISO(), st = sp.oyun || {}, l = [];
     let iso = (typeof bsIsoTarih === 'function') ? bsIsoTarih(new Date()) : bugun;
+    try { let v = typeof tvSporcuIs === 'function' ? tvSporcuIs() : null; if (v) l.push(v); } catch (e) {} // 🎬 v665 antrenörün verdiği teknik video
     l.push({ id: 'anket', ik: '🧠', ad: 'Derse hazır mısın?', alt: '30 saniyelik anket · antrenörün görür', tamam: !!(sp.hazirOlma && sp.hazirOlma.tarih === bugun), js: 'hazirOlmaModalAc()' });
     let gorev = []; try { gorev = evOdevGorevleri(g, ad); } catch (e) {}
     let yapti = false; try { yapti = evOdevYaptiMi(g, ad, iso); } catch (e) {}
@@ -148,6 +149,7 @@ function syBugunIsler() {
 function syListeCiz() {
     let el = document.getElementById('sy-bugun'); if (!el || !loggedInSporcu) return;
     if (!_sySenk && typeof kyDepoSenkron === 'function') { _sySenk = true; Promise.all(['ev_odev', 'ev_odev_yapti', 'oz_degerlendirme'].map((a) => kyDepoSenkron(a, () => kyDepoOku(a), false).catch(() => {}))).then(syListeCiz); }
+    if (typeof tvSporcuIs !== 'function' && !_syTv && typeof dagskEkYukle === 'function') { _syTv = true; dagskEkYukle('dagsk-teknik-video.js?v=1').then(syListeCiz).catch(() => { _syTv = false; }); }
     let l = syBugunIsler(), n = l.filter((x) => x.tamam).length;
     l.sort((a, b) => (a.tamam ? 1 : 0) - (b.tamam ? 1 : 0));
     el.innerHTML = `<div class="sy-bugun-bas">Bugün yapacakların<small>${n === l.length ? 'hepsi tamam 🎉' : n + '/' + l.length + ' tamam'}</small></div>`

@@ -50,6 +50,7 @@ import { registerKmOrtakRoutes } from "./routes/kmOrtak";
 import { registerYayinRoutes } from "./routes/yayin";
 import { registerFotoRoutes } from "./routes/fotolar";
 import { registerSporcuGirisRoutes } from "./routes/sporcuGiris";
+import { registerVideoOdevRoutes } from "./routes/videoOdev";
 import { registerInstagramRoutes } from "./routes/instagram";
 import { checkAndSendReminders, checkAndSendAidatReminders, checkAndSendBelgeReminders, checkAndSendBirthdayReminders } from "./lib/reminders";
 import { checkAndSendAidatYoneticiOzet } from "./lib/aidatYonetici";
@@ -108,6 +109,7 @@ registerKmOrtakRoutes(router);
 registerYayinRoutes(router);
 registerFotoRoutes(router);
 registerSporcuGirisRoutes(router);
+registerVideoOdevRoutes(router);
 registerGirisRoutes(router, "/api/giris", (env) => env.DB);
 registerGirisRoutes(router, "/api/milo/giris", (env) => env.DB_MILO);
 
@@ -149,6 +151,10 @@ const PUBLIC_YAZMA_YOLLARI = new Set<string>([
   // Sporcu girişi bildirimi + sporcunun kendi fotoğrafı: oturum yok, sunucu ad + kodu athletes tablosundan kontrol eder.
   "/api/sporcu-giris",
   "/api/foto-sporcu",
+  // 🎬 Teknik video ödevi (v665): sporcu ad + koduyla yalnız kendi ödevini okur/işaretler.
+  "/api/video-odev",
+  "/api/video-odev/izle",
+  "/api/video-odev/video",
   // Veli ödeme ekranı: personel oturumu yok; kod + telefonun son 4 hanesi, deneme sınırı ve kendi oturumu routes/veliOdeme.ts içinde.
   "/api/veli-odeme/giris",
   "/api/veli-odeme/cikis",
