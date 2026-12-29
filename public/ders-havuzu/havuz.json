@@ -1441,6 +1441,82 @@
       "ses": false
     },
     {
+      "grup": "Makaralı Yay",
+      "dosya": "m01-makarali-denge-agirliklari.mp4",
+      "ad": "Denge ağırlığı: nişanın neden oynuyor?",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "MAKARALI: DENGE AĞIRLIĞI",
+      "maddeler": [
+        "OYNUYORSA ÖN UCA AĞIRLIK",
+        "AŞAĞIDAYSA ÖNDEN AZALT",
+        "HER SEFERİNDE TEK DEĞİŞİKLİK"
+      ],
+      "ses": true,
+      "anlar": [
+        {
+          "t": 45.8,
+          "ad": "Nişan oynuyor"
+        },
+        {
+          "t": 59.5,
+          "ad": "Hep aşağıda"
+        },
+        {
+          "t": 75.5,
+          "ad": "Hep yukarıda"
+        },
+        {
+          "t": 82.2,
+          "ad": "Zamanla düşüyor"
+        },
+        {
+          "t": 88.4,
+          "ad": "Terazi sallanıyor"
+        },
+        {
+          "t": 95.6,
+          "ad": "Terazi hep yanda"
+        },
+        {
+          "t": 105.2,
+          "ad": "Sağda ya da solda"
+        },
+        {
+          "t": 118.6,
+          "ad": "Özet tablo"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Yay",
+      "dosya": "a07-makarali-yay-parcalari.mp4",
+      "ad": "Makaralı yay: parçalar ve \"duvar\"",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "MAKARALI YAYI TANI",
+      "maddeler": [
+        "KAM, PEEP, D-LOOP, RELEASE",
+        "DUVARA KADAR ÇEK",
+        "ASLA BOŞ ATMA"
+      ],
+      "ses": false
+    },
+    {
+      "grup": "Makaralı Yay",
+      "dosya": "a08-makarali-atis-sirasi.mp4",
+      "ad": "Makaralı yayda atış sırası",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "MAKARALI: 6 ADIM",
+      "maddeler": [
+        "RELEASE TAK, KABZA GEVŞEK",
+        "DUVARA ÇEK, İKİ NOKTA ÇAPA",
+        "SIRTLA ÇEK, ATIŞ SÜRPRİZ"
+      ],
+      "ses": false
+    },
+    {
       "grup": "Eğitim Animasyonları",
       "dosya": "a01-rod-neden-var.mp4",
       "ad": "Rod neden var? (stabilizatör)",
@@ -1521,34 +1597,6 @@
         "BAŞ HER SEFER AYNI YERDE",
         "İP HEP AYNI KENARDA",
         "GÖZ HEDEFTE, NİŞANGÂH ÜSTÜNDE"
-      ],
-      "ses": false
-    },
-    {
-      "grup": "Eğitim Animasyonları",
-      "dosya": "a07-makarali-yay-parcalari.mp4",
-      "ad": "Makaralı yay: parçalar ve \"duvar\"",
-      "tur": "izle",
-      "faz": "bilgi",
-      "baslik": "MAKARALI YAYI TANI",
-      "maddeler": [
-        "KAM, PEEP, D-LOOP, RELEASE",
-        "DUVARA KADAR ÇEK",
-        "ASLA BOŞ ATMA"
-      ],
-      "ses": false
-    },
-    {
-      "grup": "Eğitim Animasyonları",
-      "dosya": "a08-makarali-atis-sirasi.mp4",
-      "ad": "Makaralı yayda atış sırası",
-      "tur": "izle",
-      "faz": "cekis",
-      "baslik": "MAKARALI: 6 ADIM",
-      "maddeler": [
-        "RELEASE TAK, KABZA GEVŞEK",
-        "DUVARA ÇEK, İKİ NOKTA ÇAPA",
-        "SIRTLA ÇEK, ATIŞ SÜRPRİZ"
       ],
       "ses": false
     },

@@ -25,7 +25,7 @@ export default async function ({ log }) {
       // dönem + slaytlar
       await p.click('#ml [data-donem="hepsi"]');
       dogrula(/Şu ana kadar/.test(await p.textContent('#ml .ml-sb h2')) && /ok atıldı/.test(await p.textContent('#ml .ml-sahne')), 'şu ana kadar sayılar');
-      const n = await p.locator('#ml .ml-nok i').count(); dogrula(n >= 3, 'slayt sayısı: ' + n);
+      const n = await p.evaluate(() => { const b = document.querySelector('#ml .ml-nok b'); return b ? +b.textContent.split('/')[1] : document.querySelectorAll('#ml .ml-nok i').length; }); dogrula(n >= 3, 'slayt sayısı: ' + n);
       await p.click('#ml [data-git="1"]'); dogrula(/En iyiler/.test(await p.textContent('#ml .ml-sb h2')), 'En iyiler slaytı');
       await p.click('#ml [data-git="1"]'); dogrula(await p.locator('#ml .ml-sat').count() >= 1, 'sınıf slaytında sporcu satırları');
       dogrula(await p.evaluate(() => { const s = document.querySelector('#ml .ml-sahne'); return [...s.querySelectorAll('.ml-sat')].every((r) => r.getBoundingClientRect().bottom <= s.getBoundingClientRect().bottom + 1); }), 'satırlar ekrana sığmalı');
@@ -57,6 +57,21 @@ export default async function ({ log }) {
       await p.click('#ml [data-vid="antrenman"]');
       await p.waitForFunction(() => /DAĞ Sporcuları|Antrenman Bilgisi/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
       await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
+      // v661: Makaralı = yeni bölüm; iki kez açılınca da sabitlenen video ile başlar, sorular makaralı
+      const vids = await p.evaluate(() => [...document.querySelectorAll('#ml .ml-vid')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.vid, b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth && r.height >= 44]; }));
+      esit(JSON.stringify(vids), JSON.stringify(['teknik', 'antrenman', 'makarali', 'hepsi'].map((x) => [x, true])), 'dört video düğmesi sığar');
+      for (let k = 0; k < 2; k++) {
+        await p.click('#ml [data-vid="makarali"]');
+        await p.waitForFunction(() => /Makaralı Yay · Denge ağırlığı/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 60000 });
+        if (!k) {
+          await p.waitForFunction(() => [...document.querySelectorAll('#vd-kok canvas')].some((c) => { if (!c.width || !c.height) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 400) if (d[i] > 180 && d[i + 2] < 110) n++; return n > 5; }), null, { timeout: 30000 }); // turuncu yay tuvalde çiziliyor
+          await p.waitForTimeout(1500); await p.screenshot({ path: 'tests/e2e/_cikti/makarali-' + w + '.png' });
+          await p.click('#vd-m-soru'); await p.waitForSelector('.vd-soru [data-c]');
+          dogrula(await p.evaluate(() => MOLA_DERS.SORU.makarali.some((x) => document.querySelector('.vd-soru').textContent.includes(x.s))), 'makaralı sorusu');
+        }
+        await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
+      }
+      await p.screenshot({ path: 'tests/e2e/_cikti/makarali-mola-' + w + '.png' });
       await p.keyboard.press('Escape'); await p.waitForTimeout(200); dogrula(!(await p.isVisible('#ml')), 'Esc kapatır');
       esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     } finally {

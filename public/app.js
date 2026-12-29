@@ -13244,7 +13244,7 @@
         function yarismaProgramiAc(id) { dagskEkYukle('dagsk-yarisma-program.js?v=18').then(function() { window.ypAc(id); }).catch(function() { showToast('Yarışma Programı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         // 🏅 v554 Madalya Onur Köşesi (molada madalya alanlar + skor kartları döner) — dagsk-onur-kosesi.js
         function onurKosesiYukle(sec) { dagskEkYukle('dagsk-onur-kosesi.js?v=3').then(function() { window.onurKosesiAc(sec || {}); }).catch(function() { showToast('Onur Köşesi yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
-        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=13').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function videoDersAc(sec) { dagskEkYukle('dagsk-video-ders.js?v=14').then(function() { window.vdAc(sec || {}); }).catch(function() { showToast('Video Ders yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function hedefFotoAc() { dagskEkYukle('dagsk-hedef-foto.js').then(function() { window.hfAc(); }).catch(function() { showToast('Hedef Haritası yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         function videoModulleriYukle() { return Promise.all(['dagsk-ai-pose.js', 'dagsk-video-compare.js', 'dagsk-target-cv.js'].map(dagskEkYukle)); }
         function kmEkCalistir(dosya, fnAd) {
@@ -13548,7 +13548,7 @@
         function kmIsinmaBitti() { try { return localStorage.getItem(kmIsinmaAnahtar()) === bugunISO(); } catch(e) { return false; } }
         function kmIsinmaDegis() { try { if(kmIsinmaBitti()) localStorage.removeItem(kmIsinmaAnahtar()); else localStorage.setItem(kmIsinmaAnahtar(), bugunISO()); } catch(e) {} kmSinifKartiCiz(); }
         // ☕ MOLA (v566, dagsk-km-mola.js): skorlar, kulüp sayıları, en iyiler, sınıf sınıf skala, mola sayacı, videolar. Düğmede bugünün özeti.
-        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=4').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=5').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         let _kmMolaOzet = { t: 0, y: '' };
         function kmMolaOzet() {
             if(Date.now() - _kmMolaOzet.t < 60000) return _kmMolaOzet.y;

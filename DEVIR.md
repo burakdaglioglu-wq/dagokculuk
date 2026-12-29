@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v661 (2026-12-29) 🎯 Mola › Makaralı Yay bölümü
+
+- Kullanıcı: attığı videoyu Türkçeye çevir (ses + altyazı), moladaki videolara makaralı bölümü olarak sabitle.
+- Yeni havuz grubu **Makaralı Yay**: `m01-makarali-denge-agirliklari.mp4` (yeni, 2 dk 6 sn) + eskiden Eğitim Animasyonları'nda duran a07, a08. `surum` ARTIRILMADI (artarsa her cihaz bütün havuzu yeniden indirir; yeni dosya kendiliğinden iner).
+- Molada dördüncü düğme "Makaralı" (`VID.makarali`); `sec.sabit` ile her açılışta grubun ilk videosundan başlar (öteki gruplar kaldığı yerden sürer).
+- Telefon düzeltmesi: 12'den çok slaytta noktalar yerine "3 / 50" yazar (noktalar taşıp ileri/dur ve video düğmelerini ekran dışına itiyordu); video düğmeleri telefonda 2×2. TV'de (1920, 1280) listenin son satırı kesiliyordu: `sayfa()` satır yüksekliğini genişliğe göre sayar.
+- `dagsk-mola-ders.js`: `makarali` konusu, 6 soru + 2 "sen dene".
+- Kaynak: Instagram xtuned.archery, videonun altında yazar. İZİN ALINMADI: yalnız antrenör oturumuyla açılan havuzda durur, siteye ve reklama konmaz. Videodaki yüzdeler onların yayına ait.
+
 ## v660 (2026-12-29) 🕵️ Dedektif Okçular: kamera, lamba, "Kimdi acaba?"
 
 - Kullanıcı: "gereksiz olanları kaldıralım, kulüpçe hareket et kısmı çok kötü"; sunulan sayfadan sonra: kamera önce uyarsın ve hızlı geçsin, daha çok karakter ve olay, sınıf başaramazsa kim olduğunu 10 şınavla öğrensin.

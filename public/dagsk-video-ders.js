@@ -463,7 +463,7 @@
             // v566 mola: sec.gruplar verilirse yalnız o gruplardaki videolar (Teknik / Antrenman videoları)
             const grupUygun = (k) => !sec.gruplar || sec.gruplar.indexOf((k.meta && k.meta.grup) || '') >= 0;
             // ☕ mola: son izlenenin sıradakinden başlar (her molada aynı video gelmesin); havuz okunurken en çok 4 sn beklenir
-            const sonD = sec.mola ? molaSon(sec, null) : null, bt = Date.now(); let bitti = false;
+            const sonD = sec.mola && !sec.sabit ? molaSon(sec, null) : null, bt = Date.now(); let bitti = false;
             const basla = () => {
                 if (basladi || !S || !S.havuz.length) return; let i = 0;
                 if (sonD) { const j = S.havuz.findIndex((k) => anKey(k) === sonD); if (j < 0 || j + 1 >= S.havuz.length) { if (!bitti && Date.now() - bt < 4000) return; } i = j < 0 ? 0 : (j + 1) % S.havuz.length; }

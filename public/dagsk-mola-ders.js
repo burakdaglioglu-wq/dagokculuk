@@ -52,6 +52,14 @@
             { s: 'Hareket yaparken nefes nasıl olmalı?', c: ['Düzenli alıp veririm', 'Hep tutarım', 'Çok hızlı alırım'], n: 'Nefesini tutarsan çabuk yorulursun.' },
             { s: 'Hangisi daha değerli?', c: ['Az ama doğru tekrar', 'Çok ama bozuk tekrar', 'En ağır olanı kaldırmak'], n: 'Vücut neyi tekrar edersen onu öğrenir.' }
         ],
+        makarali: [
+            { s: 'Nişanın hep oynuyor. Ağırlığı nereye eklersin?', c: ['Ön rodun ucuna', 'Kabzaya', 'Oka'], n: 'Elinden uzaktaki ağırlık titremeye daha çok direnir.' },
+            { s: 'Nişanın sakin ama hep aşağıda. İlk ne denersin?', c: ['Ön uçtan biraz ağırlık azaltırım', 'Ön uca ağırlık eklerim', 'Kabzayı sıkarım'], n: 'Ön taraf ağırsa yay öne eğilir, nişan aşağı iner.' },
+            { s: 'Nişanın sakin ama hep sağda ya da solda. Neye bakarsın?', c: ['Kabza tutuşuma', 'Ön ağırlığa', 'Okun rengine'], n: 'Ağırlık yalnız aşağı çeker, yayı yana itemez.' },
+            { s: 'Bir seferde kaç şeyi değiştirirsin?', c: ['Yalnız birini', 'Hepsini', 'İkisini birden'], n: 'İki şeyi birden değiştirirsen hangisi işe yaradı bilemezsin.' },
+            { s: 'Başta iyi, sonra nişan düşüyor. Neden?', c: ['Kolum yoruluyor, yay ağır geliyor', 'Hedef hareket ediyor', 'Ok çok hafif'], n: 'O zaman ağırlığı biraz azaltırız.' },
+            { s: 'Makaralı yay boşa (oksuz) bırakılır mı?', c: ['Asla', 'Isınırken bırakılır', 'Yavaşça bırakılır'], n: 'Oksuz bırakmak yayı kırabilir, seni de yaralayabilir.' }
+        ],
         moti: [
             { s: 'Kötü bir oktan sonra ne yaparsın?', c: ['Nefes alır, sıradaki oka bakarım', 'Çok kızarım', 'Atmayı bırakırım'], n: 'Giden ok geri gelmez. Sıradaki ok yepyeni.' },
             { s: 'Şampiyonları şampiyon yapan ne?', c: ['Çok ve düzenli çalışma', 'Yalnız şans', 'Pahalı yay'], n: 'Her gün biraz çalışmak, bir gün çok çalışmaktan iyidir.' },
@@ -69,6 +77,7 @@
         takip: [{ b: 'Bitir ve bekle', m: ['Yaysız çek ve bırak', 'Yay kolun havada kalsın', 'İçinden üçe kadar say, sonra indir'], sn: 20 }],
         bilgi: [{ b: 'Omuzlarını dinlendir', m: ['Omuzlarını geriye beş kez çevir', 'Kolunu göğsünün önünden çapraz esnet', 'Öbür kolla da yap'], sn: 25 }],
         kondisyon: [{ b: 'Tek ayak dengesi', m: ['Tek ayağının üstünde dur', 'Kollarını yana aç', 'Yarısında ayak değiştir'], sn: 24 }],
+        makarali: [{ b: 'Gevşek kabza', m: ['Yay kolunu uzat, yumruğunu sık', 'Parmaklarını gevşet, bilek düz kalsın', 'Elini oynatmadan bekle'], sn: 20 }, { b: 'Sakin nişan', m: ['Kolunu uzat, uzakta bir nokta seç', 'Parmağın kendiliğinden dolaşsın, zorlama', 'Yavaş nefes ver, noktada kal'], sn: 22 }],
         moti: [{ b: 'Şampiyon nefesi', m: ['Burnundan dörde kadar say, nefes al', 'Ağzından altıya kadar say, ver', 'Gözünü kapat, güzel bir ok düşün'], sn: 24 }]
     };
     DENE.isinma = DENE.bilgi;
@@ -78,6 +87,6 @@
         const x = l[k.shift()]; son[a] = k; son[a + '_'] = x; return x;
     }
     // havuz kaydının konusu: evre; DAĞ Kondisyon klipleri "bilgi" yazıyor ama soruları kondisyon
-    const konu = (m) => /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
+    const konu = (m) => /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
     window.MOLA_DERS = { SORU, DENE, konu, soru: (k) => { const x = sec(SORU, 's', k); return { s: x.s, n: x.n, dogru: x.c[0], c: x.c.slice().sort(() => Math.random() - .5) }; }, dene: (k) => sec(DENE, 'd', k) };
 })();
