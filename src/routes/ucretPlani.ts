@@ -1,12 +1,12 @@
 import type { Router } from "../router";
 import type { Env } from "../env";
+import { ucretPlaniOku as oku, type Kayit, type Kayitlar } from "../lib/ucretPlaniTasi";
 import { json, badRequest, readJson } from "../lib/json";
 
 /* 🎯 Yerler ve fiyat (v658): yöneticinin ücret planı. Yalnız yönetici — index.ts mali kapısı (dagMaliMi / miloMaliMi).
- * meta "ucret_plani" = { "f:<paket>": {yeni, eski, t}, ayar: {ind3, ind6, sinir, kardes, bas, t}, "k:<ad>": {gun, simdi, kardes, t} }
+ * meta "ucret_plani" = { "f:<paket>": {yeni, eski, t}, ayar: {ind3, ind6, sinir, kardes, bas, t}, "k:<ad>": {gun, simdi, kardes, onay, onayAy, onayT, t} }
+ * onay = yöneticinin onayladığı yeni aylık ücret, onayAy = geçerli olduğu ilk ay (YYYY-MM), onayT = onay günü.
  * Fiyatlar burada durur, koda YAZILMAZ. Kayıtlar tek tek birleşir, yeni t kazanır. */
-type Kayit = Record<string, string | number | boolean | null>;
-type Kayitlar = Record<string, Kayit>;
 const AYAR: Kayit = { ind3: 0, ind6: 0, sinir: 0, kardes: 0, bas: "2027-02-01", t: 0 };
 // Fiyat ve oran koda YAZILMAZ: yönetici ekrandan girer, yalnız veritabanında durur.
 const BOS: Kayit = { yeni: 0, eski: 0, t: 0 };
@@ -14,14 +14,10 @@ const VARSAYILAN: Kayitlar = { ayar: AYAR, "f:1": BOS, "f:2": BOS, "f:3": BOS };
 const ALAN: Record<string, (v: unknown) => boolean> = {
   yeni: tutar, eski: tutar, simdi: (v) => v === null || tutar(v), gun: (v) => v === null || v === 1 || v === 2 || v === 3, kardes: (v) => typeof v === "boolean" || oran(v),
   ind3: oran, ind6: oran, sinir: (v) => typeof v === "number" && v >= 0 && v <= 200, bas: (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v), t: (v) => typeof v === "number",
+  onay: (v) => v === null || (tutar(v) && Number(v) > 0), onayAy: (v) => v === null || (typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)), onayT: (v) => v === null || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)),
 };
 function tutar(v: unknown): boolean { return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1e6; }
 function oran(v: unknown): boolean { return typeof v === "number" && v >= 0 && v <= 60; }
-
-async function oku(db: D1Database): Promise<Kayitlar> {
-  const r = await db.prepare("SELECT value FROM meta WHERE key = 'ucret_plani'").first<{ value: string | null }>();
-  try { const d = JSON.parse(r?.value || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch { return {}; }
-}
 
 function kur(router: Router, yol: string, dbSec: (env: Env) => D1Database): void {
   router.get(yol, async (_request, env) => json({ plan: { ...VARSAYILAN, ...(await oku(dbSec(env))) } }));

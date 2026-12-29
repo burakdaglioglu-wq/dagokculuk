@@ -1,4 +1,5 @@
 import type { Env } from "../env";
+import { ucretPlaniIsimTasi } from "../lib/ucretPlaniTasi";
 import { resolveAthleteRedirect } from "./moves";
 import type { AthleteRow } from "./athletes";
 
@@ -107,6 +108,7 @@ export async function mergeAthlete(
        ON CONFLICT(eski_grup, eski_ad) DO UPDATE SET yeni_grup = excluded.yeni_grup, yeni_ad = excluded.yeni_ad, tasindi_zaman = excluded.tasindi_zaman`
     ).bind(source.grup, source.ad, target.grup, target.ad, zaman),
   ]);
+  await ucretPlaniIsimTasi(env.DB, source.ad, target.ad);
   return { applied: true, moved };
 }
 

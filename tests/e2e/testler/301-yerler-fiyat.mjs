@@ -29,7 +29,9 @@ export default async function ({ log }) {
       dogrula(/\/23 · \d+ boş/.test(await p.locator('#up-kok .up-d').first().innerText()), 'boş yer hesaplanmadı');
       await p.locator('#up-kok [data-s="fiyat"]').click(); const f = p.locator('#up-kok [data-plan="f:1"][data-alan="yeni"]'); await f.fill('5.100'); await f.press('Enter');
       await p.waitForFunction(() => UP.plan['f:1'].yeni === 5100); esit((await api('/api/ucret-plani')).d.plan['f:1'].yeni, 5100, 'fiyat sunucuda'); await cek(p, 'dag-fiyat-390'); dogrula(await yataydaTasmaYok(p), 'DAĞ fiyat taşma');
-      await p.locator('#up-kok .up-sek [data-s="kim"]').click(); await p.waitForSelector('#up-kl'); dogrula(await p.locator('#up-kok .up-uy .up-b').count() === 1, 'fiyat eksik uyarısı'); await cek(p, 'dag-kim-390'); dogrula(await yataydaTasmaYok(p), 'DAĞ kim taşma');
+      await p.locator('#up-kok .up-sek [data-s="kim"]').click(); await p.waitForSelector('#up-kl'); dogrula(await p.locator('#up-kok .up-uy .up-b').count() === 1, 'fiyat eksik uyarısı');
+      { // DAĞ: onay ayından önceki borç eski tutardan, sonrası yeni tutardan; ana ekrandaki hatırlatma
+        const r = await p.evaluate(() => { let A = aidatPanelAdaptor(), k = A.kisiler()[0], es = _ucretPlan, bu = bugunISO().slice(0, 7), e = A.aylik(k, '2027-01'); _ucretPlan = { ['k:' + k.ad]: { onay: 7700, onayAy: '2027-02' } }; let x = [A.aylik(k, '2027-01') === e, A.aylik(k, '2027-02'), A.aylik(k, '2027-06')].join(); _ucretPlan = es; return x; }); esit(r, 'true,7700,7700', 'DAĞ onay ayı'); } await cek(p, 'dag-kim-390'); dogrula(await yataydaTasmaYok(p), 'DAĞ kim taşma');
       esit(await p.evaluate(() => [upSigan([3, 1], 2), upSigan([7, 3, 6], 2), upSigan([7, 3, 6], 3), upSigan([4], 2)].join()), '1,8,3,0', 'sığan hesabı');
       for (const [w, h] of [[820, 1180], [1366, 860]]) { await p.setViewportSize({ width: w, height: h }); for (const s of ['yer', 'fiyat', 'kim']) { await p.locator(`#up-kok .up-sek [data-s="${s}"]`).click(); dogrula(await yataydaTasmaYok(p), w + ' ' + s + ' taşma'); await cek(p, 'dag-' + s + '-' + w); } }
       esit(hatalar.length, 0, 'DAĞ sayfa hatası: ' + hatalar.join(' | '));
@@ -46,11 +48,27 @@ export default async function ({ log }) {
       await m.ctx.addInitScript((t) => { try { localStorage.setItem('milo_oturum', t); localStorage.setItem('milo_kagit_aktarim_2026_10', '1'); } catch (e) {} }, tok);
       t0 = Date.now(); for (let i = 0; i < 4; i++) { try { await q.goto(B + '/milo/', { timeout: 15000 }); break; } catch (e) { if (i === 3) throw e; } } sure = Date.now() - t0; // DAĞ bölümünün arka plan gönderimi yerel sunucuyu meşgul edebiliyor
       await q.waitForFunction(() => typeof miloUygulamayaGir === 'function' && typeof upCiz === 'function', null, { timeout: 30000 });
-      await q.evaluate(() => miloUygulamayaGir()); await q.waitForTimeout(800); await q.evaluate(() => { miloAidatAcik = true; miloSekme('aidat'); });
+      await q.evaluate(() => miloAntrenorGirisAc()); await q.waitForFunction(() => miloOturum && miloUyeler.length, null, { timeout: 20000 }); await q.waitForTimeout(800); await q.evaluate(() => { miloAidatAcik = true; miloSekme('aidat'); });
       await q.locator('#milo-icerik button', { hasText: 'Yerler ve fiyat' }).click(); await q.waitForSelector('#up-kok .up-d', { timeout: 20000 }); await cek(q, 'milo-yer-390'); dogrula(await yataydaTasmaYok(q), 'Milo yerler taşma');
       const g = await q.evaluate((ad) => { let x = upGruplar(upDersler()).find((v) => v.ad === ad); return x && [x.d.length, x.dolu, x.top, x.s2, x.s3].join(); }, G); esit(g, '2,2,8,3,0', 'iki günlü grup');
       await q.locator('#up-kok [data-s="kim"]').click(); await q.fill('#up-ara', M.toLowerCase()); esit(await q.locator('#up-kl .up-p').count(), 1, 'isim arama');
-      const bek = await q.evaluate(() => Math.min(UP.plan['f:2'].eski, upR(4000 * (1 + UP.plan.ayar.sinir / 100), 50)).toLocaleString('tr-TR')); dogrula((await q.innerText('#up-kl .up-pt')).includes(bek), 'yeni ücret ' + bek);
+      const bek = await q.evaluate(() => Math.min(UP.plan['f:2'].eski, upR(4000 * (1 + UP.plan.ayar.sinir / 100), 100)).toLocaleString('tr-TR')); dogrula((await q.innerText('#up-kl .up-pt')).includes(bek), 'yeni ücret ' + bek);
+      // ✅ v668 onay: tek kişi → geri al → tümü (önce sorar) → tümünü geri al. Beklenen aidat onay ayından başlar, aidat kaydı değişmez.
+      esit((await miloApi('/ucret-plani', { method: 'PUT', body: JSON.stringify({ kayitlar: { ['k:' + M]: { onay: 5000, onayAy: '2027-13' } } }) })).s, 400, 'bozuk onay ayı');
+      dogrula(await q.locator('#up-onay ol li').count() === 3 && await q.locator('#up-onay .dag-yeni').count() === 1, 'onay anlatımı');
+      const ayl = () => q.evaluate((ad) => { let A = miloAidatPanelAdaptor(), k = A.kisiler().find((x) => x.ad === ad), z = (UP.plan['k:' + ad] || {}).onayAy || '2027-02'; return [A.aylik(k, bugunISO().slice(0, 7)), A.aylik(k, upAyEkle(z, -1)), A.aylik(k, z), A.aylik(k, upAyEkle(z, 5))].join(); }, M);
+      const yeniU = await q.evaluate((ad) => upKisiler().find((x) => x.k.ad === ad).yeni, M), eskiler = '4000,4000,4000,4000', yeniler = '4000,4000,' + yeniU + ',' + yeniU;
+      dogrula(yeniU > 4000 && yeniU % 100 === 0, 'yuvarlak yeni ücret ' + yeniU); esit(await ayl(), eskiler, 'onaysız beklenen');
+      dogrula(await q.evaluate(() => upBekleyen(miloUcretAdaptor(), UP.plan)) >= 1 && await q.evaluate(() => miloUcretDikkat().length) === 1, 'yönetici hatırlatması');
+      await q.locator('#up-kl [data-up="onayla"]').click(); await q.waitForSelector('#up-kl .up-ok:not(.bos)'); await cek(q, 'milo-onay-390'); esit(await ayl(), yeniler, 'tek onay');
+      const o1 = (await miloApi('/ucret-plani')).d.plan['k:' + M]; dogrula(o1.onay === yeniU && o1.onayAy === '2027-03', 'yeni başlayan martta: ' + JSON.stringify(o1));
+      await q.locator('#up-kl .up-ps').click(); await q.locator('#up-kl [data-up="geri"]').click(); await q.waitForSelector('#up-kl [data-up="onayla"]'); esit(await ayl(), eskiler, 'geri alındı'); await q.locator('#up-kl .up-ps').click();
+      await q.locator('#up-onay [data-up="sorhep"]').click(); await q.waitForSelector('#up-onay .up-sor'); await cek(q, 'milo-sor-390'); dogrula((await miloApi('/ucret-plani')).d.plan['k:' + M].onay == null, 'sormadan onayladı');
+      await q.locator('#up-onay [data-up="hepsi"]').click(); await q.waitForFunction(() => upBekleyen(miloUcretAdaptor(), UP.plan) === 0); esit(await ayl(), yeniler, 'toplu onay'); dogrula(await q.locator('#up-onay [data-up="sorhep"]').count() === 0, 'bekleyen kalmadı');
+      await miloApi('/members/' + encodeURIComponent(G) + '/' + encodeURIComponent(M) + '/rename', { method: 'POST', body: JSON.stringify({ yeniAd: M + ' Y' }) }); { const pl = (await miloApi('/ucret-plani')).d.plan; dogrula(pl['k:' + M + ' Y'].onay === yeniU && !pl['k:' + M], 'isim değişince onay taşınmadı'); }
+      await miloApi('/members/' + encodeURIComponent(G) + '/' + encodeURIComponent(M + ' Y') + '/rename', { method: 'POST', body: JSON.stringify({ yeniAd: M }) });
+      await q.locator('#up-onay [data-up="sorgeri"]').click(); await q.locator('#up-onay [data-up="gerihep"]').click(); await q.waitForSelector('#up-kl [data-up="onayla"]'); esit(await ayl(), eskiler, 'toplu geri alma');
+      dogrula(await yataydaTasmaYok(q), 'Milo onay taşma');
       await q.locator('#up-kl .up-ps').click(); await q.locator('#up-kl [data-up="gun"]', { hasText: '4 ders' }).click(); await q.waitForFunction((a) => (UP.plan['k:' + a] || {}).gun === 1, M);
       await q.fill('#up-kl [data-simdi]', '2.000'); await q.press('#up-kl [data-simdi]', 'Enter'); await q.waitForFunction((a) => UP.plan['k:' + a].simdi === 2000, M); await cek(q, 'milo-kim-390');
       const s = (await miloApi('/ucret-plani')).d.plan['k:' + M]; dogrula(s.gun === 1 && s.simdi === 2000, 'kişi kaydı sunucuda');

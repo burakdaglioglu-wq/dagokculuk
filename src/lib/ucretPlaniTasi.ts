@@ -1,0 +1,18 @@
+// meta "ucret_plani" okuma ve isim taşıma (routes/ucretPlani.ts, db/athletesMerge.ts, routes/milo/araclar.ts ortak)
+export type Kayit = Record<string, string | number | boolean | null>;
+export type Kayitlar = Record<string, Kayit>;
+
+export async function ucretPlaniOku(db: D1Database): Promise<Kayitlar> {
+  const r = await db.prepare("SELECT value FROM meta WHERE key = 'ucret_plani'").first<{ value: string | null }>();
+  try { const d = JSON.parse(r?.value || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch { return {}; }
+}
+
+// Kişinin adı değişince ya da iki kaydı birleşince plan kaydı (paket, onay) yeni isme geçer; yeni isimde kayıt varsa o kalır.
+export async function ucretPlaniIsimTasi(db: D1Database, eski: string, yeni: string): Promise<void> {
+  if (eski === yeni) return;
+  const m = await ucretPlaniOku(db), e = m["k:" + eski];
+  if (!e) return;
+  if (!m["k:" + yeni]) m["k:" + yeni] = e;
+  delete m["k:" + eski];
+  await db.prepare("UPDATE meta SET value = ?, updated_at = ? WHERE key = 'ucret_plani'").bind(JSON.stringify(m), Date.now()).run();
+}

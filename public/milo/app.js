@@ -636,6 +636,21 @@ function miloAidatAyStrOfset(ofset) {
     let d = new Date(simdi.getFullYear(), simdi.getMonth() + ofset, 1);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
+// ✅ Onaylanan yeni ücret (v668, Yerler ve fiyat › Kime ne kadar) → onay ayından itibaren beklenen aidat. Yalnız bellekte; aidat kaydına yazılmaz.
+let _miloUcretPlan = null, _miloUcretPlanZ = 0;
+function miloUcretOnayTutar(ad, ay) { let o = _miloUcretPlan && _miloUcretPlan['k:' + ad]; return o && o.onay > 0 && o.onayAy && (ay || bugunISO().slice(0, 7)) >= o.onayAy ? o.onay : 0; }
+function miloUcretPlanYukle() {
+    if (!miloOturum || miloOturum.rol !== 'yonetici' || Date.now() - _miloUcretPlanZ < 60000) return; _miloUcretPlanZ = Date.now();
+    miloApi('/ucret-plani').then(d => {
+        let eski = JSON.stringify(_miloUcretPlan); _miloUcretPlan = d.plan || {}; if (eski === JSON.stringify(_miloUcretPlan)) return;
+        if (miloAktifSekme === 'aidat' && miloAidatAcik && miloAidatGorunum !== 'yerler') miloAidatCiz(); else if (miloAktifSekme === 'genel' && typeof mgbCiz === 'function') mgbCiz();
+    }).catch(() => { _miloUcretPlanZ = Date.now() - 45000; });
+}
+function miloUcretDikkat() { // Genel Bakış › yapılacaklar
+    miloUcretPlanYukle(); if (!_miloUcretPlan || typeof upBekleyen !== 'function' || !miloOturum || miloOturum.rol !== 'yonetici') return [];
+    let n = upBekleyen(miloUcretAdaptor(), _miloUcretPlan); if (!n) return [];
+    return [{ renk: 'var(--ap-uyari)', baslik: n + ' öğrencinin yeni ücreti onay bekliyor' + (bugunISO() <= '2027-01-30' ? ' <i class="dag-yeni">YENİ</i>' : ''), alt: 'Tümünü birden ya da tek tek onayla', dugme: ['Aç', "UP.s='kim'; miloAidatGorunum='yerler'; miloSekme('aidat')"] }];
+}
 function miloAidatSonBilinenTutar(ad) {
     let kayitlar = miloDuesTum.filter(d => d.ad === ad && d.odendi && d.tutar);
     if (!kayitlar.length) return miloAidatVarsayilanTutar;
@@ -756,7 +771,7 @@ async function miloAidatAyTemizle(ad, ay) {
 // 📊 Aidat paneli (2026-10-21, DAĞ ile ortak /yonetim-panel.js): tahmin, kaçan para, gecikme, "ödemiş olabilir", tek tık ödendi.
 function miloAidatSekmelerHTML() {
     let b = (k, et) => `<button onclick="miloAidatGorunum='${k}'; miloAidatCiz();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${miloAidatGorunum === k ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloAidatGorunum === k ? 'color-mix(in srgb, var(--neon-pink) 14%, transparent)' : 'var(--bg-panel)'}; color:var(--text-main);">${et}</button>`;
-    return `<div style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}${b('yerler', '🎯 Yerler ve fiyat' + (bugunISO() <= '2027-01-28' ? '<i class="dag-yeni">YENİ</i>' : ''))}</div>`;
+    return `<div style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}${b('yerler', '🎯 Yerler ve fiyat' + (bugunISO() <= '2027-01-30' ? '<i class="dag-yeni">YENİ</i>' : ''))}</div>`;
 }
 function miloAidatPanelAdaptor() {
     let dues = {}, devam = {}, aylikMemo = {};
@@ -768,7 +783,7 @@ function miloAidatPanelAdaptor() {
         },
         kisiler() { return miloUyeler.filter(u => !u.pasif).map(u => ({ id: u.grup + '|' + u.ad, ad: u.ad, grup: u.grup, grupAd: u.grup, muaf: !!u.aidatMuaf, tel: u.acilTelefon || u.veli2Telefon || '', katilma: u.katilmaTarihi || '', yoklamaBas: typeof mdnBas === 'function' ? mdnBas(u) : '', arada: typeof mdnArada === 'function' && !!mdnArada(u) })); },
         kayit(ad, ay) { return dues[ad + '|' + ay] || null; },
-        aylik(k) { if (aylikMemo[k.ad] == null) aylikMemo[k.ad] = miloAidatSonBilinenTutar(k.ad) || miloAidatVarsayilanTutar || 0; return aylikMemo[k.ad]; },
+        aylik(k, ay) { let o = miloUcretOnayTutar(k.ad, ay); if (o) return o; if (aylikMemo[k.ad] == null) aylikMemo[k.ad] = miloAidatSonBilinenTutar(k.ad) || miloAidatVarsayilanTutar || 0; return aylikMemo[k.ad]; },
         varsayilanTutar() { return miloAidatVarsayilanTutar; },
         varsayilanTutarYaz(v) { miloAidatTutarDegis(v); clearTimeout(_miloAidatAyarZ); return miloAidatVarsayilanSenkron(true); },
         devam(k) { return miloAttendanceTum.length ? Object.keys(devam[k.ad] || {}).length : null; },
@@ -790,7 +805,7 @@ function miloAidatPanelAdaptor() {
 // 🏠 Yönetim paneli (/yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için Milo verisi — DAĞ'daki dagYonetimAdaptor ile aynı arayüz.
 function miloYonetimAdaptor() {
     return {
-        ekDikkat: () => (typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
+        ekDikkat: () => miloUcretDikkat().concat(typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
         ad: 'MILO FITT KIDS', aidat: miloAidatPanelAdaptor(), aidatAcik: () => miloAidatAcik, aidatKilitAc: pin => miloAidatKilitAc(pin), aidatHazir: () => miloDuesTum.length > 0,
         kisiler: () => miloUyeler.map(miloKisi),
         kisiBul: id => { let u = miloUyeler.find(x => x.grup + '|' + x.ad === id); return u ? miloKisi(u) : null; },
@@ -917,6 +932,12 @@ async function miloKartAc(grup, ad) {
         if (l[0] || l[1]) ynKartYenile();
     } catch (e) {}
 }
+function miloUcretAdaptor() {
+    let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
+    return { kulup: 'milo', url: '/ucret-plani', planAl: p => { _miloUcretPlan = p; _miloUcretPlanZ = Date.now(); }, istek: (yol, o) => miloApi(yol, o), kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
+        dersler: async () => { let r = await Promise.all([miloApi('/antrenman-programi'), miloAttendanceTum.length ? null : miloApi('/attendance/auto')]); miloProgram = r[0].slots || []; if (r[1]) miloAttendanceTum = r[1].attendance || []; return miloProgram; },
+        sinirYaz: (id, n) => miloApi('/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n }) }) };
+}
 function miloAidatCiz() {
     let alan = document.getElementById('milo-icerik');
     if (!miloAidatAcik) {
@@ -924,6 +945,7 @@ function miloAidatCiz() {
         setTimeout(() => { let e = document.getElementById('milo-aidat-kilit-pin'); if (e) e.focus(); }, 80);
         return;
     }
+    miloUcretPlanYukle();
     if (miloAidatGorunum === 'panel') {
         if (typeof apCiz !== 'function') { alan.innerHTML = miloAidatSekmelerHTML() + '<div style="padding:30px; text-align:center; color:var(--text-muted);">Panel yüklenemedi — sayfayı yenile.</div>'; return; }
         let kap = document.getElementById('milo-aidat-panel-kap');
@@ -942,10 +964,7 @@ function miloAidatCiz() {
         let kap = document.getElementById('up-kok');
         if (!kap || !alan.contains(kap)) { alan.innerHTML = miloAidatSekmelerHTML() + '<div id="up-kok"></div>'; kap = document.getElementById('up-kok'); }
         if (typeof upCiz !== 'function') { kap.textContent = 'Bölüm yüklenemedi, sayfayı yenile.'; return; }
-        let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
-        upCiz(kap, { kulup: 'milo', url: '/ucret-plani', istek: (yol, o) => miloApi(yol, o), kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
-            dersler: async () => { let r = await Promise.all([miloApi('/antrenman-programi'), miloAttendanceTum.length ? null : miloApi('/attendance/auto')]); miloProgram = r[0].slots || []; if (r[1]) miloAttendanceTum = r[1].attendance || []; return miloProgram; },
-            sinirYaz: (id, n) => miloApi('/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n }) }) });
+        upCiz(kap, miloUcretAdaptor());
         return;
     }
     let aramaNorm = miloAidatAramaFiltre.trim().toLocaleLowerCase('tr');
@@ -1057,7 +1076,7 @@ function miloAidatIstatistikCiz() {
         if (u.pasif) return;
         if (u.aidatMuaf && !miloAidatIstatistikMuafDahil) return;
         let rec = miloAidatDuesKayit(u.ad, buAyStr);
-        if (!rec || !rec.odendi) bekleyenAlacak += miloAidatSonBilinenTutar(u.ad);
+        if (!rec || !rec.odendi) bekleyenAlacak += miloUcretOnayTutar(u.ad, buAyStr) || miloAidatSonBilinenTutar(u.ad);
     });
 
     let simdikiYil = new Date().getFullYear();

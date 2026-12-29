@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v668 (2026-12-30) ✅ Yeni ücretleri onayla (tek tek ya da toplu)
+Kullanıcı: "yayınla ama onayla düğmesi tüm veya tek tek olsun, bunu da anlat ve yeni diye söyle yöneticiye". DAĞ + Milo ortak (`ucret-plani.js`, Kime ne kadar).
+- Onay `ucret_plani` meta kaydında: `k:<ad>` { onay, onayAy, onayT }. Aidat kaydına (dues) YAZILMAZ. `aylik(kisi, ay)` onay ayından itibaren onaylı tutarı verir; önceki ayların borcu eski tutardan (`ayT`, `gecTL`, yonetim-panel.js).
+- Toplu onaya yalnız şimdiki ücreti bilinen ve zam alan girer, önce sorar. Ücreti değişmeyene onay gerekmez. Fiyat/gün sonradan değişirse satırda "hesap değişti", yeniden onay ister; o ana kadar eski onay geçerli.
+- Onaydan sonra gelen zamlı ödeme "şimdi" sayılmaz (ikinci zam çıkmasın). Zam günü ertesi yıla alınınca eski onay yeni zamda sayılmaz.
+- Yeni başlayan (zam gününden önceki 2 ay) bir ay sonra. Zam 100 TL'ye yuvarlanır.
+- Hatırlatma: DAĞ Yönetim › Bugün › Yapılacaklar, Milo Genel Bakış (`upBekleyen`). İsim düzeltme/birleştirme onayı taşır (`src/lib/ucretPlaniTasi.ts`). Test 301.
+
 ## v667 (2026-12-29) 🔍 En Sık 12 Hata
 
 - Kullanıcı: "çocukların yaptığı hataları gösteren bir sunum yapalım, belki 12 adet video".

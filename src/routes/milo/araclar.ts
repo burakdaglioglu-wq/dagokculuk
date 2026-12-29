@@ -1,5 +1,6 @@
 import type { Router } from "../../router";
 import type { Env } from "../../env";
+import { ucretPlaniIsimTasi } from "../../lib/ucretPlaniTasi";
 import { json, badRequest, notFound, readJson } from "../../lib/json";
 import { miloBugun } from "./antrenmanProgrami";
 
@@ -65,6 +66,7 @@ export function registerMiloAraclarRoutes(router: Router): void {
       ...tasimaAdimlari(env, params.grup, params.ad, yG, yA),
       env.DB_MILO.prepare("UPDATE members SET grup = ?, ad = ?, lastModified = ? WHERE grup = ? AND ad = ?").bind(yG, yA, Date.now(), params.grup, params.ad),
     ]);
+    await ucretPlaniIsimTasi(env.DB_MILO, params.ad, yA);
     return json({ applied: true });
   });
 
@@ -81,6 +83,7 @@ export function registerMiloAraclarRoutes(router: Router): void {
     if (doldur.length) adimlar.push(env.DB_MILO.prepare(`UPDATE members SET ${doldur.map((f) => f + " = ?").join(", ")}, lastModified = ? WHERE grup = ? AND ad = ?`).bind(...doldur.map((f) => src[f]), Date.now(), body.toGrup, body.toAd));
     adimlar.push(env.DB_MILO.prepare("DELETE FROM members WHERE grup = ? AND ad = ?").bind(params.grup, params.ad));
     await env.DB_MILO.batch(adimlar);
+    await ucretPlaniIsimTasi(env.DB_MILO, params.ad, body.toAd);
     return json({ applied: true });
   });
 

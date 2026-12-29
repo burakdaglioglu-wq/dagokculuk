@@ -3965,6 +3965,17 @@
 
         // ---- 2026-10-05: gelecek ay tahmini · kâr-zarar raporu (PDF) · eksik veli telefonu kısayolu
         // Bir sporcunun AYLIK karşılığı: son ödemesi paketse paket tutarı / ay sayısı, değilse son tutar; hiç yoksa varsayılan.
+        // ✅ Onaylanan yeni ücret (v668, Yerler ve fiyat › Kime ne kadar): ucret_plani 'k:<ad>' { onay, onayAy } → o aydan itibaren beklenen aidat.
+        // Yalnız bellekte durur; aidat kayıtlarına yazılmaz.
+        let _ucretPlan = null, _ucretPlanZ = 0;
+        function ucretOnayTutar(ad, ay) { let o = _ucretPlan && _ucretPlan['k:' + ad]; return o && o.onay > 0 && o.onayAy && (ay || bugunISO().slice(0, 7)) >= o.onayAy ? o.onay : 0; }
+        function ucretPlanYukle() {
+            if(Date.now() - _ucretPlanZ < 60000) return; _ucretPlanZ = Date.now();
+            fetch('/api/ucret-plani').then(r => { if(!r.ok) throw new Error('plan'); return r.json(); }).then(d => {
+                let eski = JSON.stringify(_ucretPlan); _ucretPlan = d.plan || {}; if(eski === JSON.stringify(_ucretPlan) || !document.body.classList.contains('yon-acik')) return;
+                if(yoneticiSekmeAktif === 'aidat' && _aidatAltSekme !== 'yerler') egitmenRenderAidat(); else if(yoneticiSekmeAktif === 'panel') yoneticiOzetCiz();
+            }).catch(() => { _ucretPlanZ = Date.now() - 45000; });
+        }
         function aidatAylikTutar(ad) {
             let l = Object.values(aidatDB[ad] || {}).filter(r => r && r.odendi && r.tutar).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
             if(!l.length) return aidatVarsayilanTutar || 0;
@@ -3978,7 +3989,7 @@
                 let kay = aidatDB[ad] || {}; if(!Object.keys(kay).length) return;
                 let r = kay[sonraki];
                 if(r && r.odendi) { if(aidatPaketMi(r) && !r.tutar) t.paketli++; else { t.odenmis++; t.odenmisTutar += r.tutar || 0; } return; }
-                let tutar = aidatAylikTutar(ad), odenen = son3.filter(a => kay[a] && kay[a].odendi).length;
+                let tutar = ucretOnayTutar(ad, sonraki) || aidatAylikTutar(ad), odenen = son3.filter(a => kay[a] && kay[a].odendi).length;
                 if(odenen >= 2) { t.duzenli++; t.beklenen += tutar; } else { t.riskKisi++; t.risk += tutar; }
             }));
             return t;
@@ -4259,11 +4270,12 @@
             let alan = document.getElementById(renderHedefId); if(!alan) return;
             if(!_aidatKilitAcikMi) { if(alan.querySelector('#akl')) return; /* arka plan yenilemesi yazılan PIN'i silmesin */ alan.innerHTML = aidatKilitEkraniHTML(); setTimeout(() => { let el = document.getElementById('aidat-kilit-pin'); if(el) el.focus(); }, 100); return; }
             if(!aidatAy) aidatAy = bugunISO().slice(0, 7);
+            ucretPlanYukle();
             if(!_aidatAyarSenk) { _aidatAyarSenk = true; aidatVarsayilanSenkron(false).then(degisti => { if(degisti && egitmenAltSekme === 'aidat') egitmenRenderAidat(); }); }
 
             if(_aidatAltSekme === 'gider') { _aidatAltSekme = 'hareket'; if(typeof PR !== 'undefined') { PR.f = 'cik'; PR.kat = null; } }
             let paraSek = _aidatAltSekme === 'gelir' ? 'panel' : _aidatAltSekme;
-            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli'], ['yerler', '<span class="pr-uz">Yerler ve fiyat' + yeniRozet('2027-01-28') + '</span><span class="pr-ks">Yerler</span>']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
+            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli'], ['yerler', '<span class="pr-uz">Yerler ve fiyat' + yeniRozet('2027-01-30') + '</span><span class="pr-ks">Yerler</span>']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
             // 📊 Panel (2026-10-21, "bir sürü isim düşünce kasıyor → basit bir site dashboard'u"): yonetim-panel.js, sayfalı liste.
             // Arka plan yenilemesinde kabı koru → açık "Ödendi" formu / arama kaybolmasın (apCiz kendisi korur).
             if(_aidatAltSekme === 'panel') {
@@ -4325,7 +4337,7 @@
                     return l;
                 },
                 kayit(ad, ay) { return (aidatDB[ad] && aidatDB[ad][ay]) || null; },
-                aylik(k) { if(aylikMemo[k.ad] == null) aylikMemo[k.ad] = aidatAylikTutar(k.ad) || aidatVarsayilanTutar || 0; return aylikMemo[k.ad]; },
+                aylik(k, ay) { let o = ucretOnayTutar(k.ad, ay); if(o) return o; if(aylikMemo[k.ad] == null) aylikMemo[k.ad] = aidatAylikTutar(k.ad) || aidatVarsayilanTutar || 0; return aylikMemo[k.ad]; },
                 varsayilanTutar() { return aidatVarsayilanTutar; },
                 varsayilanTutarYaz(v) { aidatTutarDegis(v); clearTimeout(_aidatAyarZ); return aidatVarsayilanSenkron(true); },
                 // ilk derse geldiği gün (yoklama + skor) → katılma tarihi yoksa aidat buradan başlar (yeni sporcuya eski borç yazılmaz)
@@ -4392,13 +4404,14 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=30', PR_DOSYA = 'dagsk-para.js?v=3', PS_DOSYA = 'dagsk-personel.js?v=6', UP_DOSYA = 'ucret-plani.js?v=1';
+        const YN_DOSYA = 'yonetim-panel.js?v=31', PR_DOSYA = 'dagsk-para.js?v=4', PS_DOSYA = 'dagsk-personel.js?v=6', UP_DOSYA = 'ucret-plani.js?v=2';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
-            return { kulup: 'dag', url: '/api/ucret-plani', istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
+            return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
                 dersler: () => al('/api/antrenman-programi').then(d => { _programSlotlar = d.slots || []; return _programSlotlar; }),
                 sinirYaz: (id, n) => al('/api/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n, deviceId: _cihazId }) }) };
         }
+        function ucretOnayAc() { dagskEkYukle(UP_DOSYA).then(() => { UP.s = 'kim'; yonParaGit('yerler'); }).catch(() => showToast('Bölüm yüklenemedi, bağlantıyı kontrol et.', 'error')); }
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }
@@ -5037,7 +5050,7 @@
                     if(turnuvaDB[g][ad].pasif) return;
                     if(turnuvaDB[g][ad].aidatMuaf && !_aidatIstatistikMuafDahil) return;
                     let rec = (aidatDB[ad] && aidatDB[ad][buAyStr]) || null;
-                    if(!rec || !rec.odendi) bekleyenAlacak += aidatSonBilinenTutar(ad);
+                    if(!rec || !rec.odendi) bekleyenAlacak += ucretOnayTutar(ad, buAyStr) || aidatSonBilinenTutar(ad);
                 });
             });
 

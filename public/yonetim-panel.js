@@ -7,7 +7,7 @@
 //   hazirla(ay)            — her çizimden önce bir kez (indeks kurmak için)
 //   kisiler()              — [{ id, ad, grup, grupAd, muaf, tel, katilma }] aktif sporcular
 //   kayit(ad, ay)          — { odendi, tutar, odemeTarihi, tarih, notMetin } | null
-//   aylik(kisi)            — aylık tutar (₺)
+//   aylik(kisi, ay)        — o ayın beklenen tutarı (₺); ay yoksa bu ay. Onaylanan yeni ücret (ucret-plani.js) kendi ayından başlar
 //   devam(kisi, ay)        — o ay geldiği gün sayısı | null (bilinmiyor)
 //   kaydet([{ kisi, ay, tutar, odemeTarihi, notMetin }]) — Promise
 //   hatirlat(kisi, ay)     — WhatsApp hatırlatma
@@ -236,7 +236,7 @@
         let basMemo = {}, bas = k => { if (!(k.id in basMemo)) { let b = baslangic(a, k); basMemo[k.id] = b ? b.ay : null; } return basMemo[k.id]; };
         let uygun = (k, m) => !k.muaf && !(bas(k) && bas(k) > m) && !dondu(a.kayit(k.ad, m));
         let satirlar = kisiler.map(k => {
-            let rec = a.kayit(k.ad, ay), aylik = (rec && !rec.odendi && rec.tutar > 0 ? rec.tutar : a.aylik(k)) || 0, d; // ödenmemiş kayda yazılan tutar = o ay beklenen
+            let rec = a.kayit(k.ad, ay), aylik = (rec && !rec.odendi && rec.tutar > 0 ? rec.tutar : a.aylik(k, ay)) || 0, d, ayT = m => a.aylik(k, m) !== a.aylik(k, ay) ? a.aylik(k, m) || 0 : aylik; // ayT: zam öncesi ayın borcu eski tutardan; ödenmemiş kayda yazılan tutar = o ay beklenen
             if (rec && rec.odendi) d = 'odedi'; else if (k.muaf) d = 'muaf'; else if (dondu(rec)) d = 'dondu'; else if (bas(k) && bas(k) > ay) d = 'yeni'; else d = 'bekliyor';
             let gec = 0, gecAylar = [];
             for (let i = 1; i <= 6; i++) { let m = ayEkle(ay, -i), r = a.kayit(k.ad, m); if (dondu(r)) continue; if (!uygun(k, m)) break; if (r && r.odendi) break; gec++; gecAylar.push(m); }
@@ -244,7 +244,7 @@
             // katılma tarihi yok + son 12 ayda hiç ödemesi yok = aidatı takip edilmiyor (eski kayıt) → eski borç sayılmaz
             if (!k.katilma && !son) { gec = 0; gecAylar = []; if (d === 'bekliyor') d = 'takipsiz'; } // ödemeyen sayılmaz, "Muaf / takipsiz" listesinde
             let son3 = 0, son3Uygun = 0; for (let i = 1; i <= 3; i++) { let m = ayEkle(ay, -i); if (!uygun(k, m)) continue; son3Uygun++; let r = a.kayit(k.ad, m); if (r && r.odendi) son3++; }
-            return { k, rec, aylik, d, gec, gecAylar, son, son3, son3Uygun, devam: null };
+            return { k, rec, aylik, ayT, gecTL: gecAylar.reduce((t, m) => t + ayT(m), 0), d, gec, gecAylar, son, son3, son3Uygun, devam: null };
         });
         let bek = satirlar.filter(s => s.d === 'bekliyor');
         let bugunGun = new Date().getDate();
@@ -252,7 +252,7 @@
         bek.forEach(s => { s.devam = a.devam ? a.devam(s.k, ay) : null; s.olabilir =!gelecekAy && s.son3Uygun >= 2 && s.son3 >= s.son3Uygun - (s.son3Uygun >= 3 ? 1 : 0) && (s.devam == null ? s.son3 === s.son3Uygun : s.devam > 0); });
         let od = satirlar.filter(s => s.d === 'odedi'), toplanan = od.reduce((t, s) => t + (s.rec.tutar || 0), 0);
         let bekTL = bek.reduce((t, s) => t + s.aylik, 0);
-        let kacan = satirlar.filter(s => s.d !== 'muaf').reduce((t, s) => t + s.gec * s.aylik, 0), kacanKisi = satirlar.filter(s => s.d !== 'muaf' && s.gec > 0).length;
+        let kacan = satirlar.filter(s => s.d !== 'muaf').reduce((t, s) => t + s.gecTL, 0), kacanKisi = satirlar.filter(s => s.d !== 'muaf' && s.gec > 0).length;
         let tahmin = toplanan + (gecmisAy ? 0 : bek.reduce((t, s) => t + s.aylik * (s.son3Uygun ? s.son3 / s.son3Uygun : 0.5), 0));
         let oran = (od.length + bek.length) ? Math.round(od.length / (od.length + bek.length) * 100) : 0;
         // geçen ay bugünkü güne kadarki tahsilat (yalnız içinde bulunulan ay için karşılaştırma)
@@ -265,7 +265,7 @@
         let takipsiz = {}; satirlar.forEach(s => { if (s.d === 'takipsiz') takipsiz[s.k.id] = 1; });
         let grafik = [-5, -4, -3, -2, -1, 0].map(n => {
             let m = ayEkle(ay, n), t = 0, b = 0;
-            kisiler.forEach(k => { if (takipsiz[k.id]) return; let r = a.kayit(k.ad, m); if (r && r.odendi) { t += r.tutar || 0; b += r.tutar || 0; } else if (uygun(k, m)) b += a.aylik(k) || 0; });
+            kisiler.forEach(k => { if (takipsiz[k.id]) return; let r = a.kayit(k.ad, m); if (r && r.odendi) { t += r.tutar || 0; b += r.tutar || 0; } else if (uygun(k, m)) b += a.aylik(k, m) || 0; });
             return { m, t, b };
         });
         if (!gecmisAy && !gelecekAy) grafik[5].tahmin = tahmin;
@@ -478,7 +478,7 @@
     const formBurada = (s, yer) => AP.acik === s.k.id && (AP.acikYer || 'tablo') === yer;
     function satirHTML(s, yer, o) {
         o = o || {};
-        let id = esc(s.k.id), borc = o.muaf ? 0 : s.aylik * ((borclu(s) ? 1 : 0) + s.gec);
+        let id = esc(s.k.id), borc = o.muaf ? 0 : (borclu(s) ? s.aylik : 0) + s.gecTL;
         let durum = s.d === 'muaf' ? '<span class="ap-etk m">Muaf</span>' : s.d === 'dondu' ? '<span class="ap-etk m">❄️ Dondurulmuş</span>' : s.d === 'takipsiz' ? '<span class="ap-etk m">Aidat takibi yok</span>' : s.d === 'yeni' ? '<span class="ap-etk m">Henüz kayıtlı değildi</span>' : s.d === 'odedi' ? `<span class="ap-etk i">Bu ay ödedi</span>${s.gec ? ` <span class="ap-etk k">${s.gec} ay eski borç</span>` : ''}` : s.olabilir ? '<span class="ap-etk i">Ödemiş olabilir</span>' : s.gec >= 1 ? `<span class="ap-etk k">${s.gec + 1} aydır yok</span>` : s.devam === 0 ? '<span class="ap-etk u">Derse gelmiyor</span>' : '<span class="ap-etk u">Bu ay</span>';
         if (AP.liste === 'yeniek' && s.basAy) o = Object.assign({}, o, { ek: (o.ek ? o.ek + ' · ' : '') + '🆕 ' + AY_UZUN[+s.basAy.slice(5, 7) - 1] + ' ' + s.basAy.slice(0, 4) + ' başladı' });
         if (s.alisilmadik) { durum += ` <span class="ap-etk k" title="Genelde ayın ${s.normal.gun}'inde öder">⚠ Alışılmadık gecikme</span>`; o = Object.assign({}, o, { ek: (o.ek ? o.ek + ' · ' : '') + `genelde ayın ${s.normal.gun}'inde öder, ${s.alisilmadik} gün geçti` }); }
@@ -505,7 +505,7 @@
         let msj = encodeURIComponent(`Merhaba, ${String(s.k.ad).split(' ')[0]} bu ay derslere gelemedi. Her şey yolunda mı? Devam etmek isterse onu bekliyoruz 🙂`);
         let r = `<div class="ap-sat"><span class="c"></span>
             <div class="ad"><b title="${esc(s.k.ad)}" style="cursor:pointer" onclick="apDetay('${id}')">${esc(s.k.ad)}</b><small>${esc(s.k.grupAd || '')} · son ödeme ${s.son ? gunGoster(s.son.gun) : 'hiç'}${tel ? '' : ' · tel yok'}</small></div>
-            <span class="durum"><span class="ap-etk u">Bu ay hiç gelmedi</span></span><span class="borc sag ap-num">${s.aylik ? tl(s.aylik * (1 + s.gec)) : '—'}</span><span class="son"></span><span class="ders"></span>
+            <span class="durum"><span class="ap-etk u">Bu ay hiç gelmedi</span></span><span class="borc sag ap-num">${s.aylik ? tl(s.aylik + s.gecTL) : '—'}</span><span class="son"></span><span class="ders"></span>
             <span class="isl">${tel ? `<a class="ap-btn" href="tel:+${tel}" style="text-decoration:none">📞 Ara</a><button class="ap-btn" onclick="window.open('https://api.whatsapp.com/send?phone=${tel}&text=${msj}','_blank')" aria-label="${ilk} velisine WhatsApp">💬 Yaz</button>` : ''}<button class="ap-btn iyi" onclick="apFormAc('${id}','kpi')">✓ Ödendi</button><button class="ap-btn" onclick="apPasifYap('${id}')">Pasife al</button></span></div>`;
         if (formBurada(s, 'kpi')) r += apFormHTML(s);
         return r;
@@ -572,7 +572,7 @@
         return v.bek.slice().sort((x, y) => (y.gec - x.gec) || x.k.ad.localeCompare(y.k.ad, 'tr')).map(s => {
             let so = sonOdeme(s.k.ad, v.ay), aylar = [v.ay].concat(s.gecAylar).sort();
             return { ad: s.k.ad, grup: s.k.grupAd || s.k.grup || '', tel: s.k.tel || '', kacAy: aylar.length, aylar: aylar.map(m => ayKisa(m) + ' ' + m.slice(2, 4)).join(', '),
-                borc: s.aylik * aylar.length, so, not: (s.rec && s.rec.notMetin) || '', ders: s.devam == null ? '' : s.devam };
+                borc: s.aylik + s.gecTL, so, not: (s.rec && s.rec.notMetin) || '', ders: s.devam == null ? '' : s.devam };
         });
     }
     window.apOdemeyenIndir = function (tur) {
@@ -694,7 +694,7 @@
             sat = SAT_BAS + L.slice(0, KPI_SINIR).map(s => satirHTML(s, 'kpi')).join(''); bos = 'Bu ay ödemeyen yok.';
         } else if (k === 'kacan') {
             L = v.geciken.slice().sort(sira);
-            bas = `Kaçan (eski aylar) · ${ay} öncesi`; ust = `<p class="ap-kd-not">${v.kacanKisi} sporcunun önceki aylardan toplam <b>${tl(v.kacan)}</b> borcu var. <b>✓ Ödendi</b>'de "Eski borç da ödendi" kutusu işaretli gelir.</p>` + grupDokum(L, s => s.aylik * s.gec);
+            bas = `Kaçan (eski aylar) · ${ay} öncesi`; ust = `<p class="ap-kd-not">${v.kacanKisi} sporcunun önceki aylardan toplam <b>${tl(v.kacan)}</b> borcu var. <b>✓ Ödendi</b>'de "Eski borç da ödendi" kutusu işaretli gelir.</p>` + grupDokum(L, s => s.gecTL);
             sat = SAT_BAS + L.slice(0, KPI_SINIR).map(s => satirHTML(s, 'kpi', { ek: 'borç ayları: ' + s.gecAylar.slice().reverse().map(ayKisa).join(', ') })).join(''); bos = 'Eski aylardan borç yok.';
         } else if (k === 'kopan') {
             L = v.yok.slice().sort(sira);
@@ -813,7 +813,7 @@
             <label class="genis">İç not <small style="font-weight:400;opacity:.75">(yalnız yönetim görür)</small><input type="text" id="ap-f-not" placeholder="ör. dekont alındı" maxlength="200"></label>
             <label class="genis">💬 Veliye not${typeof yeniRozet === 'function' ? yeniRozet() : ''} <small style="font-weight:400;opacity:.75">(veli ödeme ekranında görür)</small><input type="text" id="ap-f-veli" placeholder="ör. Teşekkürler, Kasım ödemesi alındı" maxlength="300"></label>
             ${buAyBorc ? `<div class="ap-pesin" id="ap-f-pesin" hidden></div>` : ''}
-            ${eskiAylar.length ? `<label class="yan"><input type="checkbox" id="ap-f-eski" ${eskiIsaret ? 'checked' : ''}> Eski borç da ödendi: ${eskiAylar.map(ayKisa).join(', ')} (${tl(s.aylik * eskiAylar.length)})</label>` : ''}
+            ${eskiAylar.length ? `<label class="yan"><input type="checkbox" id="ap-f-eski" ${eskiIsaret ? 'checked' : ''}> Eski borç da ödendi: ${eskiAylar.map(ayKisa).join(', ')} (${tl(s.gecTL)})</label>` : ''}
             <button class="ap-btn ana" onclick="apFormKaydet('${esc(s.k.id)}')">Kaydet</button>${vaz}</div>`;
     }
     // peşin ödeme (2026-10-30): formdaki "Kaç ay?" + indirim → her aya düşen tutar
@@ -852,7 +852,7 @@
             let aylar = pesinAylar(s, p.sure), pn = `Peşin ${p.sure} ay (${ayKisa(aylar[0])}–${ayKisa(aylar[aylar.length - 1])})${p.ind ? ' · %' + p.ind + ' indirim' : ''}`;
             aylar.forEach(m => isler.push({ kisi: s.k, ay: m, tutar: p.aylik, odemeTarihi: gun, notMetin: pn + (notMetin ? ' · ' + notMetin : '') }));
         } else if (borclu(s)) { if (!tutar) return apTost('Tutarı yaz.', 'warning'); isler.push({ kisi: s.k, ay: AP.ay, tutar, odemeTarihi: gun, notMetin }); }
-        if (eski) s.gecAylar.forEach(m => isler.push({ kisi: s.k, ay: m, tutar: s.aylik, odemeTarihi: gun, notMetin: notMetin || ('Geç ödeme · ' + gunGoster(gun)) }));
+        if (eski) s.gecAylar.forEach(m => isler.push({ kisi: s.k, ay: m, tutar: s.ayT(m), odemeTarihi: gun, notMetin: notMetin || ('Geç ödeme · ' + gunGoster(gun)) }));
         if (!isler.length) return apTost('Kaydedilecek ay seçilmedi.', 'warning');
         isler.forEach((x, i) => { x.yontem = yontem; if (i === 0 && veliNot) x.veliNot = veliNot; }); // 💬 veliye not ilk aya (peşinde tekrarlanmasın)
         await apKaydet(isler, s.k.ad + ' · ' + isler.length + ' ay ödendi olarak kaydedildi');
@@ -864,7 +864,7 @@
         let eskiSay = L.filter(s => s.gec > 0).length, eskiDahil = false;
         if (eskiSay) eskiDahil = confirm(L.length + ' sporcu bu ay için ödendi işaretlenecek.\n\n' + eskiSay + ' kişinin eski aylardan da borcu var. Eski borçlar da ödendi sayılsın mı?\n\nTamam = eski borçlar da · İptal = yalnız ' + ayAd(AP.ay));
         else if (!confirm(L.length + ' sporcu ' + ayAd(AP.ay) + ' için ödendi işaretlensin mi? (tutar: her birinin aylık tutarı, ödeme günü bugün)')) return;
-        if (eskiDahil) L.forEach(s => s.gecAylar.forEach(m => isler.push({ kisi: s.k, ay: m, tutar: s.aylik, odemeTarihi: gun, notMetin: 'Geç ödeme · ' + gunGoster(gun) })));
+        if (eskiDahil) L.forEach(s => s.gecAylar.forEach(m => isler.push({ kisi: s.k, ay: m, tutar: s.ayT(m), odemeTarihi: gun, notMetin: 'Geç ödeme · ' + gunGoster(gun) })));
         if (!isler.length) return apTost('Kaydedilecek ödeme yok.', 'warning');
         await apKaydet(isler, isler.length + ' ödeme kaydedildi');
     };
@@ -1404,7 +1404,7 @@
                 if (gun > b) gun = b;
                 form = `<div class="ap-form" style="margin-top:10px" role="group" aria-label="${ayKisa(m)} ödeme">
                     <label>${ayKisa(m)} ${yil} · ödeme günü<input type="date" id="yn-k-gun" value="${gun}" max="${b}"></label>
-                    <label>Tutar<input type="number" id="yn-k-tutar" value="${r.tutar || A.aylik(k) || ''}" inputmode="numeric" style="width:110px"></label>
+                    <label>Tutar<input type="number" id="yn-k-tutar" value="${r.tutar || A.aylik(k, m) || ''}" inputmode="numeric" style="width:110px"></label>
                     <label class="genis">Not<input type="text" id="yn-k-not" value="${esc(apDondu(r) ? '' : r.notMetin || '')}" maxlength="200" placeholder="ör. geç ödedi, elden"></label>
                     <button class="ap-btn iyi" onclick="ynKartKaydet()">✓ Ödendi kaydet</button>${apDondu(r) ? `<button class="ap-btn" onclick="ynKartTemizle()">Dondurmayı kaldır</button>` : r.odendi || r.notMetin ? `<button class="ap-btn" onclick="ynKartTemizle()">Ödenmedi yap</button>` : ''}${!r.odendi && !apDondu(r) && Y.aidatDondur ? `<button class="ap-btn" onclick="ynKartDondur(['${m}'])" title="Bu ay ödeme beklenmez, borç sayılmaz">❄️ Dondurulmuş</button>` : ''}${Y.kaydet && m !== basAy ? `<button class="ap-btn" onclick="ynKartBaslangic('${m}')" title="Katılma tarihi ${ayKisa(m)} ${m.slice(0, 4)} olur; öncesi borç sayılmaz">📌 Bu aydan başladı</button>` : ''}<button class="ap-btn" onclick="YN.kartAy=null; ynKartCiz()">Vazgeç</button></div>`;
             }

@@ -341,6 +341,10 @@ function prBugun(alan) {
     if (V.gelmeyen.length) is += sat('tel', V.gelmeyen.length + ' sporcu 2 haftadır gelmiyor', V.gelmeyen.slice(0, 2).map(x => prE(x.k.ad)).join(', ') + (V.gelmeyen.length > 2 ? ' ve ' + (V.gelmeyen.length - 2) + ' kişi' : ''), 'Aç', 'prAyrintiAc()');
     let iz = typeof megBekleyenIzin === 'function' ? megBekleyenIzin().length : 0, bas = typeof MEG !== 'undefined' && MEG.basvuru ? MEG.basvuru.length : 0;
     if (iz || bas) is += sat('kisi', [iz ? iz + ' izin isteği' : '', bas ? bas + ' eğitmen başvurusu' : ''].filter(Boolean).join(', '), 'Onayını bekliyor', 'Aç', "yoneticiSekme('egitmenler')", 'u');
+    ucretPlanYukle(); if (_ucretPlan && _oturum && _oturum.rol === 'yonetici') { // ✅ v668: yeni ücretler onay bekliyor
+        if (typeof upBekleyen !== 'function') dagskEkYukle(UP_DOSYA).then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
+        else { let n = upBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (n) is = sat('para', n + ' kişinin yeni ücreti onay bekliyor ' + yeniRozet('2027-01-30'), 'Tümünü birden ya da tek tek onayla', 'Aç', 'ucretOnayAc()', 'u') + is; }
+    }
     let vo = typeof vgOzet === 'function' ? vgOzet() : null; if (vo && vo.kalan) is += sat('not', vo.kalan + ' veliye link gitmedi', 'Aidat ve devam linki', 'Gönder', "yoneticiSekme('velilink')");
     let dn = denemeDikkatSayisi(); if (dn) is += sat('kisi', dn + ' deneme dersi adayı bekliyor', 'Dönüş yap', 'Aç', "yoneticiSekme('deneme')");
     V.dogum.slice(0, 2).forEach(x => { is += sat('kisi', prE(x.k.ad), (x.kalan === 0 ? 'Bugün' : x.kalan === 1 ? 'Yarın' : x.kalan + ' gün sonra') + ' doğum günü, ' + x.yas + ' yaşına giriyor', x.k.tel ? 'Kutla' : '', 'ynWa(' + js(x.k.id) + ",'dogum')"); });
