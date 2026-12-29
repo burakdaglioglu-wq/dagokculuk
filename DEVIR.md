@@ -7610,6 +7610,17 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v667 (2026-12-29) 🔍 En Sık 12 Hata
+
+- Kullanıcı: "çocukların yaptığı hataları gösteren bir sunum yapalım, belki 12 adet video".
+- Havuzda yeni grup **En Sık 12 Hata** (`h01`–`h12`, klasik yay): ayaklar bitişik, gövde geriye, kabzayı sıkmak, yay omzu, kiriş kola çarpıyor, çeken bilek, baş kirişe uzanıyor, el her okta başka yerde, çeken dirsek düşük, çok beklemek, eli açmak, kolu indirmek.
+- Her video aynı akış: Hatayı bul (3-2-1) → hata → oklar hedefte nereye gider → düzeltme → yanlış ve doğru yan yana → Sıra sende.
+- Mola › **12 Hata** düğmesi. Sunum olarak arka arkaya döner; videodan sonraki soru o hatanın kendi sorusu (`HATA`, `dagsk-mola-ders.js`; konu dosya adından `hNN-hata-`).
+- Oynatıcı başlığı ve "Sırada" cevabı söylemez: havuz kaydında `giz` ("1. hata"), havuz listesinde gerçek ad.
+- Motor `_reklam/anatomi/`: `hatalar.js` ilk metin (asıl olan `senaryo.js`), `film.js` `ikiCiz` / `bul` / `hedef`, `dokh.mjs` ses denetimi, `entegre-h.mjs` havuza ekler.
+- Mola düğmeleri telefonda iki satır (3 + 2). Soru kartında "✕ Geç" kartın altına yapışık: iki satırlık sorularda kesiliyordu; test 232 bütün soruları dener.
+- Okların hedefteki dağılımı anlatım içindir, ölçüm değil. Salonda ve çocuklarla denenmedi; antrenör gözünden geçmeli.
+
 ## v666 (2026-12-29) 📥 Video havuzu beklemeden açılır
 
 - İstek: "havuzdan çekmek derste biraz uzun sürecek". Neden: hangi düğmeye basılırsa basılsın bütün havuz (480 MB) sırayla iniyor, video tam inmeden başlamıyordu.

@@ -812,6 +812,510 @@
       ]
     },
     {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h01-hata-ayaklar-bitisik-sesli.mp4",
+      "ad": "Ayaklar bitişik",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "1. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.2,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.8,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.4,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h02-hata-govde-geriye-sesli.mp4",
+      "ad": "Gövde geriye yatıyor",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "2. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.5,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 19.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 35,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h03-hata-kabza-sikma-sesli.mp4",
+      "ad": "Kabzayı sıkmak",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "3. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.7,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.3,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.7,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.7,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h04-hata-yay-omzu-sesli.mp4",
+      "ad": "Yay omzu kalkıyor",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "4. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.3,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.6,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 28.3,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 34.2,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h05-hata-kiris-kola-sesli.mp4",
+      "ad": "Kiriş kola çarpıyor",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "5. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.5,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.9,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.8,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 27.9,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 33.2,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h06-hata-bilek-kirik-sesli.mp4",
+      "ad": "Çeken bilek kırık",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "6. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.2,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.6,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h07-hata-bas-one-sesli.mp4",
+      "ad": "Baş kirişe uzanıyor",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "7. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.4,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 27.4,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.2,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h08-hata-el-yeri-sesli.mp4",
+      "ad": "El her okta başka yerde",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "8. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.7,
+          "ad": "Hata"
+        },
+        {
+          "t": 15,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 19.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 27.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 33,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h09-hata-dirsek-dusuk-sesli.mp4",
+      "ad": "Çeken dirsek düşük",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "9. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.7,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.3,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.6,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 30.8,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h10-hata-cok-bekleme-sesli.mp4",
+      "ad": "Çok uzun beklemek",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "10. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.7,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.5,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 19.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 34,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h11-hata-el-acma-sesli.mp4",
+      "ad": "Bırakırken eli açmak",
+      "tur": "izle",
+      "faz": "birakis",
+      "giz": "11. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9,
+          "ad": "Hata"
+        },
+        {
+          "t": 12.9,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.2,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 31.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "En Sık 12 Hata",
+      "dosya": "h12-hata-kol-dusuyor-sesli.mp4",
+      "ad": "Kolu hemen indirmek",
+      "tur": "izle",
+      "faz": "takip",
+      "giz": "12. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.7,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.7,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 16.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.5,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 30.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
       "grup": "DAĞ Sporcuları",
       "dosya": "d03-oku-takma.mp4",
       "ad": "Oku yaya takma",

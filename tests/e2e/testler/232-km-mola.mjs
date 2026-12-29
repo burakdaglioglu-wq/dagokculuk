@@ -59,7 +59,16 @@ export default async function ({ log }) {
       await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
       // v661+v663: Makaralı bölümü; iki kez açılınca da sabitlenen video ile başlar, sorular makaralı
       const vids = await p.evaluate(() => [...document.querySelectorAll('#ml .ml-vid')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.vid, b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth && r.height >= 44]; }));
-      esit(JSON.stringify(vids), JSON.stringify(['teknik', 'antrenman', 'makarali', 'hepsi'].map((x) => [x, true])), 'dört video düğmesi sığar');
+      esit(JSON.stringify(vids), JSON.stringify(['teknik', 'antrenman', 'makarali', 'hata', 'hepsi'].map((x) => [x, true])), 'beş video düğmesi sığar');
+      // v667: En Sık 12 Hata — sırayla h01'den başlar, soru izlenen videonun kendi hatası
+      await p.click('#ml [data-vid="hata"]');
+      await p.waitForFunction(() => /En Sık 12 Hata · /.test((document.getElementById('vd-baslik') || {}).textContent || '') && !document.querySelector('#vd-kok .vd-yuk'), null, { timeout: 60000 });
+      await p.waitForTimeout(1500); await p.screenshot({ path: 'tests/e2e/_cikti/hata-' + w + '.png' });
+      await p.click('#vd-m-soru'); await p.waitForSelector('.vd-soru [data-c]'); await p.waitForTimeout(600);
+      const sig = await p.evaluate(() => { const h = document.querySelector('.vd-soru h2'), k = document.querySelector('.vd-soru').parentElement, o = []; const e = h.textContent; Object.values(MOLA_DERS.SORU).flat().forEach((x) => { h.textContent = x.s; const r = k.querySelector('.vd-gec').getBoundingClientRect(), u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), s = [...k.querySelectorAll('[data-c]')].pop().getBoundingClientRect(); if (!u || !u.closest('.vd-gec') || r.bottom > k.getBoundingClientRect().bottom + 1 || s.bottom > r.top + 6) o.push(x.s + ' ' + Math.round(s.bottom - r.top)); }); h.textContent = e; return o; }); esit(sig.length, 0, 'uzun soruda Geç kesilmez: ' + sig.join(' | '));
+      const hs = await p.evaluate(async () => { const j = await (await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': localStorage.getItem('dag_oturum') || '' } })).json().catch(() => null), b = document.getElementById('vd-baslik').textContent.split(' · ')[1], l = j && j.videolar.filter((v) => v.grup === 'En Sık 12 Hata'), v = l && l.find((x) => x.giz === b); return { acik: !!v && !document.getElementById('vd-kok').innerText.toLocaleUpperCase('tr').includes(v.ad.toLocaleUpperCase('tr')), n: l && l.length, k: v && MOLA_DERS.konu(v), uy: !!v && document.querySelector('.vd-soru').textContent.includes(MOLA_DERS.SORU[MOLA_DERS.konu(v)][0].s), dene: !!v && MOLA_DERS.dene(MOLA_DERS.konu(v)).m.length }; });
+      esit(hs.n, 12, '12 hata videosu'); dogrula(hs.acik, 'ekran cevabı söylemez'); dogrula(/^hata\d+$/.test(hs.k) && hs.uy && hs.dene === 3, 'videonun kendi sorusu: ' + JSON.stringify(hs));
+      await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
       for (let k = 0; k < 2; k++) {
         await p.click('#ml [data-vid="makarali"]');
         await p.waitForFunction(() => /Makaralı Teknik · Elin yeri ve sırtla tutma/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 60000 });

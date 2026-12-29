@@ -87,12 +87,29 @@
         moti: [{ b: 'Şampiyon nefesi', m: ['Burnundan dörde kadar say, nefes al', 'Ağzından altıya kadar say, ver', 'Gözünü kapat, güzel bir ok düşün'], sn: 24 }]
     };
     DENE.isinma = DENE.bilgi;
+    // v667: En Sık 12 Hata (h01–h12) — her videonun kendi sorusu; dene hareketi videonun evresinden. [evre, soru, doğru, yanlış, yanlış, neden]
+    const HATA = [
+        ['durus', 'Ayakların bitişikse ne olur?', 'Gövdem sallanır', 'Ok hızlanır', 'Hiçbir şey olmaz', 'Omuz genişliği seni yere sabitler.'],
+        ['durus', 'Çekerken gövden geriye yatıyorsa oklar nasıl dağılır?', 'Yukarı ve aşağı', 'Hepsi ortaya gider', 'Hiç dağılmaz', 'Her okta başka kadar yatarsın, ok da başka yere gider.'],
+        ['tutus', 'Yayı yumruk gibi sıkarsan ne olur?', 'Yay döner, ok yana kaçar', 'Ok daha düz gider', 'Yay hafifler', 'Yay avucuna yaslanır, parmakların gevşek kalır.'],
+        ['durus', 'Yay omzunu ne zaman indirirsin?', 'Çekmeden önce', 'Tam çekişte', 'Ok gidince', 'Yay çekiliyken omzu indirmek çok zordur.'],
+        ['durus', 'Kiriş koluna çarpıyorsa neyi döndürürsün?', 'Dirseğimi', 'Başımı', 'Ayaklarımı', 'Elin sabit kalır, dirsek döner, kirişin yolu açılır.'],
+        ['tutus', 'Çeken elinin bileği nasıl olmalı?', 'Düz', 'Dışarı bükük', 'İçeri bükük', 'Elin yalnızca bir kancadır, işi sırtın yapar.'],
+        ['capa', 'Kim kime gelir?', 'Kiriş yüzüme gelir', 'Başım kirişe gider', 'İkisi de öne gider', 'Baş sabit kalırsa gözün hep aynı yerden bakar.'],
+        ['capa', 'Kısa çekersen ok nereye gider?', 'Aşağı', 'Yukarı', 'Hep ortaya', 'Az çekilen yay oku yavaş gönderir, ok aşağı düşer.'],
+        ['cekis', 'Çeken dirseğin nerede durmalı?', 'Okun biraz üstünde', 'Belimin yanında', 'Yere yakın', 'Dirsek düşünce sırtın çalışamaz, kolun yorulur.'],
+        ['capa', 'Çok bekledin, elin titriyor. Ne yaparsın?', 'Yayı indirir, baştan başlarım', 'Hemen bırakırım', 'Daha çok beklerim', 'İndirmek hata değil, cesur bir karardır.'],
+        ['birakis', 'Bırakırken parmakların ne yapar?', 'Gevşer', 'Sonuna kadar açılır', 'Kirişi iter', 'Açılan el kirişi yana iter, ok sağa sola kaçar.'],
+        ['takip', 'Ok gidince yay kolun ne yapar?', 'Hedefi göstermeye devam eder', 'Hemen iner', 'Yana açılır', 'Kol erken inerse ok da aşağı gider.']
+    ];
+    HATA.forEach((h, i) => { SORU['hata' + (i + 1)] = [{ s: h[1], c: [h[2], h[3], h[4]], n: h[5] }]; DENE['hata' + (i + 1)] = DENE[h[0]]; });
+    const hataNo = (m) => { const e = /^h(\d\d)-hata-/.exec((m && m.dosya) || ''); return e ? +e[1] : 0; };
     const son = {}; // aynı soru, havuz bitmeden yeniden gelmez (sayfa açık kaldıkça)
     function sec(tablo, ad, konu) {
         const l = tablo[konu] || tablo.bilgi, a = ad + (tablo[konu] ? konu : 'bilgi'); let k = son[a]; if (!k || !k.length) { k = l.map((x, i) => i).sort(() => Math.random() - .5); if (k.length > 1 && l[k[0]] === son[a + '_']) k.push(k.shift()); }
         const x = l[k.shift()]; son[a] = k; son[a + '_'] = x; return x;
     }
     // havuz kaydının konusu: evre; DAĞ Kondisyon klipleri "bilgi" yazıyor ama soruları kondisyon
-    const konu = (m) => /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
+    const konu = (m) => hataNo(m) ? 'hata' + hataNo(m) : /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
     window.MOLA_DERS = { SORU, DENE, konu, soru: (k) => { const x = sec(SORU, 's', k); return { s: x.s, n: x.n, dogru: x.c[0], c: x.c.slice().sort(() => Math.random() - .5) }; }, dene: (k) => sec(DENE, 'd', k) };
 })();

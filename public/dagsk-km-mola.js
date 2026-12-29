@@ -16,7 +16,7 @@
     const SLAYT_SN = 10;
     // bir slayta sığan satır: telefonda ~6, 720 px ekranda 6, TV'de 9 (satır yüksekliği genişlikle büyür)
     const sayfa = () => { const tel = innerWidth < 640; return Math.max(4, Math.min(10, Math.floor((innerHeight - (tel ? 420 : 328)) / (tel ? 66 : Math.max(58, 23 + innerWidth * .0295))))); };
-    const VID = { teknik: ['Klasik Teknik', 'Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], makarali: ['Makaralı Teknik', 'Makaralı Yay'], antrenman: ['DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi'] }; // v577: + DAĞ Kondisyon (k01–k13) // v576: Antrenman Bilgisi b01–b12 (ısınma, düdük, ok toplama, puan, duruş, tutuş, ok takma, lastik, rutin, bakım, esneme)
+    const VID = { hata: ['En Sık 12 Hata'], teknik: ['Klasik Teknik', 'Şampiyonlardan Teknik', 'Profesyoneller', 'Eğitim Animasyonları'], makarali: ['Makaralı Teknik', 'Makaralı Yay'], antrenman: ['DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi'] }; // v577: + DAĞ Kondisyon (k01–k13) // v576: Antrenman Bilgisi b01–b12 (ısınma, düdük, ok toplama, puan, duruş, tutuş, ok takma, lastik, rutin, bakım, esneme)
     let M = null;
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sayi = (n) => Number(n || 0).toLocaleString('tr-TR');
@@ -99,7 +99,7 @@
 .ml-vid{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--ks-acik,#F5F2EF);color:var(--ks-acik-yazi,#0A0A0A);font-weight:800;font-size:16px}
 .ml-nav,.ml-vids{display:flex;align-items:center;gap:8px}.ml-nav{flex:1}.ml-tel,.ml-ayrac{display:none}.ml-cip button{white-space:nowrap;flex:none}
 @media (max-width:1500px){.ml-uzun{display:none}}
-@media (max-width:640px){.ml-ust{flex-wrap:nowrap;padding-bottom:6px}.ml-ust .ml-cip{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}.ml-ust:first-child .ml-cip{display:none}.ml-tel{display:inline-block}.ml-ayrac{display:inline-block;width:1px;flex:none;align-self:stretch;background:var(--ks-cizgi);margin:4px 2px}.ml-alt{flex-direction:column;align-items:stretch;gap:8px}.ml-nav [data-tam]{display:none}.ml-vids{display:grid;grid-template-columns:1fr 1fr}.ml-vids .ml-vid{min-height:46px;padding:0 8px;font-size:15px;white-space:nowrap}.ml-uzun{display:none}.ml-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-kpi .buyuk{grid-column:span 2}.ml-sat{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.ml-sat .ml-cub{grid-column:2/4;order:5}}
+@media (max-width:640px){.ml-ust{flex-wrap:nowrap;padding-bottom:6px}.ml-ust .ml-cip{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}.ml-ust:first-child .ml-cip{display:none}.ml-tel{display:inline-block}.ml-ayrac{display:inline-block;width:1px;flex:none;align-self:stretch;background:var(--ks-cizgi);margin:4px 2px}.ml-alt{flex-direction:column;align-items:stretch;gap:8px}.ml-nav [data-tam]{display:none}.ml-vids{display:grid;grid-template-columns:repeat(6,1fr)}#ml .ml-vid{grid-column:span 2}#ml .ml-vid:nth-child(n+4){grid-column:span 3}#ml .ml-vid:nth-child(-n+3) .dag-yeni{display:none}.ml-vids .ml-vid{min-height:46px;padding:0 4px;font-size:14px;white-space:nowrap}.ml-uzun{display:none}.ml-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-kpi .buyuk{grid-column:span 2}.ml-sat{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.ml-sat .ml-cub{grid-column:2/4;order:5}}
 @media (prefers-reduced-motion:reduce){#ml *{transition:none!important}}`;
         document.head.appendChild(s);
     }
@@ -168,7 +168,7 @@
             + '<div class="ml-alt"><div class="ml-nav"><div class="ml-nok" aria-hidden="true"></div>'
             + '<button type="button" class="ml-k" data-git="-1" aria-label="Önceki">◀</button><button type="button" class="ml-k" data-oto>' + (M.oto ? '⏸ Dur' : '▶ Döndür') + '</button><button type="button" class="ml-k" data-git="1" aria-label="Sonraki">▶</button>'
             + '<button type="button" class="ml-k" data-tam>⛶ Tam ekran</button></div>'
-            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="makarali">▶ Makaralı<span class="ml-uzun"> yay</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
+            + '<div class="ml-vids"><button type="button" class="ml-vid" data-vid="teknik">▶ Teknik<span class="ml-uzun"> videolar</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="makarali">▶ Makaralı<span class="ml-uzun"> yay</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="hata">▶ 12 Hata' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button></div></div>';
         sahneCiz(); tik();
     }
     function tikla(e) {
@@ -187,10 +187,10 @@
         if (typeof videoDersAc !== 'function') return showToast('Video Ders açılamadı.', 'error');
         // videoyu açmak molayı başlatır: saat 3:00'da beklemesin (v643)
         if (!M.calisiyor) { M.bittiGoster = false; basDur(); }
-        const ac = () => { if (M) videoDersAc({ ust: 'DAĞ S.K. · MOLA · ' + (tur === 'teknik' ? 'TEKNİK VİDEOLAR' : tur === 'antrenman' ? 'ANTRENMAN VİDEOLARI' : tur === 'makarali' ? 'MAKARALI YAY' : 'VİDEOLAR'), molaDongu: true, gruplar: VID[tur] || null, sabit: tur === 'makarali', // v661: her açılışta sabitlenen (ilk) videodan başlar
+        const ac = () => { if (M) videoDersAc({ ust: 'DAĞ S.K. · MOLA · ' + (tur === 'teknik' ? 'TEKNİK VİDEOLAR' : tur === 'antrenman' ? 'ANTRENMAN VİDEOLARI' : tur === 'makarali' ? 'MAKARALI YAY' : tur === 'hata' ? 'EN SIK 12 HATA' : 'VİDEOLAR'), molaDongu: true, gruplar: VID[tur] || null, sabit: tur === 'makarali', // v661: her açılışta sabitlenen (ilk) videodan başlar
            
             mola: { kalan: () => (M ? kalan() : 0), calisiyor: () => !!(M && M.calisiyor), bitti: () => !!(M && M.bittiGoster), sure: () => (M ? M.sure : 1), basDur: () => { if (!M) return; if (M.bittiGoster) { M.bittiGoster = false; M.kalan = M.sure; } basDur(); }, ekle: (sn) => { if (!M) return; ekle(sn); if (!M.calisiyor) basDur(); }, derseDon: () => { try { vdKapat(); } catch (e) { } mlKapat(); } } }); };
-        dagskEkYukle('dagsk-mola-ders.js?v=3').then(ac, ac); // içerik gelmezse yalnız videolar döner
+        dagskEkYukle('dagsk-mola-ders.js?v=4').then(ac, ac); // içerik gelmezse yalnız videolar döner
     }
 
     function mlAc() {

@@ -407,6 +407,7 @@
             '.vd-soru{display:flex;flex-direction:column;gap:2.4vh}.vd-soru h2{font-size:clamp(26px,min(6.4vh,4.2vw),88px)!important;line-height:1.04!important;margin:0!important;text-wrap:balance}.vd-soru .sk{display:grid;gap:1.4vh}.vd-soru .sk button{display:flex;align-items:center;gap:16px;text-align:left;border:2px solid #ffffff2e;background:#ffffff0f;color:#fff;border-radius:16px;padding:1.5vh 18px;font:800 clamp(18px,min(4.8vh,2.8vw),64px)/1.1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer;transition:opacity .3s,background .3s}',
             '.vd-soru .sk i{font-style:normal;flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:10px;background:#ffffff22}.vd-soru .sk .dogru{background:#16a34a;border-color:#4ade80}.vd-soru .sk .degil{opacity:.4}.vd-soru .sk .secti{opacity:.75;border-style:dashed}.vd-soru .alt{min-height:clamp(52px,9vh,110px)}.vd-soru .sy{height:10px;border-radius:9px;background:#ffffff1f;overflow:hidden}.vd-soru .sy u{display:block;height:100%;background:#facc15;transition:width .25s linear}.vd-soru.acik .sy{display:none}.vd-soru p{margin:0!important;color:#fff!important;font:700 clamp(17px,min(3.1vh,2vw),40px)/1.25 system-ui,sans-serif!important}.vd-soru p b{color:#4ade80}',
             '.vd-soru .alt{display:flex;align-items:center;gap:14px}.vd-soru .alt .sy,.vd-soru .alt p{flex:1;min-width:0}.vd-soru:not(.acik) .alt p{display:none}.vd-gec{flex:none;white-space:nowrap;min-height:52px;padding:0 26px;border-radius:99px;border:2px solid #ffffff66;background:#0b1220d9;color:#fff;font:800 clamp(19px,3vh,34px)/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}.vd-gec.ust{position:absolute;left:12px;top:12px;z-index:26}',
+            '.vd-soru .alt{position:sticky;bottom:0;z-index:2;background:#0b1220}@media (max-width:900px),(max-height:820px){#vd-kok:not(.vd-fs) .vd-kart>div:has(.vd-soru){max-height:100%;padding:10px 3vw}#vd-kok:not(.vd-fs) .vd-soru{gap:8px}#vd-kok:not(.vd-fs) .vd-soru h2{font-size:clamp(23px,min(4.8vh,4.2vw),40px)!important}#vd-kok:not(.vd-fs) .vd-soru .sk{gap:7px}#vd-kok:not(.vd-fs) .vd-soru .sk button{padding-top:7px;padding-bottom:7px}#vd-kok:not(.vd-fs) .vd-soru .alt{min-height:54px}}', // v667: iki satırlık soruda Geç kesilmesin
             '.vd-geri{position:absolute;right:16px;top:16px;z-index:3;min-width:1.7em;height:1.7em;padding:0 .2em;display:grid;place-items:center;border-radius:99px;background:#4ade80;color:#04140a;font:900 clamp(40px,10vh,130px)/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}',
             '.vd-mbitti{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#070a12f5;text-align:center}.vd-mbitti>div{padding:20px}.vd-mbitti b{display:block;font-size:clamp(54px,15vh,190px);line-height:.95;color:#FC5B01}.vd-mbitti p{font:700 clamp(20px,3.6vh,44px) system-ui,sans-serif;margin:1.6vh 0 3vh}.vd-mbitti span{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.vd-mbitti .vd-btn{font-size:clamp(17px,2.6vh,28px);min-height:60px;padding:10px 26px}',
             '#vd-kok.vd-mola.vd-fs .vd-saat{position:fixed;right:1.6vw;bottom:2vh;z-index:25}#vd-kok.vd-mola.vd-fs .vd-saat .e{display:none}#vd-kok.vd-mola.vd-fs .vd-saat .s{background:#000000b8}#vd-kok.vd-mola.vd-fs .vd-saat.az .s{background:#facc15}#vd-kok.vd-mola.vd-fs .vd-saat.bitti .s{background:#FC5B01}#vd-kok.vd-mola.vd-fs .vd-saat b{font-size:clamp(40px,9vh,110px)}#vd-kok.vd-mola.vd-fs .vd-fs-yazi{padding-right:24vw}#vd-kok.vd-mola.vd-fs .vd-arka{bottom:20vh}.vd-mola .vd-fs-yazi em{opacity:.8}.vd-mola .vd-sahne:has(.vd-soru) :is(.vd-fs-serit,#vd-fs-anlar,.vd-fs-yazi){display:none!important}.vd-mola .vd-fs-yazi em.simdi{opacity:1}#vd-kok.vd-mola.vd-fs .vd-sahne .vd-kart{padding:17vh 0 6vh}#vd-kok.vd-mola.vd-fs .vd-sahne .vd-kart>div{margin-top:0;max-height:none}#vd-kok.vd-mola.vd-fs .vd-geri{top:auto;bottom:20vh;right:2vw}',
@@ -623,8 +624,8 @@
         if (S) { S.arac = null; notTemizle(true); }
         if (!S) return; const k = S.havuz[i]; if (!k) return; S.i = i; S.adim = -1; clearTimeout(S.zam); S.video.pause();
         if (S.sec.mola) { S.iskelet = S.molaIsk != null ? S.molaIsk : !(k.meta && k.meta.tur === 'izle'); iskeletBtn(); molaSon(S.sec, anKey(k)); }
-        const bas = (k.meta && k.meta.grup ? k.meta.grup + ' · ' : '') + k.ad; S.kok.querySelector('#vd-baslik').textContent = bas; S.A = null; S.sen = null;
-        const fb = S.kok.querySelector('#vd-fs-baslik'); if (fb) fb.innerHTML = '<small>' + (i + 1) + ' / ' + S.havuz.length + (k.meta && k.meta.grup ? ' · ' + esc(k.meta.grup).toLocaleUpperCase('tr-TR') : '') + '</small>' + esc(k.ad);
+        const bas = (k.meta && k.meta.grup ? k.meta.grup + ' · ' : '') + gizAd(k); S.kok.querySelector('#vd-baslik').textContent = bas; S.A = null; S.sen = null;
+        const fb = S.kok.querySelector('#vd-fs-baslik'); if (fb) fb.innerHTML = '<small>' + (i + 1) + ' / ' + S.havuz.length + (k.meta && k.meta.grup ? ' · ' + esc(k.meta.grup).toLocaleUpperCase('tr-TR') : '') + '</small>' + esc(gizAd(k));
         arkaRozet(k, null);
         const m = k.meta || {}; S.kok.classList.toggle('vd-kendi', !!m.altyazi);
         if (m.tur === 'izle') {
@@ -675,7 +676,7 @@
         el.querySelectorAll('[data-konu]').forEach((b) => { b.onclick = () => { S.konu = b.dataset.konu; konuCiz(el); if (konuUy(S.havuz[S.i], S.konu)) return siraYaz(); kaynakAc(sonrakiI(1)); }; });
         siraYaz();
     }
-    function siraYaz() { const e = S.kok.querySelector('#vd-sira'), k = S.havuz[sonrakiI(1)]; if (e) e.innerHTML = k && k !== S.havuz[S.i] ? '<small>SIRADA</small> ' + esc(k.ad) : ''; }
+    function siraYaz() { const e = S.kok.querySelector('#vd-sira'), k = S.havuz[sonrakiI(1)]; if (e) e.innerHTML = k && k !== S.havuz[S.i] ? '<small>SIRADA</small> ' + esc(gizAd(k)) : ''; }
     const saatYaz = (sn) => { sn = Math.max(0, Math.ceil(sn)); return Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0'); };
     function molaKur($) {
         const mo = S.sec.mola, sk = $('vd-saat');
@@ -782,6 +783,7 @@
     }
     /* ------------------------------------------------------------------ ⏪ tekrar + 📌 önemli anlar (v569) */
     const AN_A = 'dag_vd_anlar';
+    const gizAd = (k) => (k.meta && k.meta.giz) || k.ad; // v667: "Hatayı bul" videolarında başlık cevabı söylemez; havuz listesinde gerçek ad kalır
     const anKey = (k) => (k ? ((k.meta && k.meta.dosya) || k.id || k.ad) : '');
     function anDepo() { try { return JSON.parse(localStorage.getItem(AN_A) || '{}') || {}; } catch (e) { return {}; } }
     function anlarOku(k) { const hz = (k && k.meta && Array.isArray(k.meta.anlar)) ? k.meta.anlar.filter((a) => a && isFinite(+a.t)).map((a) => ({ t: +a.t, ad: a.ad || '', hazir: true })) : []; return hz.concat((anDepo()[anKey(k)] || []).map((t) => ({ t: +t }))).sort((a, b) => a.t - b.t); }
