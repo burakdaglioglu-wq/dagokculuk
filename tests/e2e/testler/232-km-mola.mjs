@@ -74,6 +74,11 @@ export default async function ({ log }) {
           await p.evaluate(() => document.querySelector('[data-fs="sade"]').click()); await p.keyboard.press('f'); await p.waitForTimeout(400);
           await p.click('#vd-m-soru'); await p.waitForSelector('.vd-soru [data-c]');
           dogrula(await p.evaluate(() => MOLA_DERS.SORU.makarali.some((x) => document.querySelector('.vd-soru').textContent.includes(x.s))), 'makaralı sorusu');
+          // v664 ✕ Geç: soruda ve denemede görünür, dokunulabilir; hemen sıradaki adıma geçer, durdurulmuşken de
+          const gec = async (ad) => { await p.waitForTimeout(500); await p.screenshot({ path: 'tests/e2e/_cikti/gec-' + ad + '-' + w + '.png' }); const g = await p.evaluate(() => { const b = document.querySelector('#vd-kok .vd-gec'), r = b.getBoundingClientRect(), u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { h: r.height, ust: u === b, u: u && (u.id || u.className), sig: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, i: vdIc.adim() }; }); dogrula(g.h >= 44 && g.ust && g.sig, ad + ' Geç düğmesi: ' + JSON.stringify(g)); await p.click('#vd-kok .vd-gec'); await p.waitForFunction((o) => { const n = vdIc.adim(); return n && (n.adim !== o.adim || n.i !== o.i); }, g.i, { timeout: 5000 }); const y = await p.evaluate(() => ({ i: vdIc.adim(), d: document.getElementById('vd-sahne').classList.contains('durdu') })); dogrula(!y.d && (y.i.adim !== g.i.adim || y.i.i !== g.i.i), ad + ' geçildi: ' + JSON.stringify([g.i, y])); };
+          await gec('soru'); await p.click('#vd-m-dene'); await p.waitForSelector('.vd-geri'); await gec('dene');
+          await p.keyboard.press('f'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('vd-m-soru').click()); await p.waitForSelector('.vd-soru [data-c]'); await p.evaluate(() => document.getElementById('vd-dur').click()); await gec('tam-soru');
+          await p.evaluate(() => document.getElementById('vd-m-dene').click()); await p.waitForSelector('.vd-geri'); await gec('tam-dene'); await p.keyboard.press('f'); await p.waitForTimeout(400);
         }
         await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
       }

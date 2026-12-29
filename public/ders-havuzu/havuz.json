@@ -3,7 +3,7 @@
   "videolar": [
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk01-cene-alti-sirta-tasima-klasik.mp4",
+      "dosya": "tk01-cene-alti-sirta-tasima-klasik-sesli.mp4",
       "ad": "Çene altı ve sırta taşıma",
       "tur": "izle",
       "faz": "capa",
@@ -17,42 +17,42 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 1.9,
+          "t": 1.6,
           "ad": "Kol kasları"
         },
         {
-          "t": 6.4,
+          "t": 5.6,
           "ad": "İşaret parmağı"
         },
         {
-          "t": 11.7,
+          "t": 10.2,
           "ad": "Burun ucu"
         },
         {
-          "t": 16.5,
+          "t": 14.5,
           "ad": "Yük kolda kaldı"
         },
         {
-          "t": 21.4,
+          "t": 18.9,
           "ad": "Dirsek arkaya"
         },
         {
-          "t": 27.2,
+          "t": 24,
           "ad": "Eşkenar kaslar"
         },
         {
-          "t": 33.2,
+          "t": 29.3,
           "ad": "Trapez, orta lif"
         },
         {
-          "t": 37.9,
+          "t": 33.6,
           "ad": "Omuz kalktı"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk02-durus-klasik.mp4",
+      "dosya": "tk02-durus-klasik-sesli.mp4",
       "ad": "Duruş",
       "tur": "izle",
       "faz": "durus",
@@ -66,22 +66,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 15.2,
+          "t": 14.7,
           "ad": "Ön bacak kasları"
         },
         {
-          "t": 20.5,
+          "t": 20.1,
           "ad": "Yan karın kasları"
         },
         {
-          "t": 25,
+          "t": 24.7,
           "ad": "Gövde geriye yattı"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk03-kabza-klasik.mp4",
+      "dosya": "tk03-kabza-klasik-sesli.mp4",
       "ad": "Kabza tutuşu",
       "tur": "izle",
       "faz": "tutus",
@@ -95,26 +95,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 6,
+          "t": 5.8,
           "ad": "Baskı noktası"
         },
         {
-          "t": 10.6,
+          "t": 10,
           "ad": "Eklemler eğik"
         },
         {
-          "t": 15.5,
+          "t": 15,
           "ad": "Bilek düz"
         },
         {
-          "t": 20.4,
+          "t": 19.8,
           "ad": "Kabza sıkılıyor"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk04-parmak-kancasi-klasik.mp4",
+      "dosya": "tk04-parmak-kancasi-klasik-sesli.mp4",
       "ad": "Parmak kancası",
       "tur": "izle",
       "faz": "tutus",
@@ -128,30 +128,30 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.9,
+          "t": 3.1,
           "ad": "Bir parmak üstte"
         },
         {
-          "t": 7.6,
+          "t": 8.1,
           "ad": "İlk boğum"
         },
         {
-          "t": 12.3,
+          "t": 12.4,
           "ad": "Ok serbest"
         },
         {
-          "t": 17.5,
+          "t": 17.3,
           "ad": "Parmakları büken kaslar"
         },
         {
-          "t": 22.5,
+          "t": 21.6,
           "ad": "Bilek kırık"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk05-yay-omzu-klasik.mp4",
+      "dosya": "tk05-yay-omzu-klasik-sesli.mp4",
       "ad": "Yay omzu aşağıda",
       "tur": "izle",
       "faz": "durus",
@@ -173,18 +173,18 @@
           "ad": "Omuz kalktı"
         },
         {
-          "t": 14.1,
+          "t": 13.4,
           "ad": "Ön testere kası"
         },
         {
-          "t": 18.5,
+          "t": 17.2,
           "ad": "Trapez, alt lif"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk06-yay-kolu-dirsegi-klasik.mp4",
+      "dosya": "tk06-yay-kolu-dirsegi-klasik-sesli.mp4",
       "ad": "Yay kolunun dirseği",
       "tur": "izle",
       "faz": "durus",
@@ -198,22 +198,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 6.6,
+          "t": 6.5,
           "ad": "Dirsek kirişin yolunda"
         },
         {
-          "t": 11.5,
+          "t": 11.7,
           "ad": "Dirsek döner"
         },
         {
-          "t": 20.4,
+          "t": 21.2,
           "ad": "Üç başlı kol kası"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk07-cekis-yolu-klasik.mp4",
+      "dosya": "tk07-cekis-yolu-klasik-sesli.mp4",
       "ad": "Çekiş yolu",
       "tur": "izle",
       "faz": "cekis",
@@ -227,22 +227,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 9.8,
+          "t": 9.4,
           "ad": "El dolaşıyor"
         },
         {
-          "t": 13.7,
+          "t": 12.8,
           "ad": "Arka omuz kası"
         },
         {
-          "t": 17.1,
+          "t": 15.8,
           "ad": "Trapez kası"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk08-ceken-dirsek-klasik.mp4",
+      "dosya": "tk08-ceken-dirsek-klasik-sesli.mp4",
       "ad": "Çeken dirsek",
       "tur": "izle",
       "faz": "cekis",
@@ -256,26 +256,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 6.8,
+          "t": 6.5,
           "ad": "Dirsek dışarıda"
         },
         {
-          "t": 16.5,
+          "t": 15.1,
           "ad": "Biraz yukarıda"
         },
         {
-          "t": 20.8,
+          "t": 19.1,
           "ad": "Dirsek düştü"
         },
         {
-          "t": 25.5,
+          "t": 23.2,
           "ad": "Arka omuz kası"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk09-bas-goz-klasik.mp4",
+      "dosya": "tk09-bas-goz-klasik-sesli.mp4",
       "ad": "Baş ve göz hizası",
       "tur": "izle",
       "faz": "capa",
@@ -289,22 +289,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 1.5,
+          "t": 1.4,
           "ad": "Başı döndüren kas"
         },
         {
-          "t": 9.2,
+          "t": 9.1,
           "ad": "Baş öne uzandı"
         },
         {
-          "t": 23.5,
+          "t": 23.2,
           "ad": "Kiriş çizgisi kaydı"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk10-nefes-govde-klasik.mp4",
+      "dosya": "tk10-nefes-govde-klasik-sesli.mp4",
       "ad": "Nefes ve gövde",
       "tur": "izle",
       "faz": "capa",
@@ -318,22 +318,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 6.9,
+          "t": 6.2,
           "ad": "Omuzlar kalktı"
         },
         {
-          "t": 15.9,
+          "t": 15.3,
           "ad": "Yan karın kasları"
         },
         {
-          "t": 20.1,
+          "t": 19.6,
           "ad": "Çok beklendi"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk11-genisleme-klikir-klasik.mp4",
+      "dosya": "tk11-genisleme-klikir-klasik-sesli.mp4",
       "ad": "Sırtla genişleme ve klikır",
       "tur": "izle",
       "faz": "birakis",
@@ -347,18 +347,18 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 10.6,
+          "t": 11.4,
           "ad": "Eşkenar kaslar"
         },
         {
-          "t": 14.9,
+          "t": 16.3,
           "ad": "Kolla çekiliyor"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk12-birakis-klasik.mp4",
+      "dosya": "tk12-birakis-klasik-sesli.mp4",
       "ad": "Bırakış",
       "tur": "izle",
       "faz": "birakis",
@@ -372,22 +372,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 7,
+          "t": 6.2,
           "ad": "Bu kas gevşer"
         },
         {
-          "t": 11.9,
+          "t": 10.8,
           "ad": "El yüzden kaçtı"
         },
         {
-          "t": 20.3,
+          "t": 18.8,
           "ad": "Sırt çalışıyor"
         }
       ]
     },
     {
       "grup": "Klasik Teknik",
-      "dosya": "tk13-takip-klasik.mp4",
+      "dosya": "tk13-takip-klasik-sesli.mp4",
       "ad": "Atıştan sonra bekleme",
       "tur": "izle",
       "faz": "takip",
@@ -401,14 +401,14 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 5.8,
+          "t": 4.8,
           "ad": "Kol düştü"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm01-elin-yeri-sirtla-tutma-makarali.mp4",
+      "dosya": "tm01-elin-yeri-sirtla-tutma-makarali-sesli.mp4",
       "ad": "Elin yeri ve sırtla tutma",
       "tur": "izle",
       "faz": "capa",
@@ -422,38 +422,38 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 11.2,
+          "t": 9.8,
           "ad": "El burada"
         },
         {
-          "t": 16.8,
+          "t": 14.6,
           "ad": "Burun ucu"
         },
         {
-          "t": 21.8,
+          "t": 18.8,
           "ad": "Sırt gevşedi"
         },
         {
-          "t": 25.8,
+          "t": 22.1,
           "ad": "Dirsek arkaya"
         },
         {
-          "t": 29.9,
+          "t": 25.9,
           "ad": "Eşkenar kaslar"
         },
         {
-          "t": 33.8,
+          "t": 29.7,
           "ad": "Trapez, orta lif"
         },
         {
-          "t": 37.1,
+          "t": 32.8,
           "ad": "Omuz kalktı"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm02-durus-makarali.mp4",
+      "dosya": "tm02-durus-makarali-sesli.mp4",
       "ad": "Duruş ve ağırlık dengesi",
       "tur": "izle",
       "faz": "durus",
@@ -467,26 +467,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.4,
+          "t": 2.3,
           "ad": "Yayın ağırlığı"
         },
         {
-          "t": 7.1,
+          "t": 6.8,
           "ad": "Gövde geriye yattı"
         },
         {
-          "t": 21.5,
+          "t": 20.3,
           "ad": "Ön bacak kasları"
         },
         {
-          "t": 26.3,
+          "t": 24.6,
           "ad": "Yan karın kasları"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm03-kabza-makarali.mp4",
+      "dosya": "tm03-kabza-makarali-sesli.mp4",
       "ad": "Kabza tutuşu",
       "tur": "izle",
       "faz": "tutus",
@@ -500,26 +500,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.3,
+          "t": 2.5,
           "ad": "El yayı döndürüyor"
         },
         {
-          "t": 6.5,
+          "t": 6.7,
           "ad": "Baskı noktası"
         },
         {
-          "t": 11,
+          "t": 10.9,
           "ad": "Eklemler eğik"
         },
         {
-          "t": 16.2,
+          "t": 16.4,
           "ad": "Kabza sıkılıyor"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm04-tetik-tutusu-makarali.mp4",
+      "dosya": "tm04-tetik-tutusu-makarali-sesli.mp4",
       "ad": "Tetik tutuşu",
       "tur": "izle",
       "faz": "tutus",
@@ -533,26 +533,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.1,
+          "t": 1.7,
           "ad": "Tetik"
         },
         {
-          "t": 6.1,
+          "t": 4.9,
           "ad": "Kiriş halkası"
         },
         {
-          "t": 15.1,
+          "t": 12.4,
           "ad": "Başparmak uzakta"
         },
         {
-          "t": 20,
+          "t": 16.9,
           "ad": "El sıkılıyor"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm05-yay-omzu-makarali.mp4",
+      "dosya": "tm05-yay-omzu-makarali-sesli.mp4",
       "ad": "Yay omzu aşağıda",
       "tur": "izle",
       "faz": "durus",
@@ -566,22 +566,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.7,
+          "t": 2.6,
           "ad": "Omuz kalktı"
         },
         {
-          "t": 12,
+          "t": 11,
           "ad": "Ön testere kası"
         },
         {
-          "t": 16.4,
+          "t": 14.8,
           "ad": "Trapez, alt lif"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm06-yay-kolu-dirsegi-makarali.mp4",
+      "dosya": "tm06-yay-kolu-dirsegi-makarali-sesli.mp4",
       "ad": "Yay kolunun dirseği",
       "tur": "izle",
       "faz": "durus",
@@ -595,26 +595,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 7.9,
+          "t": 7.4,
           "ad": "Üç başlı kol kası"
         },
         {
-          "t": 12.3,
+          "t": 11.6,
           "ad": "Kol büküldü"
         },
         {
-          "t": 16.2,
+          "t": 15.6,
           "ad": "Dirsek kirişin yolunda"
         },
         {
-          "t": 21.1,
+          "t": 20.8,
           "ad": "Dirsek döner"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm07-cekis-duvar-makarali.mp4",
+      "dosya": "tm07-cekis-duvar-makarali-sesli.mp4",
       "ad": "Çekiş ve duvar",
       "tur": "izle",
       "faz": "cekis",
@@ -628,22 +628,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 11.7,
+          "t": 11.1,
           "ad": "Makara"
         },
         {
-          "t": 21.3,
+          "t": 20.5,
           "ad": "Yay ağır geliyor"
         },
         {
-          "t": 29.1,
+          "t": 28.4,
           "ad": "Boş atış yok"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm08-ceken-dirsek-makarali.mp4",
+      "dosya": "tm08-ceken-dirsek-makarali-sesli.mp4",
       "ad": "Çeken dirsek",
       "tur": "izle",
       "faz": "cekis",
@@ -657,26 +657,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 7.4,
+          "t": 8.8,
           "ad": "Dirsek dışarıda"
         },
         {
-          "t": 17,
+          "t": 17.6,
           "ad": "Biraz yukarıda"
         },
         {
-          "t": 21.8,
+          "t": 22.3,
           "ad": "Dirsek düştü"
         },
         {
-          "t": 26.4,
+          "t": 27,
           "ad": "Arka omuz kası"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm09-bakis-deligi-makarali.mp4",
+      "dosya": "tm09-bakis-deligi-makarali-sesli.mp4",
       "ad": "Baş, göz ve bakış deliği",
       "tur": "izle",
       "faz": "capa",
@@ -690,26 +690,26 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.4,
+          "t": 2.3,
           "ad": "Başı döndüren kas"
         },
         {
-          "t": 7.4,
+          "t": 7,
           "ad": "Bakış deliği"
         },
         {
-          "t": 12.6,
+          "t": 11.7,
           "ad": "Baş eğildi"
         },
         {
-          "t": 21.4,
+          "t": 19.4,
           "ad": "Yuvarlaklar ayrıldı"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm10-nefes-govde-makarali.mp4",
+      "dosya": "tm10-nefes-govde-makarali-sesli.mp4",
       "ad": "Nefes ve gövde",
       "tur": "izle",
       "faz": "capa",
@@ -723,18 +723,18 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 7.5,
+          "t": 6.1,
           "ad": "Yan karın kasları"
         },
         {
-          "t": 20.4,
+          "t": 19.6,
           "ad": "Çok beklendi"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm11-sirtla-tetik-makarali.mp4",
+      "dosya": "tm11-sirtla-tetik-makarali-sesli.mp4",
       "ad": "Sırtla tetik",
       "tur": "izle",
       "faz": "birakis",
@@ -748,22 +748,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 2.3,
+          "t": 2.1,
           "ad": "Tetiğin düğmesi"
         },
         {
-          "t": 11.1,
+          "t": 10.3,
           "ad": "Eşkenar kaslar"
         },
         {
-          "t": 19.7,
+          "t": 18,
           "ad": "Tetiğe basılıyor"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm12-birakis-makarali.mp4",
+      "dosya": "tm12-birakis-makarali-sesli.mp4",
       "ad": "Bırakış",
       "tur": "izle",
       "faz": "birakis",
@@ -777,22 +777,22 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 10.7,
+          "t": 9.4,
           "ad": "Sırt durmuş"
         },
         {
-          "t": 14,
+          "t": 12.3,
           "ad": "Sırt çalışıyor"
         },
         {
-          "t": 17.4,
+          "t": 15.6,
           "ad": "Kol düştü"
         }
       ]
     },
     {
       "grup": "Makaralı Teknik",
-      "dosya": "tm13-takip-makarali.mp4",
+      "dosya": "tm13-takip-makarali-sesli.mp4",
       "ad": "Atıştan sonra bekleme",
       "tur": "izle",
       "faz": "takip",
@@ -806,7 +806,7 @@
       "altyazi": true,
       "anlar": [
         {
-          "t": 5.7,
+          "t": 5.8,
           "ad": "Duruş bozuldu"
         }
       ]

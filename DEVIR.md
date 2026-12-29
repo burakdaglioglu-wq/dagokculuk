@@ -7610,6 +7610,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v664 (2026-12-29) 🔊 Teknik animasyonlarına Türkçe ses + ✕ Geç
+
+- Kullanıcı: "sorular çok güzel ama geçmemi sağlayacak bir yer ayarla". Soru kartında süre çubuğunun yanında, "Deneyelim"de sol üstte **✕ Geç** (`molaGec`, `.vd-gec`): beklemeden sıradaki adıma geçer, durdurulmuşken de çalışır.
+- 26 teknik animasyonu Türkçe anlatımla yeniden çizildi (süreler gerçek sese göre, `sure.mjs`). Dosya adları `…-sesli.mp4`: cihaz önbelleği dosya adına bağlı, ad değişince yeni sürüm kendiliğinden iner, eskisi silinir.
+- Kayıtlar yazıya döktürülüp senaryoyla karşılaştırıldı (`dok2.mjs`, `dok3.mjs`); yönergenin okunduğu bir kayıt düzeltildi.
+
 ## v663 (2026-12-29) 🦴 Anatomili teknik animasyonları: 13 klasik + 13 makaralı
 
 - Kullanıcı: "neden böyle teknik animasyonlar yapmıyoruz"; çene altı ve sırta taşıma, en az 12 teknik, klasik ve makaralı; yalnız kulüp içi eğitim.
