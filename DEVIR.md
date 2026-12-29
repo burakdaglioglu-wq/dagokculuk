@@ -7610,6 +7610,18 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v669 (2026-12-30) 🏢 Şirket yönetimi (DAĞ + Milo)
+Kullanıcı: "bir yılı Q1–Q4'e bölelim, gerçek bir satış firması gibi… eğitmenler paylarını eşit alsın… MEB'e bak… görünümü sanki bir şirket işletiyor hissi versin… kütüphane, slaytlı sunum".
+- Giriş: Para (Aidat) bölümünün üstünde mavi şerit, Bugün › Yapılacaklar ve Milo Genel Bakış'ta YENİ satır. Aidat kilidinin arkasında; kilitliyken PIN'den sonra kendiliğinden açılır. Eğitmene kapalı (`dagMaliMi`, `miloMaliMi`).
+- `public/isletme.js` (isl*, ortak, kendi açık teması, tam ekran), `public/isletme-kutuphane.js` (8 hazır sunum), adaptörler `sirketAdaptor` (app.js) ve `miloSirketAdaptor`. Sunucu `src/routes/isletme.ts`, tablo `isletme(k,v,t)` (0055 / Milo 0016). Milo'nun ilk gelir ve gider tabloları da 0016'da.
+- **Yeni kayıt** = çocuğun ilk aidat ödemesi (500 TL ve üstü). 45 günden önce katılmış ya da gelmişse sayılmaz; defterin ilk iki ayı sayılmaz. Elle girilmez.
+- **Hedef önerisi** = son 6 tam ayın kaydı ÷ ay ağırlığı (`ISL_AGIRLIK`) × Rahat .9 / Dengeli 1.1 / İddialı 1.3. Ağırlıklar bizim tahminimiz. Okul ve bayram tarihleri `ISL_TAKVIM` (MEB, Diyanet); 2027-28 açıklanınca eklenecek.
+- **Prim** (oranlar bizim önerimiz, ekrandan değişir): hedefin yarısı 0,5 · tamamı 1,5 · 1,5 katı 2 öğrenci parası; çeyrek hedefi +1. Eşit bölünür, o ayın yeni aidatlarının yarısını geçmez. Yarısı ay bitince, kalan yarı ikinci ayını ödeyen öğrenci oranında bir ay sonra. "Öde" gidere 'Eğitmen primi' yazar (`duzenli: prim-<kişi>-<1|2|c>|YYYY-MM`, iki kez yazılmaz); eğitmenin ders hakedişinden düşülmez.
+- Kira ya da eğitmen ücreti yazılmamış dönemde "kalan" yerine "gider eksik" yazar.
+- .pptx içe alma: yalnız yazı ve ilk resim. Resimler `g:<id>` ayrı kayıt, listeyle inmez.
+- Global `button, select, input { appearance: none !important }` kutucuk ve sürgüyü görünmez yapar; burada `!important` ile geri açılır.
+- Test 306. Gerçek yöneticiyle henüz denenmedi.
+
 ## v668 (2026-12-30) ✅ Yeni ücretleri onayla (tek tek ya da toplu)
 Kullanıcı: "yayınla ama onayla düğmesi tüm veya tek tek olsun, bunu da anlat ve yeni diye söyle yöneticiye". DAĞ + Milo ortak (`ucret-plani.js`, Kime ne kadar).
 - Onay `ucret_plani` meta kaydında: `k:<ad>` { onay, onayAy, onayT }. Aidat kaydına (dues) YAZILMAZ. `aylik(kisi, ay)` onay ayından itibaren onaylı tutarı verir; önceki ayların borcu eski tutardan (`ayT`, `gecTL`, yonetim-panel.js).

@@ -26,7 +26,7 @@ export default async function ({ log }) {
     await p.waitForFunction(() => /60\.000/.test((document.querySelector('#pr-kok .dev') || {}).textContent || ''), null, { timeout: 8000 });
     // ＋ → Eğitmen → kime?
     await p.locator('#yon-bottom-nav .ekle').click(); await p.waitForSelector('#pr-t');
-    await p.fill('#pr-t', '3.500'); await p.locator('#pr-ort .cip button', { hasText: 'Eğitmen' }).click();
+    await p.fill('#pr-t', '3.500'); await p.locator('#pr-ort .cip button', { hasText: /^Eğitmen$/ }).click();
     esit(await p.inputValue('#pr-t'), '3.500', 'kategori değişince tutar kaybolmamalı');
     await p.locator('#pr-ort .btn.a').click(); dogrula(/Hangi eğitmene/.test(await p.innerText('#pr-h')), 'eğitmen seçmeden kaydetmemeli');
     await p.locator('#pr-ort .kimler button', { hasText: ad }).click(); await p.locator('#pr-ort .cip button', { hasText: 'Nakit' }).click();

@@ -36,6 +36,7 @@ export default async function ({ log }) {
     esit((await ham('/dues/x/2026-12', { method: 'PUT', body: JSON.stringify({ odendi: true, tutar: 1 }) }, egTok)).s, 403, 'aidat yazma 403');
     const egPer = (await ham('/personnel', {}, egTok)).d.personnel; dogrula(egPer.length && egPer.every((p) => p.ucret == null), 'personel listesi ücretsiz');
     esit((await ham('/personnel', { method: 'POST', body: JSON.stringify({ id: 'p_x', ad: 'x', ucret: '1' }) }, egTok)).s, 403, 'personel yazma 403');
+    for (const y of ['/isletme', '/gider', '/gelir']) { const o = (await ham(y, {}, egTok)).s; dogrula(o === 401 || o === 403, y + ' okuma ' + o); }
     esit((await ham('/meta/aidat_ayar', {}, egTok)).d.value, null, 'aidat tutarı gizli');
     esit((await ham('/meta/paket_odeme', { method: 'PUT', body: JSON.stringify({ value: '{}' }) }, egTok)).s, 403, 'paket ödemesi yazma 403');
     dogrula((await miloApi('/dues')).s === 200, 'yönetici aidatı okumaya devam ediyor');

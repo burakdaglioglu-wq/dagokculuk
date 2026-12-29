@@ -10,6 +10,7 @@ export async function ucretPlaniOku(db: D1Database): Promise<Kayitlar> {
 // Kişinin adı değişince ya da iki kaydı birleşince plan kaydı (paket, onay) yeni isme geçer; yeni isimde kayıt varsa o kalır.
 export async function ucretPlaniIsimTasi(db: D1Database, eski: string, yeni: string): Promise<void> {
   if (eski === yeni) return;
+  await db.prepare("UPDATE OR IGNORE isletme SET k = ? WHERE k = ?").bind("n:" + yeni, "n:" + eski).run(); // şirket yönetimi: nereden geldi
   const m = await ucretPlaniOku(db), e = m["k:" + eski];
   if (!e) return;
   if (!m["k:" + yeni]) m["k:" + yeni] = e;

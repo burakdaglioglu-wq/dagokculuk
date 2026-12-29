@@ -37,7 +37,7 @@ function psBilgiYaz(pid, alanlar) {
 }
 // v652: ödemeler artık Para › gider/gelir kayıtlarında (personel = pid); eski defter (_psOdeme) okunmaya devam eder
 function psOdemeler(pid) {
-    let bagli = (l, tur, tablo) => (l || []).filter(x => x.personel).map(x => ({ id: x.id, pid: x.personel, tarih: x.tarih, tutar: x.tutar, tur, aciklama: x.aciklama, t: x.t, tablo }));
+    let bagli = (l, tur, tablo) => (l || []).filter(x => x.personel).map(x => ({ id: x.id, pid: x.personel, tarih: x.tarih, tutar: x.tutar, tur, aciklama: x.aciklama, t: x.t, tablo, prim: /^prim-/.test(x.duzenli || '') }));
     let hepsi = Object.keys(_psOdeme).map(id => Object.assign({ id }, _psOdeme[id])).concat(typeof PR === 'undefined' ? [] : bagli(PR.gider, 'verilen', 'gider').concat(bagli(PR.gelir, 'alinan', 'gelir')));
     return hepsi.filter(o => !o.sil && (!pid || o.pid === pid)).sort((a, b) => String(b.tarih).localeCompare(String(a.tarih)) || (b.t || 0) - (a.t || 0));
 }
@@ -87,7 +87,7 @@ function psHakedis(p, ay) {
     let gun = typeof personelStats === 'function' ? personelStats(p.id, ay).ay : 0;
     let u = typeof _egUcret !== 'undefined' && _egUcret[p.id] && _egUcret[p.id].ucret !== '' ? Number(_egUcret[p.id].ucret) || 0 : 0;
     let gU = Number(p.ucret) || 0, aylik = Number(psB(p.id).aylik) || 0;
-    let od = psOdemeler(p.id).filter(o => String(o.tarih).slice(0, 7) === ay);
+    let od = psOdemeler(p.id).filter(o => String(o.tarih).slice(0, 7) === ay && !o.prim); // prim ayrı haktır, ders ücretinden düşülmez
     let verilen = od.filter(o => o.tur !== 'alinan').reduce((a, o) => a + (Number(o.tutar) || 0), 0), alinan = od.filter(o => o.tur === 'alinan').reduce((a, o) => a + (Number(o.tutar) || 0), 0);
     let top = dersler.length * u + gun * gU + aylik;
     return { dersler, gun, u, gU, aylik, top, verilen, alinan, kalan: top - verilen };

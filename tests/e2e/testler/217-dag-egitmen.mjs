@@ -29,6 +29,7 @@ export default async function ({ log }) {
     esit((await ham('/dues/x/' + ay, { method: 'PUT', body: JSON.stringify({ odendi: true, tutar: 1, tarih: new Date().toISOString() }) }, egTok)).s, 403, 'aidat yazma 403');
     esit((await ham('/gider', {}, egTok)).s, 401, 'gider okuma 401');
     esit((await ham('/gider', { method: 'POST', body: JSON.stringify({ id: 'x', tutar: 1 }) }, egTok)).s, 403, 'gider yazma 403');
+    { const o = (await ham('/isletme', {}, egTok)).s; dogrula(o === 401 || o === 403, 'şirket yönetimi okuma ' + o); esit((await ham('/isletme', { method: 'PUT', body: JSON.stringify({ kayitlar: { 'y:2027': { t: 1 } } }) }, egTok)).s, 403, 'şirket yönetimi yazma 403'); }
     esit((await ham('/gelir', {}, egTok)).s, 401, 'gelir okuma 401');
     esit((await ham('/personnel', {}, egTok)).s, 401, 'personel (ücret) okuma 401');
     await yon('/personnel/' + encodeURIComponent(perId), { method: 'PATCH', body: JSON.stringify({ ucret: '777' }) });

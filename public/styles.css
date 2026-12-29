@@ -3068,3 +3068,9 @@
 #yon-kilit button{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--border-color,#2a323d);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 #yon-kilit button.ana{background:var(--accent-orange,#ff6a1a);border-color:transparent;color:#1a0d04}
 body.yon-kilitli #giris-ekrani{z-index:31000}
+/* 🏢 Şirket yönetimi girişi (v669) */
+.sirket-bant { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 62px; margin: 0 0 12px; padding: 10px 18px; border: 0; border-radius: 12px; background: #1f5fbf; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.sirket-bant b, .sirket-bant small { display: block; }
+.sirket-bant b { font-size: 16.5px; }
+.sirket-bant small { font-size: 13.5px; color: #dbe7fa; }
+.sirket-bant > span:last-child { font-size: 26px; line-height: 1; }

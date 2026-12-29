@@ -3906,7 +3906,7 @@
 
         let _aidatKartSinir = 40;
         let _aidatAltSekme = 'panel'; // 💰 Para (v652, dagsk-para.js): 'ozet' · 'panel' = Aidat (yonetim-panel.js) · 'hareket' · 'duzenli' · 'gelir' = sporcu kartları · eski 'gider' → hareket
-        const GIDER_KATEGORILERI = ['Kira','Fatura','Eğitmen','Ekipman/Malzeme','Etkinlik/Turnuva','Ulaşım','Bakım/Onarım','Vergi/Muhasebe','Reklam','Diğer'];
+        const GIDER_KATEGORILERI = ['Kira','Fatura','Eğitmen','Eğitmen primi','Ekipman/Malzeme','Etkinlik/Turnuva','Ulaşım','Bakım/Onarım','Vergi/Muhasebe','Reklam','Diğer'];
 
         // ---- 2026-10-04 (kullanıcı: "gelir takibini düzeltelim, 3 aylık paketler, bu ay / son 3 ay ne kazanıldı, kaç gün
         // ve hangi günler geldi"). Gelir sekmesi + Gelir Raporu + Gider'deki Net eskiden SADECE ana ekranda seçili grubu
@@ -4275,7 +4275,8 @@
 
             if(_aidatAltSekme === 'gider') { _aidatAltSekme = 'hareket'; if(typeof PR !== 'undefined') { PR.f = 'cik'; PR.kat = null; } }
             let paraSek = _aidatAltSekme === 'gelir' ? 'panel' : _aidatAltSekme;
-            let sekmeler = '<div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli'], ['yerler', '<span class="pr-uz">Yerler ve fiyat' + yeniRozet('2027-01-30') + '</span><span class="pr-ks">Yerler</span>']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
+            if(_sirketBekle) setTimeout(sirketAc, 0);
+            let sekmeler = '<button type="button" class="sirket-bant" onclick="sirketAc()"><span><b>Şirket yönetimi' + yeniRozet('2027-01-30') + '</b><small>Hedefler, eğitmen primi, gelir gider, kütüphane</small></span><span aria-hidden="true">›</span></button><div id="pr-sek" class="pr-sek" role="group" aria-label="Para bölümleri">' + [['ozet', 'Özet'], ['panel', 'Aidat'], ['hareket', 'Hareketler'], ['duzenli', 'Düzenli'], ['yerler', '<span class="pr-uz">Yerler ve fiyat' + yeniRozet('2027-01-30') + '</span><span class="pr-ks">Yerler</span>']].map(([k, l]) => `<button type="button" class="${paraSek === k ? 'on' : ''}" aria-pressed="${paraSek === k}" onclick="yonParaGit('${k}')">${l}</button>`).join('') + '<span></span><button type="button" class="ekle" onclick="yonParaEkle(1)">Gelir ekle</button><button type="button" class="ekle a" onclick="yonParaEkle(0)">Gider ekle</button></div>';
             // 📊 Panel (2026-10-21, "bir sürü isim düşünce kasıyor → basit bir site dashboard'u"): yonetim-panel.js, sayfalı liste.
             // Arka plan yenilemesinde kabı koru → açık "Ödendi" formu / arama kaybolmasın (apCiz kendisi korur).
             if(_aidatAltSekme === 'panel') {
@@ -4404,12 +4405,28 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=31', PR_DOSYA = 'dagsk-para.js?v=4', PS_DOSYA = 'dagsk-personel.js?v=6', UP_DOSYA = 'ucret-plani.js?v=2';
+        const YN_DOSYA = 'yonetim-panel.js?v=31', PR_DOSYA = 'dagsk-para.js?v=5', PS_DOSYA = 'dagsk-personel.js?v=7', UP_DOSYA = 'ucret-plani.js?v=2';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
             return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
                 dersler: () => al('/api/antrenman-programi').then(d => { _programSlotlar = d.slots || []; return _programSlotlar; }),
                 sinirYaz: (id, n) => al('/api/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n, deviceId: _cihazId }) }) };
+        }
+        // 🏢 Şirket yönetimi (v669, isletme.js; Milo ile ortak): Q1–Q4 hedef, eğitmen primi, gelir gider, kütüphane. Aidat kilidinin arkasında, tam ekran.
+        let _sirketBekle = false;
+        const ISL_DOSYA = ['isletme-kutuphane.js?v=1', 'isletme.js?v=1'];
+        function sirketAdaptor() {
+            let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch('/api' + yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); }), ayar = {};
+            return { kulup: 'dag', ad: 'DAĞ Spor Kulübü', istek: al, odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => A.kisiler().map(k => { let sp = (turnuvaDB[k.grup] || {})[k.ad] || {}; return { ad: k.ad, katilma: k.katilma, dogum: sp.dogumTarihi || '' }; }),
+                duzenli: { oku: () => al('/meta/para_ayar').then(d => { try { ayar = JSON.parse(d.value || '{}') || {}; } catch(e) { ayar = {}; } let l = {}; Object.keys(ayar).forEach(k => { if(k.startsWith('d:')) l[k.slice(2)] = ayar[k]; }); return l; }),
+                    yaz: (id, v) => al('/meta/para_ayar', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify({ ['d:' + id]: Object.assign({}, v, { t: Math.max(Date.now(), ((ayar['d:' + id] || {}).t || 0) + 1) }) }) }) }) },
+                bos: () => al('/antrenman-programi').then(d => { let l = (d.slots || []).filter(s => +s.kapasite); return l.length ? l.reduce((t, s) => t + Math.max(0, s.kapasite - new Set((s.katilimcilar || []).map(k => k.ad)).size) * ((s.gunler || [1]).length || 1), 0) : null; }),
+                aday: ay => { let l = Object.values(kyDepoOku('deneme_adaylari') || {}).filter(x => x && !x.sil && x.ad); return { soran: l.filter(x => new Date(x.eklenme || x.olusturma || 0).toISOString().slice(0, 7) === ay).length, deneme: l.filter(x => String(x.gelisTarihi || (/geldi|kayit/.test(x.durum) && x.denemeTarihi) || '').slice(0, 7) === ay).length }; },
+                kapandi: () => { if(typeof PR !== 'undefined') PR.z = 0; if(yoneticiSekmeAktif === 'aidat') egitmenRenderAidat(); } };
+        }
+        function sirketAc() {
+            if(!_aidatKilitAcikMi || aidatKilitSureBak()) { _sirketBekle = true; yonParaGit('ozet'); return; }
+            _sirketBekle = false; Promise.all([YN_DOSYA].concat(ISL_DOSYA).map(dagskEkYukle)).then(() => islAc(sirketAdaptor())).catch(() => showToast('Şirket yönetimi yüklenemedi, bağlantıyı kontrol et.', 'error'));
         }
         function ucretOnayAc() { dagskEkYukle(UP_DOSYA).then(() => { UP.s = 'kim'; yonParaGit('yerler'); }).catch(() => showToast('Bölüm yüklenemedi, bağlantıyı kontrol et.', 'error')); }
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir

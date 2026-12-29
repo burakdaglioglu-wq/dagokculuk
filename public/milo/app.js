@@ -771,7 +771,7 @@ async function miloAidatAyTemizle(ad, ay) {
 // 📊 Aidat paneli (2026-10-21, DAĞ ile ortak /yonetim-panel.js): tahmin, kaçan para, gecikme, "ödemiş olabilir", tek tık ödendi.
 function miloAidatSekmelerHTML() {
     let b = (k, et) => `<button onclick="miloAidatGorunum='${k}'; miloAidatCiz();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${miloAidatGorunum === k ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloAidatGorunum === k ? 'color-mix(in srgb, var(--neon-pink) 14%, transparent)' : 'var(--bg-panel)'}; color:var(--text-main);">${et}</button>`;
-    return `<div style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}${b('yerler', '🎯 Yerler ve fiyat' + (bugunISO() <= '2027-01-30' ? '<i class="dag-yeni">YENİ</i>' : ''))}</div>`;
+    return `<button type="button" class="sirket-bant" onclick="miloSirketAc()"><span><b>Şirket yönetimi${bugunISO() <= '2027-01-30' ? '<i class="dag-yeni">YENİ</i>' : ''}</b><small>Hedefler, eğitmen primi, gelir gider, kütüphane</small></span><span aria-hidden="true">›</span></button><div style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}${b('yerler', '🎯 Yerler ve fiyat' + (bugunISO() <= '2027-01-30' ? '<i class="dag-yeni">YENİ</i>' : ''))}</div>`;
 }
 function miloAidatPanelAdaptor() {
     let dues = {}, devam = {}, aylikMemo = {};
@@ -805,7 +805,7 @@ function miloAidatPanelAdaptor() {
 // 🏠 Yönetim paneli (/yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için Milo verisi — DAĞ'daki dagYonetimAdaptor ile aynı arayüz.
 function miloYonetimAdaptor() {
     return {
-        ekDikkat: () => miloUcretDikkat().concat(typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
+        ekDikkat: () => (miloOturum && miloOturum.rol === 'yonetici' && bugunISO() <= '2027-01-30' ? [{ renk: 'var(--ap-uyari)', baslik: 'Şirket yönetimi hazır <i class="dag-yeni">YENİ</i>', alt: 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', dugme: ['Aç', 'miloSirketAc()'] }] : []).concat(miloUcretDikkat(), typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
         ad: 'MILO FITT KIDS', aidat: miloAidatPanelAdaptor(), aidatAcik: () => miloAidatAcik, aidatKilitAc: pin => miloAidatKilitAc(pin), aidatHazir: () => miloDuesTum.length > 0,
         kisiler: () => miloUyeler.map(miloKisi),
         kisiBul: id => { let u = miloUyeler.find(x => x.grup + '|' + x.ad === id); return u ? miloKisi(u) : null; },
@@ -932,6 +932,19 @@ async function miloKartAc(grup, ad) {
         if (l[0] || l[1]) ynKartYenile();
     } catch (e) {}
 }
+// 🏢 Şirket yönetimi (v669, /isletme.js; DAĞ ile ortak)
+let _miloSirketBekle = false;
+function miloSirketAdaptor() {
+    let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
+    return { kulup: 'milo', ad: 'MILO FITT KIDS', istek: (yol, o) => miloApi(yol, o), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => miloUyeler.filter(u => !u.pasif).map(u => ({ ad: u.ad, katilma: u.katilmaTarihi || '', dogum: u.dogumTarihi || '' })),
+        duzenli: { oku: async () => { let l = {}; let k = (await miloApi('/isletme')).kayit || {}; Object.keys(k).forEach(x => { if (x.startsWith('d:')) l[x.slice(2)] = k[x]; }); return l; }, yaz: (id, v) => miloApi('/isletme', { method: 'PUT', body: JSON.stringify({ kayitlar: { ['d:' + id]: Object.assign({}, v, { t: Math.max(Date.now(), (v.t || 0) + 1) }) } }) }) },
+        bos: async () => { if (!miloAttendanceTum.length) miloAttendanceTum = (await miloApi('/attendance/auto')).attendance || []; miloProgram = (await miloApi('/antrenman-programi')).slots || []; if (typeof upGruplar !== 'function') return null; let s = [UP.Y, UP.ders]; UP.Y = miloUcretAdaptor(); UP.ders = miloProgram; try { let l = upDersler().filter(x => !x.ozel && x.sinir); return l.length ? upGruplar(l).reduce((t, x) => t + x.s2, 0) : null; } finally { [UP.Y, UP.ders] = s; } },
+        aday: () => null, kapandi: () => { if (miloAktifSekme === 'aidat') miloAidatCiz(); } };
+}
+function miloSirketAc() {
+    if (!miloAidatAcik) { _miloSirketBekle = true; miloSekme('aidat'); return; }
+    _miloSirketBekle = false; if (typeof islAc !== 'function') return showToast('Şirket yönetimi yüklenemedi, sayfayı yenile.', 'error'); islAc(miloSirketAdaptor());
+}
 function miloUcretAdaptor() {
     let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
     return { kulup: 'milo', url: '/ucret-plani', planAl: p => { _miloUcretPlan = p; _miloUcretPlanZ = Date.now(); }, istek: (yol, o) => miloApi(yol, o), kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
@@ -945,7 +958,7 @@ function miloAidatCiz() {
         setTimeout(() => { let e = document.getElementById('milo-aidat-kilit-pin'); if (e) e.focus(); }, 80);
         return;
     }
-    miloUcretPlanYukle();
+    miloUcretPlanYukle(); if (_miloSirketBekle) setTimeout(miloSirketAc, 0);
     if (miloAidatGorunum === 'panel') {
         if (typeof apCiz !== 'function') { alan.innerHTML = miloAidatSekmelerHTML() + '<div style="padding:30px; text-align:center; color:var(--text-muted);">Panel yüklenemedi — sayfayı yenile.</div>'; return; }
         let kap = document.getElementById('milo-aidat-panel-kap');

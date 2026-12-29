@@ -246,7 +246,7 @@ async function prKaydet() {
             let r = await prAl('/api/gelir' + (f.id ? '/' + encodeURIComponent(f.id) : ''), { method: f.id ? 'PUT' : 'POST', body: JSON.stringify(g) }); if (!r.applied) throw new Error('gelir');
             mesaj = (f.id ? 'Düzeltildi: ' : 'Gelire yazıldı: ') + prTl(t); if (!f.id) geri = () => prAl('/api/gelir/' + r.id, { method: 'DELETE' });
         } else {
-            g.personel = f.k === 'Eğitmen' ? f.per : null; let kural = null;
+            g.personel = /^Eğitmen/.test(f.k) ? f.per : null; let kural = null;
             if (f.r) { kural = 'r' + Date.now().toString(36); await prAyarYaz('d:' + kural, { ad: f.a.trim(), kategori: f.k, tutar: t, gun: +f.d.slice(8), yontem: f.m, personel: g.personel, bas: f.d.slice(0, 7) }); mesaj = 'Her ayın ' + +f.d.slice(8) + '. günü hatırlatılacak'; }
             if (!kural || f.d <= bugun) {
                 g.duzenli = f.duz || (kural ? kural + '|' + f.d.slice(0, 7) : null);
@@ -345,6 +345,7 @@ function prBugun(alan) {
         if (typeof upBekleyen !== 'function') dagskEkYukle(UP_DOSYA).then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
         else { let n = upBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (n) is = sat('para', n + ' kişinin yeni ücreti onay bekliyor ' + yeniRozet('2027-01-30'), 'Tümünü birden ya da tek tek onayla', 'Aç', 'ucretOnayAc()', 'u') + is; }
     }
+    if (_oturum && _oturum.rol === 'yonetici' && yeniRozet('2027-01-30')) is = sat('para', 'Şirket yönetimi hazır ' + yeniRozet('2027-01-30'), 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', 'Aç', 'sirketAc()', 'u') + is;
     let vo = typeof vgOzet === 'function' ? vgOzet() : null; if (vo && vo.kalan) is += sat('not', vo.kalan + ' veliye link gitmedi', 'Aidat ve devam linki', 'Gönder', "yoneticiSekme('velilink')");
     let dn = denemeDikkatSayisi(); if (dn) is += sat('kisi', dn + ' deneme dersi adayı bekliyor', 'Dönüş yap', 'Aç', "yoneticiSekme('deneme')");
     V.dogum.slice(0, 2).forEach(x => { is += sat('kisi', prE(x.k.ad), (x.kalan === 0 ? 'Bugün' : x.kalan === 1 ? 'Yarın' : x.kalan + ' gün sonra') + ' doğum günü, ' + x.yas + ' yaşına giriyor', x.k.tel ? 'Kutla' : '', 'ynWa(' + js(x.k.id) + ",'dogum')"); });
