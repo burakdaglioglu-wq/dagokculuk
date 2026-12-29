@@ -1486,7 +1486,8 @@
           "t": 118.6,
           "ad": "Özet tablo"
         }
-      ]
+      ],
+      "altyazi": true
     },
     {
       "grup": "Makaralı Yay",
@@ -1500,7 +1501,8 @@
         "DUVARA KADAR ÇEK",
         "ASLA BOŞ ATMA"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Makaralı Yay",
@@ -1514,7 +1516,8 @@
         "DUVARA ÇEK, İKİ NOKTA ÇAPA",
         "SIRTLA ÇEK, ATIŞ SÜRPRİZ"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1528,7 +1531,8 @@
         "AĞIRLIĞI ÖNE ALIR",
         "TİTREŞİMİ SÖNDÜRÜR"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1542,7 +1546,8 @@
         "HAFİF LİBREYLE BAŞLA",
         "BASKIN GÖZE GÖRE EL"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1556,7 +1561,8 @@
         "SERT OK SAĞA, YUMUŞAK SOLA",
         "AĞIR UÇ OKU YUMUŞATIR"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1570,7 +1576,8 @@
         "EL BOYUN BOYUNCA GERİ",
         "YAY KOLU HEDEFTE KALIR"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1584,7 +1591,8 @@
         "OKLAR SOLDA → NİŞANGÂH SOLA",
         "EN AZ 3 OKLUK GRUBA BAK"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1598,7 +1606,8 @@
         "İP HEP AYNI KENARDA",
         "GÖZ HEDEFTE, NİŞANGÂH ÜSTÜNDE"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Eğitim Animasyonları",
@@ -1612,7 +1621,8 @@
         "ARKADAN: HİZA",
         "SABİT KAMERA, TAM BOY"
       ],
-      "ses": false
+      "ses": false,
+      "altyazi": true
     },
     {
       "grup": "Profesyoneller",

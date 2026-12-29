@@ -7610,6 +7610,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v662 (2026-12-29) 🎬 Video Ders: sade tam ekran
+
+- Kullanıcı (telefon ekran görüntüsü): tam ekranda bizim büyük yazılar ve düğmeler videonun kendi altyazısını örtüyor.
+- Tam ekran varsayılanı **sade** (`S.sade`, `dag_vd_sade`, sınıf `vd-sade`): yalnız video, sağ üstte küçük mola saati, altta 5 düğme (önceki, dur, sonraki, Ayrıntı, küçült). "Ayrıntı" eski görünümü getirir, seçim cihazda kalır.
+- havuz.json `"altyazi": true` = videonun kendi yazısı var (sınıf `vd-kendi`): büyük yazı tam ekranda hiç çıkmaz, sondaki yavaş tekrar atlanır. Kendi yazısı olan her yeni videoya bu alanı yaz.
+
 ## v661 (2026-12-29) 🎯 Mola › Makaralı Yay bölümü
 
 - Kullanıcı: attığı videoyu Türkçeye çevir (ses + altyazı), moladaki videolara makaralı bölümü olarak sabitle.
