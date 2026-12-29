@@ -123,6 +123,7 @@ function megGenelEk() {
     let bi = megYon() ? megBekleyenIzin() : [];
     if (bi.length) html += '<div class="meg-kart meg-basvuru"><div class="meg-bas">🌴 Onay bekleyen izin / mazeret (' + bi.length + ')' + megYeni() + '</div>' + bi.map(z => megIzinHTML(z, true)).join('') + '</div>';
     let es = megAcikEski(); if (es.length) html += '<div class="meg-uyari">⚠️ ' + es.map(r => megTarih(r.tarih)).join(', ') + ' günü <b>çıkış girilmemiş</b>. <button class="meg-btn" onclick="miloSekme(\'saatler\')">Düzelt</button></div>';
+    html += megToplantiHTML(true);
     if (!html) return;
     let d = document.createElement('div'); d.id = 'meg-genel'; d.className = 'meg-genel'; d.innerHTML = html;
     alan.insertBefore(d, alan.firstChild);

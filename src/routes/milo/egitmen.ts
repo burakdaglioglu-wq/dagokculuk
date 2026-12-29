@@ -119,7 +119,12 @@ export function registerEgitmenRoutes(router: Router, onek: string, dbAl: (env: 
     const onaylar = yon
       ? await db.prepare("SELECT * FROM egitmen_ay_onay WHERE ay = ?").bind(ay).all()
       : await db.prepare("SELECT * FROM egitmen_ay_onay WHERE ay = ? AND kullanici_id = ?").bind(ay, o.kullaniciId).all();
-    return json({ ay, bugun: simdi.tarih, saat: simdi.saat, ben: { id: o.kullaniciId, ad: o.ad, rol: o.rol }, kayitlar: kayit.results, salonda: salonda.results, acik: acik.results, egitmenler, izinler: izinler.results, bugunIzinli: bugunIzinli.results, onaylar: onaylar.results });
+    // 🗓 toplantı günleri ve açık kararlar (v670, Şirket yönetimi › Toplantılar): eğitmen de görür, para bilgisi içermez
+    const toplanti: { gunler: unknown; kararlar: unknown[] } = { gunler: null, kararlar: [] };
+    for (const r of (await db.prepare("SELECT k, v FROM isletme WHERE k = 'top' OR k LIKE 't:%'").all<{ k: string; v: string }>()).results) {
+      try { const v = JSON.parse(r.v); if (v.sil) continue; if (r.k === "top") toplanti.gunler = v; else if (!v.bitti) toplanti.kararlar.push({ ne: v.ne, kim: v.kim, son: v.son }); } catch { /* bozuk kayıt atlanır */ }
+    }
+    return json({ toplanti, ay, bugun: simdi.tarih, saat: simdi.saat, ben: { id: o.kullaniciId, ad: o.ad, rol: o.rol }, kayitlar: kayit.results, salonda: salonda.results, acik: acik.results, egitmenler, izinler: izinler.results, bugunIzinli: bugunIzinli.results, onaylar: onaylar.results });
   });
 
   router.post(onek + "/egitmen-saat", async (request, env) => {

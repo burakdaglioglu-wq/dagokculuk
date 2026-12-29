@@ -4414,13 +4414,13 @@
         }
         // 🏢 Şirket yönetimi (v669, isletme.js; Milo ile ortak): Q1–Q4 hedef, eğitmen primi, gelir gider, kütüphane. Aidat kilidinin arkasında, tam ekran.
         let _sirketBekle = false;
-        const ISL_DOSYA = ['isletme-kutuphane.js?v=1', 'isletme.js?v=1'];
+        const ISL_DOSYA = ['isletme-kutuphane.js?v=2', 'isletme-plan.js?v=1', 'isletme.js?v=2'];
         function sirketAdaptor() {
-            let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch('/api' + yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); }), ayar = {};
-            return { kulup: 'dag', ad: 'DAĞ Spor Kulübü', istek: al, odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => A.kisiler().map(k => { let sp = (turnuvaDB[k.grup] || {})[k.ad] || {}; return { ad: k.ad, katilma: k.katilma, dogum: sp.dogumTarihi || '' }; }),
+            let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch('/api' + yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); }), ayar = {}, slotlar = [];
+            return { kulup: 'dag', ad: 'DAĞ Spor Kulübü', istek: al, odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => A.kisiler().map(k => { let sp = (turnuvaDB[k.grup] || {})[k.ad] || {}; return { ad: k.ad, tel: k.tel, katilma: k.katilma, dogum: sp.dogumTarihi || '' }; }), dersler: () => slotlar,
                 duzenli: { oku: () => al('/meta/para_ayar').then(d => { try { ayar = JSON.parse(d.value || '{}') || {}; } catch(e) { ayar = {}; } let l = {}; Object.keys(ayar).forEach(k => { if(k.startsWith('d:')) l[k.slice(2)] = ayar[k]; }); return l; }),
                     yaz: (id, v) => al('/meta/para_ayar', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify({ ['d:' + id]: Object.assign({}, v, { t: Math.max(Date.now(), ((ayar['d:' + id] || {}).t || 0) + 1) }) }) }) }) },
-                bos: () => al('/antrenman-programi').then(d => { let l = (d.slots || []).filter(s => +s.kapasite); return l.length ? l.reduce((t, s) => t + Math.max(0, s.kapasite - new Set((s.katilimcilar || []).map(k => k.ad)).size) * ((s.gunler || [1]).length || 1), 0) : null; }),
+                bos: () => al('/antrenman-programi').then(d => { slotlar = (d.slots || []).flatMap(s => ((s.gunler || []).length ? s.gunler : [s.gun]).map(g => ({ ad: LIG_ETIKET_KISA_AIDAT[s.grup] || s.grup, gun: +g, saat: s.baslangicSaat, bitis: s.bitisSaat, kap: +s.kapasite || 0, kim: [...new Set((s.katilimcilar || []).map(k => k.ad))] }))); let l = (d.slots || []).filter(s => +s.kapasite); return l.length ? l.reduce((t, s) => t + Math.max(0, s.kapasite - new Set((s.katilimcilar || []).map(k => k.ad)).size) * ((s.gunler || [1]).length || 1), 0) : null; }),
                 aday: ay => { let l = Object.values(kyDepoOku('deneme_adaylari') || {}).filter(x => x && !x.sil && x.ad); return { soran: l.filter(x => new Date(x.eklenme || x.olusturma || 0).toISOString().slice(0, 7) === ay).length, deneme: l.filter(x => String(x.gelisTarihi || (/geldi|kayit/.test(x.durum) && x.denemeTarihi) || '').slice(0, 7) === ay).length }; },
                 kapandi: () => { if(typeof PR !== 'undefined') PR.z = 0; if(yoneticiSekmeAktif === 'aidat') egitmenRenderAidat(); } };
         }

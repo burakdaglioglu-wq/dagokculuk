@@ -933,13 +933,13 @@ async function miloKartAc(grup, ad) {
     } catch (e) {}
 }
 // 🏢 Şirket yönetimi (v669, /isletme.js; DAĞ ile ortak)
-let _miloSirketBekle = false;
+let _miloSirketBekle = false, _miloSirketDers = [];
 function miloSirketAdaptor() {
     let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
-    return { kulup: 'milo', ad: 'MILO FITT KIDS', istek: (yol, o) => miloApi(yol, o), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => miloUyeler.filter(u => !u.pasif).map(u => ({ ad: u.ad, katilma: u.katilmaTarihi || '', dogum: u.dogumTarihi || '' })),
+    return { kulup: 'milo', ad: 'MILO FITT KIDS', istek: (yol, o) => miloApi(yol, o), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => miloUyeler.filter(u => !u.pasif).map(u => ({ ad: u.ad, tel: u.acilTelefon || '', katilma: u.katilmaTarihi || '', dogum: u.dogumTarihi || '' })),
         duzenli: { oku: async () => { let l = {}; let k = (await miloApi('/isletme')).kayit || {}; Object.keys(k).forEach(x => { if (x.startsWith('d:')) l[x.slice(2)] = k[x]; }); return l; }, yaz: (id, v) => miloApi('/isletme', { method: 'PUT', body: JSON.stringify({ kayitlar: { ['d:' + id]: Object.assign({}, v, { t: Math.max(Date.now(), (v.t || 0) + 1) }) } }) }) },
-        bos: async () => { if (!miloAttendanceTum.length) miloAttendanceTum = (await miloApi('/attendance/auto')).attendance || []; miloProgram = (await miloApi('/antrenman-programi')).slots || []; if (typeof upGruplar !== 'function') return null; let s = [UP.Y, UP.ders]; UP.Y = miloUcretAdaptor(); UP.ders = miloProgram; try { let l = upDersler().filter(x => !x.ozel && x.sinir); return l.length ? upGruplar(l).reduce((t, x) => t + x.s2, 0) : null; } finally { [UP.Y, UP.ders] = s; } },
-        aday: () => null, kapandi: () => { if (miloAktifSekme === 'aidat') miloAidatCiz(); } };
+        bos: async () => { if (!miloAttendanceTum.length) miloAttendanceTum = (await miloApi('/attendance/auto')).attendance || []; miloProgram = (await miloApi('/antrenman-programi')).slots || []; _miloSirketDers = miloProgram.flatMap(s => ((s.gunler || []).length ? s.gunler : [s.gun]).map(g => ({ ad: s.grup, gun: +g, saat: s.baslangicSaat, bitis: s.bitisSaat, kap: +s.kapasite || 0, kim: [...new Set((s.katilimcilar || []).map(k => k.ad))] }))); if (typeof upGruplar !== 'function') return null; let s = [UP.Y, UP.ders]; UP.Y = miloUcretAdaptor(); UP.ders = miloProgram; try { let l = upDersler().filter(x => !x.ozel && x.sinir); return l.length ? upGruplar(l).reduce((t, x) => t + x.s2, 0) : null; } finally { [UP.Y, UP.ders] = s; } },
+        dersler: () => _miloSirketDers, aday: () => null, kapandi: () => { if (miloAktifSekme === 'aidat') miloAidatCiz(); } };
 }
 function miloSirketAc() {
     if (!miloAidatAcik) { _miloSirketBekle = true; miloSekme('aidat'); return; }

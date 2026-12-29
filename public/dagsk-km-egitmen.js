@@ -31,6 +31,8 @@ function kmeSeritCiz() {
     if (!kmeHesap()) { if (s) s.remove(); return; }
     const l = kmeKisiler(), ic = l.filter(x => x.acik), cik = l.filter(x => !x.acik && x.kay.length);
     const parca = ic.map(x => '<span class="kme-c ic">🟢 ' + kmeEsc(kmeIlk(x.ad)) + ' <b>' + x.acik.giris + '</b></span>').concat(cik.slice(0, 4).map(x => { const r = x.kay[x.kay.length - 1]; return '<span class="kme-c">' + kmeEsc(kmeIlk(x.ad)) + ' ' + r.giris + '–' + r.cikis + '</span>'; }));
+    const top = KME.v && KME.v.toplanti && KME.v.toplanti.gunler ? ['c', 'a', 'h'].find(x => megTopSonraki(KME.v.toplanti.gunler, x, KME.v.bugun) === KME.v.bugun) : null; // 🗓 toplantı günü: şeritte tek parça
+    if (top) parca.unshift('<span class="kme-c">🗓 Toplantı <b>' + kmeEsc(KME.v.toplanti.gunler[top].saat) + '</b></span>');
     const html = '<button type="button" id="kme-serit" class="kme-serit" onclick="kmeAc()" aria-label="Eğitmen giriş çıkış saatleri"><span class="kme-b">⏱ Eğitmenler</span>'
         + (KME.v ? (parca.length ? parca.join('') : '<span class="kme-bos">bugün giriş yok · dokun, Girdim de</span>') : '<span class="kme-bos">yükleniyor…</span>') + '<span class="kme-ok">›</span></button>';
     if (s) s.outerHTML = html; else { const k = document.getElementById('km-sinif-karti'); if (k) k.insertAdjacentHTML('beforebegin', html); else p.insertAdjacentHTML('afterbegin', html); }

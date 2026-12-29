@@ -5,8 +5,9 @@ import { json, badRequest, notFound, readJson } from "../lib/json";
 /* 🏢 Şirket yönetimi (v669): DAĞ ve Milo ortak. Yalnız yönetici — index.ts mali kapısı (dagMaliMi / miloMaliMi).
  * isletme tablosu: ayar · h:YYYY-MM hedef · y:YYYY yıl hedefi · n:<ad> nereden geldi · b:YYYY-MM soran/deneme · u:<kategori> aylık bütçe
  *   · d:<id> düzenli gider (Milo) · m:<id> hamle · s:<id> sunum · g:<id> sunum görseli (listeye girmez, tek tek istenir).
+ *   · pot potansiyel planı · top toplantı günleri · t:<id> toplantı kararı (son ikisini eğitmen de görür: egitmen.ts /egitmen-saat).
  * TUTAR ve İSİM koda yazılmaz. */
-const ANAHTAR = /^(ayar|h:\d{4}-\d{2}|y:\d{4}|b:\d{4}-\d{2}|n:.{1,120}|u:.{1,40}|[dmsg]:[\w-]{1,60})$/;
+const ANAHTAR = /^(ayar|pot|top|h:\d{4}-\d{2}|y:\d{4}|b:\d{4}-\d{2}|n:.{1,120}|u:.{1,40}|[dmsgt]:[\w-]{1,60})$/;
 const BOY = (k: string) => (k.startsWith("g:") ? 900_000 : k.startsWith("s:") ? 120_000 : 4_000);
 
 function kur(router: Router, onek: string, dbSec: (env: Env) => D1Database): void {

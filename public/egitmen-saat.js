@@ -54,6 +54,26 @@ async function megSaatYukle(zorla) {
     megUnutulanSor();
 }
 
+// ---------------------------------------------------------------- 🗓 toplantılar (v670; günleri yönetici Şirket yönetimi › Toplantılar'da belirler)
+// T = { h, a, c: { acik, gun (0 = pazar), saat, dk } }: h her hafta, a ayın ilk o günü, c çeyreğin ilk ayının ilk o günü. Aynı güne denk gelirse büyük olan kalır.
+function megTopSonraki(T, tur, bas, serbest) {
+    let t = (T || {})[tur]; if (!t || !t.acik) return null; let d = new Date(bas + 'T12:00:00');
+    for (let i = 0; i < 200; i++, d.setDate(d.getDate() + 1)) {
+        let ilk = d.getDate() <= 7, ay = d.getMonth(), uy = x => T[x] && T[x].acik && +T[x].gun === d.getDay() && (x === 'h' || (ilk && (x === 'a' || ay % 3 === 0)));
+        if (!uy(tur) || (!serbest && ((tur === 'h' && (uy('a') || uy('c'))) || (tur === 'a' && uy('c'))))) continue;
+        return d.getFullYear() + '-' + String(ay + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    return null;
+}
+const MEG_TOP = { h: 'Haftalık toplantı', a: 'Aylık toplantı', c: 'Çeyrek toplantısı' };
+function megToplantilar() { let v = MEG.veri, T = v && v.toplanti && v.toplanti.gunler; return T ? ['h', 'a', 'c'].map(x => ({ tur: x, gun: megTopSonraki(T, x, v.bugun), saat: (T[x] || {}).saat, dk: (T[x] || {}).dk })).filter(x => x.gun).sort((x, y) => x.gun.localeCompare(y.gun)) : []; }
+function megToplantiHTML(yalnizBugun) {
+    let v = MEG.veri, l = megToplantilar(), k = (v && v.toplanti && v.toplanti.kararlar) || []; if (yalnizBugun) l = l.filter(x => x.gun === v.bugun); if (!l.length && (yalnizBugun || !k.length)) return '';
+    let yeni = v.bugun <= '2027-01-31' ? ' <span class="meg-yeni">YENİ</span>' : '';
+    return '<div class="meg-kart meg-top"><div class="meg-bas">🗓 Toplantılar' + yeni + '</div>' + (l.length ? '<div class="meg-cipler">' + l.map(x => '<span class="meg-cip">' + MEG_TOP[x.tur] + ' <b>' + (x.gun === v.bugun ? 'bugün' : megTarih(x.gun) + ' ' + megGunAd(x.gun)) + ' ' + megEsc(x.saat) + '</b> <small>' + megEsc(x.dk) + ' dk</small></span>').join('') + '</div>' : '')
+        + (yalnizBugun ? '' : k.sort((x, y) => String(x.son || '9').localeCompare(String(y.son || '9'))).map(x => '<div class="meg-alt" style="margin-top:8px"><b>' + megEsc(x.kim) + ':</b> ' + megEsc(x.ne) + (x.son ? ' · ' + megTarih(x.son) : '') + '</div>').join('')) + '</div>';
+}
+
 // ---------------------------------------------------------------- tek dokunuş giriş / çıkış
 async function megSaatHizli() {
     if (!megHesapVar()) return megToast('Saat girmek için kendi hesabınla gir.', 'info');
@@ -202,7 +222,7 @@ function megCiz() {
     let satirlar = kay.map(r => '<div class="meg-sat' + (r.cikis ? '' : ' acik') + '"><span class="meg-gun"><b>' + megTarih(r.tarih) + '</b><small>' + megGunAd(r.tarih) + '</small></span>'
         + '<span class="meg-icerik">' + (yon ? '<b>' + megEsc(r.ad) + '</b> · ' : '') + megEsc(r.giris) + ' – ' + (r.cikis ? megEsc(r.cikis) : '<i>çıkış yok</i>') + (r.cikis ? ' <small>(' + megSureYazi(megSure(r)) + ')</small>' : '') + (r.elle ? ' <small class="meg-elle" title="' + megEsc(r.guncelleyen ? 'düzelten: ' + r.guncelleyen : 'elle') + '">✏️' + (yon && r.guncelleyen ? ' ' + megEsc(r.guncelleyen) : '') + '</small>' : '') + (r.not_metin ? '<small class="meg-not">' + megEsc(r.not_metin) + '</small>' : '') + '</span>'
         + (kilitli ? '<span class="meg-kilit" title="Ay onaylandı">🔒</span>' : '<button class="meg-btn" onclick="megDuzenle(' + r.id + ')" aria-label="Düzenle">Düzenle</button>') + '</div>').join('');
-    alan.innerHTML = '<div class="meg">' + ust + uyari + saatKart + salon + (yon && MEG.basvuru.length ? megBasvuruHTML() : '') + izinKart + sayilar
+    alan.innerHTML = '<div class="meg">' + ust + uyari + saatKart + megToplantiHTML() + salon + (yon && MEG.basvuru.length ? megBasvuruHTML() : '') + izinKart + sayilar
         + '<div class="meg-kart"><div class="meg-bas meg-bas-sat">📋 Kayıtlar' + (kilitli ? '' : '<button class="meg-btn" onclick="megDuzenle(null)">＋ Elle ekle</button>') + '</div>' + (satirlar || '<div class="meg-alt">Bu ay kayıt yok.</div>') + '</div>'
         + izinListe + (yon ? '' : '<div class="meg-dug"><button class="meg-btn" onclick="megYazdir()">🖨 Puantajımı yazdır</button></div>') + '</div>';
 }

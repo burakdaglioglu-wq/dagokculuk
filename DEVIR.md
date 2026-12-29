@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v670 (2026-12-30) 📈 Potansiyel, 🗓 Toplantılar, grafikli sunumlar (DAĞ + Milo)
+Kullanıcı: "iki taraf için de potansiyelleri hesapla… dünya ve Türkiye'deki sistemleri incele… sunumları grafiklerle destekle… eğitmenler için ay, hafta gibi toplantı zamanları".
+- `public/isletme-plan.js` (yeni, isletme.js'in eki; ondan ÖNCE yüklenir): Potansiyel, Toplantılar, `islGrafik` (yatay çubuk, sütun, çizgi; canlı veri `islCanli`).
+- **Bırakma oranı** `islAkis`: son ödemesi o ay olan ÷ o ay aktif (o ay ya da önceki ay ödeyen). DAĞ 2, Milo 3 ay bekler (8 derslik paket iki aya yayılır). Yazılmamış ödeme bırakmış görünür. 12 aylık hesap `islSimule`; ay ağırlıkları v669'daki tahminimiz. Sınırı yazılmamış ders DAĞ 12, Milo 6 sayılır, özel dersler girmez.
+- **Toplantı**: haftalık 15, aylık 45, çeyrek 120 dk. Günler `top`, kararlar `t:<id>` (isletme tablosu). Eğitmen de görür: GET /egitmen-saat → `toplanti` (yalnız gün, saat, karar; para YOK), Saatlerim kartı, KM şeridinde toplantı günü tek parça, Milo Genel Bakış. Tarih hesabı `megTopSonraki` (egitmen-saat.js). Duyuru kopyalanır, .ics iner; kendiliğinden mesaj gitmez.
+- Sunum: 14 hazır deste (6 yeni), slaytta `c` alanı = grafik, düzenleyicide "ad: sayı". Kaynaklar slaytın altında.
+- Milo primi: ikinci yarı iki ay sonra bakılır (`islIkinci`), çünkü paket ödemesi aylık değil.
+- Test 306 genişledi. Gerçek yöneticiyle henüz denenmedi.
+
 ## v669 (2026-12-30) 🏢 Şirket yönetimi (DAĞ + Milo)
 Kullanıcı: "bir yılı Q1–Q4'e bölelim, gerçek bir satış firması gibi… eğitmenler paylarını eşit alsın… MEB'e bak… görünümü sanki bir şirket işletiyor hissi versin… kütüphane, slaytlı sunum".
 - Giriş: Para (Aidat) bölümünün üstünde mavi şerit, Bugün › Yapılacaklar ve Milo Genel Bakış'ta YENİ satır. Aidat kilidinin arkasında; kilitliyken PIN'den sonra kendiliğinden açılır. Eğitmene kapalı (`dagMaliMi`, `miloMaliMi`).
