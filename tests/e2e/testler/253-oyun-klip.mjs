@@ -15,6 +15,9 @@ export default async function ({ log }) {
     await p.click('#km-oyun-degistir'); await p.waitForTimeout(800);
     const klipler = await p.evaluate(() => KM_SEC_KLIP.slice());
     for (const id of klipler) { const r = await fetch(B + '/oyunlar/klip/' + id + '.webm'); esit(r.status, 200, 'klip dosyası ' + id); }
+    // v674: ekranda görünen her oyunun klibi ve resmi var
+    const eksik = await p.evaluate(() => kmSecTumIdler().filter((x) => KM_SEC_KLIP.indexOf(x) < 0 || !KM_SEC_RESIM[x] && x.indexOf('hr-'))); esit(eksik.join(), '', 'klibi ya da resmi olmayan oyun');
+    for (const id of await p.evaluate(() => KM_SEC_YENI_KLIP.slice())) { const r = await fetch(B + '/oyunlar/' + id + '.webp'); esit(r.status, 200, 'kart resmi ' + id); esit(r.headers.get('content-type'), 'image/webp', 'kart resmi türü ' + id); }
     dogrula((await p.locator('.kmsc-kart video').count()) <= 1, 'açılışta klipler topluca yüklenmez');
     await p.waitForFunction(() => document.querySelector('.kmsc-resim.oynuyor'), null, { timeout: 12000 }); const c1 = await p.evaluate(() => document.querySelector('.kmsc-resim.oynuyor').closest('.kmsc-kart').dataset.oyun); await p.waitForFunction((a) => { const l = document.querySelectorAll('.kmsc-resim.oynuyor'); return l.length === 1 && l[0].closest('.kmsc-kart').dataset.oyun !== a; }, c1, { timeout: 12000 }); // v638: kartlar sırayla canlanır, aynı anda bir tane
     const kart = p.locator('.kmsc-izgara .kmsc-kart[data-klip]').first(); const id = await kart.getAttribute('data-oyun');

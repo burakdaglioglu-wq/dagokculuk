@@ -7610,6 +7610,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v674 (2026-12-31) 🎬 Bütün oyun kartlarında kısa klip
+- **İstek:** "kale savunmasının da diğer oyunlarında kısa animasyonunu koy ki çocuklar da görsün".
+- **25 oyuna klip:** 24 oyunun (`KM_SEC_YENI_KLIP`) kartında resim de yoktu; `scripts/oyun-klip.mjs` artık aynı kayıttan duran resmi de üretir (`/oyunlar/<id>.webp`, `AFIS`). Düello Arena'nın resmi eski, klibi yeni. `KM_SEC_KLIP_SURUM` 14.
+- **Üretim:** oyunlar TEK TEK kaydedilir (aynı yerel sunucuda paralel kayıt dersi karıştırır). `TUVAL` yazı kutularını gizler, `ISINMA` önceden seri atar, `HIZLI` ısınma serilerini klibe sığdırır, `OYNAT` kendi ekranı olan oyunları (parti, kelime, yuva, kurtarma) kendi çizimleriyle oynatır; skor yazılmaz.
+- Test 253 her klibi ve her yeni resmi denetler. Yeni oyun eklenirse klibi ve resmi de eklenir.
+
 ## v673 (2026-12-30) 📦 Milo: Paket takibi, 💬 mesaj metnini düzenleme
 - **İstek:** "daha da geliştir" → kullanıcı "Milo paket takibi" seçti.
 - **public/milo/milo-paket-takip.js (`mpt*`):** eski "Paket sayaçları" düğmeleri (Defter, Yoklama) artık `mptAc()`; tek pencere, üç sekme: Takip, Sayaçları düzelt (`mpkTopluCiz`), Mesaj metni. Yeni düğme yok.
