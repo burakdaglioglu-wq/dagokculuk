@@ -8,7 +8,7 @@ import { miloBugun } from "./antrenmanProgrami";
 
 type Durum = "g" | "y" | "m" | "h" | "t" | "k" | "o"; // o: paket sayacı öncesi ders (tarihsiz yer tutucu, 2026-12-10)
 interface Kayit { iso: string; s: Durum }
-interface Baslangic { bas: string; sira: number; no?: number; sil?: boolean }
+interface Baslangic { bas: string; sira: number; no?: number; sil?: boolean; eski?: Baslangic | null }
 interface Paket { no: number; dersler: Kayit[]; telafiler: Kayit[] }
 interface Hak { iso: string; s: Durum; paket: number; bitis: string; kullanim: string | null; durum?: string }
 const TELAFI_GUN = 30;
@@ -32,21 +32,31 @@ function yasBul(ad: string): string | null {
 }
 
 // 📦 Paket sayacı başlangıcı (meta 'paket_baslangic', milo-defter.js mdHesap ile aynı): bas günündeki ders paket "no"nun "sira". dersi.
-function hesap(kayitlar: Kayit[], ayar: (iso: string) => Record<string, any>, bugun: string, an: Baslangic | null = null) {
-  const pk: Paket[] = [], haklar: Hak[] = [];
+function hesap(kayitlar: Kayit[], ayar: (iso: string) => Record<string, any>, bugun: string, an: Baslangic | null = null, son: string | null = null, der = 0): { pk: Paket[]; haklar: Hak[] } {
+  const pk: Paket[] = [];
+  let haklar: Hak[] = [], gec: Paket[] = [];
+  // v672: elle düzeltmeden önceki paketler eski sayaçla hesaplanır (mdHesap ile aynı)
+  const gecmis = !!an && an.eski !== undefined && der < 8;
+  if (an && gecmis) {
+    const e = hesap(kayitlar, ayar, bugun, an.eski || null, an.bas, der + 1), no = an.no || 1;
+    gec = e.pk.filter((p) => p.no < no && p.dersler.concat(p.telafiler).some((r) => r.iso));
+    haklar = e.haklar; for (const h of haklar) if (!gec.some((p) => p.no === h.paket)) h.paket = no;
+  }
   const yeni = (): Paket => {
     const ilk = !pk.length, p: Paket = { no: ilk ? (an && an.no) || 1 : pk[pk.length - 1].no + 1, dersler: [], telafiler: [] };
     if (ilk && an && an.sira > 1) for (let i = 0; i < Math.min(7, an.sira - 1); i++) p.dersler.push({ iso: "", s: "o" });
     pk.push(p); return p;
   };
-  const pkBul = (no: number) => pk.find((p) => p.no === no) || pk[pk.length - 1];
+  const pkBul = (no: number) => pk.concat(gec).find((p) => p.no === no) || pk[pk.length - 1];
   const hakVar = (r: Kayit) => {
     if (r.s !== "y" && r.s !== "h" && r.s !== "m") return false;
     const e = ayar(r.iso); if (e.hak === "ver") return true; if (e.hak === "yok") return false;
     return r.s === "h" || r.s === "m";
   };
   for (const r of kayitlar) {
+    if (son && r.iso >= son) continue;
     if (an && r.iso < an.bas) {
+      if (gecmis) continue;
       if (r.s !== "t" && r.s !== "k" && hakVar(r)) haklar.push({ iso: r.iso, s: r.s, paket: an.no || 1, bitis: ayar(r.iso).bitis || gunEkle(r.iso, TELAFI_GUN), kullanim: null });
       continue;
     }
@@ -64,7 +74,7 @@ function hesap(kayitlar: Kayit[], ayar: (iso: string) => Record<string, any>, bu
   }
   if (an && !pk.length) yeni();
   for (const h of haklar) h.durum = h.kullanim ? "kullanildi" : h.bitis < bugun ? "dustu" : "acik";
-  return { pk, haklar };
+  return { pk: gec.concat(pk), haklar };
 }
 
 export async function veliPanoVerisi(db: D1Database, uye: { grup: string; ad: string }) {

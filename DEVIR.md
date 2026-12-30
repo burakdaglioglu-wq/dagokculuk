@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v672 (2026-12-30) 🤸 Milo: veli mesajı yeni paketin ilk dersinde, ✏️ paketi elle değiştir
+- **İstek (Milo antrenörü):** mesaj paket bitince değil yeni paket başlayınca; "paket bitti" elle değiştirilebilsin.
+- **milo-paket.js v2:** 8. derste yalnız kısa bilgi. Yeni paketin 1. dersi yoklamaya girilince `mpkBasladiAc` penceresi; gönderilen `paket_hatirlatma` `grup|ad|yeniNo|basladi` (eski `oncekiNo|bitti` gönderilmiş sayılır). İlk pakette mesaj yok. Otomatik gönderim yok. Eğitmende ödeme düğmesi gizli.
+- **Defter › Paketler:** başlayanlar 14 gün bekler (gönderilen 3 gün görünür); 8/8 bilgi + ✏️; 7/8 "Hatırlat" isteğe bağlı kaldı. Dikkat listesi yalnız yeni pakete başlayanları sayar.
+- **Elle değiştirme (`mpkSayacAc`):** yoklama 📦 yazısı, liste, öğrenci sayfası, pencere. "Paket bitmedi, 1 / 2 dersi daha var", "Yeni paket başlamadı", "bitmiş say".
+- **Geçmiş korunur:** `paket_baslangic.eski` = önceki sayaç (null: ilk kayıttan; alan yoksa eski davranış). `mdHesap` ve `veliPano.ts hesap()` aynı, birlikte değiştir.
+- Test 214 yeniden yazıldı, 65 güncel; 8 Milo testi geçti.
+
 ## v671 (2026-12-30) 🔍 24 yeni hata videosu, 🎯 makaralı tetik tutuşu düzeltildi
 Kullanıcı: "hata videoları güzel, havuzu büyütelim, makaralı için de yap; ama makaralı tetik durumu yanlış, araştır".
 - **Yanlış olan:** çizimde tetik avuçta yüzüyor, avuç boyna bakıyor, başparmak yukarıda duruyordu. **Doğrusu** (Dünya Kupası finallerinin fotoğrafları, Randy Ulmer, Larry Wise, Archery360): avuç dışa, başparmak aşağı bakar; gövde parmakların orta boğumunda, baş işaret ve orta parmak arasından çıkar, düğme başparmak dibinde, elin arkası kulağın altında çeneye yaslı. Parmak düğmeye ancak duvarda gider.

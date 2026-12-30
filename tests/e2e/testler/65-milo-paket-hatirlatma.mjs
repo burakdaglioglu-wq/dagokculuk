@@ -19,7 +19,7 @@ export default async function ({ log }) {
       await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function' && typeof mdPaketBitenler === 'function', null, { timeout: 30000 });
       await p.evaluate(() => { window.__acilan = []; window.open = (u) => { window.__acilan.push(u); return null; }; miloUygulamayaGir(); }); await p.waitForTimeout(600);
       await p.evaluate(() => miloSekme('defter')); await p.waitForSelector('.md-ph', { timeout: 20000 });
-      const kart = await p.evaluate((ad) => { let s = [...document.querySelectorAll('.md-ph-s')].find((x) => x.textContent.includes(ad)); return s ? { metin: s.textContent, btn: s.querySelector('.md-btn').textContent } : null; }, A);
+      const kart = await p.evaluate((ad) => { let s = [...document.querySelectorAll('.md-ph-s')].find((x) => x.textContent.includes(ad)); return s ? { metin: s.textContent, btn: s.querySelector('.md-btn:last-child').textContent } : null; }, A);
       dogrula(kart && /7\/8/.test(kart.metin) && /son ders/.test(kart.metin) && /1 telafi/.test(kart.metin) && /Hatırlat/.test(kart.btn), 'Paketi bitiyor kartı: ' + JSON.stringify(kart));
       const msg = await p.evaluate((k) => mdPaketMesaj(mdPaketBul(mdUye(k))), anahtar);
       dogrula(/1\. paket: 7\/8 ders tamamlandı, son 1 dersi kaldı/.test(msg) && /1 telafi hakkı var \(.+ tarihine kadar\)/.test(msg) && /Son dersiniz yaklaşıyor/.test(msg) && /yeni paketi/.test(msg), 'mesaj: ' + msg);
@@ -33,7 +33,7 @@ export default async function ({ log }) {
       dogrula(await p.evaluate((ad) => { let s = [...document.querySelectorAll('.md-ph-s')].find((x) => x.textContent.includes(ad)); return s && s.classList.contains('gitti') && /tekrar/.test(s.textContent); }, A), 'kartta gönderildi');
       // Genel Bakış dikkat listesi: gönderilmemişleri sayar (bu öğrenci gönderildi → içinde olmamalı)
       const dikkat = await p.evaluate((ad) => { let l = miloYonetimAdaptor().ekDikkat(); return l.map((x) => x.alt).join(' | ').includes(ad.split(' ')[0] + ' 7/8'); }, A);
-      dogrula(!dikkat, 'gönderilen öğrenci dikkat listesinde olmamalı');
+      dogrula(!dikkat, 'gönderilen öğrenci dikkat listesinde olmamalı'); // v672: dikkat yalnız yeni pakete başlayanlar
       // sıradaki paket ödenince listeden düşer
       await p.evaluate(async (k) => { MD.odeme = await mdMetaYaz('paket_odeme', { [k + '|2']: { odendi: true, tutar: 1000, odemeTarihi: '2026-10-27', t: Date.now() } }); }, anahtar);
       esit(await p.evaluate((k) => !!mdPaketBul(mdUye(k)), anahtar), false, 'yeni paket ödenince hatırlatma kalkmalı');

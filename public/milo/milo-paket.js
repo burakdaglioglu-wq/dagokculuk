@@ -6,13 +6,14 @@
      1. 📦 Sayaç başlangıcı: meta 'paket_baslangic' { 'grup|ad': { bas, sira, no, t } } — "son dersi kaçıncı dersiydi?".
         Toplu ekran (herkes tek listede, − / + ile), öğrenci başına pencere; 💳 son ödeme tarihinden öneri.
      2. Yoklama ekranında (Analiz › Dersler) her çocuğun yanında "📦 3/8" — işaretliyse o günkü dersin sırası, değilse sıradaki.
-     3. 8. ders yoklamaya girilince (hangi ekrandan olursa olsun: miloApi sarmalanır) "🎉 Paket tamamlandı" penceresi: veliye
-        hazır WhatsApp mesajı (biten paketin ders tarihleri + geldiği ders + açık telafi + yeni paket ücreti), tek dokunuşla
-        "yeni paket ödendi". Gönderilen: meta 'paket_hatirlatma' 'grup|ad|no|bitti' → her cihazda ✓. 7. derste kısa uyarı.
-   Eski kayıtlar girilirken (3 günden eski) pencere açılmaz; o öğrenciler Defter › "Paketi bitiyor" listesinde bekler.
+     3. v672 (Milo antrenörü: "paket bittiğinde değil, yeni pakete başladığında mesaj"): 8. derste yalnız kısa bilgi. YENİ PAKETİN
+        1. DERSİ yoklamaya girilince (miloApi sarmalanır) "🆕 Yeni paket başladı" penceresi: hazır WhatsApp mesajı, "paket ödendi".
+        Gönderilen: meta 'paket_hatirlatma' 'grup|ad|yeniNo|basladi' (eski 'oncekiNo|bitti' de gönderilmiş sayılır). İlk pakette mesaj yok.
+     4. ✏️ "Paket bitti" yazan her yerden elle değiştirilir (mpkSayacAc): bitmedi / bitmiş say / kaçıncı ders. Önceki paketler durur (an.eski).
+   Eski kayıtlar girilirken (3 günden eski) pencere açılmaz; o öğrenciler 14 gün Defter › "Paketler" listesinde bekler.
    ================================================================================================ */
 const MPK = { kuyruk: [], zam: null, arkaYuk: false, taslak: null, yedek: null, ara: '', gosterilen: {} };
-const MPK_YENI_SON = '2027-01-10';
+const MPK_YENI_SON = '2027-01-31';
 function mpkBugun() { return mdIso(new Date()); }
 function mpkYeni() { return mpkBugun() <= MPK_YENI_SON ? '<i class="mpk-yeni">YENİ</i>' : ''; }
 function mpkIlk(u) { return typeof miloIlkAdBuyuk === 'function' ? miloIlkAdBuyuk(u.ad) : u.ad.split(' ')[0]; }
@@ -64,18 +65,20 @@ async function mpkKontrol() {
         if (!MD.yuklendi) await mdYukle();
         else { let r = await Promise.all([mdMeta('yoklama_durum'), mdMeta('paket_hatirlatma'), mdMeta('paket_baslangic'), mdMeta('paket_odeme')]); MD.durum = r[0]; MD.hatirlatma = r[1]; MD.baslangic = r[2]; MD.odeme = r[3]; }
     } catch (e) { return; }
-    let sinir = mdGunEkle(mpkBugun(), -3), biten = [], yedi = [];
+    let sinir = mdGunEkle(mpkBugun(), -3), baslayan = [], yedi = [], sekiz = [];
     l.forEach(function (b) {
         if (b.tarih < sinir) return;
         let u = MD.uyeler.find(function (x) { return x.ad === b.ad && x.grup === b.grup; }) || MD.uyeler.find(function (x) { return x.ad === b.ad; });
         if (!u || u.pasif) return;
         let o = mdOzet(u), y = mpkYer(o, b.tarih); if (!y) return;
         let k = mdKey(u) + '|' + y.no;
-        if (y.sira === 8 && !(MD.hatirlatma || {})[k + '|bitti'] && !biten.some(function (x) { return x.u === u; })) biten.push({ u: u, o: o, p: y.p });
+        if (y.sira === 1 && y.no > 1 && !mpkMisafir(u) && !mpkBasladiGitti(u, y.no) && !baslayan.some(function (x) { return x.u === u; })) baslayan.push({ u: u, o: o, p: y.p });
+        if (y.sira === 8 && !MPK.gosterilen[k + '|8'] && !sekiz.some(function (x) { return x === u; })) { MPK.gosterilen[k + '|8'] = 1; sekiz.push(u); }
         if (y.sira === 7 && !MPK.gosterilen[k + '|7'] && !yedi.some(function (x) { return x.u === u; })) { MPK.gosterilen[k + '|7'] = 1; yedi.push(u); }
     });
     if (yedi.length && typeof showToast === 'function') showToast('📦 ' + yedi.map(mpkIlk).join(', ') + ': 7/8 — sıradaki ders paketin son dersi', 'info');
-    if (biten.length) mpkBittiAc(biten);
+    if (sekiz.length && typeof showToast === 'function') showToast('📦 ' + sekiz.map(mpkIlk).join(', ') + ': paket bitti (8/8). Yanlışsa 📦 yazısına dokunup değiştir. Veli mesajı yeni paketin ilk dersinde hazır olur.', 'info');
+    if (baslayan.length) mpkBasladiAc(baslayan);
     mpkEkranYenile();
 }
 function mpkEkranYenile() {
@@ -83,23 +86,30 @@ function mpkEkranYenile() {
     try { if (document.getElementById('md-detay') && typeof mdDetayYenile === 'function') mdDetayYenile(); } catch (e) { }
 }
 
-// ---------------------------------------------------------------- 2 · veli mesajı (paket bitti, yenilendi)
-function mpkBittiMesaj(u, p, o) {
+// ---------------------------------------------------------------- 2 · veli mesajı (yeni paket başladı)
+function mpkMaliMi() { return typeof miloOturum === 'undefined' || !miloOturum || miloOturum.rol === 'yonetici'; } // ödeme bilgisi eğitmene kapalı
+function mpkBasladiGitti(u, no) { let h = MD.hatirlatma || {}, a = h[mdKey(u) + '|' + no + '|basladi'], b = h[mdKey(u) + '|' + (no - 1) + '|bitti']; return (a && a.t) || (b && b.t) || null; }
+// Son 14 günde yeni pakete başlayanlar (gönderilen 3 gün daha görünür)
+function mpkBaslayanlar() {
+    let sinir = mdGunEkle(mpkBugun(), -14);
+    return (MD.uyeler || []).filter(function (u) { return !u.pasif && !mpkMisafir(u); }).map(function (u) {
+        let o = mdOzet(u), p = o.son, r = p && p.dersler[0]; if (!r || p.no < 2 || !r.iso || r.iso < sinir) return null;
+        let g = mpkBasladiGitti(u, p.no); if (g && Date.now() - g > 3 * 864e5) return null;
+        return { u: u, o: o, p: p, bas: r.iso, gonderildi: g };
+    }).filter(Boolean).sort(function (a, b) { return (a.gonderildi ? 1 : 0) - (b.gonderildi ? 1 : 0) || (a.bas < b.bas ? 1 : -1); });
+}
+function mpkBasladiTek(kEnc, no) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let o = mdOzet(u), p = o.paketler.find(function (x) { return x.no === no; }); if (p) mpkBasladiAc([{ u: u, o: o, p: p }]); }
+function mpkBasladiMesaj(u, p, o) {
     o = o || mdOzet(u);
-    let bugun = mpkBugun(), son = (p.dersler[7] || {}).iso || p.bit, gun = son === bugun ? 'bugün' : mdTR(son);
-    let isaret = { g: '✓', y: '✕', h: '🤒', m: '📞' };
-    let tarihli = p.dersler.filter(function (r) { return r.iso; }), onceki = p.dersler.length - tarihli.length;
-    let tarihler = tarihli.map(function (r) { return mdKisaTR(r.iso) + ' ' + (isaret[r.s] || ''); }).join(' · ');
-    let tel = p.telafiler.length ? ' + ' + p.telafiler.length + ' telafi' : '';
-    let hak = o.acikHaklar || [], hakSon = hak.map(function (h) { return h.bitis; }).sort()[0];
-    let tutar = mpkSonTutar(u, o);
+    let bas = (p.dersler[0] || {}).iso || mpkBugun(), isaret = { g: '✓', y: '✕', h: '🤒', m: '📞' }, e = o.paketler.find(function (x) { return x.no === p.no - 1; });
+    let tarihli = e ? e.dersler.filter(function (r) { return r.iso; }) : [], onceki = e ? e.dersler.length - tarihli.length : 0;
+    let hak = o.acikHaklar || [], hakSon = hak.map(function (h) { return h.bitis; }).sort()[0], tutar = mpkSonTutar(u, o), odendi = p.odeme && p.odeme.odendi;
     return 'Merhaba 🌟 MILO FITT KIDS\'ten yazıyoruz.\n\n'
-        + mpkIlk(u) + ' için bilgi: 8 derslik ' + p.no + '. ders paketi ' + gun + ' tamamlandı.\n'
-        + 'Ders paketiniz bitmiştir ✅ ' + (son === bugun ? 'Bugün' : mdTR(son)) + ' itibarıyla yenilenmiştir; ' + (p.no + 1) + '. paket bir sonraki dersle başlıyor.\n\n'
-        + '📅 Biten paketin dersleri' + (onceki ? ' (ilk ' + onceki + ' ders önceki kayıtlardan)' : '') + ':\n' + (tarihler || '—') + '\n'
-        + '🤸 Katıldığı ders: ' + p.dersler.filter(function (r) { return r.s === 'g' || r.s === 'o'; }).length + '/8' + tel + '\n'
+        + mpkIlk(u) + ' için bilgi: 8 derslik yeni ders paketiniz (' + p.no + '. paket) ' + (bas === mpkBugun() ? 'bugün' : mdTR(bas) + ' tarihinde') + ' başlamıştır 🎉\n'
+        + (tarihli.length ? '\n📅 Önceki paketin dersleri' + (onceki ? ' (ilk ' + onceki + ' ders önceki kayıtlardan)' : '') + ':\n' + tarihli.map(function (r) { return mdKisaTR(r.iso) + ' ' + (isaret[r.s] || ''); }).join(' · ') + '\n'
+            + '🤸 Katıldığı ders: ' + e.dersler.filter(function (r) { return r.s === 'g' || r.s === 'o'; }).length + '/' + e.dersler.length + (e.telafiler.length ? ' + ' + e.telafiler.length + ' telafi' : '') + '\n' : '')
         + (hak.length ? '🔁 ' + hak.length + ' telafi hakkı devam ediyor (son gün ' + mdTR(hakSon) + ').\n' : '')
-        + (tutar ? '\n💳 Yeni paket ücreti: ' + tutar + ' ₺\n' : '')
+        + (odendi ? '\n💳 Paket ödemeniz alındı, teşekkür ederiz.\n' : tutar ? '\n💳 Paket ücreti: ' + tutar + ' ₺\n' : '')
         + '\nSorunuz olursa buradan yazabilirsiniz. Teşekkür ederiz 💛';
 }
 function mpkTel(u) {
@@ -110,10 +120,10 @@ function mpkTel(u) {
 async function mpkGonder(kEnc, no) {
     let u = mdUye(decodeURIComponent(kEnc)); if (!u) return;
     let o = mdOzet(u), p = o.paketler.find(function (x) { return x.no === no; }); if (!p) return;
-    let ta = document.getElementById('mpk-msj-' + no + '-' + mpkId(u)), msg = ta && ta.value.trim() ? ta.value : mpkBittiMesaj(u, p, o), tel = mpkTel(u);
+    let ta = document.getElementById('mpk-msj-' + no + '-' + mpkId(u)), msg = ta && ta.value.trim() ? ta.value : mpkBasladiMesaj(u, p, o), tel = mpkTel(u);
     if (tel) window.open('https://api.whatsapp.com/send?phone=' + tel + '&text=' + encodeURIComponent(msg), '_blank');
     else { try { await navigator.clipboard.writeText(msg); showToast('Veli telefonu yok — mesaj kopyalandı, kendin yapıştır.', 'warning'); } catch (e) { showToast('Veli telefonu yok (üye kartına ekle).', 'warning'); } }
-    let kayit = {}; kayit[mdKey(u) + '|' + no + '|bitti'] = { t: Date.now() };
+    let kayit = {}; kayit[mdKey(u) + '|' + no + '|basladi'] = { t: Date.now() };
     try { MD.hatirlatma = await mdMetaYaz('paket_hatirlatma', kayit); } catch (e) { MD.hatirlatma = Object.assign({}, MD.hatirlatma, kayit); }
     let b = document.getElementById('mpk-gon-' + no + '-' + mpkId(u)); if (b) { b.classList.remove('ana'); b.textContent = '✓ Gönderildi · tekrar'; }
     mpkEkranYenile();
@@ -129,7 +139,7 @@ async function mpkOdendi(kEnc, no) {
 }
 function mpkId(u) { let h = 0, s = mdKey(u); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'u' + (h >>> 0).toString(36); }
 
-// ---------------------------------------------------------------- 3 · "🎉 Paket tamamlandı" penceresi
+// ---------------------------------------------------------------- 3 · "🆕 Yeni paket başladı" penceresi
 function mpkPencere(ic, genis) {
     mpkCss(); mpkKapat();
     let a = document.createElement('div'); a.className = 'mpk-arka'; a.id = 'mpk-arka';
@@ -143,18 +153,19 @@ function mpkNoktalar(p) {
     return '<div class="mpk-nk">' + p.dersler.map(function (r, i) { return '<span class="' + r.s + '" title="' + (r.iso ? mdTR(r.iso) + ' · ' : '') + (ad[r.s] || '') + '"><b>' + (r.s === 'y' ? '✕' : r.s === 'h' ? '🤒' : r.s === 'm' ? '📞' : '✓') + '</b><small>' + (r.iso ? mdKisaTR(r.iso) : (i + 1) + '.') + '</small></span>'; }).join('')
         + Array.from({ length: Math.max(0, 8 - p.dersler.length) }, function (x, i) { return '<span class="bos"><b>' + (p.dersler.length + i + 1) + '</b><small>—</small></span>'; }).join('') + '</div>';
 }
-function mpkBittiAc(l) {
+function mpkBasladiAc(l) {
     let kart = l.map(function (x) {
-        let u = x.u, p = x.p, o = x.o, k = mdEnc(mdKey(u)), id = mpkId(u), tel = mpkTel(u), sonraki = MD.odeme[mdKey(u) + '|' + (p.no + 1)], tutar = mpkSonTutar(u, o);
+        let u = x.u, p = x.p, o = x.o, k = mdEnc(mdKey(u)), id = mpkId(u), tel = mpkTel(u), od = MD.odeme[mdKey(u) + '|' + p.no], tutar = mpkSonTutar(u, o);
         return '<div class="mpk-kart"><div class="mpk-kbas"><span class="mpk-av">' + miloEsc(mpkIlk(u).slice(0, 1)) + '</span><div><b>' + miloEsc(u.ad) + '</b><small>' + miloEsc(u.grup) + '</small></div>'
-            + '<span class="mpk-rozet">' + p.no + '. paket bitti → ' + (p.no + 1) + '. paket başladı</span></div>'
+            + '<span class="mpk-rozet">' + p.no + '. paket başladı · ' + p.dersler.length + '/8</span></div>'
             + mpkNoktalar(p)
-            + '<details class="mpk-msj"><summary>Veliye gidecek mesaj (düzenleyebilirsin)</summary><textarea id="mpk-msj-' + p.no + '-' + id + '" rows="11">' + miloEsc(mpkBittiMesaj(u, p, o)) + '</textarea></details>'
-            + '<div class="mpk-dug"><button class="mpk-btn ana" id="mpk-gon-' + p.no + '-' + id + '" onclick="mpkGonder(\'' + k + '\',' + p.no + ')">💬 ' + (tel ? 'Veliye gönder (WhatsApp)' : 'Mesajı kopyala (telefon yok)') + '</button>'
-            + '<span id="mpk-od-' + (p.no + 1) + '-' + id + '">' + (sonraki && sonraki.odendi ? '<span class="mpk-ok">💳 ' + (p.no + 1) + '. paket ödendi</span>' : '<input type="number" inputmode="numeric" class="mpk-tutar" id="mpk-tutar-' + (p.no + 1) + '-' + id + '" placeholder="₺" value="' + (tutar || '') + '"><button class="mpk-btn" onclick="mpkOdendi(\'' + k + '\',' + (p.no + 1) + ')">💳 Yeni paket ödendi</button>') + '</span></div></div>';
+            + '<details class="mpk-msj"><summary>Veliye gidecek mesaj (düzenleyebilirsin)</summary><textarea id="mpk-msj-' + p.no + '-' + id + '" rows="11">' + miloEsc(mpkBasladiMesaj(u, p, o)) + '</textarea></details>'
+            + '<div class="mpk-dug"><button class="mpk-btn' + (mpkBasladiGitti(u, p.no) ? '' : ' ana') + '" id="mpk-gon-' + p.no + '-' + id + '" onclick="mpkGonder(\'' + k + '\',' + p.no + ')">' + (mpkBasladiGitti(u, p.no) ? '✓ Gönderildi · tekrar' : '💬 ' + (tel ? 'Veliye gönder (WhatsApp)' : 'Mesajı kopyala (telefon yok)')) + '</button>'
+            + (mpkMaliMi() ? '<span id="mpk-od-' + p.no + '-' + id + '">' + (od && od.odendi ? '<span class="mpk-ok">💳 ' + p.no + '. paket ödendi</span>' : '<input type="number" inputmode="numeric" class="mpk-tutar" id="mpk-tutar-' + p.no + '-' + id + '" placeholder="₺" value="' + (tutar || '') + '"><button class="mpk-btn" onclick="mpkOdendi(\'' + k + '\',' + p.no + ')">💳 Paket ödendi</button>') + '</span>' : '')
+            + '<button class="mpk-btn" onclick="mpkSayacAc(\'' + k + '\')">✏️ Yanlış, değiştir</button></div></div>';
     }).join('');
-    mpkPencere('<div class="mpk-pbas"><div><b>🎉 Paket tamamlandı</b><small>' + (l.length > 1 ? l.length + ' öğrencinin' : 'Bu dersle') + ' 8 dersi doldu · yeni paket bugünden itibaren başladı</small></div><button class="mpk-x" onclick="mpkKapat()" aria-label="Kapat">✕</button></div>'
-        + '<div class="mpk-govde">' + kart + '</div><div class="mpk-alt">Sonra da gönderebilirsin: Defter › "Paketi bitiyor" listesinde bekler.</div>');
+    mpkPencere('<div class="mpk-pbas"><div><b>🆕 Yeni paket başladı</b><small>' + (l.length > 1 ? l.length + ' öğrenci' : miloEsc(mpkIlk(l[0].u))) + ' yeni paketin ilk dersinde · veliye haber ver</small></div><button class="mpk-x" onclick="mpkKapat()" aria-label="Kapat">✕</button></div>'
+        + '<div class="mpk-govde">' + kart + '</div><div class="mpk-alt">Sonra da gönderebilirsin: Defter › "Paketler" listesinde 14 gün bekler.</div>');
 }
 
 // ---------------------------------------------------------------- 4 · yoklama ekranında "📦 3/8"
@@ -164,11 +175,11 @@ function mpkCip(u, iso) {
     let m = mdUye(u.grup + '|' + u.ad); if (!m || mpkMisafir(u)) return '';
     let o = mdHesap(m);
     if (o.paketler.some(function (p) { return p.telafiler.some(function (r) { return r.iso === iso; }); })) return '<i class="mpk-cip t">🔁 telafi dersi</i>';
-    let y = mpkYer(o, iso);
-    if (y) return '<i class="mpk-cip' + (y.sira === 8 ? ' son' : y.sira === 7 ? ' yak' : y.sira === 1 ? ' ilk' : '') + '" title="' + y.no + '. paketin ' + y.sira + '. dersi">📦 ' + y.sira + '/8' + (y.sira === 8 ? ' · paket bitti' : y.sira === 1 ? ' · yeni paket' : '') + '</i>';
+    let y = mpkYer(o, iso), dok = ' role="button" tabindex="0" onclick="event.stopPropagation(); mpkSayacAc(\'' + mdEnc(mdKey(m)) + '\')"';
+    if (y) return '<i' + dok + ' class="mpk-cip' + (y.sira === 8 ? ' son' : y.sira === 7 ? ' yak' : y.sira === 1 ? ' ilk' : '') + '" title="' + y.no + '. paketin ' + y.sira + '. dersi · elle değiştirmek için dokun">📦 ' + y.sira + '/8' + (y.sira === 8 ? ' · paket bitti' : y.sira === 1 ? ' · yeni paket' : '') + ' ✏️</i>';
     if (iso !== mpkBugun() || (mdGun(m, iso))) return '';
     let s = mpkSiradaki(o);
-    return '<i class="mpk-cip bos' + (s.sira === 8 ? ' son' : s.sira === 7 ? ' yak' : '') + '" title="Bugün işaretlenirse ' + s.no + '. paketin ' + s.sira + '. dersi olur">📦 sıradaki ' + s.sira + '/8' + (s.sira === 8 ? ' · son ders' : s.sira === 1 ? ' · yeni paket' : '') + '</i>';
+    return '<i' + dok + ' class="mpk-cip bos' + (s.sira === 8 ? ' son' : s.sira === 7 ? ' yak' : '') + '" title="Bugün işaretlenirse ' + s.no + '. paketin ' + s.sira + '. dersi olur">📦 sıradaki ' + s.sira + '/8' + (s.sira === 8 ? ' · son ders' : s.sira === 1 ? ' · yeni paket' : '') + '</i>';
 }
 function mpkArkaYukle() {
     if (MPK.arkaYuk) return; MPK.arkaYuk = true;
@@ -205,9 +216,16 @@ function mpkAnAyarla(u, k, no) {
     if (son) return { bas: son.iso, sira: k, no: no || (d.yer ? d.yer.no : d.sir.no) };
     return { bas: mpkBugun(), sira: k, no: no || d.sir.no };
 }
-function mpkTaslakYaz(u, an) {
+// Önceki sayaç zinciri: yalnız yeni başlangıçtan ÖNCE başlayan sayaç işe yarar (null = ilk kayıttan, undefined = geçmiş yok)
+function mpkEski(onc, bas, der) {
+    if (!onc || onc.sil || !onc.bas) return null;
+    if (onc.bas >= bas) return onc.eski === undefined ? undefined : mpkEski(onc.eski, bas, der);
+    let y = { bas: onc.bas, sira: onc.sira, no: onc.no || 1 }, e = onc.eski && (der || 0) < 5 ? mpkEski(onc.eski, onc.bas, (der || 0) + 1) : onc.eski; if (e !== undefined && (der || 0) < 5) y.eski = e; return y;
+}
+function mpkTaslakYaz(u, an, koru) {
     if (!MPK.taslak) { MPK.taslak = {}; MPK.yedek = Object.assign({}, MD.baslangic || {}); }
-    let k = mdKey(u); MPK.taslak[k] = an ? Object.assign({}, an, { t: Date.now() }) : { sil: true, t: Date.now() };
+    let k = mdKey(u); if (an && (koru || mdBaslangic(u))) { let e = mpkEski((MPK.yedek || {})[k], an.bas); if (e !== undefined) an = Object.assign({}, an, { eski: e }); }
+    MPK.taslak[k] = an ? Object.assign({}, an, { t: Date.now() }) : { sil: true, t: Date.now() };
     MD.baslangic = Object.assign({}, MD.baslangic || {}); MD.baslangic[k] = MPK.taslak[k];
 }
 async function mpkTaslakKaydet(sonra) {
@@ -217,6 +235,7 @@ async function mpkTaslakKaydet(sonra) {
     MPK.taslak = null; MPK.yedek = null; showToast('📦 ' + n + ' öğrencinin paket sayacı kaydedildi', 'success');
     if (sonra) sonra(); mpkEkranYenile();
 }
+function mpkBitmedi(kEnc, k, no) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; mpkTaslakYaz(u, mpkAnAyarla(u, k, no), true); mpkSayacCiz(u); }
 function mpkTaslakBirak() { if (MPK.yedek) MD.baslangic = MPK.yedek; MPK.taslak = null; MPK.yedek = null; }
 function mpkDurumYazi(d) {
     if (d.yer) return d.yer.no + '. paket · <b>' + d.yer.sira + '/8</b>' + (d.yer.sira === 8 ? ' · bitti' : '');
@@ -234,24 +253,24 @@ function mpkSayacCiz(u) {
     let d = mpkDurum(u), k = mdEnc(mdKey(u)), son = d.son || mpkSayilanlar(u).slice(-1)[0] || null, cur = d.yer ? d.yer.sira : d.sir.sira, no = d.yer ? d.yer.no : d.sir.no;
     let oneri = mpkOdemeOnerisi(u, d);
     let cip = Array.from({ length: 8 }, function (x, i) { return '<button class="mpk-sec' + (cur === i + 1 ? ' aktif' : '') + '" onclick="mpkSayacSec(\'' + k + '\',' + (i + 1) + ')">' + (i + 1) + '</button>'; }).join('');
-    mpkPencere('<div class="mpk-pbas"><div><b>📦 Paket sayacı · ' + miloEsc(u.ad) + '</b><small>Şu an: ' + mpkDurumYazi(d) + (d.an ? ' · sayaç ' + mdTR(d.an.bas) + ' tarihinden' : ' · ilk yoklama kaydından sayılıyor') + '</small></div><button class="mpk-x" onclick="mpkTaslakBirak(); mpkKapat()">✕</button></div>'
-        + '<div class="mpk-govde"><div class="mpk-soru">' + (son ? 'Son dersi <b>' + mdTR(son.iso) + '</b> (' + MD_DURUM[son.s].ad.toLocaleLowerCase('tr') + ') paketin <b>kaçıncı</b> dersiydi?' : 'Henüz yoklaması yok. Sıradaki dersi paketin <b>kaçıncı</b> dersi olacak?') + '</div>'
+    mpkPencere('<div class="mpk-pbas"><div><b>📦 Paketi elle değiştir · ' + miloEsc(u.ad) + '</b><small>Şu an: ' + mpkDurumYazi(d) + (d.an ? ' · sayaç ' + mdTR(d.an.bas) + ' tarihinden' : ' · ilk yoklama kaydından sayılıyor') + '</small></div><button class="mpk-x" onclick="mpkTaslakBirak(); mpkKapat()">✕</button></div>'
+        + '<div class="mpk-govde">' + (d.yer && d.yer.sira === 8 ? '<div class="mpk-hizli"><button class="mpk-btn ana" onclick="mpkBitmedi(\'' + k + '\',7)">✋ Paket bitmedi, 1 dersi daha var</button><button class="mpk-btn" onclick="mpkBitmedi(\'' + k + '\',6)">2 dersi daha var</button></div>' : d.yer && d.yer.sira === 1 && d.yer.no > 1 ? '<div class="mpk-hizli"><button class="mpk-btn" onclick="mpkBitmedi(\'' + k + '\',8,' + (d.yer.no - 1) + ')">✋ Yeni paket başlamadı, bu ders ' + (d.yer.no - 1) + '. paketin son dersi</button></div>' : '') + '<div class="mpk-soru">' + (son ? 'Son dersi <b>' + mdTR(son.iso) + '</b> (' + MD_DURUM[son.s].ad.toLocaleLowerCase('tr') + ') paketin <b>kaçıncı</b> dersiydi?' : 'Henüz yoklaması yok. Sıradaki dersi paketin <b>kaçıncı</b> dersi olacak?') + '</div>'
         + '<div class="mpk-secler">' + cip + '</div>'
         + '<label class="mpk-no">Paket no <input type="number" min="1" max="99" id="mpk-no" value="' + no + '"><small>ödemeler bu numarayla eşleşir</small></label>'
         + '<div class="mpk-hizli">'
         + (oneri ? '<button class="mpk-btn" onclick="mpkSayacOneri(\'' + k + '\')">💳 Son ödeme ' + mdKisaTR(oneri.tarih) + ' → ' + (oneri.sonra ? 'o günden beri ' + oneri.sonra + ' ders: <b>' + oneri.sonra + '/8</b>' : 'sıradaki ders 1/8') + '</button>' : '')
-        + '<button class="mpk-btn" onclick="mpkSayacYeni(\'' + k + '\')">🆕 Sıradaki ders yeni paketin 1. dersi olsun</button>'
+        + '<button class="mpk-btn" onclick="mpkSayacYeni(\'' + k + '\')">✅ Paketi bitmiş say, sıradaki ders yeni paketin 1. dersi olsun</button>'
         + (d.an ? '<button class="mpk-btn sil" onclick="mpkSayacSil(\'' + k + '\')">↺ Sayacı kaldır (ilk kayıttan say)</button>' : '') + '</div>'
         + '<div class="mpk-ozet" id="mpk-ozet">' + (d.o.son ? mpkNoktalar(d.o.son) : '') + '</div></div>'
         + '<div class="mpk-ayak"><button class="mpk-btn" onclick="mpkTaslakBirak(); mpkKapat()">Vazgeç</button><button class="mpk-btn ana" onclick="mpkTaslakKaydet(mpkKapat)">Kaydet</button></div>');
 }
-function mpkSayacSec(kEnc, k) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let no = parseInt((document.getElementById('mpk-no') || {}).value, 10) || null; mpkTaslakYaz(u, mpkAnAyarla(u, k, no)); mpkSayacCiz(u); }
-function mpkSayacOneri(kEnc) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let o = mpkOdemeOnerisi(u, mpkDurum(u)); if (!o) return; mpkTaslakYaz(u, o.an); mpkSayacCiz(u); }
+function mpkSayacSec(kEnc, k) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let no = parseInt((document.getElementById('mpk-no') || {}).value, 10) || null; mpkTaslakYaz(u, mpkAnAyarla(u, k, no), true); mpkSayacCiz(u); }
+function mpkSayacOneri(kEnc) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let o = mpkOdemeOnerisi(u, mpkDurum(u)); if (!o) return; mpkTaslakYaz(u, o.an, true); mpkSayacCiz(u); }
 function mpkSayacYeni(kEnc) {
     let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let d = mpkDurum(u), l = mpkSayilanlar(u), son = l[l.length - 1];
     let bas = son ? mdGunEkle(son.iso, 1) : mpkBugun(), no = d.yer ? d.yer.no + 1 : d.sir.no;
     if (son && son.iso >= mpkBugun()) bas = mdGunEkle(son.iso, 1);
-    mpkTaslakYaz(u, { bas: bas, sira: 1, no: no }); mpkSayacCiz(u);
+    mpkTaslakYaz(u, { bas: bas, sira: 1, no: no }, true); mpkSayacCiz(u);
 }
 function mpkSayacSil(kEnc) { let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; mpkTaslakYaz(u, null); mpkSayacCiz(u); }
 
@@ -276,7 +295,7 @@ function mpkTopluSatir(u) {
 function mpkTopluCiz() {
     let l = mpkTopluListe(), n = MPK.taslak ? Object.keys(MPK.taslak).length : 0, ayarli = MD.uyeler.filter(function (u) { return !u.pasif && mdBaslangic(u); }).length;
     mpkPencere('<div class="mpk-pbas"><div><b>📦 Paket sayaçları ' + mpkYeni() + '</b><small>Her çocuk 8 derslik paketin kaçıncı dersinde? Son dersin sırasını − / + ile düzelt. ' + ayarli + ' öğrencinin sayacı ayarlı.</small></div><button class="mpk-x" onclick="mpkTopluKapat()">✕</button></div>'
-        + '<div class="mpk-govde"><div class="mpk-bilgi">Sayı, <b>son dersin</b> paketteki sırası. Bilmiyorsan <b>💳</b> önerisi: son ödeme günü yeni paketin 1. dersi sayılır. Ayarladıktan sonra her yoklamada sayaç kendiliğinden ilerler, 8. derste veli mesajı hazır gelir.</div>'
+        + '<div class="mpk-govde"><div class="mpk-bilgi">Sayı, <b>son dersin</b> paketteki sırası. Bilmiyorsan <b>💳</b> önerisi: son ödeme günü yeni paketin 1. dersi sayılır. Ayarladıktan sonra her yoklamada sayaç kendiliğinden ilerler, yeni paketin ilk dersinde veli mesajı hazır gelir.</div>'
         + '<input class="mpk-ara" placeholder="🔍 Öğrenci ya da grup ara…" value="' + miloEsc(MPK.ara) + '" oninput="MPK.ara=this.value; mpkTopluSatirlar()">'
         + '<div class="mpk-tl" id="mpk-tl">' + l.map(mpkTopluSatir).join('') + '</div></div>'
         + '<div class="mpk-ayak"><button class="mpk-btn" onclick="mpkTopluKapat()">Kapat</button><button class="mpk-btn ana" id="mpk-kaydet"' + (n ? '' : ' disabled') + ' onclick="mpkTaslakKaydet(mpkTopluCiz)">Kaydet' + (n ? ' (' + n + ')' : '') + '</button></div>', true);
@@ -299,7 +318,7 @@ function mpkListeBtnHTML() { return '<button class="md-btn genis" onclick="mpkTo
 function mpkDefterHTML(u) {
     mpkCss(); let d = mpkDurum(u), k = mdEnc(mdKey(u));
     return '<div class="mpk-dsat"><span>' + (d.an ? '📍 Sayaç: <b>' + mdTR(d.an.bas) + '</b> → ' + (d.an.no || 1) + '. paketin ' + d.an.sira + '. dersi' + (d.o.paketler.length && mpkSayilanlar(u).some(function (r) { return r.iso < d.an.bas; }) ? ' · öncesi pakete sayılmıyor' : '') : '📍 Sayaç ilk yoklama kaydından sayıyor') + ' · şu an ' + mpkDurumYazi(d) + '</span>'
-        + '<button class="md-btn" onclick="mpkSayacAc(\'' + k + '\')">✏️ Sayacı ayarla ' + mpkYeni() + '</button></div>';
+        + '<button class="md-btn" onclick="mpkSayacAc(\'' + k + '\')">✏️ Paketi değiştir ' + mpkYeni() + '</button></div>';
 }
 // Defter listesi + Analiz araç çubuğu: düğme eklenir (string sarmalama — eski fonksiyonlara dokunmadan)
 if (typeof mdListeHTML === 'function') {
@@ -312,7 +331,7 @@ function mpkCss() {
     let st = document.createElement('style'); st.id = 'mpk-css';
     st.textContent = [
         '.mpk-yeni{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.04em;color:#04130a;background:#22c55e;border-radius:999px;padding:1px 7px;vertical-align:middle}',
-        '.mpk-cip{display:inline-block;font-style:normal;font-size:11px;font-weight:800;margin-left:6px;padding:1px 7px;border-radius:999px;background:#E6F4F1;color:#0F6F67;white-space:nowrap}',
+        '.mpk-cip{display:inline-block;cursor:pointer;font-style:normal;font-size:11px;font-weight:800;margin-left:6px;padding:1px 7px;border-radius:999px;background:#E6F4F1;color:#0F6F67;white-space:nowrap}',
         '.mpk-cip.bos{background:transparent;border:1px dashed #9FB3AE;color:#5E716C}.mpk-cip.yak{background:#FFF4D9;color:#8A5A00;border-color:#E5B54A}.mpk-cip.son{background:#FCE7F3;color:#BE185D;border-color:#EC4899}.mpk-cip.ilk{background:#E0F2FE;color:#0369A1}.mpk-cip.t{background:#FFF4D9;color:#8A5A00}',
         '.mpk-arka{position:fixed;inset:0;z-index:10050;background:rgba(15,23,22,.55);display:flex;align-items:center;justify-content:center;padding:14px}',
         '.mpk-pen{background:#fff;color:#1B2422;border-radius:20px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}.mpk-pen.genis{width:min(860px,100%)}',
@@ -328,7 +347,7 @@ function mpkCss() {
         '.mpk-dug{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mpk-dug>span{display:flex;gap:6px;align-items:center}.mpk-tutar{width:84px;border:1px solid #D5DEDB;border-radius:10px;padding:8px;font:inherit;font-size:13px}.mpk-ok{font-size:12.5px;font-weight:800;color:#0F6F67}',
         '.mpk-soru{font-size:15px;line-height:1.45}.mpk-secler{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.mpk-sec{border:1.5px solid #D5DEDB;background:#fff;border-radius:12px;padding:12px 0;font:inherit;font-size:17px;font-weight:900;cursor:pointer;color:#1B2422}.mpk-sec.aktif{background:#0F8F84;border-color:#0F8F84;color:#fff}',
         '.mpk-no{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;flex-wrap:wrap}.mpk-no input{width:70px;border:1px solid #D5DEDB;border-radius:10px;padding:7px;font:inherit}.mpk-no small{font-weight:600;color:#6B7976}',
-        '.mpk-hizli{display:grid;gap:8px}.mpk-bilgi{font-size:13px;line-height:1.5;background:#F1F7F6;border-radius:12px;padding:10px 12px;color:#2E3D3A}.mpk-sol{color:#94A3A0}',
+        '.mpk-pbas small b{display:inline!important;font-size:inherit!important}.mpk-hizli{display:grid;gap:8px}.mpk-bilgi{font-size:13px;line-height:1.5;background:#F1F7F6;border-radius:12px;padding:10px 12px;color:#2E3D3A}.mpk-sol{color:#94A3A0}',
         '.mpk-ara{border:1px solid #D5DEDB;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}',
         '.mpk-tl{display:grid;gap:6px}.mpk-ts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid #E4E9E7;border-radius:12px}.mpk-ts.deg{border-color:#0F8F84;background:#F1F7F6}.mpk-ts.dikkat .mpk-ts-d b{color:#BE185D}',
         '.mpk-ts-ad{min-width:0}.mpk-ts-ad b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpk-ts-ad small{display:block;font-size:11.5px;color:#6B7976;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpk-ts-d{font-size:12.5px;color:#2E3D3A}',
