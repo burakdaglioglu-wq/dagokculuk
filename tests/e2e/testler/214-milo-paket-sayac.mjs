@@ -20,8 +20,8 @@ export default async function ({ log }) {
       await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function' && typeof mpkTopluAc === 'function', null, { timeout: 30000 });
       await p.evaluate(() => { window.__acilan = []; window.open = (u) => { window.__acilan.push(u); return null; }; miloUygulamayaGir(); }); await p.waitForTimeout(600);
       await p.evaluate(() => miloSekme('defter')); await p.waitForSelector('.md-liste', { timeout: 20000 });
-      dogrula(await p.locator('.md-liste button', { hasText: 'Paket sayaçları' }).count() === 1, 'Defter listesinde Paket sayaçları düğmesi');
-      await p.locator('.md-liste button', { hasText: 'Paket sayaçları' }).click();
+      dogrula(await p.locator('.md-liste button', { hasText: 'Paket takibi' }).count() === 1, 'Defter listesinde Paket takibi düğmesi');
+      await p.locator('.md-liste button', { hasText: 'Paket takibi' }).click(); await p.locator('.mpt-sek button', { hasText: 'Sayaçları' }).click();
       await p.waitForSelector('.mpk-tl');
       await p.fill('.mpk-ara', A); await p.waitForTimeout(200);
       const satir = () => p.locator('.mpk-ts', { hasText: A });

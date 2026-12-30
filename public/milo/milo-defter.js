@@ -24,16 +24,17 @@ function mdKey(u) { return u.grup + '|' + u.ad; }
 function mdEnc(s) { return encodeURIComponent(s).replace(/'/g, '%27'); }
 async function mdMeta(k) { try { let r = await miloApi('/meta/' + k); return r && r.value ? JSON.parse(r.value) : {}; } catch (e) { return {}; } }
 async function mdMetaYaz(k, yerel) {
-    let uzak = await mdMeta(k), m = Object.assign({}, uzak);
+    // v673: okuma başarısızsa YAZMA (mdMeta hatada {} döner; üzerine yazılırsa herkesin kaydı silinirdi)
+    let r = await miloApi('/meta/' + k), uzak = (r && r.value ? JSON.parse(r.value) : null) || {}, m = Object.assign({}, uzak);
     Object.keys(yerel).forEach(function (x) { if (!m[x] || (yerel[x].t || 0) >= (m[x].t || 0)) m[x] = yerel[x]; });
     await miloApi('/meta/' + k, { method: 'PUT', body: JSON.stringify({ value: JSON.stringify(m) }) });
     return m;
 }
 async function mdYukle() {
-    let r = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), mdMeta('yoklama_durum'), mdMeta('paket_odeme'), miloApi('/antrenman-programi'), miloApi('/dues').catch(function () { return { dues: [] }; }), mdMeta('kagit_aktarim'), mdMeta('paket_hatirlatma'), typeof mdnYukle === 'function' ? mdnYukle(true) : null, mdMeta('paket_baslangic')]);
+    let r = await Promise.all([miloApi('/members'), miloApi('/attendance/auto'), mdMeta('yoklama_durum'), mdMeta('paket_odeme'), miloApi('/antrenman-programi'), miloApi('/dues').catch(function () { return { dues: [] }; }), mdMeta('kagit_aktarim'), mdMeta('paket_hatirlatma'), typeof mdnYukle === 'function' ? mdnYukle(true) : null, mdMeta('paket_baslangic'), mdMeta('paket_mesaj')]);
     MD.uyeler = r[0].members || []; MD.att = {};
     (r[1].attendance || []).forEach(function (a) { (MD.att[a.tarih] = MD.att[a.tarih] || {})[a.ad] = { geldi: a.geldi !== 0 && a.geldi !== false, grup: a.grup, saat: a.saat }; });
-    MD.durum = r[2] || {}; MD.odeme = r[3] || {}; MD.slotlar = (r[4] && r[4].slots) || []; MD.dues = (r[5] && r[5].dues) || []; MD.kagitBitti = !!(r[6] && r[6].bitti); MD.hatirlatma = r[7] || {}; MD.baslangic = r[9] || {};
+    MD.durum = r[2] || {}; MD.odeme = r[3] || {}; MD.slotlar = (r[4] && r[4].slots) || []; MD.dues = (r[5] && r[5].dues) || []; MD.kagitBitti = !!(r[6] && r[6].bitti); MD.hatirlatma = r[7] || {}; MD.baslangic = r[9] || {}; MD.mesaj = r[10] || {};
     try { miloUyeler = MD.uyeler; } catch (e) {}
     MD.yuklendi = true;
 }
@@ -336,14 +337,12 @@ function mdPaketBitenler() {
     }).filter(Boolean).sort(function (a, b) { return (a.gonderildi ? 1 : 0) - (b.gonderildi ? 1 : 0) || b.kalan - a.kalan || a.u.ad.localeCompare(b.u.ad, 'tr'); });
 }
 function mdPaketBul(u) { return mdPaketBitenler().find(function (x) { return x.u === u; }) || null; }
-function mdPaketMesaj(x) {
-    let ilk = typeof miloIlkAdBuyuk === 'function' ? miloIlkAdBuyuk(x.u.ad) : x.u.ad.split(' ')[0], p = x.p;
+function mdPaketMesaj(x) { return mptDoldur(mptMetin('son'), mdPaketAlan(x)); } // metin: milo-paket-takip.js
+function mdPaketAlan(x) {
     let son = x.o.odemeler.filter(function (o) { return o.tutar; }).pop();
-    return 'Merhaba 🌟 MILO FITT KIDS\'ten yazıyoruz.\n\n' + ilk + ' için kısa bilgi:\n'
-        + '• ' + p.no + '. paket: ' + p.dersler.length + '/8 ders tamamlandı' + ', son 1 dersi kaldı.' + '\n'
-        + (x.hak ? '• 🔁 ' + x.hak + ' telafi hakkı var (' + mdTR(x.o.acikHaklar.map(function (h) { return h.bitis; }).sort()[0]) + ' tarihine kadar): uygun bir derste telafi yapabiliriz.\n' : '')
-        + '\n' + 'Son dersiniz yaklaşıyor 💛 Derslere ara vermeden devam etmek için yeni paketi (8 ders) şimdiden yenileyebilirsiniz.'
-        + (son ? '\nPaket ücreti: ' + son.tutar + ' ₺' : '') + '\n\nSorunuz olursa buradan yazabilirsiniz. Görüşmek üzere!';
+    return { ad: typeof miloIlkAdBuyuk === 'function' ? miloIlkAdBuyuk(x.u.ad) : x.u.ad.split(' ')[0], paket: x.p.no,
+        telafi: x.hak ? '• 🔁 ' + x.hak + ' telafi hakkı var (' + mdTR(x.o.acikHaklar.map(function (h) { return h.bitis; }).sort()[0]) + ' tarihine kadar): uygun bir derste telafi yapabiliriz.' : '',
+        odeme: son ? 'Paket ücreti: ' + son.tutar + ' ₺' : '' };
 }
 async function mdPaketHatirlat(kEnc) {
     let u = mdUye(decodeURIComponent(kEnc)), x = u && mdPaketBul(u); if (!x) return; if (!x.kalan) return mpkSayacAc(kEnc);
@@ -380,7 +379,7 @@ let _mdPaketDikkatYuk = false;
 function mdPaketDikkat() {
     if (!MD.yuklendi) { if (!_mdPaketDikkatYuk) { _mdPaketDikkatYuk = true; mdYukle().then(function () { if (typeof miloAktifSekme !== 'undefined' && miloAktifSekme === 'genel' && typeof mgbCiz === 'function') mgbCiz(); }).catch(function () {}); } return []; }
     let l = typeof mpkBaslayanlar === 'function' ? mpkBaslayanlar().filter(function (x) { return !x.gonderildi; }) : []; if (!l.length) return [];
-    return [{ renk: 'var(--ap-uyari)', baslik: l.length + ' öğrenci yeni pakete başladı', alt: l.slice(0, 4).map(function (x) { return miloEsc(x.u.ad.split(' ')[0]) + ' ' + x.p.no + '. paket'; }).join(', ') + (l.length > 4 ? '…' : '') + ' · veli mesajı hazır', dugme: ['Gönder', "miloSekme('defter')"] }];
+    return [{ renk: 'var(--ap-uyari)', baslik: l.length + ' öğrenci yeni pakete başladı', alt: l.slice(0, 4).map(function (x) { return miloEsc(x.u.ad.split(' ')[0]) + ' ' + x.p.no + '. paket'; }).join(', ') + (l.length > 4 ? '…' : '') + ' · veli mesajı hazır', dugme: ['Gönder', "mptAc('mesaj')"] }];
 }
 function mdVeliMesaj(kEnc) {
     let u = mdUye(decodeURIComponent(kEnc)); if (!u) return; let o = mdOzet(u), p = o.son;

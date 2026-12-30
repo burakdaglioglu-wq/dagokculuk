@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v673 (2026-12-30) 📦 Milo: Paket takibi, 💬 mesaj metnini düzenleme
+- **İstek:** "daha da geliştir" → kullanıcı "Milo paket takibi" seçti.
+- **public/milo/milo-paket-takip.js (`mpt*`):** eski "Paket sayaçları" düğmeleri (Defter, Yoklama) artık `mptAc()`; tek pencere, üç sekme: Takip, Sayaçları düzelt (`mpkTopluCiz`), Mesaj metni. Yeni düğme yok.
+- **Takip:** süzgeçler Herkes / 7 günde yenilenen / Mesaj bekleyen / Ödemesi girilmemiş (yalnız yönetici). Son ders ve yeni paket günü `mptTahmin`: program günleri + ders kaydı + ara verme; tahminidir. 21+ gün kayıtsız ya da ara verende tahmin yok.
+- **Ödeme:** son iki paket; aidat ekranından girilen ödeme (paket başlangıcından 10 gün önce ile bitiş arası) sayılır.
+- **Mesaj metni:** meta `paket_mesaj` { basladi | son: { metin, t } ya da { sil, t } }; alanlar {ad} {paket} {tarih} {dersler} {katilim} {telafi} {odeme}; alanı boş satır düşer; tanınmayan alan kaydedilmez.
+- **Güvenlik:** `mdMetaYaz` okuma başarısızsa artık yazmıyor (önceden bağlantı hatasında herkesin kaydının üzerine yazabilirdi).
+- Genel Bakış "yeni pakete başladı" uyarısı doğrudan Mesaj bekleyen süzgecini açar. Test 307.
+
 ## v672 (2026-12-30) 🤸 Milo: veli mesajı yeni paketin ilk dersinde, ✏️ paketi elle değiştir
 - **İstek (Milo antrenörü):** mesaj paket bitince değil yeni paket başlayınca; "paket bitti" elle değiştirilebilsin.
 - **milo-paket.js v2:** 8. derste yalnız kısa bilgi. Yeni paketin 1. dersi yoklamaya girilince `mpkBasladiAc` penceresi; gönderilen `paket_hatirlatma` `grup|ad|yeniNo|basladi` (eski `oncekiNo|bitti` gönderilmiş sayılır). İlk pakette mesaj yok. Otomatik gönderim yok. Eğitmende ödeme düğmesi gizli.
