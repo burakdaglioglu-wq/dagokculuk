@@ -407,411 +407,6 @@
       ]
     },
     {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm01-elin-yeri-sirtla-tutma-makarali-sesli.mp4",
-      "ad": "Elin yeri ve sırtla tutma",
-      "tur": "izle",
-      "faz": "capa",
-      "baslik": "ELİN YERİ VE SIRTLA TUTMA",
-      "maddeler": [
-        "EL, ÇENE KEMİĞİNİN ARKASINA YASLANIR",
-        "KİRİŞ BURNUN UCUNA DOKUNUR",
-        "DUVARA KOLLA DEĞİL, SIRTLA YASLANILIR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 9.8,
-          "ad": "El burada"
-        },
-        {
-          "t": 14.6,
-          "ad": "Burun ucu"
-        },
-        {
-          "t": 18.8,
-          "ad": "Sırt gevşedi"
-        },
-        {
-          "t": 22.1,
-          "ad": "Dirsek arkaya"
-        },
-        {
-          "t": 25.9,
-          "ad": "Eşkenar kaslar"
-        },
-        {
-          "t": 29.7,
-          "ad": "Trapez, orta lif"
-        },
-        {
-          "t": 32.8,
-          "ad": "Omuz kalktı"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm02-durus-makarali-sesli.mp4",
-      "ad": "Duruş ve ağırlık dengesi",
-      "tur": "izle",
-      "faz": "durus",
-      "baslik": "DURUŞ VE AĞIRLIK DENGESİ",
-      "maddeler": [
-        "AĞIRLIK İKİ AYAKTA EŞİT, TOPUĞA YASLANILMAZ",
-        "AĞIR YAY GERİYE YATARAK DENGELENMEZ",
-        "KARIN VE KALÇA GÖVDEYİ SABİT TUTAR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 2.3,
-          "ad": "Yayın ağırlığı"
-        },
-        {
-          "t": 6.8,
-          "ad": "Gövde geriye yattı"
-        },
-        {
-          "t": 20.3,
-          "ad": "Ön bacak kasları"
-        },
-        {
-          "t": 24.6,
-          "ad": "Yan karın kasları"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm03-kabza-makarali-sesli.mp4",
-      "ad": "Kabza tutuşu",
-      "tur": "izle",
-      "faz": "tutus",
-      "baslik": "KABZA TUTUŞU",
-      "maddeler": [
-        "KABZA, BAŞPARMAĞIN ALTINDAKİ ETLİ YERE OTURUR",
-        "EL DÖNERSE SU TERAZİSİ KAÇAR",
-        "YAYI EL BAĞI TUTAR, PARMAKLAR GEVŞEK"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 2.5,
-          "ad": "El yayı döndürüyor"
-        },
-        {
-          "t": 6.7,
-          "ad": "Baskı noktası"
-        },
-        {
-          "t": 10.9,
-          "ad": "Eklemler eğik"
-        },
-        {
-          "t": 16.4,
-          "ad": "Kabza sıkılıyor"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm04-tetik-tutusu-makarali-sesli.mp4",
-      "ad": "Tetik tutuşu",
-      "tur": "izle",
-      "faz": "tutus",
-      "baslik": "TETİK TUTUŞU",
-      "maddeler": [
-        "KANCA, KİRİŞTEKİ KÜÇÜK HALKAYA TAKILIR",
-        "TETİK PARMAKLARIN ORTA BOĞUMUNDA DURUR",
-        "ÇEKERKEN BAŞPARMAK TETİKTEN UZAK KALIR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 1.7,
-          "ad": "Tetik"
-        },
-        {
-          "t": 4.9,
-          "ad": "Kiriş halkası"
-        },
-        {
-          "t": 12.4,
-          "ad": "Başparmak uzakta"
-        },
-        {
-          "t": 16.9,
-          "ad": "El sıkılıyor"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm05-yay-omzu-makarali-sesli.mp4",
-      "ad": "Yay omzu aşağıda",
-      "tur": "izle",
-      "faz": "durus",
-      "baslik": "YAY OMZU AŞAĞIDA",
-      "maddeler": [
-        "OMUZ EN ÇOK ÇEKİŞİN BAŞINDA KALKAR",
-        "OMUZ ÇEKİŞTEN ÖNCE İNDİRİLİR",
-        "DUVARDA DA AŞAĞIDA KALIR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 2.6,
-          "ad": "Omuz kalktı"
-        },
-        {
-          "t": 11,
-          "ad": "Ön testere kası"
-        },
-        {
-          "t": 14.8,
-          "ad": "Trapez, alt lif"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm06-yay-kolu-dirsegi-makarali-sesli.mp4",
-      "ad": "Yay kolunun dirseği",
-      "tur": "izle",
-      "faz": "durus",
-      "baslik": "YAY KOLUNUN DİRSEĞİ",
-      "maddeler": [
-        "DİRSEK HAFİF YUMUŞAK OLABİLİR AMA HEP AYNI KALIR",
-        "DİRSEK ÇUKURU YANA BAKAR",
-        "KOL ATIŞ BİTENE KADAR DEĞİŞMEZ"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 7.4,
-          "ad": "Üç başlı kol kası"
-        },
-        {
-          "t": 11.6,
-          "ad": "Kol büküldü"
-        },
-        {
-          "t": 15.6,
-          "ad": "Dirsek kirişin yolunda"
-        },
-        {
-          "t": 20.8,
-          "ad": "Dirsek döner"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm07-cekis-duvar-makarali-sesli.mp4",
-      "ad": "Çekiş ve duvar",
-      "tur": "izle",
-      "faz": "cekis",
-      "baslik": "ÇEKİŞ VE DUVAR",
-      "maddeler": [
-        "YAY HEP HEDEFE DOĞRU ÇEKİLİR",
-        "YÜK ORTADA EN AĞIR, SONDA HAFİFTİR",
-        "BOŞ ATIŞ YAPILMAZ"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 11.1,
-          "ad": "Makara"
-        },
-        {
-          "t": 20.5,
-          "ad": "Yay ağır geliyor"
-        },
-        {
-          "t": 28.4,
-          "ad": "Boş atış yok"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm08-ceken-dirsek-makarali-sesli.mp4",
-      "ad": "Çeken dirsek",
-      "tur": "izle",
-      "faz": "cekis",
-      "baslik": "ÇEKEN DİRSEK",
-      "maddeler": [
-        "DUVARDA OK, EL VE DİRSEK TEK ÇİZGİDİR",
-        "DİRSEK OKUN BİRAZ ÜSTÜNDE DURUR",
-        "DİRSEK İÇERİ YA DA AŞAĞI KAÇARSA TETİK SARSILIR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 8.8,
-          "ad": "Dirsek dışarıda"
-        },
-        {
-          "t": 17.6,
-          "ad": "Biraz yukarıda"
-        },
-        {
-          "t": 22.3,
-          "ad": "Dirsek düştü"
-        },
-        {
-          "t": 27,
-          "ad": "Arka omuz kası"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm09-bakis-deligi-makarali-sesli.mp4",
-      "ad": "Baş, göz ve bakış deliği",
-      "tur": "izle",
-      "faz": "capa",
-      "baslik": "BAŞ, GÖZ VE BAKIŞ DELİĞİ",
-      "maddeler": [
-        "KİRİŞ BURNUN UCUNA DOKUNUR",
-        "NİŞANGÂH ÇEMBERİ BAKIŞ DELİĞİNİN TAM ORTASINDA DURUR",
-        "KABARCIK ORTADAYSA YAY DİKTİR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 2.3,
-          "ad": "Başı döndüren kas"
-        },
-        {
-          "t": 7,
-          "ad": "Bakış deliği"
-        },
-        {
-          "t": 11.7,
-          "ad": "Baş eğildi"
-        },
-        {
-          "t": 19.4,
-          "ad": "Yuvarlaklar ayrıldı"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm10-nefes-govde-makarali-sesli.mp4",
-      "ad": "Nefes ve gövde",
-      "tur": "izle",
-      "faz": "capa",
-      "baslik": "NEFES VE GÖVDE",
-      "maddeler": [
-        "ÇEKMEDEN ÖNCE NEFES AL, DUVARDA YARISINI VER",
-        "KARIN SIKI, OMUZLAR AŞAĞIDA",
-        "VAKİT UZARSA YAYI YAVAŞÇA, OKLA BİRLİKTE GERİ BIRAK"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 6.1,
-          "ad": "Yan karın kasları"
-        },
-        {
-          "t": 19.6,
-          "ad": "Çok beklendi"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm11-sirtla-tetik-makarali-sesli.mp4",
-      "ad": "Sırtla tetik",
-      "tur": "izle",
-      "faz": "birakis",
-      "baslik": "SIRTLA TETİK",
-      "maddeler": [
-        "TETİĞE PARMAKLA BASILMAZ, SIRTLA AÇILIR",
-        "KÜREK KEMİĞİ KAYAR, EL HAFİFÇE DÖNER",
-        "ÖNCE YAKINDA, KÂĞITSIZ ÇALIŞILIR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 2.1,
-          "ad": "Tetiğin düğmesi"
-        },
-        {
-          "t": 10.3,
-          "ad": "Eşkenar kaslar"
-        },
-        {
-          "t": 18,
-          "ad": "Tetiğe basılıyor"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm12-birakis-makarali-sesli.mp4",
-      "ad": "Bırakış",
-      "tur": "izle",
-      "faz": "birakis",
-      "baslik": "BIRAKIŞ",
-      "maddeler": [
-        "TETİK AÇILINCA YALNIZ KİRİŞ GİDER",
-        "SIRT ÇEKTİĞİ İÇİN EL GERİYE GELİR",
-        "YAY KOLU ATIŞTAN SONRA DA YERİNDE KALIR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 9.4,
-          "ad": "Sırt durmuş"
-        },
-        {
-          "t": 12.3,
-          "ad": "Sırt çalışıyor"
-        },
-        {
-          "t": 15.6,
-          "ad": "Kol düştü"
-        }
-      ]
-    },
-    {
-      "grup": "Makaralı Teknik",
-      "dosya": "tm13-takip-makarali-sesli.mp4",
-      "ad": "Atıştan sonra bekleme",
-      "tur": "izle",
-      "faz": "takip",
-      "baslik": "ATIŞTAN SONRA BEKLEME",
-      "maddeler": [
-        "OK HEDEFE VARANA KADAR NİŞAN SÜRER",
-        "YAY KOLU VE SIRT GEVŞEMEZ",
-        "İKİ SAYANA KADAR BEKLENİR"
-      ],
-      "ses": true,
-      "altyazi": true,
-      "anlar": [
-        {
-          "t": 5.8,
-          "ad": "Duruş bozuldu"
-        }
-      ]
-    },
-    {
       "grup": "En Sık 12 Hata",
       "dosya": "h01-hata-ayaklar-bitisik-sesli.mp4",
       "ad": "Ayaklar bitişik",
@@ -1311,6 +906,1419 @@
         },
         {
           "t": 30.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h13-hata-ayak-donuk-sesli.mp4",
+      "ad": "Ayaklar hedefe dönük",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "1. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.2,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.5,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.3,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 28.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h14-hata-kalca-kayma-sesli.mp4",
+      "ad": "Kalça hedefe kayıyor",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "2. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.1,
+          "ad": "Hata"
+        },
+        {
+          "t": 12.8,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.3,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 30.7,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h15-hata-parmak-ucu-sesli.mp4",
+      "ad": "Kiriş parmak ucunda",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "3. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.5,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.7,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 20,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.6,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 34.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h16-hata-ceken-omuz-sesli.mp4",
+      "ad": "Çeken omuz kalkıyor",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "4. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.2,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.9,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h17-hata-yay-yatik-sesli.mp4",
+      "ad": "Yay yana yatıyor",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "5. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.4,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.4,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.6,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 27,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 31.8,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h18-hata-yay-havada-sesli.mp4",
+      "ad": "Yayı gökyüzüne kaldırmak",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "6. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.3,
+          "ad": "Neden kötü"
+        },
+        {
+          "t": 19,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 28.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 33.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h19-hata-one-gevseme-sesli.mp4",
+      "ad": "Öne doğru gevşemek",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "7. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 8.8,
+          "ad": "Hata"
+        },
+        {
+          "t": 12.6,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 16.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 23.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 28.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h20-hata-nefes-tutma-sesli.mp4",
+      "ad": "Nefesi tutup kasılmak",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "8. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.2,
+          "ad": "Hata"
+        },
+        {
+          "t": 13,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.3,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.5,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h21-hata-yay-bilegi-sesli.mp4",
+      "ad": "Yay bileği kırık",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "9. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9,
+          "ad": "Hata"
+        },
+        {
+          "t": 12.7,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.2,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.7,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 29.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h22-hata-sirt-duruyor-sesli.mp4",
+      "ad": "Bırakınca sırt duruyor",
+      "tur": "izle",
+      "faz": "birakis",
+      "giz": "10. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.2,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.2,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.8,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 29.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h23-hata-dirsek-onde-sesli.mp4",
+      "ad": "Dirsek önde kalıyor",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "11. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.7,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.3,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 30.9,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "12 Hata Daha",
+      "dosya": "h24-hata-acele-sesli.mp4",
+      "ad": "Aceleyle bırakmak",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "12. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.5,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.4,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 19.2,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 28.4,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 33.9,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm01-elin-yeri-sirtla-tutma-makarali-sesli2.mp4",
+      "ad": "Elin yeri ve sırtla tutma",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ELİN YERİ VE SIRTLA TUTMA",
+      "maddeler": [
+        "EL, ÇENE KEMİĞİNİN ARKASINA YASLANIR",
+        "KİRİŞ BURNUN UCUNA DOKUNUR",
+        "DUVARA KOLLA DEĞİL, SIRTLA YASLANILIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 9.8,
+          "ad": "El burada"
+        },
+        {
+          "t": 14.6,
+          "ad": "Burun ucu"
+        },
+        {
+          "t": 18.8,
+          "ad": "Sırt gevşedi"
+        },
+        {
+          "t": 22.1,
+          "ad": "Dirsek arkaya"
+        },
+        {
+          "t": 25.9,
+          "ad": "Eşkenar kaslar"
+        },
+        {
+          "t": 29.7,
+          "ad": "Trapez, orta lif"
+        },
+        {
+          "t": 32.8,
+          "ad": "Omuz kalktı"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm02-durus-makarali-sesli2.mp4",
+      "ad": "Duruş ve ağırlık dengesi",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "DURUŞ VE AĞIRLIK DENGESİ",
+      "maddeler": [
+        "AĞIRLIK İKİ AYAKTA EŞİT, TOPUĞA YASLANILMAZ",
+        "AĞIR YAY GERİYE YATARAK DENGELENMEZ",
+        "KARIN VE KALÇA GÖVDEYİ SABİT TUTAR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.3,
+          "ad": "Yayın ağırlığı"
+        },
+        {
+          "t": 6.8,
+          "ad": "Gövde geriye yattı"
+        },
+        {
+          "t": 20.3,
+          "ad": "Ön bacak kasları"
+        },
+        {
+          "t": 24.6,
+          "ad": "Yan karın kasları"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm03-kabza-makarali-sesli2.mp4",
+      "ad": "Kabza tutuşu",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "KABZA TUTUŞU",
+      "maddeler": [
+        "KABZA, BAŞPARMAĞIN ALTINDAKİ ETLİ YERE OTURUR",
+        "EL DÖNERSE SU TERAZİSİ KAÇAR",
+        "YAYI EL BAĞI TUTAR, PARMAKLAR GEVŞEK"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.5,
+          "ad": "El yayı döndürüyor"
+        },
+        {
+          "t": 6.7,
+          "ad": "Baskı noktası"
+        },
+        {
+          "t": 10.9,
+          "ad": "Eklemler eğik"
+        },
+        {
+          "t": 16.4,
+          "ad": "Kabza sıkılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm04-tetik-tutusu-makarali-sesli2.mp4",
+      "ad": "Tetik tutuşu",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "TETİK TUTUŞU",
+      "maddeler": [
+        "KANCA, KİRİŞTEKİ KÜÇÜK HALKAYA TAKILIR",
+        "TETİK PARMAKLARIN ORTA BOĞUMUNDA DURUR",
+        "ÇEKERKEN BAŞPARMAK TETİKTEN UZAK KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 1.7,
+          "ad": "Tetik"
+        },
+        {
+          "t": 4.9,
+          "ad": "Kiriş halkası"
+        },
+        {
+          "t": 12.4,
+          "ad": "Başparmak uzakta"
+        },
+        {
+          "t": 16.9,
+          "ad": "El sıkılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm05-yay-omzu-makarali-sesli2.mp4",
+      "ad": "Yay omzu aşağıda",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "YAY OMZU AŞAĞIDA",
+      "maddeler": [
+        "OMUZ EN ÇOK ÇEKİŞİN BAŞINDA KALKAR",
+        "OMUZ ÇEKİŞTEN ÖNCE İNDİRİLİR",
+        "DUVARDA DA AŞAĞIDA KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.6,
+          "ad": "Omuz kalktı"
+        },
+        {
+          "t": 11,
+          "ad": "Ön testere kası"
+        },
+        {
+          "t": 14.8,
+          "ad": "Trapez, alt lif"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm06-yay-kolu-dirsegi-makarali-sesli2.mp4",
+      "ad": "Yay kolunun dirseği",
+      "tur": "izle",
+      "faz": "durus",
+      "baslik": "YAY KOLUNUN DİRSEĞİ",
+      "maddeler": [
+        "DİRSEK HAFİF YUMUŞAK OLABİLİR AMA HEP AYNI KALIR",
+        "DİRSEK ÇUKURU YANA BAKAR",
+        "KOL ATIŞ BİTENE KADAR DEĞİŞMEZ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7.4,
+          "ad": "Üç başlı kol kası"
+        },
+        {
+          "t": 11.6,
+          "ad": "Kol büküldü"
+        },
+        {
+          "t": 15.6,
+          "ad": "Dirsek kirişin yolunda"
+        },
+        {
+          "t": 20.8,
+          "ad": "Dirsek döner"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm07-cekis-duvar-makarali-sesli2.mp4",
+      "ad": "Çekiş ve duvar",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKİŞ VE DUVAR",
+      "maddeler": [
+        "YAY HEP HEDEFE DOĞRU ÇEKİLİR",
+        "YÜK ORTADA EN AĞIR, SONDA HAFİFTİR",
+        "BOŞ ATIŞ YAPILMAZ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 11.1,
+          "ad": "Makara"
+        },
+        {
+          "t": 20.5,
+          "ad": "Yay ağır geliyor"
+        },
+        {
+          "t": 28.4,
+          "ad": "Boş atış yok"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm08-ceken-dirsek-makarali-sesli2.mp4",
+      "ad": "Çeken dirsek",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "ÇEKEN DİRSEK",
+      "maddeler": [
+        "DUVARDA OK, EL VE DİRSEK TEK ÇİZGİDİR",
+        "DİRSEK OKUN BİRAZ ÜSTÜNDE DURUR",
+        "DİRSEK İÇERİ YA DA AŞAĞI KAÇARSA TETİK SARSILIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 8.8,
+          "ad": "Dirsek dışarıda"
+        },
+        {
+          "t": 17.6,
+          "ad": "Biraz yukarıda"
+        },
+        {
+          "t": 22.3,
+          "ad": "Dirsek düştü"
+        },
+        {
+          "t": 27,
+          "ad": "Arka omuz kası"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm09-bakis-deligi-makarali-sesli2.mp4",
+      "ad": "Baş, göz ve bakış deliği",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "BAŞ, GÖZ VE BAKIŞ DELİĞİ",
+      "maddeler": [
+        "KİRİŞ BURNUN UCUNA DOKUNUR",
+        "NİŞANGÂH ÇEMBERİ BAKIŞ DELİĞİNİN TAM ORTASINDA DURUR",
+        "KABARCIK ORTADAYSA YAY DİKTİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.3,
+          "ad": "Başı döndüren kas"
+        },
+        {
+          "t": 7,
+          "ad": "Bakış deliği"
+        },
+        {
+          "t": 11.7,
+          "ad": "Baş eğildi"
+        },
+        {
+          "t": 19.4,
+          "ad": "Yuvarlaklar ayrıldı"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm10-nefes-govde-makarali-sesli2.mp4",
+      "ad": "Nefes ve gövde",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NEFES VE GÖVDE",
+      "maddeler": [
+        "ÇEKMEDEN ÖNCE NEFES AL, DUVARDA YARISINI VER",
+        "KARIN SIKI, OMUZLAR AŞAĞIDA",
+        "VAKİT UZARSA YAYI YAVAŞÇA, OKLA BİRLİKTE GERİ BIRAK"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 6.1,
+          "ad": "Yan karın kasları"
+        },
+        {
+          "t": 19.6,
+          "ad": "Çok beklendi"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm11-sirtla-tetik-makarali-sesli2.mp4",
+      "ad": "Sırtla tetik",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "SIRTLA TETİK",
+      "maddeler": [
+        "TETİĞE PARMAKLA BASILMAZ, SIRTLA AÇILIR",
+        "KÜREK KEMİĞİ KAYAR, EL HAFİFÇE DÖNER",
+        "ÖNCE YAKINDA, KÂĞITSIZ ÇALIŞILIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.1,
+          "ad": "Tetiğin düğmesi"
+        },
+        {
+          "t": 10.3,
+          "ad": "Eşkenar kaslar"
+        },
+        {
+          "t": 18,
+          "ad": "Tetiğe basılıyor"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm12-birakis-makarali-sesli2.mp4",
+      "ad": "Bırakış",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ",
+      "maddeler": [
+        "TETİK AÇILINCA YALNIZ KİRİŞ GİDER",
+        "SIRT ÇEKTİĞİ İÇİN EL GERİYE GELİR",
+        "YAY KOLU ATIŞTAN SONRA DA YERİNDE KALIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 9.4,
+          "ad": "Sırt durmuş"
+        },
+        {
+          "t": 12.3,
+          "ad": "Sırt çalışıyor"
+        },
+        {
+          "t": 15.6,
+          "ad": "Kol düştü"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı Teknik",
+      "dosya": "tm13-takip-makarali-sesli2.mp4",
+      "ad": "Atıştan sonra bekleme",
+      "tur": "izle",
+      "faz": "takip",
+      "baslik": "ATIŞTAN SONRA BEKLEME",
+      "maddeler": [
+        "OK HEDEFE VARANA KADAR NİŞAN SÜRER",
+        "YAY KOLU VE SIRT GEVŞEMEZ",
+        "İKİ SAYANA KADAR BEKLENİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.8,
+          "ad": "Duruş bozuldu"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh01-hata-tetige-vurma-makarali-sesli.mp4",
+      "ad": "Tetiğe vurmak",
+      "tur": "izle",
+      "faz": "birakis",
+      "giz": "1. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.7,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.6,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 19.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.4,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 35.2,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh02-hata-parmak-dugmede-makarali-sesli.mp4",
+      "ad": "Çekerken başparmak düğmede",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "2. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.5,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.6,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 19.6,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.7,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 35.8,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh03-hata-tetik-sikma-makarali-sesli.mp4",
+      "ad": "Tetiği yumruk gibi sıkmak",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "3. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.1,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.8,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 27.6,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 33,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh04-hata-bilek-bukuk-makarali-sesli.mp4",
+      "ad": "Tetik elinin bileği bükük",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "4. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.1,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.5,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 30.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh05-hata-el-yuze-makarali-sesli.mp4",
+      "ad": "Eli yüze bastırmak",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "5. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 8.9,
+          "ad": "Hata"
+        },
+        {
+          "t": 12.5,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 16.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.9,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 31.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh06-hata-duvardan-kacma-makarali-sesli.mp4",
+      "ad": "Duvardan öne kaçmak",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "6. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.3,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.6,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 25.1,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 30.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh07-hata-kabza-tork-makarali-sesli.mp4",
+      "ad": "Kabzayı sıkıp yayı döndürmek",
+      "tur": "izle",
+      "faz": "tutus",
+      "giz": "7. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.5,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.9,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.9,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.1,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh08-hata-bas-egme-makarali-sesli.mp4",
+      "ad": "Başı bakış deliğine eğmek",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "8. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.6,
+          "ad": "Hata"
+        },
+        {
+          "t": 14.3,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 28.3,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 34.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh09-hata-dirsek-dusuk-makarali-sesli.mp4",
+      "ad": "Tetik dirseği düşük",
+      "tur": "izle",
+      "faz": "cekis",
+      "giz": "9. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.5,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.9,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.3,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.8,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 29.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh10-hata-cekis-uzun-makarali-sesli.mp4",
+      "ad": "Çekiş boyu uzun gelmek",
+      "tur": "izle",
+      "faz": "durus",
+      "giz": "10. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.1,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.4,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 18,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.2,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh11-hata-inat-makarali-sesli.mp4",
+      "ad": "İnat edip geri bırakmamak",
+      "tur": "izle",
+      "faz": "capa",
+      "giz": "11. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 9.2,
+          "ad": "Hata"
+        },
+        {
+          "t": 13.3,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 17.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 26.8,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 32.2,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Makaralı 12 Hata",
+      "dosya": "mh12-hata-erken-bitirme-makarali-sesli.mp4",
+      "ad": "Atışı erken bitirmek",
+      "tur": "izle",
+      "faz": "takip",
+      "giz": "12. hata",
+      "baslik": "HATAYI BUL",
+      "maddeler": [
+        "ÖNCE DİKKATLİ BAK",
+        "BULUNCA ELİNİ KALDIR",
+        "SONRA DOĞRUSUNU DENE"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.6,
+          "ad": "Hatayı bul"
+        },
+        {
+          "t": 8.9,
+          "ad": "Hata"
+        },
+        {
+          "t": 12.9,
+          "ad": "Oklar nereye gitti"
+        },
+        {
+          "t": 16.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.4,
+          "ad": "Yanlış ve doğru"
+        },
+        {
+          "t": 29.2,
           "ad": "Sıra sende"
         }
       ]

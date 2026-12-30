@@ -100,16 +100,44 @@
         ['cekis', 'Çeken dirseğin nerede durmalı?', 'Okun biraz üstünde', 'Belimin yanında', 'Yere yakın', 'Dirsek düşünce sırtın çalışamaz, kolun yorulur.'],
         ['capa', 'Çok bekledin, elin titriyor. Ne yaparsın?', 'Yayı indirir, baştan başlarım', 'Hemen bırakırım', 'Daha çok beklerim', 'İndirmek hata değil, cesur bir karardır.'],
         ['birakis', 'Bırakırken parmakların ne yapar?', 'Gevşer', 'Sonuna kadar açılır', 'Kirişi iter', 'Açılan el kirişi yana iter, ok sağa sola kaçar.'],
-        ['takip', 'Ok gidince yay kolun ne yapar?', 'Hedefi göstermeye devam eder', 'Hemen iner', 'Yana açılır', 'Kol erken inerse ok da aşağı gider.']
+        ['takip', 'Ok gidince yay kolun ne yapar?', 'Hedefi göstermeye devam eder', 'Hemen iner', 'Yana açılır', 'Kol erken inerse ok da aşağı gider.'],
+        // v671: 12 Hata Daha (h13–h24)
+        ['durus', 'Ayak uçların nereye bakmalı?', 'Yana', 'Hedefe', 'Birbirine', 'Ayaklar hedefe dönerse gövde de döner.'],
+        ['durus', 'Çekerken kalçan nerede kalmalı?', 'Ayaklarımın ortasında', 'Hedefe doğru', 'Geride', 'Ağırlığın iki ayağına eşit binsin.'],
+        ['tutus', 'Kiriş parmağının neresinde durur?', 'İlk boğumda', 'En uçta', 'Avucumda', 'Derin kanca sıkmadan tutar.'],
+        ['cekis', 'Çeken omzun kulağına kalkarsa ne yorulur?', 'Boynum', 'Bacağım', 'Hiçbir şey', 'Omuz aşağıda kalırsa işi sırtın yapar.'],
+        ['tutus', 'Yayın sağa yatarsa ok nereye gider?', 'Sağa ve biraz aşağı', 'Hep ortaya', 'Yukarı', 'Ok, yayın yattığı yana gider.'],
+        ['cekis', 'Çekerken okun ucu nereye bakar?', 'Hedefe', 'Gökyüzüne', 'Yere', 'Ok kaçarsa bile hedefe gitsin. Bu bir güvenlik kuralıdır.'],
+        ['cekis', 'Nişan alırken sırtın ne yapar?', 'Çekmeye devam eder', 'Dinlenir', 'Öne eğilir', 'Sırt durursa el öne kaçar, ok aşağı düşer.'],
+        ['capa', 'Nefesini ne kadar verip atarsın?', 'Yarısını', 'Hiç vermem', 'Hepsini', 'Dolu göğüs omuzları kaldırır, seni titretir.'],
+        ['tutus', 'Yayın yükünü ne taşımalı?', 'Kemiklerim', 'Parmaklarım', 'Boynum', 'Bilek düzse yük kemiğe biner, kemik yorulmaz.'],
+        ['birakis', 'Bırakınca çeken elin ne yapar?', 'Kendiliğinden geriye kayar', 'Yerinde kalır', 'Öne gider', 'Sırt çekmeye devam ederse el geriye gider.'],
+        ['cekis', 'Yukarıdan bakınca dirseğin nerede?', 'Okla aynı çizgide', 'Yüzümün önünde', 'Göğsümün altında', 'Dirsek önde kalırsa kiriş yana çekilir.'],
+        ['capa', 'Bırakmadan önce ne olmalı?', 'Elim çeneme oturmalı', 'Hemen bırakmalıyım', 'Gözümü kapatmalıyım', 'Önce el yerine gelir, sonra nişan, sonra atış.']
     ];
-    HATA.forEach((h, i) => { SORU['hata' + (i + 1)] = [{ s: h[1], c: [h[2], h[3], h[4]], n: h[5] }]; DENE['hata' + (i + 1)] = DENE[h[0]]; });
-    const hataNo = (m) => { const e = /^h(\d\d)-hata-/.exec((m && m.dosya) || ''); return e ? +e[1] : 0; };
+    // v671: Makaralı 12 Hata (mh01–mh12)
+    const MHATA = [
+        ['birakis', 'Atışı ne başlatır?', 'Sırtımın sıkılması', 'Başparmağımın vurması', 'Yay kolum', 'Birden basınca yay sarsılır.'],
+        ['cekis', 'Çekerken başparmağın nerede?', 'Düğmeden uzakta', 'Düğmenin üstünde', 'Kirişte', 'Tetik erken açılırsa elin yüzüne çarpar.'],
+        ['tutus', 'Tetiği nasıl tutarsın?', 'Parmaklarım gevşek bir kanca', 'Yumruk gibi sıkarım', 'İki parmak ucumla', 'Sıkılan el atışta sıçrar.'],
+        ['tutus', 'Tetik elinin bileği nasıl olmalı?', 'Düz', 'Dışa bükük', 'İçe bükük', 'Güç dirsekten oka düz bir yoldan gider.'],
+        ['capa', 'Elini çenene nasıl koyarsın?', 'Hafifçe değdiririm', 'Sıkıca bastırırım', 'Hiç değdirmem', 'Bastırırsan kiriş yana gider, oklar sağa sola kaçar.'],
+        ['cekis', 'Duvarda ne zamana kadar kalırsın?', 'Ok gidene kadar', 'Nişan alana kadar', 'Bir saniye', 'Duvardan ayrılırsan her ok başka güçle çıkar.'],
+        ['tutus', 'Kabzayı sıkarsan ne olur?', 'Yay döner, ok yana kaçar', 'Ok hızlanır', 'Yay hafifler', 'Yay avucuna yaslanır, parmakların gevşek kalır.'],
+        ['capa', 'Bakış deliği gözüne gelmiyor. Ne yaparsın?', 'Antrenörüme söylerim', 'Başımı eğerim', 'Gözümü kısarım', 'Baş yerinde kalır, deliğin yeri ayarlanır.'],
+        ['cekis', 'Tetik dirseğin nerede durmalı?', 'Okun biraz üstünde', 'Belimin yanında', 'Göğsümün önünde', 'Dirsek düşünce sırtın çalışamaz.'],
+        ['durus', 'Yay sana uzun geliyorsa ne olur?', 'Geriye yatarım', 'Daha iyi atarım', 'Hiçbir şey olmaz', 'Çekiş boyunu antrenörün ayarlar.'],
+        ['capa', 'Vazgeçtin, yayı indireceksin. İlk ne yaparsın?', 'Başparmağımı düğmeden uzaklaştırırım', 'Gözümü kapatırım', 'Kirişi bırakırım', 'Sonra yayı iki kolunla yavaşça geri bırakırsın.'],
+        ['takip', 'Tetik açıldı. Atış bitti mi?', 'Hayır, ok varana kadar beklerim', 'Evet, kolumu indiririm', 'Evet, arkamı dönerim', 'Yay erken kayarsa ok da kayar.']
+    ];
+    [['hata', HATA], ['mhata', MHATA]].forEach(([a, L]) => L.forEach((h, i) => { SORU[a + (i + 1)] = [{ s: h[1], c: [h[2], h[3], h[4]], n: h[5] }]; DENE[a + (i + 1)] = DENE[h[0]]; }));
+    const hataNo = (m) => { const e = /^(m?)h(\d\d)-hata-/.exec((m && m.dosya) || ''); return e ? e[1] + 'hata' + (+e[2]) : ''; };
     const son = {}; // aynı soru, havuz bitmeden yeniden gelmez (sayfa açık kaldıkça)
     function sec(tablo, ad, konu) {
         const l = tablo[konu] || tablo.bilgi, a = ad + (tablo[konu] ? konu : 'bilgi'); let k = son[a]; if (!k || !k.length) { k = l.map((x, i) => i).sort(() => Math.random() - .5); if (k.length > 1 && l[k[0]] === son[a + '_']) k.push(k.shift()); }
         const x = l[k.shift()]; son[a] = k; son[a + '_'] = x; return x;
     }
     // havuz kaydının konusu: evre; DAĞ Kondisyon klipleri "bilgi" yazıyor ama soruları kondisyon
-    const konu = (m) => hataNo(m) ? 'hata' + hataNo(m) : /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
+    const konu = (m) => hataNo(m) ? hataNo(m) : /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
     window.MOLA_DERS = { SORU, DENE, konu, soru: (k) => { const x = sec(SORU, 's', k); return { s: x.s, n: x.n, dogru: x.c[0], c: x.c.slice().sort(() => Math.random() - .5) }; }, dene: (k) => sec(DENE, 'd', k) };
 })();

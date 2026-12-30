@@ -2,7 +2,7 @@
 // çerezsiz 404, çerez yalnız /ders-havuzu/; oynatıcı: boş cihazda Makaralı saniyeler içinde başlar ve yalnız kendi bölümünü indirir; yavaş
 // internette inerken oynar; internet yokken cihazdakiler açılır; dersten önce sessiz indirme.
 import { sayfaAc, uygulamaAc, B, oturumAl, dogrula, esit } from '../yardimci.mjs';
-const V = '/ders-havuzu/tm01-elin-yeri-sirtla-tutma-makarali-sesli.mp4';
+const V = '/ders-havuzu/tm01-elin-yeri-sirtla-tutma-makarali-sesli2.mp4';
 export default async function ({ log }) {
   const tok = await oturumAl();
   const j = await fetch(B + '/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': tok } }), c = j.headers.get('set-cookie') || ''; dogrula(/^dag_havuz=/.test(c) && /HttpOnly/.test(c) && /SameSite=Strict/.test(c) && /Path=\/ders-havuzu\//.test(c), 'çerez: ' + c.replace(/=[^;]+/, '=…'));

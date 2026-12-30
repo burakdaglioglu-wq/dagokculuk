@@ -13578,13 +13578,13 @@
         function kmIsinmaBitti() { try { return localStorage.getItem(kmIsinmaAnahtar()) === bugunISO(); } catch(e) { return false; } }
         function kmIsinmaDegis() { try { if(kmIsinmaBitti()) localStorage.removeItem(kmIsinmaAnahtar()); else localStorage.setItem(kmIsinmaAnahtar(), bugunISO()); } catch(e) {} kmSinifKartiCiz(); }
         // ☕ MOLA (v566, dagsk-km-mola.js): skorlar, kulüp sayıları, en iyiler, sınıf sınıf skala, mola sayacı, videolar. Düğmede bugünün özeti.
-        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=7').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
+        function kmMolaAc() { dagskEkYukle('dagsk-km-mola.js?v=8').then(function() { window.mlAc(); }).catch(function() { showToast('Mola ekranı yüklenemedi — bağlantıyı kontrol et.', 'error'); }); }
         let _kmMolaOzet = { t: 0, y: '' };
         // 📥 v666: kulüp cihazında (geniş ekran) Karışık Sınıf açıldıktan 40 sn sonra mola videoları sessizce cihaza iner → molada beklenmez
         let _kmVidOn = false;
         function kmVideoOnHazirla() {
             if(_kmVidOn || Math.min(innerWidth, innerHeight) < 600) return; _kmVidOn = true;
-            setTimeout(function() { dagskEkYukle('dagsk-video-ders.js?v=18').then(function() { window.vdOnIndir(['Klasik Teknik', 'En Sık 12 Hata', 'Makaralı Teknik', 'Makaralı Yay', 'Şampiyonlardan Teknik', 'DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi', 'Eğitim Animasyonları']); }).catch(function() { _kmVidOn = false; }); }, window.KM_VIDEO_BEKLE || 40000);
+            setTimeout(function() { dagskEkYukle('dagsk-video-ders.js?v=18').then(function() { window.vdOnIndir(['Klasik Teknik', 'En Sık 12 Hata', '12 Hata Daha', 'Makaralı Teknik', 'Makaralı 12 Hata', 'Makaralı Yay', 'Şampiyonlardan Teknik', 'DAĞ Sporcuları', 'DAĞ Kondisyon', 'Antrenman Bilgisi', 'Eğitim Animasyonları']); }).catch(function() { _kmVidOn = false; }); }, window.KM_VIDEO_BEKLE || 40000);
         }
         function kmMolaOzet() {
             kmVideoOnHazirla();

@@ -7610,6 +7610,16 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v671 (2026-12-30) 🔍 24 yeni hata videosu, 🎯 makaralı tetik tutuşu düzeltildi
+Kullanıcı: "hata videoları güzel, havuzu büyütelim, makaralı için de yap; ama makaralı tetik durumu yanlış, araştır".
+- **Yanlış olan:** çizimde tetik avuçta yüzüyor, avuç boyna bakıyor, başparmak yukarıda duruyordu. **Doğrusu** (Dünya Kupası finallerinin fotoğrafları, Randy Ulmer, Larry Wise, Archery360): avuç dışa, başparmak aşağı bakar; gövde parmakların orta boğumunda, baş işaret ve orta parmak arasından çıkar, düğme başparmak dibinde, elin arkası kulağın altında çeneye yaslı. Parmak düğmeye ancak duvarda gider.
+- Makaralı Teknik'in 13 videosu yeniden çekildi (`tmNN-…-sesli2.mp4`; cihaz önbelleği dosya adına bakar, ad değişmeden yenisi inmez). Eski dosyalar silindi. m04'e "avucun dışarı, başparmağın aşağı" cümlesi eklendi.
+- Yeni gruplar: **12 Hata Daha** (`h13`–`h24`, klasik) ve **Makaralı 12 Hata** (`mh01`–`mh12`). Akış v667 ile aynı. Havuz 190 video.
+- Mola: "12 Hata" yerine **🔍 Hatayı Bul** → En sık 12 / 12 daha / Makaralı 12 / Geri. Her videonun kendi sorusu (`HATA`, `MHATA`, `dagsk-mola-ders.js`).
+- Motor `_reklam/anatomi/`: `yaylar.js` `Tetik`, `atis.js` `tet` (başparmak düğmede), `tsik` (el sıkılı), `ucta` (kiriş parmak ucunda); `entegre-h.mjs` üç grubu yazar.
+- Kaynaklar bir konuda ayrışır: tetiği başparmak baskısı mı, yalnız sırt mı açar. Videolar "parmak dayanır, sırt sıkar" yolunu anlatır. Elin çenedeki yeri kişiye göre az değişir.
+- Hedefteki dağılımlar anlatım içindir, ölçüm değil. Antrenör gözünden geçmedi, çocuklarla denenmedi. Testler 177, 232, 305.
+
 ## v670 (2026-12-30) 📈 Potansiyel, 🗓 Toplantılar, grafikli sunumlar (DAĞ + Milo)
 Kullanıcı: "iki taraf için de potansiyelleri hesapla… dünya ve Türkiye'deki sistemleri incele… sunumları grafiklerle destekle… eğitmenler için ay, hafta gibi toplantı zamanları".
 - `public/isletme-plan.js` (yeni, isletme.js'in eki; ondan ÖNCE yüklenir): Potansiyel, Toplantılar, `islGrafik` (yatay çubuk, sütun, çizgi; canlı veri `islCanli`).
