@@ -7610,6 +7610,15 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v675 (2026-12-31) 🏠 Sığınak Baskını: büyüyen sığınak, evin içi, gözcü, beş gece
+- **İstek:** denenebilir sayfadaki dört fikre "hepsi olsun". Kod `public/dagsk-km-zombi3d.js?v=8`; test 308 (yeni) + 186.
+- **Evin içi:** ev = 3 oda (1–2 / 2–3 / 3–5 malzeme, 1 / 2 / 3 uyuyan). Iska = odadaki uyuyan kadar gürültü. Seçilmezse kolay oda. 3B'de sıradaki evin ön duvarı kalkar (`icYap`).
+- **DÖN:** çanta sığınağa, her 5 malzemeye 1 hediye, gürültü sıfır. DEVAM düğmesi kalktı (oda seçmek = devam).
+- **Gözcü (`goz*`):** seri başına bir hak; 6 pencere, doğruysa gürültü −1 (son gece en yakın zombi bir adım geri), yanlışta ceza yok. Süre her bilişte kısalır (en az 0,55 sn).
+- **Beş gece (`GECELER`):** mahalle, orman (oda ilk okta görünür), hastane (ıska +1, iyi ok 2 malzeme), panayır (müzik durunca heykel → ıska duyulmaz), yuva (savunma: `sav*`, kalkan = 3 + parça). Hedefin yarısı tutunca sıradaki gece açılır; antrenör istediği geceyi seçebilir.
+- **Büyüyen sığınak (`yuva*`):** kmKalici `siginak|<konum>~<no>`. Hangi sınıfın olduğu: bugün gelenlerin en az yarısının üye olduğu kayıt (eşitse son oynanan); panelden "Bu bizim değil" ile değişir. Kasadaki her artış hemen yatar, geri al aynı farkı çeker. Parçalar: lamba, bahçe, duvar, kule, köpek, telsiz; sonra bayrak. Fiyat ilk baskındaki hedefe göre sabitlenir.
+- **Yerleşim:** kartlar puan panelinin altına girmez (`dokOlc`, --z3-dok); gözcü / sığınak açıkken puan paneli gizlenir. Denge simülasyonu: normal sınıfta orta sonuç hedefin ~1,1 katı, oyun başına 1–4 kovalamaca.
+
 ## v674 (2026-12-31) 🎬 Bütün oyun kartlarında kısa klip
 - **İstek:** "kale savunmasının da diğer oyunlarında kısa animasyonunu koy ki çocuklar da görsün".
 - **25 oyuna klip:** 24 oyunun (`KM_SEC_YENI_KLIP`) kartında resim de yoktu; `scripts/oyun-klip.mjs` artık aynı kayıttan duran resmi de üretir (`/oyunlar/<id>.webp`, `AFIS`). Düello Arena'nın resmi eski, klibi yeni. `KM_SEC_KLIP_SURUM` 14.

@@ -25,7 +25,7 @@ const GIZLE = { dag: ',#km-dag-ip-hud,#km-dag-ip-hud *', yukselis: ',#km-yks-kar
 const PARLAK = { catikosu: 1.5, siginak: 1.7, kapinobeti: 1.5, bekcigozu: 1.6, ejderkule: 1.2, otobus: 1.2 };
 const HIZLI = ['kule', 'yukselis', 'il', 'halat'];
 const AFIS = 'kirma kale akvaryum yanardag otobus siginak kapinobeti hazineharita abordaj bekcigozu ejderkule kacis topsavasi kule kurtarma halat il parti dag filo catikosu kelime yuva yukselis'.split(' '), AFIS_SN = { catikosu: 0.6, akvaryum: 0.5 };
-const OKLAR = { siginak: ['M', '10', '9'] };
+const OKLAR = { siginak: ['10', '9', 'M'] };
 
 // Kendi ekranı olan oyunlarda klip, oyunun kendi çizimleriyle sayfada oynatılır (skor yazılmaz)
 const OYNAT = {
@@ -34,7 +34,7 @@ const OYNAT = {
   yuva: () => { const h = yuvaHayvanlar(), v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#ffd9a0,#e88a4a 60%,#a84f2a);display:flex;gap:34px;align-items:center;justify-content:center'; document.body.appendChild(v); const r = ['pembe', 'mavi', 'yesil', 'sari'], e = [0, 0, 0, 0]; const ciz = () => { v.innerHTML = r.map((x, i) => '<div style="width:230px;height:300px;display:flex;align-items:flex-end;justify-content:center">' + yuvaGorselHTML({ evre: e[i], aktif: { renk: x, no: h[i * 2 + 1].no } }, e[i] === 2 ? 240 : 200) + '</div>').join(''); }; ciz(); [0, 1, 2, 3].forEach((i) => { setTimeout(() => { e[i] = 1; ciz(); }, 500 + i * 550); setTimeout(() => { e[i] = 2; ciz(); }, 1150 + i * 550); }); },
   kurtarma: () => { clearInterval(_kr.poll); const r = krHesapla(); [...document.querySelectorAll('.kr-kilit')].forEach((x, i) => setTimeout(() => { const q = r.kafes.kilitler[i]; x.classList.add('acik', 'yeni'); x.innerHTML = krKilitSVG(q.renk, true, 44) + '<small>' + ['Ada', 'Efe', 'Can', 'Ela', 'Mert'][i % 5] + '</small>'; const c = document.querySelector('.kr-cubuk i'), b = document.querySelector('.kr-ilerleme b'); c.style.width = (i + 1) * 5 + '%'; b.textContent = i + 1; }, 300 + i * 130)); }
 };
-const ATLA_SN = { siginak: 1.4, hapsirik: 4.3, ninjakale: 2.5 };
+const ATLA_SN = { siginak: 0, hapsirik: 4.3, ninjakale: 2.5 };
 async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: GECICI, size: { width: W, height: H } } });
@@ -81,7 +81,7 @@ for (const id of IDLER) {
     // v674: kurulum ekranı olan oyunlar başlatılır, klipte yazı kutuları görünmez
     if (['parti', 'kelime'].includes(id)) { await p.locator('button:visible', { hasText: /Partiyi başlat|Oluştur ve Başla/ }).first().click({ timeout: 5000 }); await p.waitForTimeout(2500); await p.evaluate(() => { document.querySelectorAll('button').forEach((x) => { if (/Hadi başlayalım/.test(x.textContent) && x.offsetParent) x.click(); }); }); await p.waitForTimeout(1200); }
     // Sığınak: gürültü dolmak üzere, ıska zombileri uyandırır → kovalamaca
-    if (id === 'siginak') { await p.evaluate(() => { const a = 'dag_km_z3_siginak_' + (_kmAktifKonum || 'varsayilan'), s = JSON.parse(localStorage.getItem(a)); s.gurultu = 4; s.canta = ['🔋', '💧', '🥫']; s.evler.forEach((e) => { e.tehlike = true; }); localStorage.setItem(a, JSON.stringify(s)); kmAracSec('oyunlar'); kmOyunTemaSec('siginak'); }); await p.waitForTimeout(5000); }
+    if (id === 'siginak') { await p.evaluate(() => { const s = z3Durum('siginak'); s.haritaSecildi = false; z3Tikla('siginak', 'harita-mahalle'); z3Tikla('siginak', 'oda-2'); s.evler[s.i].odalar[2].esya = ['🔋', '💧', '🥫', '💊', '🔦']; z3Guncelle('siginak'); }); await p.waitForTimeout(4000); }
     const seriAt = (n, ok) => p.evaluate(([n, ok]) => { _kmOyunAktifIndex = n % Math.max(1, _kmOyunRosterCache.length); _kmOyunKilit = false; const m = _kmOyunOkSayisi || 3; _kmOyunSeriGirisleri = ok.slice(0, m); while (_kmOyunSeriGirisleri.length < m) _kmOyunSeriGirisleri.push('9'); _kmOyunSeriKonumlari = []; kmOyunIlerlet(); }, [n, ok]);
     const serbest = async () => { await p.waitForFunction(() => !_kmOyunKilit, null, { timeout: 12000, polling: 300 }).catch(() => {}); await p.waitForTimeout(700); };
     await p.evaluate(([tuval, gizle]) => { const c = document.createElement('style'); c.textContent = (tuval ? '#km-oyun-wrap *{visibility:hidden!important}#km-oyun-wrap canvas{visibility:visible!important;background:linear-gradient(#4fa9e8,#d3f0ff 45%)}' : '') + '#km-dinlenme-fab,[id*=dinlenme],[class*=dinlenme]{display:none!important}' + '.kale-hud,.kale-dev,#km-oyun-rail-sekme,.km-oyun-rail-sekme' + gizle + '{visibility:hidden!important}'; document.head.appendChild(c); }, [TUVAL.includes(id), GIZLE[id] || '']);
