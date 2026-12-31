@@ -15,16 +15,16 @@ const CIKTI = 'public/oyunlar/klip', GECICI = process.env.KLIP_GECICI || 'tests/
 fs.mkdirSync(CIKTI, { recursive: true }); fs.mkdirSync(GECICI, { recursive: true });
 const W = 1280, H = 720;
 // oyun başına kırpma, sayfa pikseli (1280x720): [orta x, orta y, genişlik] — yükseklik = genişlik × 6.8/16 (kartın oranı)
-const KIRP = { ninjakale: [650, 440, 980], baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [470, 450, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [640, 385, 960], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900],
+const KIRP = { ninjakale: [650, 440, 980], baskin: [640, 420, 1000], canavarlar: [640, 400, 900], dojo: [665, 398, 800], firtina: [740, 400, 880], saha: [640, 430, 1000], kup: [640, 420, 900], parkur: [700, 420, 1000], motor: [560, 410, 960], zombi: [640, 480, 780], blok: [470, 505, 880], dedektif: [470, 450, 900], hayalet: [640, 400, 900], canavar: [470, 510, 880], gizlikelime: [478, 330, 920], zirve: [470, 400, 900], ninja: [470, 480, 900], yildiz: [470, 400, 900], hapsirik: [640, 385, 960], hazine: [470, 400, 900], balon: [470, 400, 900], sisharita: [470, 400, 900], resimavi: [480, 400, 900],
   il: [440, 410, 850], halat: [460, 350, 780], kirma: [560, 400, 840], yanardag: [455, 480, 760], kule: [480, 455, 520], kacis: [540, 516, 860], topsavasi: [600, 468, 940], ejderkule: [620, 440, 980], akvaryum: [500, 400, 860], dag: [500, 450, 820], yukselis: [330, 400, 620], filo: [640, 500, 900], catikosu: [560, 500, 800], siginak: [430, 370, 760], parti: [470, 420, 900], kelime: [365, 370, 710], yuva: [640, 350, 1180], kurtarma: [560, 315, 960] };
 
 // v674: yalnız tuval görünsün (yazı kutuları gizli) · klipten önce atılan ısınma serisi · oyuna özel gizlenenler · parlaklık
-const TUVAL = ['kale', 'siginak', 'otobus', 'kapinobeti', 'hazineharita', 'abordaj', 'bekcigozu', 'ejderkule', 'kacis', 'topsavasi', 'filo', 'catikosu'];
+const TUVAL = ['hayalet', 'kale', 'siginak', 'otobus', 'kapinobeti', 'hazineharita', 'abordaj', 'bekcigozu', 'ejderkule', 'kacis', 'topsavasi', 'filo', 'catikosu'];
 const ISINMA = { kule: 6, akvaryum: 5, yukselis: 7, filo: 1, dag: 2, halat: 4, il: 6 };
 const GIZLE = { dag: ',#km-dag-ip-hud,#km-dag-ip-hud *', yukselis: ',#km-yks-kart-panel,#km-yks-kart-panel *,.km-yks-ticker *' };
-const PARLAK = { catikosu: 1.5, siginak: 1.7, kapinobeti: 1.5, bekcigozu: 1.6, ejderkule: 1.2, otobus: 1.2 };
+const PARLAK = { hayalet: 1.35, catikosu: 1.5, siginak: 1.7, kapinobeti: 1.5, bekcigozu: 1.6, ejderkule: 1.2, otobus: 1.2 };
 const HIZLI = ['kule', 'yukselis', 'il', 'halat'];
-const AFIS = 'kirma kale akvaryum yanardag otobus siginak kapinobeti hazineharita abordaj bekcigozu ejderkule kacis topsavasi kule kurtarma halat il parti dag filo catikosu kelime yuva yukselis'.split(' '), AFIS_SN = { catikosu: 0.6, akvaryum: 0.5 };
+const AFIS = 'hayalet kirma kale akvaryum yanardag otobus siginak kapinobeti hazineharita abordaj bekcigozu ejderkule kacis topsavasi kule kurtarma halat il parti dag filo catikosu kelime yuva yukselis'.split(' '), AFIS_SN = { catikosu: 0.6, akvaryum: 0.5 };
 const OKLAR = { siginak: ['10', '9', 'M'] };
 
 // Kendi ekranı olan oyunlarda klip, oyunun kendi çizimleriyle sayfada oynatılır (skor yazılmaz)
@@ -39,7 +39,7 @@ async function kaydet() {
 const b = await chromium.launch({ args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: GECICI, size: { width: W, height: H } } });
 const tk = process.env.DAGSK_TEST_TOKEN; if (!tk) throw new Error('DAGSK_TEST_TOKEN gerekli');
-await ctx.addInitScript((t) => { try { localStorage.setItem('dag_oturum', t); localStorage.setItem('dag_yolculuk_ders_basi', '0'); localStorage.setItem('dag_km_an_kapali', '1'); if (window.speechSynthesis) window.speechSynthesis.speak = () => {}; } catch (e) {} window.__testParaAcik = true; window.__zb3 = 1; window.__hp3 = 1; window.__kl3 = 1; }, tk);
+await ctx.addInitScript((t) => { try { localStorage.setItem('dag_oturum', t); localStorage.setItem('dag_yolculuk_ders_basi', '0'); localStorage.setItem('dag_km_an_kapali', '1'); if (window.speechSynthesis) window.speechSynthesis.speak = () => {}; } catch (e) {} window.__testParaAcik = true; window.__zb3 = 1; window.__hp3 = 1; window.__kl3 = 1; window.__hy3 = 1; }, tk);
 await ctx.route('**/api/**', (r) => { const m = r.request().method(); if (m === 'GET') return r.continue(); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
 const p = await ctx.newPage(); const t0 = Date.now();
 p.on('dialog', (d) => d.accept());
@@ -73,6 +73,8 @@ for (const id of IDLER) {
     if (id === 'canavarlar') { await p.evaluate(() => { localStorage.removeItem('dag_km_canavarlar_' + (_kmAktifKonum || 'varsayilan')); cnSahneKur(); }); await p.waitForTimeout(3500); }
     if (id === 'dojo') { await p.evaluate(() => { localStorage.removeItem('dag_km_dojo_' + (_kmAktifKonum || 'varsayilan')); localStorage.setItem('dag_km_dj_ayar', JSON.stringify({ kisi: 2, boy: 'orta' })); djSahneKur(); }); await p.waitForTimeout(1500); }
     if (id === 'gizlikelime') { await p.evaluate(() => { const k = _kmAktifKonum || 'varsayilan'; localStorage.removeItem('dag_km_gizlikelime_' + k); localStorage.removeItem('dag_km_gk_ayar_' + k); gkGuncelle(true); }); await p.waitForTimeout(1500); }
+    // Hayalet 3B: oyuncak odası, saat değil ayıcığın yanındaki palyaço; ilk ok yakalar, sıradaki çıkar
+    if (id === 'hayalet') { await p.evaluate(() => { const s = _hy3Ic.S(); Object.assign(s, { faz: 'oda', oda: 'oyuncak', sira: [0, 1, 2, 3, 4], seri: 0, maks: 9, bulundu: true, zor: 'normal', h: [['pit', 1], ['cicek', 3], ['djvuu', 2], ['mirmir', 0]].map((x, i) => ({ id: x[0], yer: x[1], yak: false, gor: !i, saskin: false, can: 1, canTop: 1, huy: '', uyur: false, pat: false })) }); _hy3Ic.kaydet(); _hy3Ic.ciz(); }); await p.waitForTimeout(3500); }
     // Hapşırık: hapşırmak üzere olan ejder; klip tam hapşırık anını gösterir (ATLA_SN)
     if (id === 'hapsirik') { await p.evaluate(() => { const s = hpsAnlik(); s.tip = 'ejder'; s.gidik = s.gerekli - 2; s.sahte = true; s.biber = 0; hpsGeriYukle(s); const c = document.createElement('style'); c.textContent = '.hp3-ust,.hp3-sol,.hp3-yazi{visibility:hidden!important}'; document.head.appendChild(c); }); await p.waitForTimeout(2500); }
     // Ninja Kalesi: gürültü dolu, bekçi uyanır, sınıf kutu/çalı olur

@@ -46,7 +46,7 @@ async function oku(_m, ses, metin, cikti) {
   for (let deneme = 1; ; deneme++) {
     const model = MODELLER[0];
     const r = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': ANAHTAR, 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: TARZ + '\n\n#### METİN\n' + metin }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: ses } } } } }) });
+      body: JSON.stringify({ contents: [{ parts: [{ text: process.env.YALIN ? metin : TARZ + '\n\n#### METİN\n' + metin /* YALIN=1 (v676): talimat hiç gönderilmez; 3.8 modelleri her tür talimatı sesli okudu */ }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: ses } } } } }) });
     const j = await r.json();
     const d = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.find((p) => p.inlineData);
     if (r.ok && d) {
@@ -81,7 +81,9 @@ if (kip === 'ornek') {
   for (const k of sec) { await oku(model, ses, MOTOR[k], path.join(dir, k + '.mp3')); console.log('✓', k); }
 } else if (kip === 'hayalet') {
   // v520 Hayalet Avcıları: an sesleri → public/ses/hayalet/<id>.mp3 (dagsk-km-hayalet.js klip)
-  const HAYALET = { kapi: 'Hangi kapıyı açalım? A mı... B mi... C mi? El kaldırın!', ac: 'Gıcırrrt... Kapı açıldı! Hayaletler saklanıyor!', temiz: 'Oda temiz! Bütün hayaletler kavanozda!', gece: 'Süre doldu! Hayaletler pencereden kaçıyor!', patron: 'Dikkat! Konağın patronu karşınızda!', final: 'Konak tertemiz! Harikasınız, hayalet avcıları!', isik: 'Işıklar söndü! İlk iyi ok... ışığı yakar!', dans: 'Eşyalar dans ediyor! Gözünüzü ayırmayın!' };
+  const HAYALET = { kapi: 'Hangi kapıyı açalım? A mı... B mi... C mi? El kaldırın!', ac: 'Gıcırrrt... Kapı açıldı! Hayaletler saklanıyor!', temiz: 'Oda temiz! Bütün hayaletler kavanozda!', gece: 'Süre doldu! Hayaletler pencereden kaçıyor!', patron: 'Dikkat! Konağın patronu karşınızda!', final: 'Konak tertemiz! Harikasınız, hayalet avcıları!', isik: 'Işıklar söndü! İlk iyi ok... ışığı yakar!', dans: 'Eşyalar dans ediyor! Gözünüzü ayırmayın!',
+    // v676 3B görünüm (dagsk-km-hayalet-3b.js KLIP)
+    kural3: 'Odada hayaletler saklanıyor! Bekleyenler bulur... atan iyi okla yakalar! Zayıf okta hayalet kaçar! Kavanozlar dolunca ışıklar yanar!', kapi3: 'Hangi kapıyı açalım? Sınıf seçsin!', dinle: 'Şşşt... Dinleyin!', uyku: 'Şşşt... Uyuyor. Sessiz olun!', saka: 'Gözünüzü ayırmayın! Birazdan karıştıracak!', utan: 'Gözlerinizi kapatın! Üç diyene kadar bakmak yok!', bildi: 'Bildiniz! Hayalet şaşırdı!' };
   const dir = path.join(KOK, 'public/ses/hayalet'); fs.mkdirSync(dir, { recursive: true }); const ses = a1 || 'Fenrir'; const sec = geri.length ? geri : Object.keys(HAYALET);
   for (const k of sec) { await oku(model, ses, HAYALET[k], path.join(dir, k + '.mp3')); console.log('✓', k); }
 } else if (kip === 'hepsi') {

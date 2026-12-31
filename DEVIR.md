@@ -7610,6 +7610,16 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v676 (2026-12-31) 👻 Hayalet Avcıları 3B: bekleyenler bulur, atan yakalar
+- **İstek:** üç boyutlu örnek beğenildi ama "mantığını tam kavrayamadım" → kurallar iki adıma indi, sonra "yayınla". Yeni dosyalar: `dagsk-km-hayalet-sahne.js?v=1` (hylS3, three r128) ve `dagsk-km-hayalet-3b.js?v=1` (kurallar + ekran; eski `dagsk-km-hayalet.js`'in hyl* fonksiyonlarını sarar). Test 309 (yeni); 166 eski görünümü sınar.
+- **İki adım:** ekranda hep tek hayalet. 1) Bekleyenler bulur: ses hangi eşyadan (26 eşya, kendi sesi), Şakacı karıştırır, Utangaç için gözler kapanır, Uykucu için sessizlik. 2) Atan yakalar: iyi ok (kendi seviyesi, `_hylIc.esikFor`) yakalar, zayıf okta göz önünde kaçar, ıskada kıkırdar. Doğru tahmin = şaşkın hayalet, zayıf ok bile yakalar; yanlış tahminde ceza yok.
+- **Cevap şart değil:** puan cevap beklemeden girilirse hayalet kendisi çıkar. Sonuç önce hesaplanır (`isle`, saf), sonra oynatılır; ⏭ Geç her an atlar.
+- **Konak:** 12 oda, her 3 odada Kule'de patron (kalpli). kmKalici `hayalet|<konum>~<no>` { temiz, pat, dost, sezon, ders, uye }; bugün gelenlerin yarısı üyeyse o konak açılır, "Bu bizim konağımız değil" ile değişir. Sabah olursa kavanozdakiler kalır.
+- **Denge (benzetim):** Normal'de oda 3–4 seri (3 ok), ilk denemede %88–95; Efsane ~%55. Süre `sureHesap`.
+- **Gerilim katmanı** 3B açıkken Hayalet'te kapalı (`kmGrVar`). Sağ panel 3B'de gizli. Durum `dag_km_hayalet_3b_<konum>`; albüm eskisiyle ortak.
+- **Eski 2B oyun:** ⋯ › Sade görünüm (`dag_hy_2b`), WebGL yoksa / hareket azaltmada / otomatik testte (`window.__hy3` yoksa) kendiliğinden.
+- **Ses:** `kural-ses-gemini.mjs` 3.8 modellerinde yönetmen notunu sesli okuyor → `YALIN=1` ile yalnız metin gönder.
+
 ## v675 (2026-12-31) 🏠 Sığınak Baskını: büyüyen sığınak, evin içi, gözcü, beş gece
 - **İstek:** denenebilir sayfadaki dört fikre "hepsi olsun". Kod `public/dagsk-km-zombi3d.js?v=8`; test 308 (yeni) + 186.
 - **Evin içi:** ev = 3 oda (1–2 / 2–3 / 3–5 malzeme, 1 / 2 / 3 uyuyan). Iska = odadaki uyuyan kadar gürültü. Seçilmezse kolay oda. 3B'de sıradaki evin ön duvarı kalkar (`icYap`).
