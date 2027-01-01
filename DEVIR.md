@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v687 (2027-01-01) 🔎 Arama sonucu ve yeni sporcu en üstte (DAĞ Sporcular & Skor + Milo Üyeler)
+- Ararken sonuçlar (`#ys-sonuc` / `#mul-sonuc`) kartların üstüne geçer. Yeni eklenen kişi "Yeni eklenen" kutusunda (`_ysEklenen` / `_mulEklenen`, yalnız o oturum, en çok 5), listede de yerinde durur. Ekleyince arama temizlenir, ekran başa döner.
+- Arama ı/i, ş/s gibi farklara takılmaz ("demir" → "DEMIR"). Süzgeç yüzünden sonuç yoksa "Süzgeci kaldır" düğmesi çıkar. Test 316.
+
 ## v686 (2027-01-01) 👉 Parmakla kaydırma bütün sekmeli ekranlarda (DAĞ + Milo)
 - `public/dagsk-kaydir.js`: `KY_SATIR` listesindeki sekme satırlarında komşu düğmeye basar; yeni sekme satırı eklenince seçicisi oraya yazılır. v684'teki `sekmeKaydirKur` kalktı.
 - İç içe sekmede önce içteki. Alt çubuk (`KY_ANA`) yalnız ekranda başka sekme satırı yokken. Skor girerken, yazarken, kaydedilmemiş notta, tablo / hedef / kamera / desen üstünde çalışmaz. Süzgeç ve seçenek düğmeleri (yay türü, dönem) sekme sayılmaz. Test 314, 315.

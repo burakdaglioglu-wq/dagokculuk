@@ -9,7 +9,8 @@
    arama kutusu #milo-icerik'in doğrudan çocuğu input.milo-input, form alanı #milo-uye-form-alani olarak kalmalı).
    ================================================================================================ */
 const MUL = (function () { let v = {}; try { v = JSON.parse(localStorage.getItem('milo_uye_liste') || '{}'); } catch (e) {} return Object.assign({ durum: 'tumu', grup: '', sira: 'ad' }, v); })();
-let _mulGelisYukleniyor = false;
+let _mulGelisYukleniyor = false, _mulEklenen = []; // v687: bu oturumda eklenenler ('grup|ad'), yenisi önde
+const mulKatla = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/\s+/g, ' ').trim();
 function mulKaydet() { try { localStorage.setItem('milo_uye_liste', JSON.stringify({ durum: MUL.durum, grup: MUL.grup, sira: MUL.sira })); } catch (e) {} }
 function mulAyar(k, v) { MUL[k] = v; mulKaydet(); miloUyelerCiz(); }
 function mulSonGelis() {
@@ -38,12 +39,12 @@ miloUyelerCiz = function () {
         miloApi('/attendance/auto').then(r => { miloAttendanceTum = r.attendance || []; if (miloAktifSekme === 'uyeler') miloUyelerCiz(); }).catch(() => {});
     }
     if (typeof mdnYukle === 'function' && !MDN.yuklendi) mdnYukle().then(() => { if (miloAktifSekme === 'uyeler') miloUyelerCiz(); });
-    let q = miloUyeAramaFiltre.trim().toLocaleLowerCase('tr');
+    let q = mulKatla(miloUyeAramaFiltre);
     let son = mulSonGelis(), gruplar = [...new Set(miloUyeler.map(u => u.grup))].sort((a, b) => a.localeCompare(b, 'tr', { numeric: true }));
     if (MUL.grup && gruplar.indexOf(MUL.grup) === -1) MUL.grup = '';
     let say = { tumu: miloUyeler.length, aktif: 0, ara: 0, pasif: 0, muaf: 0 };
     miloUyeler.forEach(u => { say[mulDurum(u).k]++; if (u.aidatMuaf) say.muaf++; });
-    let liste = miloUyeler.filter(u => (!q || u.ad.toLocaleLowerCase('tr').includes(q) || (u.acilKisi || '').toLocaleLowerCase('tr').includes(q) || (u.acilTelefon || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '§'))
+    let liste = miloUyeler.filter(u => (!q || mulKatla(u.ad).includes(q) || mulKatla(u.acilKisi).includes(q) || (u.acilTelefon || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '§'))
         && (!MUL.grup || u.grup === MUL.grup) && (MUL.durum === 'tumu' || mulDurum(u).k === MUL.durum));
     let sira = { aktif: 0, ara: 1, pasif: 2 }, yasGun = u => u.dogumTarihi ? -new Date(u.dogumTarihi).getTime() : 1e15;
     liste.sort((a, b) => (sira[mulDurum(a).k] - sira[mulDurum(b).k])
@@ -53,14 +54,14 @@ miloUyelerCiz = function () {
         || a.ad.localeCompare(b.ad, 'tr'));
     let cip = (k, ad, n) => `<button class="mul-cip${MUL.durum === k ? ' secili' : ''} ${k}" onclick="mulAyar('durum','${k}')">${ad} <b>${n}</b></button>`;
     let onceki = null, no = 0;
-    let satirlar = liste.map(u => {
+    let satirYap = (u, tek) => {
         let d = mulDurum(u), ayrac = '';
-        if (d.k !== onceki && MUL.durum === 'tumu' && onceki !== null) ayrac = `<div class="mul-ayrac">${d.k === 'pasif' ? '❄️ Dondurulmuş üyeler' : '⏸ Ara verenler'}</div>`;
-        onceki = d.k; no++;
+        if (!tek && d.k !== onceki && MUL.durum === 'tumu' && onceki !== null) ayrac = `<div class="mul-ayrac">${d.k === 'pasif' ? '❄️ Dondurulmuş üyeler' : '⏸ Ara verenler'}</div>`;
+        if (!tek) { onceki = d.k; no++; }
         let yas = u.dogumTarihi && typeof miloYasMetin === 'function' ? miloYasMetin(u.dogumTarihi) : '', s = mulSonYazi(son[u.ad]), g = miloJsEsc(u.grup), a = miloJsEsc(u.ad);
         let cins = u.cinsiyet === 'K' ? 'k' : u.cinsiyet === 'E' ? 'e' : '';
         return ayrac + `<div class="mul-sat ${d.cls}">
-            <div class="mul-no">${no}</div>
+            <div class="mul-no">${tek ? '＋' : no}</div>
             <div class="mul-kim"><span class="mul-av ${cins}">${miloEsc(mulBasHarf(u.ad))}</span><div class="mul-ad-kap">
                 <b class="yn-isim mul-ad" data-sporcu="${miloEsc(u.grup + '|' + u.ad)}">${miloEsc(u.ad)}</b>
                 <small>${u.acilKisi ? '👤 ' + miloEsc(u.acilKisi) : '<i class="mul-eksik">veli yok</i>'}${u.acilTelefon ? ' · ' + miloEsc(mulTel(u.acilTelefon)) : ''}</small></div></div>
@@ -75,8 +76,17 @@ miloUyelerCiz = function () {
                 <button onclick="miloUyeFormAc('${g}','${a}')" aria-label="Düzenle">✏️</button>
                 <button onclick="miloUyeSil('${g}','${a}')" class="sil" aria-label="Sil">🗑</button>
             </div></div>`;
-    }).join('');
+    };
+    let satirlar = liste.map(u => satirYap(u)).join(''), eklenen = q ? [] : _mulEklenen.map(k => miloUyeler.find(u => u.grup + '|' + u.ad === k)).filter(Boolean).slice(0, 5);
+    let suzgec = MUL.grup || MUL.durum !== 'tumu';
+    // v687: ararken sonuçlar, aramıyorken yeni eklenen üye arama kutusunun hemen altında
+    let listeHTML = `<div class="mul-liste">
+            <div class="mul-bas"><div>#</div><div>Sporcu · veli</div><div>Grup</div><div>Yaş</div><div>Son geliş</div><div>Durum</div><div></div></div>
+            ${satirlar || `<div class="mul-bos">${miloUyeler.length ? (q ? '“' + miloEsc(miloUyeAramaFiltre.trim()) + '” için sonuç yok.' : 'Bu süzgeçte üye yok.') + (q && suzgec ? '<br><button class="milo-toggle" style="margin-top:10px" onclick="MUL.grup=\'\'; mulAyar(\'durum\',\'tumu\')">Süzgeci kaldır, herkeste ara</button>' : '') : 'Henüz üye yok.'}</div>`}
+        </div>
+        <div class="mul-alt">${liste.length} / ${miloUyeler.length} üye gösteriliyor</div>`;
     alan.innerHTML = `<input class="milo-input mul-ara" placeholder="🔍 Sporcu, veli ya da telefon ara…" value="${miloEsc(miloUyeAramaFiltre)}" oninput="miloUyeAramaFiltre=this.value; miloUyelerCiz();">
+        ${q ? '<div id="mul-sonuc" style="margin-bottom:16px">' + listeHTML + '</div>' : eklenen.length ? '<div id="mul-yeni" style="margin-bottom:12px"><div class="mul-ayrac" style="display:flex;justify-content:space-between;align-items:center">Yeni eklenen<button class="milo-toggle" onclick="_mulEklenen=[]; miloUyelerCiz()">Gizle</button></div><div class="mul-liste">' + eklenen.map(u => satirYap(u, true)).join('') + '</div></div>' : ''}
         <button class="milo-btn-full" style="margin-bottom:10px;" onclick="miloUyeFormAc()">➕ Yeni Üye Ekle</button>
         <div id="milo-uye-form-alani"></div>
         <div class="mul-ust">
@@ -85,11 +95,7 @@ miloUyelerCiz = function () {
                 <select onchange="mulAyar('grup', this.value)" aria-label="Grup"><option value="">Bütün gruplar</option>${gruplar.map(x => `<option value="${miloEsc(x)}"${x === MUL.grup ? ' selected' : ''}>${miloEsc(x)}</option>`).join('')}</select>
                 <select onchange="mulAyar('sira', this.value)" aria-label="Sıralama">${[['ad', 'Ada göre'], ['grup', 'Gruba göre'], ['yas', 'Yaşa göre (küçükten)'], ['son', 'Son gelişe göre']].map(o => `<option value="${o[0]}"${o[0] === MUL.sira ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
         </div>
-        <div class="mul-liste">
-            <div class="mul-bas"><div>#</div><div>Sporcu · veli</div><div>Grup</div><div>Yaş</div><div>Son geliş</div><div>Durum</div><div></div></div>
-            ${satirlar || `<div class="mul-bos">${miloUyeler.length ? 'Bu süzgeçte üye yok.' : 'Henüz üye yok.'}</div>`}
-        </div>
-        <div class="mul-alt">${liste.length} / ${miloUyeler.length} üye gösteriliyor</div>
+        ${q ? '' : listeHTML}
         <datalist id="milo-grup-list">${gruplar.map(x => `<option value="${miloEsc(x)}">`).join('')}</datalist>`;
 };
 function mulCss() {

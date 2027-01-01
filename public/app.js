@@ -11639,6 +11639,7 @@
         // düğme + tüm seri kutuları vardı (ve 100+ sporcu için hepsi baştan basılıyordu). Artık sade liste: isme dokun → tam sayfa profil
         // (bilgiler, kategori, kod, fotoğraf, program, dondur, sil — yonetim-panel.js), "🎯 Skorlar" → yalnız o sporcunun seri düzeltmesi.
         let _ysAcik = null, _ysDurum = 'hepsi', _ysSira = 'ad', _ysYeni = false, _ysBakim = false;
+        let _ysEklenen = []; // v687: bu oturumda eklenenler ('grup|ad'), yenisi önde → arama kutusunun hemen altında durur
         function ysCss() {
             if(document.getElementById('ys-css')) return;
             let s = document.createElement('style'); s.id = 'ys-css';
@@ -11775,7 +11776,7 @@
             if(typeof apCss === 'function') apCss(); else if(typeof dagskEkYukle === 'function') { dagskEkYukle(YN_DOSYA).then(() => { try { ynKulup(dagYonetimAdaptor()); } catch(e) {} yoneticiPaneliCiz(); }).catch(() => {}); }
             try { if(typeof ynKulup === 'function') ynKulup(dagYonetimAdaptor()); } catch(e) {}
             ysCss();
-            let q = (document.getElementById('yonetici-arama').value || '').trim().toLocaleLowerCase('tr');
+            let q = turkceNormalize(document.getElementById('yonetici-arama').value); // ı/i, ş/s farkı aramayı bozmasın
             let yeniForm = !_ysYeni ? '' : `
                 <div class="ap-panel" style="background:rgba(255,98,0,0.06);border-color:rgba(255,98,0,0.3);">
                     <h3>➕ Yeni sporcu <span>kalıcı olarak eklenir, buluta yazılır</span></h3>
@@ -11810,7 +11811,7 @@
             let k = yonKadroSay(), gelmeyen = 0;
             let TUM_GRUPLAR = [['buyukler','🔵 Büyükler'],['yildizlar','⭐ Yıldızlar'],['kucukler','🟢 Küçükler'],['minikler','🌱 Minikler']];
             TUM_GRUPLAR.forEach(([g]) => Object.keys(turnuvaDB[g] || {}).forEach(ad => { let sp = turnuvaDB[g][ad]; if(sp && !sp.pasif && !sp.donduruldu && yonKisiTuru(g, ad) === 'sporcu') { let d = sonGun(g, ad, sp); if(d == null || d >= 14) gelmeyen++; } }));
-            let html = `<div class="ap ys" id="ys-ekran">
+            let html = '', ust = `
                 <div class="ap-bas"><div><h2>👥 Sporcular &amp; Skor</h2><small>İsme dokun → profil: bilgiler, kategori, kod, fotoğraf, program, dondur, sil · 🎯 Skorlar → seri düzelt</small></div>
                     <div class="ap-araclar"><button class="ap-btn ana" onclick="_ysYeni=!_ysYeni; yoneticiPaneliCiz()">${_ysYeni ? '✕ Kapat' : '＋ Yeni sporcu'}</button><button class="ap-btn" onclick="ysKartlarToplu()">🪪 Kartlar</button><button class="ap-btn" onclick="_ysBakim=!_ysBakim; yoneticiPaneliCiz()">🛠 Bakım</button></div></div>
                 ${yeniForm}${bakim}
@@ -11828,12 +11829,32 @@
                     <select onchange="_ysDurum=this.value; yoneticiPaneliCiz();" aria-label="Durum"><option value="hepsi" ${_ysDurum==='hepsi'?'selected':''}>Hepsi</option><option value="aktif" ${_ysDurum==='aktif'?'selected':''}>Aktif</option><option value="pasif" ${_ysDurum==='pasif'?'selected':''}>Pasif / dondurulmuş</option><option value="gelmeyen" ${_ysDurum==='gelmeyen'?'selected':''}>14+ gün gelmeyen</option></select>
                     <select onchange="_ysSira=this.value; yoneticiPaneliCiz();" aria-label="Sıralama"><option value="ad" ${_ysSira==='ad'?'selected':''}>Sırala: isim</option><option value="son" ${_ysSira==='son'?'selected':''}>Sırala: son geliş</option><option value="ort" ${_ysSira==='ort'?'selected':''}>Sırala: ortalama</option></select>
                 </div>`;
+            let satirVeri = (g, ad) => { let sp = turnuvaDB[g][ad]; return { ad, sp, don: !!(sp.pasif || sp.donduruldu), gun: sonGun(g, ad, sp), ort: _ysOrt(sp) }; }, acikCizildi = false;
+            let satirHTML = (g, x) => {
+                    let ad = x.ad, sp = x.sp, key = g + '|' + ad, acik = _ysAcik === key && !acikCizildi; if(acik) acikCizildi = true; // üstte ve listede iki kez görünen kişinin skorları bir kez açılır
+                    let yas = yasHesapla(sp), kilitli = _duzenlemeKilidi && _duzenlemeKilidi.g === g && _duzenlemeKilidi.ad === ad && _ysAcik !== key;
+                    let dogum = sp.dogumTarihi ? sp.dogumTarihi.split('-').reverse().join('.') : (sp.dogumYili || '');
+                    let alt = [dogum ? '🎂 ' + dogum : '', sp.yay || '', 'kod ' + (sp.kod || sp.dogumYili || '—')].filter(Boolean).join(' · ');
+                    let sonM = x.gun == null ? 'hiç' : x.gun === 0 ? 'bugün' : x.gun === 1 ? 'dün' : x.gun + ' gün';
+                    let durum = sp.donduruldu ? '<span class="ap-etk k">Dondurulmuş</span>' : sp.pasif ? '<span class="ap-etk">Pasif</span>' : (x.gun == null || x.gun >= 14) && yonKisiTuru(g, ad) === 'sporcu' ? `<span class="ap-etk u">${x.gun == null ? 'hiç gelmedi' : x.gun + ' gün yok'}</span>` : '<span class="ap-etk i">Aktif</span>';
+                    let bas = String(ad).trim().split(/\s+/).slice(0, 2).map(s => s.charAt(0)).join('');
+                    let n = (sp.seriler || []).length;
+                    return `<div class="ys-sat${acik ? ' acik' : ''}${x.don ? ' don' : ''}">
+                        <div class="ad">${fotoAvatarHTML(fotoAnahtar(g, ad), ad, 'ys-av', true)}<div><span class="yn-isim" data-sporcu="${esc(key)}">${esc(ad)}</span>${typeof kyRozetHTML === 'function' ? kyRozetHTML(g, ad) : ''}<small>${esc(alt)}</small></div></div>
+                        <div class="kat">${esc(LIG_ETIKET_KISA_AIDAT[g] || g)}</div><div class="yas ap-num">${yas != null ? yas : '—'}</div><div class="son">${sonM}</div><div class="ort sag ap-num">${x.ort != null ? x.ort.toFixed(1).replace('.', ',') : '—'}</div>
+                        <div class="dur">${durum}${kilitli ? ' <span class="ap-etk u">🔒 düzenleniyor</span>' : ''}<span class="m">· son: ${sonM}${x.ort != null ? ' · ort ' + x.ort.toFixed(1).replace('.', ',') : ''}</span></div>
+                        <div class="isl"><button class="ap-btn${acik ? ' ana' : ''}" onclick="_ysSkorAc('${_ysJs(key)}')" aria-expanded="${acik}">${acik ? '▴ Kapat' : '🎯 Skorlar' + (n ? ' · ' + n : '')}</button></div>
+                        ${acik ? `<div class="ys-skor">${_ysSkorHTML(g, ad, sp)}</div>` : ''}
+                    </div>`;
+            };
+            _ysEklenen = _ysEklenen.filter(x => { let i = x.indexOf('|'); return (turnuvaDB[x.slice(0, i)] || {})[x.slice(i + 1)]; });
+            let yeniler = q || !_ysEklenen.length ? '' : '<div id="ys-yeni"><div class="ys-grup"><b>Yeni eklenen</b><button class="ap-btn" onclick="_ysEklenen=[]; yoneticiPaneliCiz()">Gizle</button></div><div class="ys-liste">' + _ysEklenen.slice(0, 5).map(x => { let i = x.indexOf('|'); return satirHTML(x.slice(0, i), satirVeri(x.slice(0, i), x.slice(i + 1))); }).join('') + '</div></div>';
             let herhangiVar = false;
             let gosterilecekGruplar = _yonGrupFiltre === '__hepsi' ? TUM_GRUPLAR : TUM_GRUPLAR.filter(([g]) => g === _yonGrupFiltre);
             gosterilecekGruplar.forEach(([g, baslik]) => {
                 let db = turnuvaDB[g] || {};
-                let isimler = Object.keys(db).filter(ad => db[ad] && (!q || ad.toLocaleLowerCase('tr').indexOf(q) >= 0));
-                let satirlar = isimler.map(ad => { let sp = db[ad]; return { ad, sp, don: !!(sp.pasif || sp.donduruldu), gun: sonGun(g, ad, sp), ort: _ysOrt(sp) }; })
+                let isimler = Object.keys(db).filter(ad => db[ad] && (!q || turkceNormalize(ad).indexOf(q) >= 0));
+                let satirlar = isimler.map(ad => satirVeri(g, ad))
                     .filter(x => _ysDurum === 'hepsi' || (_ysDurum === 'aktif' ? !x.don : _ysDurum === 'pasif' ? x.don : (!x.don && (x.gun == null || x.gun >= 14) && yonKisiTuru(g, x.ad) === 'sporcu')));
                 satirlar.sort(_ysSira === 'son' ? (a, b) => (a.gun == null ? 1e9 : a.gun) - (b.gun == null ? 1e9 : b.gun) : _ysSira === 'ort' ? (a, b) => (b.ort || 0) - (a.ort || 0) : (a, b) => a.ad.localeCompare(b.ad, 'tr'));
                 if(!satirlar.length && (q || _ysDurum !== 'hepsi')) return;
@@ -11841,27 +11862,12 @@
                 if(!satirlar.length) { html += `<div class="ys-liste"><div class="yn-bos" style="padding:10px 12px">Sporcu yok</div></div>`; return; }
                 herhangiVar = true;
                 html += `<div class="ys-liste"><div class="ys-sat bas"><span>Sporcu</span><span>Kategori</span><span>Yaş</span><span>Son geliş</span><span class="sag">Ort. (10)</span><span>Durum</span><span></span></div>`;
-                satirlar.forEach(x => {
-                    let ad = x.ad, sp = x.sp, key = g + '|' + ad, acik = _ysAcik === key;
-                    let yas = yasHesapla(sp), kilitli = _duzenlemeKilidi && _duzenlemeKilidi.g === g && _duzenlemeKilidi.ad === ad && !acik;
-                    let dogum = sp.dogumTarihi ? sp.dogumTarihi.split('-').reverse().join('.') : (sp.dogumYili || '');
-                    let alt = [dogum ? '🎂 ' + dogum : '', sp.yay || '', 'kod ' + (sp.kod || sp.dogumYili || '—')].filter(Boolean).join(' · ');
-                    let sonM = x.gun == null ? 'hiç' : x.gun === 0 ? 'bugün' : x.gun === 1 ? 'dün' : x.gun + ' gün';
-                    let durum = sp.donduruldu ? '<span class="ap-etk k">Dondurulmuş</span>' : sp.pasif ? '<span class="ap-etk">Pasif</span>' : (x.gun == null || x.gun >= 14) && yonKisiTuru(g, ad) === 'sporcu' ? `<span class="ap-etk u">${x.gun == null ? 'hiç gelmedi' : x.gun + ' gün yok'}</span>` : '<span class="ap-etk i">Aktif</span>';
-                    let bas = String(ad).trim().split(/\s+/).slice(0, 2).map(s => s.charAt(0)).join('');
-                    let n = (sp.seriler || []).length;
-                    html += `<div class="ys-sat${acik ? ' acik' : ''}${x.don ? ' don' : ''}">
-                        <div class="ad">${fotoAvatarHTML(fotoAnahtar(g, ad), ad, 'ys-av', true)}<div><span class="yn-isim" data-sporcu="${esc(key)}">${esc(ad)}</span>${typeof kyRozetHTML === 'function' ? kyRozetHTML(g, ad) : ''}<small>${esc(alt)}</small></div></div>
-                        <div class="kat">${esc(LIG_ETIKET_KISA_AIDAT[g] || g)}</div><div class="yas ap-num">${yas != null ? yas : '—'}</div><div class="son">${sonM}</div><div class="ort sag ap-num">${x.ort != null ? x.ort.toFixed(1).replace('.', ',') : '—'}</div>
-                        <div class="dur">${durum}${kilitli ? ' <span class="ap-etk u">🔒 düzenleniyor</span>' : ''}<span class="m">· son: ${sonM}${x.ort != null ? ' · ort ' + x.ort.toFixed(1).replace('.', ',') : ''}</span></div>
-                        <div class="isl"><button class="ap-btn${acik ? ' ana' : ''}" onclick="_ysSkorAc('${_ysJs(key)}')" aria-expanded="${acik}">${acik ? '▴ Kapat' : '🎯 Skorlar' + (n ? ' · ' + n : '')}</button></div>
-                        ${acik ? `<div class="ys-skor">${_ysSkorHTML(g, ad, sp)}</div>` : ''}
-                    </div>`;
-                });
+                satirlar.forEach(x => { html += satirHTML(g, x); });
                 html += '</div>';
             });
-            if(!herhangiVar && (q || _ysDurum !== 'hepsi')) html += `<div class="yn-bos" style="text-align:center;padding:20px;">${q ? '"' + esc(q) + '" için sonuç yok' : 'Bu filtrede sporcu yok'}</div>`;
-            alan.innerHTML = html + '</div>';
+            if(!herhangiVar && (q || _ysDurum !== 'hepsi')) html += `<div class="yn-bos" style="text-align:center;padding:20px;">${q ? '"' + esc(document.getElementById('yonetici-arama').value.trim()) + '" için sonuç yok' : 'Bu filtrede sporcu yok'}${q && (_yonGrupFiltre !== '__hepsi' || _ysDurum !== 'hepsi') ? '<br><button class="ap-btn" style="margin-top:10px" onclick="_yonGrupFiltre=\'__hepsi\'; _ysDurum=\'hepsi\'; yoneticiPaneliCiz()">Süzgeci kaldır, herkeste ara</button>' : ''}</div>`;
+            // v687: ararken sonuçlar, aramıyorken yeni eklenen sporcu arama kutusunun hemen altında; kartlar onların altında
+            alan.innerHTML = '<div class="ap ys" id="ys-ekran">' + (q ? '<div id="ys-sonuc">' + html + '</div><div style="height:18px"></div>' + ust : yeniler + ust + html) + '</div>';
         }
 
         function yoneticiKategoriTasi(eskiGrup, ad) {
@@ -12255,7 +12261,10 @@
             let adInput = document.getElementById('yon-sporcu-ad');
             if(adInput) adInput.value = '';
             showToast(`✅ ${ad} → ${LIG_ETIKET[hedefGrup]} kalıcı olarak eklendi!`,'success');
+            _ysEklenen = [hedefGrup + '|' + ad].concat(_ysEklenen.filter(x => x !== hedefGrup + '|' + ad)); _ysYeni = false;
+            let _ar = document.getElementById('yonetici-arama'); if(_ar) _ar.value = '';
             yoneticiPaneliCiz();
+            let _yl = document.getElementById('yonetici-liste'); if(_yl && yoneticiSekmeAktif === 'kullanicilar') _yl.scrollTop = 0;
             try { sporcuListesiniYenile(); siralamaListesiDoldur(); } catch(e) {}
         }
         function yoneticiKaldigiYerdenDevam(g, ad) {

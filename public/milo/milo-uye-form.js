@@ -141,6 +141,7 @@ async function mufKaydet(yeniden) {
     } catch (e) { return showToast('Kaydedilemedi — bağlantını kontrol et.', 'error'); }
     showToast('✅ ' + ad + (u ? ' kaydedildi' : ' eklendi'), 'success');
     miloUyeler = (await miloApi('/members')).members;
+    if (!u) { _mulEklenen = [grup + '|' + ad].concat(_mulEklenen.filter(x => x !== grup + '|' + ad)); miloUyeAramaFiltre = ''; if (!yeniden) setTimeout(() => window.scrollTo(0, 0), 0); } // v687: yeni üye arama kutusunun altında görünür
     if (yeniden) { let g = grup; miloUyelerCiz(); miloUyeFormAc(); _muf.grup = g; mufFormCiz(); return; }
     miloUyeFormKapat(); miloUyelerCiz();
     if (u && u.pasif && f.pasif === 0 && typeof mdnDonusSor === 'function') mdnDonusSor(miloUyeler.find(x => x.grup === grup && x.ad === ad)); // v498: pasiften dönen → hangi tarihten
