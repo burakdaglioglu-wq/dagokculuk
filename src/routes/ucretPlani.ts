@@ -9,7 +9,7 @@ import { json, badRequest, readJson } from "../lib/json";
  * elle = yöneticinin elle yazdığı yeni aylık (v678), hesabın yerine geçer; elleAy = yazıldığı zammın ayı.
  * onay = yöneticinin onayladığı yeni aylık ücret, onayAy = geçerli olduğu ilk ay (YYYY-MM), onayT = onay günü.
  * Fiyatlar burada durur, koda YAZILMAZ. Kayıtlar tek tek birleşir, yeni t kazanır. */
-const AYAR: Kayit = { ind3: 0, ind6: 0, sinir: 0, kardes: 0, bas: "2027-02-01", t: 0 };
+const AYAR: Kayit = { ind3: 0, ind6: 0, sinir: 0, kardes: 0, bas: "2027-01-01", t: 0 };
 // Fiyat ve oran koda YAZILMAZ: yönetici ekrandan girer, yalnız veritabanında durur.
 const BOS: Kayit = { yeni: 0, eski: 0, t: 0 };
 const VARSAYILAN: Kayitlar = { ayar: AYAR, "f:1": BOS, "f:2": BOS, "f:3": BOS };

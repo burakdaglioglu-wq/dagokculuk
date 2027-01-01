@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v685 (2027-01-01) 💳 Yeni ücret başlangıcı 1 Ocak 2027 (DAĞ + Milo)
+- Kullanıcı kararı: yeni başlayanlar dahil herkes. Yeni başlayana bir ay ek süre kuralı yalnız bu zamda kapalı, sonraki zamlarda sürer.
+- Mesajdan "Bu tarihe kadar ücretiniz değişmiyor" çıktı; hatırlatma tarih geçtiyse "başlayan" der. Canlı plan kayıtları (zam günü, onay ayları) ayrıca güncellendi.
+
 ## v684 (2027-01-01) 👉 Para sekmelerinde parmakla kaydırma (DAĞ + Milo)
 - `sekmeKaydirKur` (aidat-kilit.js, ortak). DAĞ: Özet, Aidat, Hareketler, Düzenli, Yerler. Milo: Panel, Üye kartları, Yerler ve fiyat. Sola = sonraki, sağa = önceki.
 - Yana kayan tablo, yazı alanı, Velilere haber kartı ve ekran kenarında başlayan kaydırma sekme değiştirmez. Test 314 (gerçek dokunma olayları).

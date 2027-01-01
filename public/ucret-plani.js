@@ -61,7 +61,7 @@ function upKisiler() {
         let yeni = !simdi ? hedef : !hedef ? simdi : simdi >= hedef ? simdi : a.sinir ? Math.min(hedef, upR(simdi * (1 + a.sinir / 100), 100)) : hedef;
         // ✍️ elle yazılan tutar (v678) hesabın yerine geçer; geçen yılın elle tutarı yeni zamda sayılmaz
         let hesap = yeni, elle = e.elle > 0 && e.elleAy >= upAyEkle(basAy, -6); if (elle) yeni = e.elle;
-        let ilk = k.katilma || gel[0] || '', ay = new Date(a.bas + 'T12:00:00'); ay.setMonth(ay.getMonth() - 2); let taze = ilk >= upIso(ay), zamAy = taze ? upAyEkle(basAy, 1) : basAy;
+        let ilk = k.katilma || gel[0] || '', ay = new Date(a.bas + 'T12:00:00'); ay.setMonth(ay.getMonth() - 2); let taze = ilk >= upIso(ay), zamAy = taze && basAy !== '2027-01' ? upAyEkle(basAy, 1) : basAy; // v685 kullanıcı kararı: 1 Ocak 2027 yeni başlayanlar dahil herkese, ek ay yok
         let onayli = gecerli && e.onay === yeni && e.onayAy === zamAy, onaylanir = !onayli && yeni > 0 && (yeni > simdi || gecerli || (elle && yeni !== simdi)); // ücreti değişmeyene onay gerekmez
         let yazili = L.filter(x => x.kis.some(n => upNorm(n) === upNorm(k.ad))).length;
         return { k, e, simdi, gun, yeni, hesap, elle, zamAy, gecerli, onayli, onaylanir, taze, toplu, yazili, son: gel[gel.length - 1] || '', ay3: upR(yeni * 3 * (1 - a.ind3 / 100), 100), ay6: upR(yeni * 6 * (1 - a.ind6 / 100), 100), soyad: soy[upNorm(k.ad).split(' ').pop()] > 1 };
@@ -215,7 +215,7 @@ function upCss() {
 const UH = { s: null, id: null, v: 'kart', ozel: {}, duz: false, tel: false, q: '', geri: null, taslak: null };
 const UH_BOS = { gon: null, tut: null, ay: null, dur: null, cev: null, notu: null, hat: null };
 const UH_CEV = { aylik: 'Aylık devam', '3ay': '3 ay peşin', '6ay': '6 ay peşin', ayril: 'Ayrılıyor' }, UH_KULUP = { dag: 'DAĞ Spor Kulübü', milo: 'MILO FITT KIDS' };
-const uhMetin0 = () => 'Merhaba,\n\n{tarih} tarihinden itibaren geçerli aylık ders ücretimiz:\n{ucretler}\n\n{pesin}\n\nBu tarihe kadar ücretiniz değişmiyor. Sorunuz olursa buradan yazabilirsiniz.\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
+const uhMetin0 = () => 'Merhaba,\n\n{tarih} tarihinden itibaren geçerli aylık ders ücretimiz:\n{ucretler}\n\n{pesin}\n\nSorunuz olursa buradan yazabilirsiniz.\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
 const uhNo = t => { let r = String(t || '').replace(/\D/g, '').replace(/^00/, ''); r = r.startsWith('90') ? r : r.startsWith('0') ? '90' + r.slice(1) : '90' + r; return /^905\d{9}$/.test(r) ? r : ''; };
 const uhTelYazi = n => '0' + n.slice(2, 5) + ' ' + n.slice(5, 8) + ' ' + n.slice(8, 10) + ' ' + n.slice(10), uhTl = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
 const uhIlk = ad => { let a = String(ad).trim().split(/\s+/)[0]; return a.charAt(0) + a.slice(1).toLocaleLowerCase('tr'); };
@@ -247,7 +247,7 @@ const uhYilAcik = () => upIso(new Date()).startsWith('2027-01');
 const uhYil = m => !uhYilAcik() || /yeni yıl/i.test(m) ? m : UH_YIL + '\n\n' + m.replace(/^\s*Merhaba(lar)?\s*[,.!]?\s*/i, '');
 function uhMesaj(f, metin, pesin) {
     let bas = f.c[0].zamAy, a = UP.plan.ayar, k = UP.plan.mesaj || {}, dag = UP.Y.kulup === 'dag', top = al => f.c.reduce((t, x) => t + x[al], 0);
-    if (f.d === 'bekle') return 'Merhaba,\n\n' + uhTarih(bas) + ' tarihinde başlayacak yeni ders ücretimizi size yazmıştık. Nasıl devam etmek istediğinizi bize yazabilir misiniz?\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
+    if (f.d === 'bekle') return 'Merhaba,\n\n' + uhTarih(bas) + ' tarihinde ' + (bas <= upIso(new Date()).slice(0, 7) ? 'başlayan' : 'başlayacak') + ' yeni ders ücretimizi size yazmıştık. Nasıl devam etmek istediğinizi bize yazabilir misiniz?\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
     if (pesin == null) pesin = k.pesin !== false;
     let pe = [a.ind3 && '• 3 ay: ' + uhTl(top('ay3')), a.ind6 && '• 6 ay: ' + uhTl(top('ay6'))].filter(Boolean);
     let o = { tarih: uhTarih(bas), ucretler: f.c.map(x => '• ' + uhIlk(x.k.ad) + ' (' + (dag ? 'haftada ' + x.gun + ' gün' : x.gun * 4 + ' ders') + '): ' + uhTl(x.yeni) + (x.zamAy !== bas ? ', başlangıcı ' + uhTarih(x.zamAy) : '')).join('\n'), pesin: pesin && pe.length ? 'Peşin ödemede indirim var:\n' + pe.join('\n') : '' };
