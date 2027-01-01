@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v688 (2027-01-01) 👈 Kenardan kaydırınca geri / ileri (DAĞ + Milo, dagsk-kaydir.js)
+- Sol kenardan (ilk 36 px) sağa: ekranın kendi "← …" düğmesine basılır. Sağ kenardan sola: az önce kapanan ekran yeniden açılır (sporcu profili, eğitmen profili, Karışık Sınıf aracı, Milo grupları; 5 dk, başka düğmeye basınca unutulur), yoksa sekme değişir. Ortadan: yalnız sekme.
+- Sporcu profilinde ortadan kaydırma bölümler (Özet, Aidat, Geliş…) arasında gezer.
+- Geri gitmez: kaydedilmemiş yazı varken (uyarı çıkar), Karışık Sınıf ana ekranında, oyun ve yarışma ekranında. Test 317.
+
 ## v687 (2027-01-01) 🔎 Arama sonucu ve yeni sporcu en üstte (DAĞ Sporcular & Skor + Milo Üyeler)
 - Ararken sonuçlar (`#ys-sonuc` / `#mul-sonuc`) kartların üstüne geçer. Yeni eklenen kişi "Yeni eklenen" kutusunda (`_ysEklenen` / `_mulEklenen`, yalnız o oturum, en çok 5), listede de yerinde durur. Ekleyince arama temizlenir, ekran başa döner.
 - Arama ı/i, ş/s gibi farklara takılmaz ("demir" → "DEMIR"). Süzgeç yüzünden sonuç yoksa "Süzgeci kaldır" düğmesi çıkar. Test 316.
