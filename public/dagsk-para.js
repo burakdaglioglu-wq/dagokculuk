@@ -343,7 +343,7 @@ function prBugun(alan) {
     if (iz || bas) is += sat('kisi', [iz ? iz + ' izin isteği' : '', bas ? bas + ' eğitmen başvurusu' : ''].filter(Boolean).join(', '), 'Onayını bekliyor', 'Aç', "yoneticiSekme('egitmenler')", 'u');
     ucretPlanYukle(); if (_ucretPlan && _oturum && _oturum.rol === 'yonetici') { // ✅ v668: yeni ücretler onay bekliyor
         if (typeof upBekleyen !== 'function') dagskEkYukle(UP_DOSYA).then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
-        else { let n = upBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (n) is = sat('para', n + ' kişinin yeni ücreti onay bekliyor ' + yeniRozet('2027-01-30'), 'Tümünü birden ya da tek tek onayla', 'Aç', 'ucretOnayAc()', 'u') + is; }
+        else { let n = upBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (n) is = sat('para', n + ' kişinin yeni ücreti onay bekliyor ' + yeniRozet('2027-01-30'), 'Tümünü birden ya da tek tek onayla', 'Aç', 'ucretOnayAc()', 'u') + is; let h = upHaberBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (h) is = sat('not', h + ' aileye yeni ücret yazılacak ' + yeniRozet('2027-01-30'), 'Mesaj hazır, WhatsApp’tan sen gönderirsin', 'Aç', "ucretOnayAc('haber')", 'u') + is; }
     }
     if (_oturum && _oturum.rol === 'yonetici' && yeniRozet('2027-01-30')) is = sat('para', 'Şirket yönetimi hazır ' + yeniRozet('2027-01-30'), 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', 'Aç', 'sirketAc()', 'u') + is;
     let vo = typeof vgOzet === 'function' ? vgOzet() : null; if (vo && vo.kalan) is += sat('not', vo.kalan + ' veliye link gitmedi', 'Aidat ve devam linki', 'Gönder', "yoneticiSekme('velilink')");

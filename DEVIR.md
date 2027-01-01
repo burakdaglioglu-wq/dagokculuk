@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v677 (2027-01-01) 💬 Velilere haber: yeni ücretleri ailelere bildirme listesi (DAĞ + Milo)
+- **İstek:** "yeni fiyatlandırmaları ailelere göndermem gerekiyor, aidat içinde checklist". Denenebilir taslak onaylandı.
+- **Yer:** Yerler ve fiyat › dördüncü sekme `haber` (`public/ucret-plani.js`, `uh*` / `UH`). Kart = aile (aynı numara = kardeşler, tek mesaj). Listeler: Sırada, Cevap bekleyen, Konuşulacak, Tamam, Eksik (onay ya da numara yok).
+- **Kural:** mesajda yalnız ONAYLI ücret yazar. Mesajı uygulama göndermez; WhatsApp açılınca işaretlenir (Geri al var). Ücret ya da başlangıç ayı sonradan değişirse aile yeniden Sırada olur. Eski ücret yazılmaz; peşin tutarlar yazar (Mesaj metni'nden kapanır).
+- **Kayıt:** meta `ucret_plani` içinde `h:<ad>` {gon, tut, ay, dur, cev, notu, hat} ve `mesaj` {metin, pesin}. Onaydan (`k:`) ayrı durur. İsim değişince taşınır. Aidat kaydına dokunmaz; "3 ay peşin" yalnız tercihtir.
+- Ücreti değişmeyen ve 45 gündür ne gelen ne ödeyen listede yok. Toplu ödemiş ailede uyarı çıkar (peşin süresi zam gününü aşabilir).
+- Adaptörde yeni: `veli(k)`, `telYaz(l, tel)`. Ana ekran hatırlatması `upHaberBekleyen`. Migration yok. Test 310. Gerçek telefonda ve gerçek veliyle denenmedi.
+
 ## v676 (2026-12-31) 👻 Hayalet Avcıları 3B: bekleyenler bulur, atan yakalar
 - **İstek:** üç boyutlu örnek beğenildi ama "mantığını tam kavrayamadım" → kurallar iki adıma indi, sonra "yayınla". Yeni dosyalar: `dagsk-km-hayalet-sahne.js?v=1` (hylS3, three r128) ve `dagsk-km-hayalet-3b.js?v=1` (kurallar + ekran; eski `dagsk-km-hayalet.js`'in hyl* fonksiyonlarını sarar). Test 309 (yeni); 166 eski görünümü sınar.
 - **İki adım:** ekranda hep tek hayalet. 1) Bekleyenler bulur: ses hangi eşyadan (26 eşya, kendi sesi), Şakacı karıştırır, Utangaç için gözler kapanır, Uykucu için sessizlik. 2) Atan yakalar: iyi ok (kendi seviyesi, `_hylIc.esikFor`) yakalar, zayıf okta göz önünde kaçar, ıskada kıkırdar. Doğru tahmin = şaşkın hayalet, zayıf ok bile yakalar; yanlış tahminde ceza yok.

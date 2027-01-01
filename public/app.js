@@ -4405,10 +4405,12 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=31', PR_DOSYA = 'dagsk-para.js?v=5', PS_DOSYA = 'dagsk-personel.js?v=7', UP_DOSYA = 'ucret-plani.js?v=2';
+        const YN_DOSYA = 'yonetim-panel.js?v=31', PR_DOSYA = 'dagsk-para.js?v=6', PS_DOSYA = 'dagsk-personel.js?v=7', UP_DOSYA = 'ucret-plani.js?v=3';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
             return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
+                veli: k => { let sp = (turnuvaDB[k.grup] || {})[k.ad] || {}, bir = /\d{10}/.test(String(sp.acilTelefon || '').replace(/\D/g, '')); return bir ? { tel: sp.acilTelefon, ad: sp.acilKisi || '' } : { tel: sp.veli2Telefon || '', ad: sp.veli2Kisi || sp.acilKisi || '' }; },
+                telYaz: (l, tel) => { let z = Date.now(); return Promise.all(l.map(k => al('/api/athletes/' + encodeURIComponent(k.grup) + '/' + encodeURIComponent(k.ad), { method: 'PATCH', body: JSON.stringify({ fields: { acilTelefon: tel }, lastModified: z }) }))).then(() => { l.forEach(k => { let sp = (turnuvaDB[k.grup] || {})[k.ad]; if(sp) { sp.acilTelefon = tel; sp.lastModified = z; } }); try { localStorage.setItem('okculuk_premium_data', JSON.stringify(turnuvaDB)); } catch(e) {} }); },
                 dersler: () => al('/api/antrenman-programi').then(d => { _programSlotlar = d.slots || []; return _programSlotlar; }),
                 sinirYaz: (id, n) => al('/api/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n, deviceId: _cihazId }) }) };
         }
@@ -4428,7 +4430,7 @@
             if(!_aidatKilitAcikMi || aidatKilitSureBak()) { _sirketBekle = true; yonParaGit('ozet'); return; }
             _sirketBekle = false; Promise.all([YN_DOSYA].concat(ISL_DOSYA).map(dagskEkYukle)).then(() => islAc(sirketAdaptor())).catch(() => showToast('Şirket yönetimi yüklenemedi, bağlantıyı kontrol et.', 'error'));
         }
-        function ucretOnayAc() { dagskEkYukle(UP_DOSYA).then(() => { UP.s = 'kim'; yonParaGit('yerler'); }).catch(() => showToast('Bölüm yüklenemedi, bağlantıyı kontrol et.', 'error')); }
+        function ucretOnayAc(s) { dagskEkYukle(UP_DOSYA).then(() => { UP.s = s || 'kim'; yonParaGit('yerler'); }).catch(() => showToast('Bölüm yüklenemedi, bağlantıyı kontrol et.', 'error')); }
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }

@@ -23,7 +23,7 @@ function upPlanBildir() { if (UP.Y && UP.Y.planAl) UP.Y.planAl(UP.plan); } // ai
 const upYaz = (k, v) => upYazCok({ [k]: v }, 'Kaydedildi');
 function upYazCok(l, mesaj) { // hepsi tek istekte gider: ya hepsi yazılır ya hiçbiri
     let y = {}; Object.keys(l).forEach(k => { y[k] = Object.assign({}, UP.plan[k], l[k], { t: Math.max(Date.now(), ((UP.plan[k] || {}).t || 0) + 1) }); });
-    return UP.Y.istek(UP.Y.url, { method: 'PUT', body: JSON.stringify({ kayitlar: y }) }).then(() => { Object.assign(UP.plan, y); upPlanBildir(); UP.Y.bildir(mesaj, 'success'); }, () => UP.Y.bildir('Kaydedilemedi, bağlantıyı kontrol et.', 'error')).then(upTazele);
+    return UP.Y.istek(UP.Y.url, { method: 'PUT', keepalive: true, body: JSON.stringify({ kayitlar: y }) }).then(() => { Object.assign(UP.plan, y); upPlanBildir(); UP.Y.bildir(mesaj, 'success'); }, () => UP.Y.bildir('Kaydedilemedi, bağlantıyı kontrol et.', 'error')).then(upTazele);
 }
 
 // ---------------------------------------------------------------- hesap
@@ -103,7 +103,7 @@ function upOnayKart(T) {
     else alt = '<div class="up-c">' + (kal.length ? b('sorhep', (on.length ? 'Kalan ' + kal.length + ' kişiyi onayla' : 'Tümünü onayla (' + kal.length + ' kişi)'), ' a') : '') + (kal.length + bel.length && T.length > 8 ? '<button type="button" class="up-b' + (UP.yalniz ? ' on' : '') + '" aria-pressed="' + UP.yalniz + '" data-up="yalniz">Yalnız onay bekleyenler</button>' : '') + (ger.length ? b('sorgeri', 'Tüm onayları geri al') : '') + '</div>';
     return '<section class="up-k" id="up-onay"><h3>Yeni ücretleri onayla' + yeni + '</h3><p><b>' + on.length + ' kişi onaylandı</b>, ' + (kal.length ? kal.length + ' kişi bekliyor.' : 'zam bekleyen yok.') + '</p>'
         + '<ol class="up-nasil"><li>Aşağıdaki listeye bak. Yanlış olan varsa ismine dokunup düzelt.</li><li>Tek kişi için satırındaki <b>Onayla</b>’ya, herkes için buradaki düğmeye bas.</li><li>Onayladığın kişinin beklenen aidatı ' + upAyAd(ay) + ' ayından itibaren yeni ücret olur; yeni başlayanlarda ' + upAyAd(upAyEkle(ay, 1)) + '.</li></ol>'
-        + '<p class="up-n">Alınmış ödemeler ve önceki ayların borcu değişmez. Velilere mesaj gitmez, haberi sen verirsin. Onayı istediğin zaman geri alabilirsin.' + (bel.length ? ' ' + bel.length + ' kişinin şimdiki ücreti belli değil; toplu onaya girmez, tek tek bak.' : '') + '</p>' + alt + '</section>';
+        + '<p class="up-n">Alınmış ödemeler ve önceki ayların borcu değişmez. Velilere mesaj gitmez; haberi onaydan sonra “Velilere haber” bölümünden sen verirsin. Onayı istediğin zaman geri alabilirsin.' + (bel.length ? ' ' + bel.length + ' kişinin şimdiki ücreti belli değil; toplu onaya girmez, tek tek bak.' : '') + '</p>' + alt + '</section>';
 }
 function upKimListe(T) {
     let q = upNorm(UP.q), dag = UP.Y.kulup === 'dag', P = dag ? ['1 gün', '2 gün', '3 gün'] : ['4 ders', '8 ders', '12 ders']; T = (T || upKisiler()).filter(x => (!q || upNorm(x.k.ad).includes(q)) && (q || !UP.yalniz || x.onaylanir || x.k.ad === UP.acik));
@@ -112,14 +112,14 @@ function upKimListe(T) {
             + (ac ? '<div class="up-pa"><div class="up-c" role="group" aria-label="' + (dag ? 'Haftada kaç gün' : 'Paket') + '">' + P.map((p, i) => '<button type="button" class="' + (x.gun === i + 1 ? 'on' : '') + '" aria-pressed="' + (x.gun === i + 1) + '" data-up="gun" data-n="' + (i + 1) + '">' + p + '</button>').join('') + '<button type="button" class="' + (x.e.kardes ? 'on' : '') + '" aria-pressed="' + !!x.e.kardes + '" data-up="kardes">Kardeş indirimi</button></div><label class="up-a">Şimdi ödediği aylık<input inputmode="numeric" data-simdi="1" value="' + (x.simdi ? x.simdi.toLocaleString('tr-TR') : '') + '" placeholder="Yaz"></label><p class="up-n">3 ay peşin <b>' + upTl(x.ay3) + '</b> · 6 ay peşin <b>' + upTl(x.ay6) + '</b>' + (x.soyad && !x.e.kardes ? '<br>Aynı soyadlı biri daha var; kardeşse yukarıdan işaretle.' : '') + (x.gecerli ? '<br>' + upAyAd(x.e.onayAy) + ' ayından itibaren <b>' + upTl(x.e.onay) + '</b> onaylandı.' : '') + '</p>' + (x.gecerli ? '<div><button type="button" class="up-b" data-up="geri">Onayı geri al</button></div>' : '') + '</div>' : '') + '</div>'; }).join('') || '<p class="up-n">' + (q ? 'Bu isimde kimse yok.' : 'Onay bekleyen kalmadı.') + '</p>';
 }
 function upCiz(kap, Y) {
-    if (UP.Y && UP.Y.url !== Y.url) { UP.plan = UP.ders = UP.sor = UP.acik = null; UP.yalniz = false; } UP.Y = Y; upCss();
+    if (UP.Y && UP.Y.url !== Y.url) { UP.plan = UP.ders = UP.sor = UP.acik = null; UP.yalniz = false; Object.assign(UH, { s: null, id: null, v: 'kart', ozel: {}, duz: false, tel: false, q: '', geri: null, taslak: null }); } UP.Y = Y; upCss();
     kap.classList.add('up'); kap.id = 'up-kok';
-    if (kap.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // yazarken arka plan yenilemesi silmesin
+    if (kap.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return; // yazarken arka plan yenilemesi silmesin
     if (!UP.plan || !UP.ders) {
         kap.innerHTML = UP.hata ? '<section class="up-k"><h3>Bilgiler alınamadı</h3><p class="up-n">İnternet bağlantısını kontrol et.</p><button type="button" class="up-b" data-up="yenile">Tekrar dene</button></section>' : '<p class="up-n">Yükleniyor…</p>';
         if (!UP.hata) upYukle().then(upTazele); return;
     }
-    kap.innerHTML = '<div class="up-c up-sek" role="group" aria-label="Yerler ve fiyat bölümleri">' + [['yer', 'Boş yerler'], ['fiyat', 'Fiyatlar'], ['kim', 'Kime ne kadar' + (upIso(new Date()) <= UP_YENI ? ' <i class="dag-yeni">YENİ</i>' : '')]].map(x => '<button type="button" class="' + (UP.s === x[0] ? 'on' : '') + '" aria-pressed="' + (UP.s === x[0]) + '" data-up="sek" data-s="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + UP_S[UP.s]();
+    kap.innerHTML = '<div class="up-c up-sek" role="group" aria-label="Yerler ve fiyat bölümleri">' + [['yer', 'Boş yerler'], ['fiyat', 'Fiyatlar'], ['kim', 'Kime ne kadar'], ['haber', 'Velilere haber' + (upIso(new Date()) <= UP_YENI ? ' <i class="dag-yeni">YENİ</i>' : '')]].map(x => '<button type="button" class="' + (UP.s === x[0] ? 'on' : '') + '" aria-pressed="' + (UP.s === x[0]) + '" data-up="sek" data-s="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + UP_S[UP.s]();
     if (Date.now() - UP.z > 60000 && !UP.p) upYukle().then(() => { if (!UP.hata) upTazele(); });
 }
 function upTazele() { let k = document.getElementById('up-kok'); if (k && UP.Y) upCiz(k, UP.Y); }
@@ -136,7 +136,7 @@ const UP_A = {
     hepsi() { let l = upKisiler().filter(x => x.simdi && x.onaylanir); upOnayYaz(upOnayla(l), l.length + ' kişi onaylandı'); },
     gerihep() { let l = upKisiler().filter(x => x.gecerli), y = {}; l.forEach(x => { y['k:' + x.k.ad] = UP_BOS; }); upOnayYaz(y, l.length + ' onay geri alındı'); },
     yalniz() { UP.yalniz = !UP.yalniz; upTazele(); },
-    sek(d) { UP.s = d.s; UP.acik = UP.sor = null; upTazele(); },
+    sek(d) { UP.s = d.s; UH.taslak = null; UP.acik = UP.sor = null; upTazele(); },
     yenile() { UP.hata = false; upTazele(); },
     kisi(d) { UP.acik = UP.acik === d.ad ? null : d.ad; document.getElementById('up-kl').innerHTML = upKimListe(); },
     gun(d) { upYaz('k:' + UP.acik, { gun: +d.n }); },
@@ -174,7 +174,140 @@ function upCss() {
 .up-ay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}.up-a{display:grid;gap:5px;font-size:13px;color:var(--text-muted);font-weight:600}
 .up-p{border-top:1px solid var(--border-color)}.up-p:first-child{border-top:0}.up .up-ps{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:58px;align-items:center;background:none;text-align:left;padding:8px 0}.up-ps b,.up-ps small{display:block}.up-pt{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.up-pa{display:grid;gap:12px;padding:4px 0 16px}.up-pa .up-a{max-width:240px}
 .up-st{display:flex;align-items:center;gap:12px}.up-st .up-ps{flex:1;width:auto}.up .up-on{flex:none;border-color:var(--v);width:92px;padding:0 6px}.up-ok{flex:none;width:92px;text-align:center;font-size:14px;font-weight:700;color:var(--up-iy,#3fae72)}.up button:disabled{opacity:.5}.up .up-b.on{border-color:var(--v);background:color-mix(in srgb,var(--v) 18%,transparent)}
+.uh-k{width:100%;max-width:720px;display:flex;flex-direction:column;gap:12px}.up .uh-k h3{margin:0}.uh-b{display:flex;align-items:center;gap:10px;text-align:center}.uh-b>div{flex:1}.up .uh-b h3{font-size:19px;line-height:1.25;overflow-wrap:anywhere}.up .uh-b .up-b{width:48px;padding:0;font-size:22px;flex:none}
+.uh-m{white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,#25a566 20%,var(--bg-main));border-radius:4px 14px 14px 14px;padding:12px 14px}.up textarea{width:100%;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font:inherit;font-size:16px;padding:12px;margin:0;resize:vertical}
+.up a.uh-w,.up .up-b.uh-w{display:flex;align-items:center;justify-content:center;min-height:54px;font-size:17px;text-decoration:none;background:#45bd80;border-color:#45bd80;color:#04160d}.uh-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.uh-t,.uh-o,.uh-g{display:flex;justify-content:space-between;align-items:center;gap:10px}.uh-o small,.uh-o b{display:block}.uh-o span:last-child{text-align:right}.uh-g{background:var(--bg-panel);border:1px solid var(--border-color);border-radius:12px;padding:6px 6px 6px 14px}
+.uh-u{border:1px solid var(--dl);border-radius:12px;padding:10px 12px}.uh-cub{height:10px;border-radius:5px;overflow:hidden;display:flex;margin:10px 0 14px;background:color-mix(in srgb,var(--v) 20%,transparent)}.uh-cub i{background:#45bd80}.uh-cub i+i{background:var(--v)}.uh-s{display:flex;align-items:center;gap:10px;min-height:44px}.up .uh-s input{width:22px;min-height:22px;height:22px;flex:none}
 .up-nasil{margin:10px 0;padding-left:22px;display:grid;gap:5px;font-size:14.5px}.up-nasil li{padding-left:3px}#up-onay .up-c{margin-top:12px}.up-sor{margin-top:12px;border-top:1px solid var(--border-color);padding-top:12px}
-@media(max-width:699px){.up-st{gap:8px}.up .up-on,.up-ok{width:80px;font-size:13.5px}.up-k{padding:14px}.up-d{grid-template-columns:104px 1fr 54px;gap:6px 10px}.up-dc{grid-column:2;grid-row:1}.up-dr{grid-column:2;grid-row:2}.up-ds{grid-row:1/3}.up-ln{grid-column:3;grid-row:1/3}.up td input{width:74px;padding:0 6px}.up th,.up td{padding:8px 3px;font-size:13.5px}.up-sek button{flex:1;padding:0 6px!important;font-size:14px}}`;
+@media(max-width:699px){.up .up-sek button{flex:1 1 40%}.up-st{gap:8px}.up .up-on,.up-ok{width:80px;font-size:13.5px}.up-k{padding:14px}.up-d{grid-template-columns:104px 1fr 54px;gap:6px 10px}.up-dc{grid-column:2;grid-row:1}.up-dr{grid-column:2;grid-row:2}.up-ds{grid-row:1/3}.up-ln{grid-column:3;grid-row:1/3}.up td input{width:74px;padding:0 6px}.up th,.up td{padding:8px 3px;font-size:13.5px}.up-sek button{flex:1;padding:0 6px!important;font-size:14px}}`;
     document.head.appendChild(s);
 }
+
+// ================================================================ 💬 Velilere haber (v677, 2027-01-01)
+// Kullanıcı: "yeni fiyatlandırmaları ailelere göndermem gerekiyor, checklist yapalım". Kart = bir aile (aynı numaradaki kardeşler tek mesaj).
+// Mesajı uygulama GÖNDERMEZ: WhatsApp açılır, gönderen yönetici. Yalnız ONAYLI ücret yazılır. Onay ya da ay değişirse aile yeniden “Sırada” olur.
+// Kayıt: plan["h:<ad>"] { gon, tut, ay, dur: bekle|konus|tamam, cev: aylik|3ay|6ay|ayril, notu, hat } (onaydan ayrı kayıt: iki cihaz birbirinin onayını ezmesin),
+// metin: plan.mesaj { metin, pesin }. Aidat kaydına dokunmaz. Adaptörden: veli(kisi) → {tel, ad}, telYaz(kisiler, tel).
+const UH = { s: null, id: null, v: 'kart', ozel: {}, duz: false, tel: false, q: '', geri: null, taslak: null };
+const UH_BOS = { gon: null, tut: null, ay: null, dur: null, cev: null, notu: null, hat: null };
+const UH_CEV = { aylik: 'Aylık devam', '3ay': '3 ay peşin', '6ay': '6 ay peşin', ayril: 'Ayrılıyor' }, UH_KULUP = { dag: 'DAĞ Spor Kulübü', milo: 'MILO FITT KIDS' };
+const uhMetin0 = () => 'Merhaba,\n\n{tarih} tarihinden itibaren geçerli aylık ders ücretimiz:\n{ucretler}\n\n{pesin}\n\nBu tarihe kadar ücretiniz değişmiyor. Sorunuz olursa buradan yazabilirsiniz.\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
+const uhNo = t => { let r = String(t || '').replace(/\D/g, '').replace(/^00/, ''); r = r.startsWith('90') ? r : r.startsWith('0') ? '90' + r.slice(1) : '90' + r; return /^905\d{9}$/.test(r) ? r : ''; };
+const uhTelYazi = n => '0' + n.slice(2, 5) + ' ' + n.slice(5, 8) + ' ' + n.slice(8, 10) + ' ' + n.slice(10), uhTl = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
+const uhIlk = ad => { let a = String(ad).trim().split(/\s+/)[0]; return a.charAt(0) + a.slice(1).toLocaleLowerCase('tr'); };
+const uhTarih = ay => +UP.plan.ayar.bas.slice(8) + ' ' + upAyAd(ay) + ' ' + ay.slice(0, 4);
+const uhGun = t => { let d = new Date(t); return d.getDate() + ' ' + UP_AY[d.getMonth()]; };
+function uhAileler() {
+    let m = {}, l = [];
+    upKisiler().filter(x => x.gecerli || x.onaylanir).forEach(x => { // ücreti değişmeyene haber gerekmez
+        let v = UP.Y.veli(x.k) || {}, tel = uhNo(v.tel), a = tel ? 't' + tel : 'y' + x.k.id;
+        if (!m[a]) { m[a] = { id: x.k.ad, tel, veli: v.ad || '', c: [] }; l.push(m[a]); }
+        m[a].c.push(x); if (!m[a].veli) m[a].veli = v.ad || '';
+    });
+    l.forEach(f => {
+        let h = f.c.map(x => UP.plan['h:' + x.k.ad] || {}), ayni = f.c.every((x, i) => h[i].gon && h[i].tut === x.yeni && h[i].ay === x.zamAy);
+        f.h = h.find(x => x.gon) || {}; f.onaysiz = f.c.filter(x => !x.onayli); f.degisti = !ayni && h.some(x => x.gon);
+        f.d = f.onaysiz.length || !f.tel ? 'eksik' : !ayni ? 'sira' : f.h.dur || 'bekle';
+        f.ad = f.c.length > 1 ? f.c.map(x => uhIlk(x.k.ad)).join(' ve ') : f.c[0].k.ad;
+    });
+    return l;
+}
+// Ana ekran hatırlatması: ücreti onaylı, numarası var, haber verilmemiş aile sayısı
+function upHaberBekleyen(Y, plan) {
+    if (!plan || !Object.keys(plan).some(k => k.startsWith('k:') && plan[k].onay)) return 0;
+    let s = [UP.Y, UP.plan, UP.ders]; UP.Y = Y; UP.plan = plan; UP.ders = []; try { return uhAileler().filter(f => f.d === 'sira').length; } finally { [UP.Y, UP.plan, UP.ders] = s; }
+}
+function uhMesaj(f, metin, pesin) {
+    let bas = f.c[0].zamAy, a = UP.plan.ayar, k = UP.plan.mesaj || {}, dag = UP.Y.kulup === 'dag', top = al => f.c.reduce((t, x) => t + x[al], 0);
+    if (f.d === 'bekle') return 'Merhaba,\n\n' + uhTarih(bas) + ' tarihinde başlayacak yeni ders ücretimizi size yazmıştık. Nasıl devam etmek istediğinizi bize yazabilir misiniz?\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
+    if (pesin == null) pesin = k.pesin !== false;
+    let pe = [a.ind3 && '• 3 ay: ' + uhTl(top('ay3')), a.ind6 && '• 6 ay: ' + uhTl(top('ay6'))].filter(Boolean);
+    let o = { tarih: uhTarih(bas), ucretler: f.c.map(x => '• ' + uhIlk(x.k.ad) + ' (' + (dag ? 'haftada ' + x.gun + ' gün' : x.gun * 4 + ' ders') + '): ' + uhTl(x.yeni) + (x.zamAy !== bas ? ', başlangıcı ' + uhTarih(x.zamAy) : '')).join('\n'), pesin: pesin && pe.length ? 'Peşin ödemede indirim var:\n' + pe.join('\n') : '' };
+    return (metin || k.metin || uhMetin0()).replace(/\{(tarih|ucretler|pesin)\}/g, (_, n) => o[n]).replace(/\n{3,}/g, '\n\n').trim();
+}
+const UH_S = { sira: 'Sırada', bekle: 'Cevap bekleyen', konus: 'Konuşulacak', tamam: 'Tamam', eksik: 'Eksik' };
+const uhDurum = f => f.d === 'eksik' ? (f.onaysiz.length ? 'onay yok' : 'numara yok') : f.d === 'sira' ? (f.degisti ? 'ücreti değişti, yeniden yaz' : 'sırada') : f.d === 'tamam' ? UH_CEV[f.h.cev] || 'tamam' : f.d === 'konus' ? 'konuşulacak' : 'cevap bekliyor';
+const uhSimdi = A => { let l = A.filter(f => f.d === UH.s), i = l.findIndex(f => f.id === UH.id); return { l, i: i < 0 ? Math.min(UH.i || 0, Math.max(0, l.length - 1)) : i }; };
+const uhB = (d, y, c, ek) => '<button type="button" class="up-b' + (c ? ' ' + c : '') + '" data-up="' + d + '"' + (ek || '') + (UP.mesgul ? ' disabled' : '') + '>' + y + '</button>';
+const uhLink = (f, m) => 'https://api.whatsapp.com/send?phone=' + f.tel + '&text=' + encodeURIComponent(m);
+function uhKart(A) {
+    let { l, i } = uhSimdi(A), f = l[i];
+    if (!f) return '<section class="up-k"><h3>' + (UH.s === 'sira' ? 'Sırada aile yok' : '“' + UH_S[UH.s] + '” listesinde kimse yok') + '</h3><p class="up-n">' + (UH.s === 'sira' ? 'Yukarıdaki listelerden devam et.' : 'Yukarıdan başka bir liste seç.') + '</p></section>';
+    UH.i = i; UH.id = f.id; let dag = UP.Y.kulup === 'dag', top = f.c.some(x => x.toplu);
+    let h = '<section class="up-k uh-k" id="uh-kart"><div class="uh-b">' + uhB('uhgit', '‹', '', ' data-n="-1" aria-label="Önceki aile"') + '<div><h3>' + upE(f.ad) + '</h3><small>' + (i + 1) + ' / ' + l.length + ' · ' + upE(uhDurum(f)) + '</small></div>' + uhB('uhgit', '›', '', ' data-n="1" aria-label="Sonraki aile"') + '</div>';
+    if (f.onaysiz.length) return h + '<p><b>Ücreti onaylanmamış.</b> Kontrol edip onayla, sonra mesaj hazırlanır.' + (l.length > 1 ? ' Herkesi birden onaylamak için “Kime ne kadar” bölümüne geç.' : '') + '</p>' + f.onaysiz.map(x => '<div class="uh-o"><span><b>' + upE(x.k.ad) + '</b><small>' + (dag ? 'haftada ' + x.gun + ' gün' : x.gun * 4 + ' ders') + (x.toplu ? ' · toplu ödemiş' : '') + '</small></span><span><b>' + upTl(x.yeni) + '</b><small>şimdi ' + (x.simdi ? upTl(x.simdi) : '?') + '</small></span></div>').join('')
+        + (f.onaysiz.every(x => x.onaylanir) ? uhB('uhonay', 'Onayla', 'a uh-w') : '') + uhB('uhkim', 'Ücreti düzelt') + '</section>';
+    let telF = '<label class="up-a">Veli telefonu<span class="up-sr"><input id="uh-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx" value="' + (f.tel ? uhTelYazi(f.tel) : '') + '">' + uhB('uhtel', 'Kaydet') + '</span></label>';
+    if (!f.tel) return h + '<p><b>Veli numarası yok.</b> Yaz, kaydet; aile sıraya girsin.</p>' + telF + '</section>';
+    let ks = '<div class="uh-t"><span>' + upE(f.veli || 'Veli') + ' · ' + uhTelYazi(f.tel) + '</span>' + uhB('uhteldz', UH.tel ? 'Kapat' : 'Düzelt') + '</div>' + (UH.tel ? telF : '') + (f.d !== 'sira' ? '<p class="up-n">' + uhGun(f.h.gon) + ' tarihinde yazıldı' + (f.h.hat ? ', ' + uhGun(f.h.hat) + ' tarihinde hatırlatıldı' : '') + '.</p>' : '');
+    let cev = f.d === 'sira' ? '' : '<p class="up-n">Ne cevap verdi?</p><div class="uh-c">' + Object.keys(UH_CEV).map(c => uhB('uhcev', UH_CEV[c], f.d === 'tamam' && f.h.cev === c ? 'on' : '', ' data-c="' + c + '" aria-pressed="' + (f.d === 'tamam' && f.h.cev === c) + '"')).join('') + uhB('uhcev', 'Konuşulacak', f.d === 'konus' ? 'on' : '', ' data-c="konus" aria-pressed="' + (f.d === 'konus') + '"') + '</div><label class="up-a">Not (isteğe bağlı)<input id="uh-not" maxlength="300" value="' + upE(f.h.notu || '') + '"></label>';
+    if (f.d === 'konus' || f.d === 'tamam') return h + ks + cev + uhB('uhbasa', 'Haber verilmedi say') + '</section>';
+    let an = f.id + '|' + f.d + '|' + f.c.map(x => x.yeni + x.zamAy).join(), m = UH.ozel[an] || uhMesaj(f); UH.an = an;
+    return h + ks + (top && f.d === 'sira' ? '<p class="uh-u"><b>Toplu ödemiş görünüyor.</b> Peşin süresi zam gününden sonra bitiyorsa mesajı ona göre düzelt.</p>' : '')
+        + (UH.duz ? '<textarea id="uh-ozel" rows="14" aria-label="Bu ailenin mesajı">' + upE(m) + '</textarea>' : '<div class="uh-m">' + upE(m) + '</div>')
+        + '<a class="up-b uh-w" id="uh-wa" target="_blank" rel="noopener" href="' + upE(uhLink(f, m)) + '">' + (f.d === 'sira' ? 'WhatsApp’ta aç' : 'Hatırlatmayı WhatsApp’ta aç') + '</a>' + uhB('uhduz', UH.duz ? 'Düzeltmeyi kapat' : 'Yalnız bu mesajı düzelt') + cev + (f.d === 'bekle' ? uhB('uhbasa', 'Haber verilmedi say') : '') + '</section>';
+}
+function uhMetinHTML(A) {
+    let k = UP.plan.mesaj || {}, t = UH.taslak || { metin: k.metin || uhMetin0(), pesin: k.pesin !== false }; UH.taslak = t;
+    return '<section class="up-k uh-k"><h3>Mesaj metni</h3><p class="up-n">{tarih}, {ucretler} ve {pesin} her ailede kendiliğinden dolar; bu sözleri silme.</p><textarea id="uh-metin" rows="14" maxlength="1500" aria-label="Mesaj metni">' + upE(t.metin) + '</textarea><label class="uh-s"><input type="checkbox" id="uh-pesin"' + (t.pesin ? ' checked' : '') + '>Peşin ödeme seçenekleri yazsın</label><p class="up-n">Örnek</p><div class="uh-m" id="uh-on">' + upE(uhOrnek(A)) + '</div><div class="up-c">' + uhB('uhmkay', 'Kaydet', 'a') + uhB('uhmilk', 'İlk haline döndür') + uhB('uhv', 'Vazgeç', '', ' data-v="kart"') + '</div></section>';
+}
+function uhOrnek(A) { let f = (A || uhAileler()).find(f => !f.onaysiz.length) || (A || uhAileler())[0]; return f ? uhMesaj(Object.assign({}, f, { d: 'sira' }), UH.taslak.metin, UH.taslak.pesin) : 'Listede aile olunca örnek burada görünür.'; }
+function uhListe(A) { let q = upNorm(UH.q); return A.filter(f => !q || f.c.some(x => upNorm(x.k.ad).includes(q)) || upNorm(f.veli).includes(q)).map(f => '<div class="up-p"><button type="button" class="up-ps" data-up="uhac" data-ad="' + upE(f.id) + '"><span><b>' + upE(f.c.map(x => x.k.ad).join(', ')) + '</b><small>' + upE([f.veli, f.h.notu].filter(Boolean).join(' · ')) + '</small></span><span class="up-pt"><small>' + upE(uhDurum(f)) + '</small></span></button></div>').join('') || '<p class="up-n">Bu isimde aile yok.</p>'; }
+UP_S.haber = function () {
+    let A = uhAileler(), say = k => A.filter(f => f.d === k).length, n = A.length, t = say('tamam'), y = say('bekle') + say('konus');
+    if (!UH.s) UH.s = ['sira', 'eksik', 'bekle', 'konus', 'tamam'].find(say) || 'sira'; // ilk açılışta iş olan liste
+    if (!n) return '<section class="up-k"><h3>Haber verilecek aile yok</h3><p class="up-n">Önce “Fiyatlar”ı yaz, sonra “Kime ne kadar”da ücretleri onayla.</p></section>';
+    return '<section class="up-k"><p><b>' + n + ' aileden ' + (t + y) + ' tanesine yazıldı</b>, ' + t + ' tanesi tamam.</p><div class="uh-cub"><i style="width:' + t / n * 100 + '%"></i><i style="width:' + y / n * 100 + '%"></i></div><div class="up-c">' + Object.keys(UH_S).map(k => uhB('uhsuz', UH_S[k] + ' ' + say(k), UH.v === 'kart' && UH.s === k ? 'on' : '', ' data-k="' + k + '" aria-pressed="' + (UH.v === 'kart' && UH.s === k) + '"')).join('') + '</div></section>'
+        + (UH.geri ? '<div class="uh-g" role="status"><span>' + upE(UH.geri.y) + '</span>' + uhB('uhgeri', 'Geri al') + '</div>' : '')
+        + (UH.v === 'metin' ? uhMetinHTML(A) : UH.v === 'liste' ? '<input class="up-ara" id="uh-ara" type="search" autocomplete="off" placeholder="Çocuk ya da veli ara" aria-label="Çocuk ya da veli ara" value="' + upE(UH.q) + '"><section class="up-k" id="uh-l">' + uhListe(A) + '</section><p class="up-n">Ücreti değişmeyenler ve 45 gündür ne gelen ne ödeyenler bu listede yok.</p>' : uhKart(A))
+        + '<div class="up-c">' + uhB('uhv', UH.v === 'liste' ? 'Kartlar' : 'Tüm aileler', '', ' data-v="' + (UH.v === 'liste' ? 'kart' : 'liste') + '"') + (UH.v === 'metin' ? '' : uhB('uhv', 'Mesaj metni', '', ' data-v="metin"')) + '</div><p class="up-n">Mesajı sen gönderirsin. Uygulama WhatsApp’ı açar ve işaretler; mesajın ulaştığını bilemez. Aidat kayıtları değişmez.</p>';
+};
+const uhF = () => { let s = uhSimdi(uhAileler()); return s.l[s.i]; };
+// Kayıt başarılı olunca “Geri al” çıkar. keepalive: WhatsApp öne gelince istek yarıda kalmasın.
+function uhYaz(f, v, yazi, mesaj) {
+    if (UP.mesgul) return; UP.mesgul = true; let l = {}, once = {}, ilk = {};
+    f.c.forEach(x => { let k = 'h:' + x.k.ad, e = UP.plan[k] || {}; once[k] = Object.assign({}, UH_BOS); Object.keys(UH_BOS).forEach(a => { if (e[a] != null) once[k][a] = e[a]; }); ilk[k] = e.t || 0; l[k] = typeof v === 'function' ? v(x) : v; });
+    return upYazCok(l, mesaj || yazi).then(() => { UP.mesgul = false; if (Object.keys(l).some(k => (UP.plan[k] || {}).t > ilk[k])) { UH.geri = { y: yazi, l: once, s: UH.s, id: f.id }; UH.duz = UH.tel = false; } upTazele(); });
+}
+const uhTemiz = () => { UH.duz = UH.tel = false; UH.taslak = null; };
+Object.assign(UP_A, {
+    uhsuz(d) { uhTemiz(); UH.s = d.k; UH.v = 'kart'; UH.id = null; UH.i = 0; UH.geri = null; upTazele(); },
+    uhv(d) { uhTemiz(); UH.v = d.v; upTazele(); },
+    uhgit(d) { let { l, i } = uhSimdi(uhAileler()); if (!l.length) return; uhTemiz(); UH.id = l[(i + +d.n + l.length) % l.length].id; upTazele(); },
+    uhac(d) { let f = uhAileler().find(f => f.id === d.ad); if (!f) return; UH.s = f.d; UH.id = f.id; UH.v = 'kart'; uhTemiz(); upTazele(); },
+    uhkim() { let f = uhF(); if (!f) return; UP.s = 'kim'; UP.q = ''; UP.acik = f.onaysiz[0].k.ad; upTazele(); let e = document.querySelector('#up-kl .up-p.ac'); if (e) e.scrollIntoView({ block: 'center' }); },
+    uhonay() { let f = uhF(), id = f && f.id; if (!f) return; let r = upOnayYaz(upOnayla(f.onaysiz), f.ad + ' onaylandı'); if (r) r.then(() => { let y = uhAileler().find(x => x.id === id); if (y && y.d === 'sira') { UH.s = 'sira'; UH.id = id; } upTazele(); }); },
+    uhteldz() { UH.tel = !UH.tel; upTazele(); },
+    uhtel() {
+        let f = uhF(), n = uhNo((document.getElementById('uh-tel') || {}).value); if (!f || UP.mesgul) return; if (!n) return UP.Y.bildir('Numarayı 05 ile başlayan 11 rakam olarak yaz.', 'warning');
+        UP.mesgul = true; let id = f.id; UP.Y.telYaz(f.c.map(x => x.k), '+90 ' + uhTelYazi(n).slice(1)).then(() => UP.Y.bildir('Numara kaydedildi', 'success'), () => UP.Y.bildir('Numara kaydedilemedi, bağlantıyı kontrol et.', 'error')).then(() => { UP.mesgul = false; UH.tel = false; let y = uhAileler().find(x => x.c.some(c => c.k.ad === id)); if (y) { UH.s = y.d; UH.id = y.id; } upTazele(); });
+    },
+    uhduz() { UH.duz = !UH.duz; upTazele(); },
+    uhcev(d) { let f = uhF(); if (!f) return; let k = d.c === 'konus'; uhYaz(f, { dur: k ? 'konus' : 'tamam', cev: k ? null : d.c }, f.ad + ': ' + (k ? 'Konuşulacak' : UH_CEV[d.c])); },
+    uhbasa() { let f = uhF(); if (f) uhYaz(f, UH_BOS, f.ad + ' yeniden sırada'); },
+    uhgeri() { let g = UH.geri; if (!g || UP.mesgul) return; UP.mesgul = true; let t = (UP.plan[Object.keys(g.l)[0]] || {}).t; upYazCok(g.l, 'Geri alındı').then(() => { UP.mesgul = false; if ((UP.plan[Object.keys(g.l)[0]] || {}).t !== t) { UH.geri = null; UH.s = g.s; UH.id = g.id; UH.v = 'kart'; } upTazele(); }); },
+    uhmilk() { UH.taslak = { metin: uhMetin0(), pesin: true }; upTazele(); },
+    uhmkay() {
+        let t = UH.taslak, m = t.metin.trim(), yan = (m.match(/\{[^}]*\}/g) || []).find(x => !/^\{(tarih|ucretler|pesin)\}$/.test(x));
+        if (yan) return UP.Y.bildir(yan + ' tanınmıyor. Yalnız {tarih}, {ucretler} ve {pesin} kullanılır.', 'warning');
+        if (!m.includes('{tarih}') || !m.includes('{ucretler}')) return UP.Y.bildir('Metinde {tarih} ve {ucretler} kalmalı, yoksa aile tutarı göremez.', 'warning');
+        let once = (UP.plan.mesaj || {}).t; upYazCok({ mesaj: { metin: m === uhMetin0() ? null : m, pesin: t.pesin } }, 'Mesaj metni kaydedildi').then(() => { if ((UP.plan.mesaj || {}).t !== once) { uhTemiz(); UH.ozel = {}; UH.v = 'kart'; } upTazele(); });
+    }
+});
+document.addEventListener('click', e => {
+    let a = e.target.closest && e.target.closest('#uh-wa'); if (!a) return; if (UP.mesgul) return e.preventDefault(); let f = uhF(); if (!f) return e.preventDefault();
+    let t = Date.now(); uhYaz(f, x => f.d === 'bekle' ? { hat: t } : Object.assign({}, UH_BOS, { gon: t, tut: x.yeni, ay: x.zamAy, dur: 'bekle' }), f.ad + (f.d === 'bekle' ? ' hatırlatıldı' : ' gönderildi işaretlendi'));
+});
+document.addEventListener('input', e => {
+    let i = e.target; if (i.id === 'uh-ara') { UH.q = i.value; document.getElementById('uh-l').innerHTML = uhListe(uhAileler()); }
+    else if (i.id === 'uh-ozel') { UH.ozel[UH.an] = i.value; let f = uhF(), a = document.getElementById('uh-wa'); if (f && a) a.href = uhLink(f, i.value); }
+    else if (i.id === 'uh-metin') { UH.taslak.metin = i.value; document.getElementById('uh-on').textContent = uhOrnek(); }
+});
+document.addEventListener('change', e => {
+    let i = e.target; if (i.id === 'uh-pesin') { UH.taslak.pesin = i.checked; document.getElementById('uh-on').textContent = uhOrnek(); }
+    if (i.id === 'uh-not') { let f = uhF(), l = {}; if (f) { f.c.forEach(x => { l['h:' + x.k.ad] = { notu: i.value.trim() || null }; }); upYazCok(l, 'Not kaydedildi'); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'uh-tel') UP_A.uhtel(); });
+{ let x0 = null, y0 = 0; // yana kaydır = önceki / sonraki aile
+    document.addEventListener('touchstart', e => { let t = e.touches[0]; x0 = e.touches.length === 1 && e.target.closest && e.target.closest('#uh-kart') && !/INPUT|TEXTAREA/.test(e.target.tagName) ? t.clientX : null; y0 = t.clientY; }, { passive: true });
+    document.addEventListener('touchend', e => { if (x0 === null) return; let t = e.changedTouches[0], dx = t.clientX - x0; x0 = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(t.clientY - y0) * 1.5) UP_A.uhgit({ n: dx < 0 ? 1 : -1 }); }, { passive: true }); }

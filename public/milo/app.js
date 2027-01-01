@@ -648,8 +648,8 @@ function miloUcretPlanYukle() {
 }
 function miloUcretDikkat() { // Genel Bakış › yapılacaklar
     miloUcretPlanYukle(); if (!_miloUcretPlan || typeof upBekleyen !== 'function' || !miloOturum || miloOturum.rol !== 'yonetici') return [];
-    let n = upBekleyen(miloUcretAdaptor(), _miloUcretPlan); if (!n) return [];
-    return [{ renk: 'var(--ap-uyari)', baslik: n + ' öğrencinin yeni ücreti onay bekliyor' + (bugunISO() <= '2027-01-30' ? ' <i class="dag-yeni">YENİ</i>' : ''), alt: 'Tümünü birden ya da tek tek onayla', dugme: ['Aç', "UP.s='kim'; miloAidatGorunum='yerler'; miloSekme('aidat')"] }];
+    let n = upBekleyen(miloUcretAdaptor(), _miloUcretPlan), h = upHaberBekleyen(miloUcretAdaptor(), _miloUcretPlan), yeni = bugunISO() <= '2027-01-30' ? ' <i class="dag-yeni">YENİ</i>' : '';
+    return (h ? [{ renk: 'var(--ap-uyari)', baslik: h + ' aileye yeni ücret yazılacak' + yeni, alt: 'Mesaj hazır, WhatsApp’tan sen gönderirsin', dugme: ['Aç', "UP.s='haber'; miloAidatGorunum='yerler'; miloSekme('aidat')"] }] : []).concat(!n ? [] : [{ renk: 'var(--ap-uyari)', baslik: n + ' öğrencinin yeni ücreti onay bekliyor' + (bugunISO() <= '2027-01-30' ? ' <i class="dag-yeni">YENİ</i>' : ''), alt: 'Tümünü birden ya da tek tek onayla', dugme: ['Aç', "UP.s='kim'; miloAidatGorunum='yerler'; miloSekme('aidat')"] }]);
 }
 function miloAidatSonBilinenTutar(ad) {
     let kayitlar = miloDuesTum.filter(d => d.ad === ad && d.odendi && d.tutar);
@@ -948,6 +948,8 @@ function miloSirketAc() {
 function miloUcretAdaptor() {
     let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
     return { kulup: 'milo', url: '/ucret-plani', planAl: p => { _miloUcretPlan = p; _miloUcretPlanZ = Date.now(); }, istek: (yol, o) => miloApi(yol, o), kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
+        veli: k => { let u = miloUyeBul(k), bir = /\d{10}/.test(String(u.acilTelefon || '').replace(/\D/g, '')); return bir ? { tel: u.acilTelefon, ad: u.acilKisi || '' } : { tel: u.veli2Telefon || '', ad: u.veli2Kisi || u.acilKisi || '' }; },
+        telYaz: (l, tel) => Promise.all(l.map(k => miloApi(`/members/${encodeURIComponent(k.grup)}/${encodeURIComponent(k.ad)}`, { method: 'PATCH', body: JSON.stringify({ acilTelefon: tel }) }).then(() => { miloUyeBul(k).acilTelefon = tel; }))),
         dersler: async () => { let r = await Promise.all([miloApi('/antrenman-programi'), miloAttendanceTum.length ? null : miloApi('/attendance/auto')]); miloProgram = r[0].slots || []; if (r[1]) miloAttendanceTum = r[1].attendance || []; return miloProgram; },
         sinirYaz: (id, n) => miloApi('/antrenman-programi/' + id, { method: 'PUT', body: JSON.stringify({ kapasite: n }) }) };
 }
