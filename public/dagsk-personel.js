@@ -226,7 +226,7 @@ function psEkle() {
 function psKilitHTML(ne) {
     if (typeof _aidatKilitAcikMi !== 'undefined' && _aidatKilitAcikMi) return `<div class="ps-kilit"><div>${ne} gizli.</div><button class="ap-btn ana" onclick="paraGoster(true)">Göster</button></div>`; // PIN açık, yalnız göz kapalı
     return `<div class="ps-kilit"><div style="font-size:26px">🔒</div><div>${ne} kilitli. Aidat PIN'i ile aç (yalnız yönetici görür).</div>
-        <div class="ap-araclar"><input type="password" id="ps-pin" placeholder="PIN" autocomplete="off" inputmode="numeric" onkeydown="if(event.key==='Enter') psPinAc()"><button class="ap-btn ana" onclick="psPinAc()">🔓 Göster</button></div></div>`;
+        <div class="ap-araclar"><input type="password" id="ps-pin" placeholder="PIN" autocomplete="off" inputmode="numeric" onkeydown="if(event.key==='Enter') psPinAc()"><button class="ap-btn ana" onclick="psPinAc()">🔓 Göster</button>${typeof akDugme === 'function' ? akDugme('personel') : ''}</div></div>`;
 }
 async function psPinAc() {
     let el = document.getElementById('ps-pin'), pin = el ? el.value.trim() : '';

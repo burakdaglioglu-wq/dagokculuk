@@ -3886,18 +3886,24 @@
         let _aklHata = '';
         async function aidatKilitAc(pin, sessiz) {
             let r = await girisApi('/aidat-dogrula', { pin: pin }).catch(function() { return { ok: false, status: 0, data: {} }; });
-            if(r.ok) { _aidatKilitAcikMi = true; _aidatSon = Date.now(); paraGoster(true, true); return true; }
+            if(r.ok) { _aidatKilitAcikMi = true; _aidatSon = Date.now(); paraGoster(true, true); if(typeof akPinOldu === 'function') akPinOldu(r.data); return true; }
             _aklHata = r.status === 401 && r.data.error === 'oturum-yok' ? 'Oturumun sona ermiş, yeniden giriş yap.' : girisHataMesaji(r);
             if(!sessiz) showToast(_aklHata, 'error');
             return false;
         }
+        function aidatKilitAcildi() { _aklBuf = ''; egitmenRenderAidat(); let b = window._prBekleyen; window._prBekleyen = null; if(b) yonParaYukle().then(() => prYeni(b[0], b[1])); } // kilit yüzünden bekleyen kayıt formu
+        // v681: Face ID / desen (aidat-kilit.js, Milo ile ortak). Nereden açıldıysa orası yenilenir.
+        if(typeof akKur === 'function') akKur({ kulup: 'dag', ad: 'DAĞ S.K.', uid: () => _oturum && _oturum.id > 0 ? _oturum.id : 0, api: girisApi, hata: girisHataMesaji, bildir: (m, t) => showToast(m, t), acildi: yer => {
+            _aidatKilitAcikMi = true; _aidatSon = Date.now(); paraGoster(true, true);
+            if(yer === 'kart') ynKartYenile(); else if(yer === 'personel') { if(PS.profil) psProfilCiz(); psCiz(); } else if(yoneticiSekmeAktif === 'aidat') aidatKilitAcildi();
+        } });
         async function aidatKilitDogrula() {
             if(_aklMesgul) return;
             let alan = document.getElementById('aidat-kilit-pin'), girilen = (alan ? alan.value : _aklBuf).trim();
             if(!girilen) return aklMesaj('Önce PIN\'i gir.', true);
             _aklMesgul = true; let k = document.getElementById('akl'); if(k) k.classList.add('bekle');
             let ok = await aidatKilitAc(girilen, true); _aklMesgul = false;
-            if(ok) { _aklBuf = ''; egitmenRenderAidat(); let b = window._prBekleyen; window._prBekleyen = null; if(b) yonParaYukle().then(() => prYeni(b[0], b[1])); return; } // kilit yüzünden bekleyen kayıt formu
+            if(ok) { aidatKilitAcildi(); return; }
             k = document.getElementById('akl'); if(!k) return showToast(_aklHata, 'error');
             k.classList.remove('bekle', 'salla'); void k.offsetWidth; k.classList.add('salla');
             _aklBuf = ''; aklCiz(); aklMesaj(_aklHata, true);
@@ -4268,7 +4274,7 @@
 
         function egitmenRenderAidat() {
             let alan = document.getElementById(renderHedefId); if(!alan) return;
-            if(!_aidatKilitAcikMi) { if(alan.querySelector('#akl')) return; /* arka plan yenilemesi yazılan PIN'i silmesin */ alan.innerHTML = aidatKilitEkraniHTML(); setTimeout(() => { let el = document.getElementById('aidat-kilit-pin'); if(el) el.focus(); }, 100); return; }
+            if(!_aidatKilitAcikMi) { if(alan.querySelector('#akl')) return; /* arka plan yenilemesi yazılan PIN'i silmesin */ alan.innerHTML = typeof akSar === 'function' ? akSar(aidatKilitEkraniHTML()) : aidatKilitEkraniHTML(); setTimeout(() => { let el = document.getElementById('aidat-kilit-pin'); if(el && el.offsetParent) el.focus(); }, 100); return; }
             if(!aidatAy) aidatAy = bugunISO().slice(0, 7);
             ucretPlanYukle();
             if(!_aidatAyarSenk) { _aidatAyarSenk = true; aidatVarsayilanSenkron(false).then(degisti => { if(degisti && egitmenAltSekme === 'aidat') egitmenRenderAidat(); }); }
@@ -4405,7 +4411,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=31', PR_DOSYA = 'dagsk-para.js?v=6', PS_DOSYA = 'dagsk-personel.js?v=7', UP_DOSYA = 'ucret-plani.js?v=4';
+        const YN_DOSYA = 'yonetim-panel.js?v=32', PR_DOSYA = 'dagsk-para.js?v=6', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=4';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
             return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),

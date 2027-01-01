@@ -1396,7 +1396,7 @@
         let aidat;
         if (gizli) aidat = '<div class="yn-bos">Maddi bilgiler gizli.</div><button class="ap-btn ana" onclick="paraGoster(true)">Göster</button>';
         else if (!aidatHazir) aidat = YN.aidatDurum === 'oturum' ? `<div class="yn-bos">🔑 Bu cihazda oturum kapanmış; aidat bilgisi girişten sonra gelir.</div>${Y.girisIste ? '<button class="ap-btn ana" onclick="YN.Y.girisIste()">Giriş yap</button> ' : ''}<button class="ap-btn" onclick="ynAidatYukle()">↻ Yeniden dene</button>` : YN.aidatDurum === 'hata' ? '<div class="yn-bos">Aidat bilgisi alınamadı. Bağlantını kontrol et.</div><button class="ap-btn ana" onclick="ynAidatYukle()">↻ Yeniden dene</button>' : '<div class="yn-bos">Aidat bilgisi yükleniyor…</div>';
-        else if (!aidatAcik) aidat = `<div class="yn-bos">🔒 Aidat bilgileri aidat PIN'i ile görünür.</div><div class="ap-filtre yn-pdf-gizle"><input type="password" id="yn-kart-pin" placeholder="Aidat PIN'i" autocomplete="off" style="max-width:180px" onkeydown="if(event.key==='Enter') ynKartPin()"><button class="ap-btn ana" onclick="ynKartPin()">🔓 Göster</button></div>`;
+        else if (!aidatAcik) aidat = `<div class="yn-bos">🔒 Aidat bilgileri aidat PIN'i ile görünür.</div><div class="ap-filtre yn-pdf-gizle"><input type="password" id="yn-kart-pin" placeholder="Aidat PIN'i" autocomplete="off" style="max-width:180px" onkeydown="if(event.key==='Enter') ynKartPin()"><button class="ap-btn ana" onclick="ynKartPin()">🔓 Göster</button>${typeof akDugme === 'function' ? akDugme('kart') : ''}</div>`;
         else {
             let form = '';
             if (YN.kartAy && YN.kartAy.slice(0, 4) === yil) {

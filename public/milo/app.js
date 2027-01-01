@@ -932,9 +932,11 @@ async function miloProfilSil(grup, ad) {
 let miloAidatAcik = false;
 async function miloAidatKilitAc(pin) {
     let r = await miloGirisApi('/aidat-dogrula', { pin }).catch(() => ({ ok: false, status: 0, data: {} }));
-    if (r.ok) { miloAidatAcik = true; return true; }
+    if (r.ok) { miloAidatAcik = true; if (typeof akPinOldu === 'function') akPinOldu(r.data); return true; }
     showToast(miloGirisHata(r), 'error'); return false;
 }
+// v681: Face ID / desen (/aidat-kilit.js, DAĞ ile ortak)
+if (typeof akKur === 'function') akKur({ kulup: 'milo', ad: 'MILO FITT KIDS', uid: () => miloOturum && miloOturum.id > 0 ? miloOturum.id : 0, api: miloGirisApi, hata: miloGirisHata, bildir: (m, t) => showToast(m, t), acildi: yer => { if (yer === 'kart') { miloAidatAcik = true; ynKartYenile(); } else if (miloAktifSekme === 'aidat') { miloAidatAcik = true; miloAidatCiz(); } } });
 async function miloAidatKilitDogrula() {
     let e = document.getElementById('milo-aidat-kilit-pin'), pin = e ? e.value.trim() : ''; if (!pin) return showToast('PIN gir.', 'warning');
     if (await miloAidatKilitAc(pin)) miloAidatCiz(); else if (e) { e.value = ''; e.focus(); }
@@ -983,8 +985,10 @@ function miloUcretAdaptor() {
 function miloAidatCiz() {
     let alan = document.getElementById('milo-icerik');
     if (!miloAidatAcik) {
-        alan.innerHTML = `<div class="milo-card" style="max-width:420px; margin:30px auto; text-align:center;"><div style="font-size:34px;">🔒</div><b>Aidat kilitli</b><div style="font-size:12.5px; color:var(--text-muted); margin:6px 0 12px;">Aidat PIN'ini gir (ayrı PIN ayarlanmadıysa kendi giriş PIN'in).</div><input id="milo-aidat-kilit-pin" type="password" class="milo-input" autocomplete="off" aria-label="Aidat PIN'i" onkeydown="if(event.key==='Enter') miloAidatKilitDogrula()"><button class="milo-btn-full" onclick="miloAidatKilitDogrula()">🔓 Kilidi aç</button></div>`;
-        setTimeout(() => { let e = document.getElementById('milo-aidat-kilit-pin'); if (e) e.focus(); }, 80);
+        if (alan.querySelector('#milo-aidat-kilit-pin')) return; // arka plan yenilemesi yazılan PIN'i silmesin
+        let pinH = `<div class="milo-card" style="max-width:420px; margin:30px auto 10px; text-align:center;"><div style="font-size:34px;">🔒</div><b>Aidat kilitli</b><div style="font-size:12.5px; color:var(--text-muted); margin:6px 0 12px;">Aidat PIN'ini gir (ayrı PIN ayarlanmadıysa kendi giriş PIN'in).</div><input id="milo-aidat-kilit-pin" type="password" class="milo-input" autocomplete="off" aria-label="Aidat PIN'i" onkeydown="if(event.key==='Enter') miloAidatKilitDogrula()"><button class="milo-btn-full" onclick="miloAidatKilitDogrula()">🔓 Kilidi aç</button></div>`;
+        alan.innerHTML = typeof akSar === 'function' ? akSar(pinH) : pinH;
+        setTimeout(() => { let e = document.getElementById('milo-aidat-kilit-pin'); if (e && e.offsetParent) e.focus(); }, 80);
         return;
     }
     miloUcretPlanYukle(); if (_miloSirketBekle) setTimeout(miloSirketAc, 0);

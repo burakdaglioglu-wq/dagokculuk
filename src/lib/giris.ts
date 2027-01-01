@@ -275,11 +275,11 @@ export async function passkeyImzaDogrula(publicKeyB64u: string, alg: number, aut
   }
   return false;
 }
-export async function authDataKontrol(authData: Uint8Array, rpId: string): Promise<{ sayac: number } | null> {
+export async function authDataKontrol(authData: Uint8Array, rpId: string): Promise<{ sayac: number; kimlikli: boolean } | null> {
   if (authData.length < 37) return null;
   const rpOzet = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(rpId)));
   for (let i = 0; i < 32; i++) if (authData[i] !== rpOzet[i]) return null;
   if (!(authData[32] & 0x01)) return null; // kullanıcı varlığı (UP) bayrağı
   const sayac = ((authData[33] << 24) >>> 0) + (authData[34] << 16) + (authData[35] << 8) + authData[36];
-  return { sayac };
+  return { sayac, kimlikli: !!(authData[32] & 0x04) }; // UV: yüz, parmak izi ya da cihaz şifresi soruldu
 }

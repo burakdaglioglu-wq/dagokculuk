@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v681 (2027-01-01) 🔒 Aidat kilidi: Face ID / parmak izi + 9 noktalı desen, PIN yedek (DAĞ + Milo)
+- **Kullanıcı seçimi:** Face ID + desen, PIN yedek, iki kulüp. Kilidin ne zaman geldiği DEĞİŞMEDİ (DAĞ 15 dk, Milo sekmeden çıkınca).
+- **Dosyalar:** `public/aidat-kilit.js` (`ak*`, `akKur` adaptörü, kulübün PIN kutusunu `akSar` sarar), `src/routes/aidatKilit.ts`. Migration yok: `giris_ayarlar` → `aidat_desen:<kişi>` (PBKDF2), `aidat_pk:<passkey>`.
+- **Kurulum** yalnız yeni girilmiş aidat PIN'inin 10 dk'lık izniyle (`aidat-izin`). Face ID kimliği doğrulanmış (UV) olmalı. Giriş için kayıtlı cihaz aidata ayrıca tanıtılır.
+- **Desen:** en az 6 nokta, kolay şekiller reddedilir, kilitte çizgi görünmez, hesap başına 5 yanlışta kapanır; PIN ya da Face ID ile açınca yeniden çalışır.
+- PIN (kişisel ya da aidat) değişince desen ve Face ID izinleri silinir. Milo passkey kimliği artık `milo-u<id>` (DAĞ ile aynı alan adında birbirini eziyordu). Test 312.
+
 ## v680 (2027-01-01) 🔐 Milo PIN ekranı DAĞ v679 ile aynı düzende
 - Renkler Milo temasından. Kişi listesi `milo_giris_durum` ile hemen açılır, arkadan tazelenir; hatırlanan oturum (`/ben`) sayfa açılırken sorulur (`miloBenSoz`).
 - Tuşlar `miloTus` (pointerdown), noktalar yerinde güncellenir. PIN uzunluğu `milo_pin_uz_<id>`, dolunca gönderilir.
