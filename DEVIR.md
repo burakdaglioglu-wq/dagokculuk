@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v695 (2027-01-02) ⏪ Ders videosunda sarma çubuğu + kabza videosunun Mola sorusu
+- `dagsk-video-ders.js` `sarKur/sarGit/sarHiz`: zaman çubuğu, 5 sn geri/ileri, 1× ½× ¼×. Hem alt şeritte hem tam ekran şeridinde. Duraklatılmışken sarınca durmuş kalır. Yavaşta ses kapanır.
+- `dagsk-mola-ders.js` `kabza10`: yalnız `a10-kabza-` dosyasına bağlı soru (kullanıcı onayladı). Test 324.
+
 ## v694 (2027-01-02) 🏹 Yeni anatomili video: Kabza tutuşu, A mı B mi? (kullanıcı onayladı)
 - Havuzda `Klasik Teknik`, tk03'ün hemen arkasında: `a10-kabza-a-mi-b-mi-sesli.mp4` (47 sn). Yalnız DAĞ. mp4 git'te yok (gitignore), kopyası `_videolar/video-havuzu/`.
 - Üretim `_reklam/anatomi/`: `incelt.mjs` (sol el ağı) → `kabza-coz.mjs` (el duruşu çözücü) → `EK=kabza-el.js,kabza-durus.js,kabza-film.js node uret.mjs a10 10` → `bitir.mjs a10`; denetim `kabza-denet.mjs`.

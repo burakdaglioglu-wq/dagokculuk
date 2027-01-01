@@ -131,6 +131,10 @@
         ['takip', 'Tetik açıldı. Atış bitti mi?', 'Hayır, ok varana kadar beklerim', 'Evet, kolumu indiririm', 'Evet, arkamı dönerim', 'Yay erken kayarsa ok da kayar.']
     ];
     [['hata', HATA], ['mhata', MHATA]].forEach(([a, L]) => L.forEach((h, i) => { SORU[a + (i + 1)] = [{ s: h[1], c: [h[2], h[3], h[4]], n: h[5] }]; DENE[a + (i + 1)] = DENE[h[0]]; }));
+    // Kabza tutuşu A mı B mi (a10): videonun kendi sorusu; dene hareketi tutuş evresinden.
+    SORU.kabza10 = [{ s: 'Baskı elinin neresinde olmalı?', c: ['Başparmağımın altındaki etli yerde', 'Avucumun tam ortasında', 'Parmak uçlarımda'], n: 'Orası yayı düz iter. Parmakların gevşek kalır, yay elinde dönmez.' }];
+    DENE.kabza10 = DENE.tutus;
+    const ozelNo = (m) => /^a10-kabza-/.test((m && m.dosya) || '') ? 'kabza10' : '';
     const hataNo = (m) => { const e = /^(m?)h(\d\d)-hata-/.exec((m && m.dosya) || ''); return e ? e[1] + 'hata' + (+e[2]) : ''; };
     const son = {}; // aynı soru, havuz bitmeden yeniden gelmez (sayfa açık kaldıkça)
     function sec(tablo, ad, konu) {
@@ -138,6 +142,6 @@
         const x = l[k.shift()]; son[a] = k; son[a + '_'] = x; return x;
     }
     // havuz kaydının konusu: evre; DAĞ Kondisyon klipleri "bilgi" yazıyor ama soruları kondisyon
-    const konu = (m) => hataNo(m) ? hataNo(m) : /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
+    const konu = (m) => ozelNo(m) ? ozelNo(m) : hataNo(m) ? hataNo(m) : /^Makaralı/.test((m && m.grup) || '') ? 'makarali' : /kondisyon/i.test((m && m.grup) || '') ? 'kondisyon' : (m && m.faz) || (m && m.tur === 'analiz' ? 'birakis' : 'bilgi');
     window.MOLA_DERS = { SORU, DENE, konu, soru: (k) => { const x = sec(SORU, 's', k); return { s: x.s, n: x.n, dogru: x.c[0], c: x.c.slice().sort(() => Math.random() - .5) }; }, dene: (k) => sec(DENE, 'd', k) };
 })();

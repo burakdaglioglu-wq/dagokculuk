@@ -83,7 +83,7 @@ export default async function ({ log }) {
           await p.waitForTimeout(1500); await p.screenshot({ path: 'tests/e2e/_cikti/makarali-' + w + '.png' });
           // v662 sade tam ekran: bizim yazılar videonun altyazısını örtmez, saat üstte; Ayrıntı ile bütün düğmeler gelir
           await p.keyboard.press('f'); await p.waitForTimeout(500);
-          const tam = () => p.evaluate(() => { const g = (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== 'none'; }; return { yazi: g('.vd-fs-yazi'), serit: g('#vd-fs-seritler'), dugme: [...document.querySelectorAll('.vd-fsbar .vd-btn')].filter((b) => getComputedStyle(b).display !== 'none').length, saat: document.querySelector('#vd-saat').getBoundingClientRect().bottom < innerHeight * .15 }; });
+          const tam = () => p.evaluate(() => { const g = (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== 'none'; }; return { yazi: g('.vd-fs-yazi'), serit: g('#vd-fs-seritler'), dugme: [...document.querySelectorAll('.vd-fsbar .vd-btn')].filter((b) => !b.closest('.vd-sar') && getComputedStyle(b).display !== 'none').length, saat: document.querySelector('#vd-saat').getBoundingClientRect().bottom < innerHeight * .15 }; });
           esit(JSON.stringify(await tam()), JSON.stringify({ yazi: false, serit: false, dugme: 5, saat: true }), 'sade tam ekran');
           await p.evaluate(() => document.querySelector('[data-fs="sade"]').click()); const ay = await tam(); dogrula(!ay.yazi && ay.serit && ay.dugme > 9, 'ayrıntılı tam ekran: ' + JSON.stringify(ay));
           await p.evaluate(() => document.querySelector('[data-fs="sade"]').click()); await p.keyboard.press('f'); await p.waitForTimeout(400);
