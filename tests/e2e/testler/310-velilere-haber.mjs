@@ -28,6 +28,7 @@ export default async function ({ log }) {
       await ac(ELA); dogrula(/onaylanmamış/.test(await kart()) && (await kart()).includes(CAN) && await q.locator('#uh-wa').count() === 0, 'onaysız kart: ' + await kart()); await cek(q, 'onaysiz');
       await q.locator('[data-up="uhonay"]').click(); await q.waitForSelector('#uh-wa'); await cek(q, 'sirada');
       const m = await q.innerText('.uh-m'); for (const x of ['1 Mart 2027', '• Ela (8 ders): 6.000 TL', '• Can (8 ders): 6.000 TL', '3 ay: 34.200 TL', '6 ay: 64.800 TL', 'MILO FITT KIDS']) dogrula(m.includes(x), 'mesajda yok: ' + x + '\n' + m); dogrula(!/[{}]|5\.000/.test(m), 'eski ücret ya da boş alan');
+      if (bugun.startsWith('2027-01')) { dogrula(/^Merhabalar, yeni yılınız kutlu olsun\./.test(m) && !/Merhaba,/.test(m) && m.includes('hedeflerimize doğru ilerlemeye devam ediyoruz.\n\n1 Mart 2027'), 'yeni yıl kutlaması: ' + m); const y = await q.evaluate(() => [uhYil('Merhaba,\n\nÖzel'), uhYil('Özel'), uhYil('Yeni yılınız kutlu olsun. X')]); dogrula(y[0] === y[1] && y[0].endsWith('ediyoruz.\n\nÖzel') && y[2] === 'Yeni yılınız kutlu olsun. X', 'kutlama kuralı ' + y); }
       const href = await q.getAttribute('#uh-wa', 'href'); dogrula(href.startsWith('https://api.whatsapp.com/send?phone=905550000001&text=') && decodeURIComponent(href.split('text=')[1]) === m, 'WhatsApp bağlantısı');
       dogrula(await q.evaluate(() => upHaberBekleyen(miloUcretAdaptor(), UP.plan)) >= 1, 'ana ekran hatırlatması');
       // yalnız bu mesajı düzelt
@@ -52,7 +53,7 @@ export default async function ({ log }) {
       esit((await miloApi('/members')).d.members.find((u) => u.ad === MERT).acilTelefon.replace(/\D/g, ''), '905550000002', 'numara sunucuda');
       // mesaj metni
       await q.locator('[data-v="metin"]').click(); await q.fill('#uh-metin', 'Selam {ad}'); await q.locator('[data-up="uhmkay"]').click(); await q.waitForTimeout(300); dogrula(!(await plan()).mesaj.metin, 'bilinmeyen alan kaydedildi');
-      await q.fill('#uh-metin', 'Selam, {tarih}:\n{ucretler}\n\n{pesin}\n\nSon'); await q.locator('#uh-pesin').uncheck(); dogrula(!/Peşin/.test(await q.innerText('#uh-on')), 'peşin kapalı önizleme'); await cek(q, 'metin'); await q.locator('[data-up="uhmkay"]').click(); await q.waitForSelector('#uh-kart'); await ac(MERT); dogrula(/^Selam, 1 Mart 2027:/.test(await q.innerText('.uh-m')) && !/Peşin|\n\n\n/.test(await q.innerText('.uh-m')), 'yeni metin');
+      await q.fill('#uh-metin', 'Selam, {tarih}:\n{ucretler}\n\n{pesin}\n\nSon'); await q.locator('#uh-pesin').uncheck(); dogrula(!/Peşin/.test(await q.innerText('#uh-on')), 'peşin kapalı önizleme'); await cek(q, 'metin'); await q.locator('[data-up="uhmkay"]').click(); await q.waitForSelector('#uh-kart'); await ac(MERT); dogrula(/^Selam, 1 Mart 2027:/m.test(await q.innerText('.uh-m')) && !/Peşin|\n\n\n/.test(await q.innerText('.uh-m')), 'yeni metin');
       dogrula(await yataydaTasmaYok(q), '390 taşma'); for (const w of [360, 820, 1366]) { await q.setViewportSize({ width: w, height: 860 }); dogrula(await yataydaTasmaYok(q), w + ' taşma'); await cek(q, 'milo-' + w); }
       esit(hatalar.length, 0, 'Milo hata: ' + hatalar.join(' | '));
     } finally { await ctx.close(); }

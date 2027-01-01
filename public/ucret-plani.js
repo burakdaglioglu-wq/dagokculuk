@@ -241,13 +241,17 @@ function upHaberBekleyen(Y, plan) {
     if (!plan || !Object.keys(plan).some(k => k.startsWith('k:') && plan[k].onay)) return 0;
     let s = [UP.Y, UP.plan, UP.ders]; UP.Y = Y; UP.plan = plan; UP.ders = []; try { return uhAileler().filter(f => f.d === 'sira').length; } finally { [UP.Y, UP.plan, UP.ders] = s; }
 }
+// Yeni yıl kutlaması (v683): yalnız Ocak 2027. Kaydedilmiş özel metinde de "Merhaba," yerine geçer; metinde kutlama varsa ikinci kez eklenmez.
+const UH_YIL = 'Merhabalar, yeni yılınız kutlu olsun. 2027’nin size ve ailenize sağlık ve mutluluk getirmesini diliyoruz. Yeni yılda da çocuklarımızla birlikte hedeflerimize doğru ilerlemeye devam ediyoruz.';
+const uhYilAcik = () => upIso(new Date()).startsWith('2027-01');
+const uhYil = m => !uhYilAcik() || /yeni yıl/i.test(m) ? m : UH_YIL + '\n\n' + m.replace(/^\s*Merhaba(lar)?\s*[,.!]?\s*/i, '');
 function uhMesaj(f, metin, pesin) {
     let bas = f.c[0].zamAy, a = UP.plan.ayar, k = UP.plan.mesaj || {}, dag = UP.Y.kulup === 'dag', top = al => f.c.reduce((t, x) => t + x[al], 0);
     if (f.d === 'bekle') return 'Merhaba,\n\n' + uhTarih(bas) + ' tarihinde başlayacak yeni ders ücretimizi size yazmıştık. Nasıl devam etmek istediğinizi bize yazabilir misiniz?\n\nTeşekkür ederiz,\n' + UH_KULUP[UP.Y.kulup];
     if (pesin == null) pesin = k.pesin !== false;
     let pe = [a.ind3 && '• 3 ay: ' + uhTl(top('ay3')), a.ind6 && '• 6 ay: ' + uhTl(top('ay6'))].filter(Boolean);
     let o = { tarih: uhTarih(bas), ucretler: f.c.map(x => '• ' + uhIlk(x.k.ad) + ' (' + (dag ? 'haftada ' + x.gun + ' gün' : x.gun * 4 + ' ders') + '): ' + uhTl(x.yeni) + (x.zamAy !== bas ? ', başlangıcı ' + uhTarih(x.zamAy) : '')).join('\n'), pesin: pesin && pe.length ? 'Peşin ödemede indirim var:\n' + pe.join('\n') : '' };
-    return (metin || k.metin || uhMetin0()).replace(/\{(tarih|ucretler|pesin)\}/g, (_, n) => o[n]).replace(/\n{3,}/g, '\n\n').trim();
+    return uhYil(metin || k.metin || uhMetin0()).replace(/\{(tarih|ucretler|pesin)\}/g, (_, n) => o[n]).replace(/\n{3,}/g, '\n\n').trim();
 }
 const UH_S = { sira: 'Sırada', bekle: 'Cevap bekleyen', konus: 'Konuşulacak', tamam: 'Tamam', eksik: 'Eksik' };
 const uhDurum = f => f.d === 'eksik' ? (f.onaysiz.length ? 'onay yok' : 'numara yok') : f.d === 'sira' ? (f.degisti ? 'ücreti değişti, yeniden yaz' : 'sırada') : f.d === 'tamam' ? UH_CEV[f.h.cev] || 'tamam' : f.d === 'konus' ? 'konuşulacak' : 'cevap bekliyor';
@@ -273,7 +277,7 @@ function uhKart(A) {
 }
 function uhMetinHTML(A) {
     let k = UP.plan.mesaj || {}, t = UH.taslak || { metin: k.metin || uhMetin0(), pesin: k.pesin !== false }; UH.taslak = t;
-    return '<section class="up-k uh-k"><h3>Mesaj metni</h3><p class="up-n">{tarih}, {ucretler} ve {pesin} her ailede kendiliğinden dolar; bu sözleri silme.</p><textarea id="uh-metin" rows="14" maxlength="1500" aria-label="Mesaj metni">' + upE(t.metin) + '</textarea><label class="uh-s"><input type="checkbox" id="uh-pesin"' + (t.pesin ? ' checked' : '') + '>Peşin ödeme seçenekleri yazsın</label><p class="up-n">Örnek</p><div class="uh-m" id="uh-on">' + upE(uhOrnek(A)) + '</div><div class="up-c">' + uhB('uhmkay', 'Kaydet', 'a') + uhB('uhmilk', 'İlk haline döndür') + uhB('uhv', 'Vazgeç', '', ' data-v="kart"') + '</div></section>';
+    return '<section class="up-k uh-k"><h3>Mesaj metni</h3><p class="up-n">{tarih}, {ucretler} ve {pesin} her ailede kendiliğinden dolar; bu sözleri silme.' + (uhYilAcik() ? ' Ocak ayı boyunca “Merhaba” yerine yeni yıl kutlaması yazılır, aşağıdaki örnekte görünür.' : '') + '</p><textarea id="uh-metin" rows="14" maxlength="1500" aria-label="Mesaj metni">' + upE(t.metin) + '</textarea><label class="uh-s"><input type="checkbox" id="uh-pesin"' + (t.pesin ? ' checked' : '') + '>Peşin ödeme seçenekleri yazsın</label><p class="up-n">Örnek</p><div class="uh-m" id="uh-on">' + upE(uhOrnek(A)) + '</div><div class="up-c">' + uhB('uhmkay', 'Kaydet', 'a') + uhB('uhmilk', 'İlk haline döndür') + uhB('uhv', 'Vazgeç', '', ' data-v="kart"') + '</div></section>';
 }
 function uhOrnek(A) { let f = (A || uhAileler()).find(f => !f.onaysiz.length) || (A || uhAileler())[0]; return f ? uhMesaj(Object.assign({}, f, { d: 'sira' }), UH.taslak.metin, UH.taslak.pesin) : 'Listede aile olunca örnek burada görünür.'; }
 function uhListe(A) { let q = upNorm(UH.q); return A.filter(f => !q || f.c.some(x => upNorm(x.k.ad).includes(q)) || upNorm(f.veli).includes(q)).map(f => '<div class="up-p"><button type="button" class="up-ps" data-up="uhac" data-ad="' + upE(f.id) + '"><span><b>' + upE(f.c.map(x => x.k.ad).join(', ')) + '</b><small>' + upE([f.veli, f.h.notu].filter(Boolean).join(' · ')) + '</small></span><span class="up-pt"><small>' + upE(uhDurum(f)) + '</small></span></button></div>').join('') || '<p class="up-n">Bu isimde aile yok.</p>'; }

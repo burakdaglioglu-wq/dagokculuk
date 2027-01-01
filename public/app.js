@@ -4411,7 +4411,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=32', PR_DOSYA = 'dagsk-para.js?v=6', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=4';
+        const YN_DOSYA = 'yonetim-panel.js?v=32', PR_DOSYA = 'dagsk-para.js?v=6', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=5';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
             return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
