@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v694 (2027-01-02) 🏹 Yeni anatomili video: Kabza tutuşu, A mı B mi? (kullanıcı onayladı)
+- Havuzda `Klasik Teknik`, tk03'ün hemen arkasında: `a10-kabza-a-mi-b-mi-sesli.mp4` (47 sn). Yalnız DAĞ. mp4 git'te yok (gitignore), kopyası `_videolar/video-havuzu/`.
+- Üretim `_reklam/anatomi/`: `incelt.mjs` (sol el ağı) → `kabza-coz.mjs` (el duruşu çözücü) → `EK=kabza-el.js,kabza-durus.js,kabza-film.js node uret.mjs a10 10` → `bitir.mjs a10`; denetim `kabza-denet.mjs`.
+- Bilinen: eski klasik videolarda (tk, h) ok gövdenin yanlış yanında (göğüs tarafı). a10'da doğru; eskilere dokunulmadı, kullanıcı karar verecek.
+
 ## v693 (2027-01-01) 🧰 Milo: Silinenler, Yedek, aylık aidat bildirimi, kâr zarar PDF'i (v692 listesinden kullanıcının onayladığı dördü)
 - **Yeni tablo/migration yok**, hepsi `DB_MILO.meta` içinde: `silinen:<grup>|<ad>` (silinen kart + kim, ne zaman), `yedek_bas:<gün>` + `yedek:<gün>:<000>` (parçalı JSON; gün sonundaki "o" = geri yüklemeden önceki hal), `aidat_bildirim` (gün, 0 kapalı), `aidat_bildirim_son`. Uçlar `src/routes/milo/bakim.ts`, yalnız yönetici (`miloMaliMi`).
 - **Yedek `src/lib/miloYedek.ts`:** cron her gün 03:00'ten sonra bir kez alır, 14 gün tutar. Yeni Milo tablosu açılırsa **TABLOLAR listesine ekle**. Giriş hesapları, oturumlar, PIN, `foto:` ve `g:` görselleri girmez, geri yükleme de dokunmaz. Geri yükleme tek işlemdir (json_each), önce şimdiki hali saklar.

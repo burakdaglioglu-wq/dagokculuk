@@ -114,6 +114,47 @@
     },
     {
       "grup": "Klasik Teknik",
+      "dosya": "a10-kabza-a-mi-b-mi-sesli.mp4",
+      "ad": "Kabza tutuşu: A mı, B mi?",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "TUTUŞUNU BUL",
+      "maddeler": [
+        "BAŞPARMAK İLERİ, KABZA V'DE",
+        "BASKI BAŞPARMAK KÖKÜNDE",
+        "A VE B İLE 3'ER OK AT, SIKI GRUBU SEÇ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 13.8,
+          "ad": "Kabza V'de"
+        },
+        {
+          "t": 15.8,
+          "ad": "Boğumlar 45°"
+        },
+        {
+          "t": 17.9,
+          "ad": "Baskı noktası"
+        },
+        {
+          "t": 21.3,
+          "ad": "Kabza sıkılıyor"
+        },
+        {
+          "t": 28.4,
+          "ad": "A: açık el"
+        },
+        {
+          "t": 32.9,
+          "ad": "B: hafif kavrama"
+        }
+      ]
+    },
+    {
+      "grup": "Klasik Teknik",
       "dosya": "tk04-parmak-kancasi-klasik-sesli.mp4",
       "ad": "Parmak kancası",
       "tur": "izle",
