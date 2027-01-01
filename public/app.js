@@ -8171,7 +8171,7 @@
             if(_girisDurum && !_girisDurum.kurulumGerekli) { // bildiğimiz listeyle hemen aç, arkadan tazele
                 girisPaneliGoster('giris');
                 let once = JSON.stringify(_girisDurum); await girisDurumYukle();
-                if(JSON.stringify(_girisDurum) === once || !_girisPanelAcik('giris') || _girisHedef !== hedef || _girisMesgul || _girisBuffer || _girisSifreModu) return;
+                if(JSON.stringify(_girisDurum) === once || !_girisPanelAcik('giris') || _girisHedef !== hedef || _girisMesgul || _girisBuffer || _girisSifreModu || document.querySelector('#giris-sifre .gs-giris')) return;
                 girisPaneliGoster(_girisDurum.kurulumGerekli ? 'kurulum' : 'giris'); return;
             }
             await girisDurumYukle();

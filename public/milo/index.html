@@ -315,12 +315,39 @@
         <div id="milo-sporcu-icerik" style="max-width:480px; margin:0 auto; width:100%;"></div>
     </div>
 
+    <style>
+        /* v680: PIN ekranı DAĞ v679 düzeninde; renkler seçili Milo temasından gelir */
+        #milo-giris { gap:clamp(8px, 1.8dvh, 16px) !important; padding:14px 20px calc(14px + env(safe-area-inset-bottom, 0px)) !important; justify-content:flex-start !important; }
+        #milo-giris::before, #milo-giris::after { content:''; margin:auto 0; } #milo-giris > * { flex-shrink:0; }
+        #milo-giris .milo-logo-img { width:clamp(110px, 20dvh, 170px); filter:none; margin:0 auto; }
+        .mgs-baslik { margin:0; font-size:21px; line-height:1.2; font-weight:800; color:var(--milo-ink); text-align:center; }
+        #milo-giris .milo-gs-alan { max-width:316px; gap:clamp(8px, 1.9dvh, 18px); }
+        #milo-giris .milo-gs-kisi { border:1.5px solid transparent; background:color-mix(in srgb, var(--milo-ink) 9%, transparent); font-weight:700; touch-action:manipulation; }
+        #milo-giris .milo-gs-kisi.secili { border-color:var(--milo-teal); }
+        #milo-giris .milo-gs-noktalar { gap:16px; margin:4px 0; }
+        #milo-giris .milo-gs-noktalar span { border:0; background:color-mix(in srgb, var(--milo-ink) 24%, transparent); }
+        #milo-giris .milo-gs-noktalar span.dolu { background:var(--milo-teal); }
+        #milo-giris .milo-gs-tuslar { --t:clamp(50px, 9.6dvh, 76px); grid-template-columns:repeat(3, var(--t)); justify-content:space-between; gap:clamp(6px, 1.5dvh, 14px) 0; width:min(100%, 284px); touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+        #milo-giris .milo-gs-tuslar .milo-pin-btn { width:var(--t); height:var(--t); padding:0; display:grid; place-items:center; border:0 !important; border-radius:50%; box-shadow:none !important; background:color-mix(in srgb, var(--milo-ink) 10%, transparent) !important; color:var(--milo-ink) !important; font-size:27px; font-weight:600; transform:none !important; transition:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+        #milo-giris .milo-gs-tuslar .milo-pin-btn:active { background:color-mix(in srgb, var(--milo-ink) 30%, transparent) !important; }
+        #milo-giris .milo-gs-tuslar .milo-gs-sil { background:transparent !important; }
+        #milo-giris .milo-gs-tuslar .milo-gs-tamam { background:var(--milo-teal) !important; color:#fff !important; font-size:19px; font-weight:800; }
+        html.milo-tema-gece #milo-giris .milo-gs-tuslar .milo-gs-tamam { color:#1a0c00 !important; }
+        #milo-giris .milo-gs-hatirla { align-self:center; }
+        #milo-giris .milo-gs-ikincil { min-height:44px; border:0; font-size:15px; }
+        .milo-gs-bekle .milo-gs-noktalar span { animation:mgsNabiz .7s ease-in-out infinite alternate; } .milo-gs-bekle .milo-gs-tuslar { opacity:.55; }
+        @keyframes mgsNabiz { to { opacity:.35; } }
+        @media (max-height:760px) { #milo-giris .milo-gs-tuslar { --t:clamp(50px, 8dvh, 76px); } #milo-giris .milo-logo-img { width:96px; } #milo-giris .milo-gs-cok .milo-gs-kisiler { display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; } #milo-giris .milo-gs-cok .milo-gs-kisi { min-height:38px; min-width:0; padding:2px 10px; font-size:13px; line-height:1.1; overflow-wrap:anywhere; } #milo-giris:has(.milo-gs-cok) .milo-logo-img { display:none; } #milo-giris .milo-gs-alan.milo-gs-cok { flex-flow:row wrap; justify-content:center; gap:7px 4px; } #milo-giris .milo-gs-cok .milo-gs-noktalar, #milo-giris .milo-gs-cok .milo-gs-hatirla { width:100%; justify-content:center; } #milo-giris .milo-gs-cok .milo-gs-ikincil { font-size:12.5px; padding:0 6px; } #milo-giris .milo-gs-cok .milo-gs-tuslar { --t:clamp(48px, 7.4dvh, 70px); } }
+        @media (min-height:701px) and (max-height:920px) { #milo-giris:has(.milo-gs-passkey) .milo-logo-img { width:92px; } #milo-giris:has(.milo-gs-passkey) { gap:8px !important; } #milo-giris .milo-gs-alan:has(.milo-gs-passkey) { gap:10px; } #milo-giris .milo-gs-alan:has(.milo-gs-passkey) .milo-gs-tuslar { --t:clamp(50px, 7.8dvh, 76px); } }
+        @media (max-height:700px) { #milo-giris:has(.milo-gs-passkey) .milo-logo-img { display:none; } #milo-giris:has(.milo-gs-passkey) .mgs-baslik, #milo-giris:has(.milo-gs-cok) .mgs-baslik { margin-top:44px; } }
+        @media (max-height:640px) { #milo-giris .milo-logo-img { display:none; } .mgs-baslik { margin-top:44px; } }
+        @media (prefers-reduced-motion: reduce) { .milo-gs-bekle .milo-gs-noktalar span { animation:none; opacity:.5; } }
+    </style>
     <!-- PIN EKRANI — sayfa açılır açılmaz bu görünür, hiçbir /api/milo/* veri çağrısı burada YAPILMAZ -->
     <div id="milo-giris" style="position:fixed; inset:0; z-index:10000; background:var(--milo-bg); display:none; overflow-y:auto; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:20px;">
         <a href="/app.html" style="position:absolute; top:20px; left:20px; background:var(--milo-card-raised); color:var(--milo-ink); border:1px solid var(--milo-line); padding:8px 15px; border-radius:10px; font-weight:bold; font-size:12px; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.4);">← DAĞ Okçuluk</a>
         <img class="milo-logo-img" src="/milo-logo.png" alt="MILO FITT KIDS">
-        <div class="milo-ribbon"></div>
-        <div style="color:var(--milo-ink-dim); font-size:12px; margin-bottom:4px;">🔒 Antrenör / Yönetici girişi</div>
+        <h2 class="mgs-baslik">Antrenör / Yönetici girişi</h2>
         <div id="milo-giris-alan" class="milo-gs-alan"></div>
     </div>
 
@@ -427,7 +454,7 @@
     <script src="/isletme-kutuphane.js?v=2"></script>
     <script src="/isletme-plan.js?v=1"></script>
     <script src="/isletme.js?v=2"></script>
-    <script src="app.js?v=29"></script>
+    <script src="app.js?v=30"></script>
     <script src="milo-donem.js?v=5"></script>
     <script src="milo-uye-liste.js?v=2"></script>
     <script src="milo-araclar.js?v=16"></script>

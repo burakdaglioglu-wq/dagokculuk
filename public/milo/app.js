@@ -42,6 +42,10 @@ function miloGirisHata(r) {
     if (r.status === 400 && r.data && r.data.error) return r.data.error;
     return 'İşlem yapılamadı (' + r.status + ').';
 }
+// v680 (DAĞ v679 ile aynı): kişi listesi cihazda durur, PIN ekranı sunucuyu beklemeden açılır; yalnız görüntü içindir, yetki vermez.
+function miloOnbellek(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
+function miloBenYukle() { return miloGirisApi('/ben').catch(() => ({ ok: false, status: 0, data: {} })); }
+let miloBenSoz = miloOturumToken ? miloBenYukle() : null; // hatırlanan oturum sayfa açılırken sorulur, karta dokununca hazır olur
 function miloOturumKaydet(d, hatirla) {
     miloOturumToken = d.token; miloOturum = { id: d.id, ad: d.ad, rol: d.rol }; miloYetkiSon = Date.now();
     try { localStorage.removeItem('milo_oturum'); sessionStorage.removeItem('milo_oturum'); (hatirla ? localStorage : sessionStorage).setItem('milo_oturum', d.token); } catch (e) {}
@@ -54,16 +58,23 @@ function miloOturumTemizle() {
 async function miloAntrenorGirisAc() {
     document.getElementById('milo-platform-secim').style.display = 'none';
     if (miloOturumToken && !miloOturum) {
-        let r = await miloGirisApi('/ben').catch(() => ({ ok: false, status: 0, data: {} }));
+        let soz = miloBenSoz || miloBenYukle(); miloBenSoz = null; let r = await soz; if (r.status === 0) r = await miloBenYukle();
         if (r.ok) miloOturum = r.data; else if (r.status === 401) miloOturumTemizle();
     }
     if (miloOturum) { miloUygulamayaGir(); return; }
+    let eski = miloOnbellek('milo_giris_durum');
+    if (eski && eski.kullanicilar) miloGirisAc(eski); // bildiğimiz listeyle hemen aç, arkadan tazele
     let d = await miloGirisApi('/durum').catch(() => null);
-    miloGirisDurum = d && d.ok ? d.data : { kurulumGerekli: false, kullanicilar: [], passkeyVar: false };
+    if (d && d.ok) miloOnbellek('milo_giris_durum', d.data.kurulumGerekli ? null : d.data);
+    if (eski && eski.kullanicilar && (!d || !d.ok || JSON.stringify(d.data) === JSON.stringify(eski) || document.getElementById('milo-giris').style.display === 'none' || miloGirisMesgul || miloSifreBuffer || document.querySelector('#milo-giris-alan .milo-input'))) return;
+    miloGirisAc(d && d.ok ? d.data : { kurulumGerekli: false, kullanicilar: [], passkeyVar: false });
+}
+function miloGirisAc(durum) {
+    miloGirisDurum = durum;
     miloGirisMod = miloGirisDurum.kurulumGerekli ? 'kurulum' : 'giris';
     let son = null; try { son = parseInt(localStorage.getItem('milo_son_kullanici')); } catch (e) {}
     let l = miloGirisDurum.kullanicilar || [];
-    miloGirisSecili = l.find(k => k.id === son) || (l.length === 1 ? l[0] : null);
+    miloGirisSecili = l.find(k => k.id === (miloGirisSecili ? miloGirisSecili.id : son)) || (l.length === 1 ? l[0] : null);
     document.getElementById('milo-giris').style.display = 'flex';
     miloGirisCiz();
 }
@@ -89,22 +100,37 @@ function miloGirisCiz() {
     let l = (miloGirisDurum && miloGirisDurum.kullanicilar) || [];
     let kisiler = miloGirisMod === 'giris' ? (l.length ? `<div class="milo-gs-kisiler">${l.map(k => `<button class="milo-gs-kisi${miloGirisSecili && miloGirisSecili.id === k.id ? ' secili' : ''}" onclick="miloGirisKisiSec(${k.id})">${miloEsc(k.ad)}</button>`).join('')}</div>` : `<div class="milo-gs-not">Hesap bulunamadı.</div>`) : '';
     let hatirlaVars = true; try { hatirlaVars = localStorage.getItem('milo_hatirla_tercih') !== '0'; } catch (e) {}
-    let n = Math.max(miloGirisMod === 'kurulum' ? 4 : 6, miloSifreBuffer.length), dots = '';
-    for (let i = 0; i < n; i++) dots += `<span class="${i < miloSifreBuffer.length ? 'dolu' : ''}"></span>`;
-    kap.innerHTML = `${ust}${kisiler}<div id="milo-sifre-display" class="milo-gs-noktalar">${dots}</div>
-        <div class="milo-gs-tuslar">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => `<button class="milo-pin-btn" onclick="miloSifreRakam('${d}')">${d}</button>`).join('')}
-        <button class="milo-pin-btn" style="font-size:18px;" onclick="miloSifreSil()">⌫</button><button class="milo-pin-btn" onclick="miloSifreRakam('0')">0</button><button class="milo-pin-btn milo-gs-tamam" onclick="miloGirisDene()">✓</button></div>
+    kap.classList.toggle('milo-gs-cok', miloGirisMod === 'giris' && l.length > 3);
+    kap.innerHTML = `${ust}${kisiler}<div id="milo-sifre-display" class="milo-gs-noktalar" aria-live="polite"></div>
+        <div class="milo-gs-tuslar" onpointerdown="miloTus(event)" onclick="miloTus(event)">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => `<button type="button" class="milo-pin-btn" data-t="${d}">${d}</button>`).join('')}
+        <button type="button" class="milo-pin-btn milo-gs-sil" data-t="sil" aria-label="Sil"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12zM12 9.5l5 5M17 9.5l-5 5"/></svg></button><button type="button" class="milo-pin-btn" data-t="0">0</button><button type="button" class="milo-pin-btn milo-gs-tamam" onclick="miloGirisDene()" aria-label="Giriş">Gir</button></div>
         ${miloGirisMod === 'giris' ? `<label class="milo-gs-hatirla"><input type="checkbox" id="mgs-hatirla" ${hatirlaVars ? 'checked' : ''} onchange="try{localStorage.setItem('milo_hatirla_tercih', this.checked ? '1' : '0')}catch(e){}"> Bu cihazı hatırla (30 gün PIN sorma)</label>` : ''}
         ${miloGirisMod === 'giris' && pk && miloGirisDurum && miloGirisDurum.passkeyVar ? `<button class="milo-gs-passkey" onclick="miloPasskeyGiris()">👆 Parmak izi / Face ID ile gir</button>` : ''}
         <button class="milo-gs-ikincil" onclick="miloGirisGeri()">İptal</button>`;
+    miloSifreDisplayGuncelle();
 }
 function miloGirisKisiSec(id) { miloGirisSecili = ((miloGirisDurum && miloGirisDurum.kullanicilar) || []).find(k => k.id === id) || null; miloSifreBuffer = ''; miloGirisCiz(); }
-function miloSifreDisplayGuncelle() { miloGirisCiz(); }
-function miloSifreSil() { miloSifreBuffer = miloSifreBuffer.slice(0, -1); miloGirisCiz(); }
+function miloSifreDisplayGuncelle() {
+    let el = document.getElementById('milo-sifre-display'); if (!el) return;
+    let n = Math.max(miloGirisMod === 'kurulum' ? 4 : 6, miloSifreBuffer.length);
+    if (el.children.length !== n) el.innerHTML = '<span></span>'.repeat(n);
+    for (let i = 0; i < n; i++) el.children[i].classList.toggle('dolu', i < miloSifreBuffer.length);
+}
+// Rakam parmak değer değmez yazılır. Bu cihazda doğru girilen PIN'in yalnız UZUNLUĞU saklanır; dolunca kendiliğinden gönderilir.
+function miloTus(e) {
+    let b = e.target.closest('[data-t]'); if (!b) return;
+    if (e.type === 'click' ? e.detail !== 0 : e.button > 0) return; // klavye / ekran okuyucu tıklaması detail 0 ile gelir
+    let once = miloSifreBuffer.length;
+    if (b.dataset.t === 'sil') miloSifreSil(); else miloSifreRakam(b.dataset.t);
+    if (miloSifreBuffer.length <= once || miloGirisMod !== 'giris' || !miloGirisSecili || miloSifreBuffer.length !== miloOnbellek('milo_pin_uz_' + miloGirisSecili.id)) return;
+    if (e.type === 'click') miloGirisDene(); else window.addEventListener('pointerup', () => setTimeout(miloGirisDene, 0), { once: true });
+}
+function miloMesgul(acik) { miloGirisMesgul = acik; let k = document.getElementById('milo-giris-alan'); if (k) { k.classList.toggle('milo-gs-bekle', acik); k.setAttribute('aria-busy', String(acik)); } }
+function miloSifreSil() { if (miloGirisMesgul) return; miloSifreBuffer = miloSifreBuffer.slice(0, -1); miloSifreDisplayGuncelle(); }
 function miloSifreTemizle() { miloSifreBuffer = ''; miloGirisCiz(); }
 function miloSifreRakam(n) {
     if (miloGirisMesgul || miloSifreBuffer.length >= 12) return;
-    miloSifreBuffer += n; miloGirisCiz();
+    miloSifreBuffer += n; miloSifreDisplayGuncelle();
     if (miloGirisMod === 'kurulum' && miloSifreBuffer.length === 4) setTimeout(miloGirisDene, 150);
 }
 document.addEventListener('keydown', function (e) {
@@ -118,7 +144,7 @@ document.addEventListener('keydown', function (e) {
 async function miloGirisDene() {
     if (miloGirisMesgul || !miloSifreBuffer) return;
     let pin = miloSifreBuffer, hatirlaEl = document.getElementById('mgs-hatirla'), hatirla = hatirlaEl ? hatirlaEl.checked : false;
-    miloGirisMesgul = true;
+    miloMesgul(true);
     try {
         if (miloGirisMod === 'kurulum') {
             let r = await miloGirisApi('/kurulum', { pin });
@@ -130,12 +156,13 @@ async function miloGirisDene() {
         if (!miloGirisSecili) { showToast('Önce kim olduğunu seç.', 'error'); return; }
         let r = await miloGirisApi('/giris', { kullaniciId: miloGirisSecili.id, pin, hatirla });
         miloSifreBuffer = '';
-        if (!r.ok) { showToast(miloGirisHata(r), 'error'); miloGirisCiz(); return; }
+        if (!r.ok) { showToast(miloGirisHata(r), 'error'); miloSifreDisplayGuncelle(); return; }
+        miloOnbellek('milo_pin_uz_' + miloGirisSecili.id, pin.length);
         try { localStorage.setItem('milo_son_kullanici', String(miloGirisSecili.id)); } catch (e) {}
         miloOturumKaydet(r.data, hatirla);
         miloUygulamayaGir();
-    } catch (e) { showToast('Sunucuya ulaşılamadı, tekrar deneyin.', 'error'); }
-    finally { miloGirisMesgul = false; }
+    } catch (e) { miloSifreBuffer = ''; miloSifreDisplayGuncelle(); showToast('Sunucuya ulaşılamadı, tekrar deneyin.', 'error'); }
+    finally { miloMesgul(false); }
 }
 async function miloKurulumTamamla() {
     let ad = (document.getElementById('mgs-ad').value || '').trim(), p1 = document.getElementById('mgs-yeni1').value || '', p2 = document.getElementById('mgs-yeni2').value || '';

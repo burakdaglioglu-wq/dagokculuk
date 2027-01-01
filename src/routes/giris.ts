@@ -74,9 +74,8 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     const b = await readJson<{ kullaniciId: number; pin: string; hatirla?: boolean; cihaz?: string }>(request).catch(() => null);
     if (!b || typeof b.pin !== "string" || !b.kullaniciId) return badRequest("kullaniciId ve pin gerekli");
     const anahtarlar = ["ip:" + istemciIp(request), "k:" + b.kullaniciId];
-    const kalan = await kilitKalan(db, anahtarlar);
+    const [kalan, k] = await Promise.all([kilitKalan(db, anahtarlar), db.prepare("SELECT * FROM kullanicilar WHERE id = ? AND aktif = 1").bind(b.kullaniciId).first<KullaniciSatiri>()]);
     if (kalan) return kilitCevap(kalan);
-    const k = await db.prepare("SELECT * FROM kullanicilar WHERE id = ? AND aktif = 1").bind(b.kullaniciId).first<KullaniciSatiri>();
     if (!k || !(await pinDogruMu(b.pin, k.pin_ozet))) {
       await basarisizKaydet(db, anahtarlar);
       const yeniKalan = await kilitKalan(db, anahtarlar);
@@ -86,10 +85,12 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
       }
       return json({ error: "yanlis-pin" }, { status: 401 });
     }
-    await basariliTemizle(db, anahtarlar);
     const cihaz = cihazEtiketi(request, b.cihaz);
-    const s = await oturumAc(db, k.id, !!b.hatirla, cihaz, true, request);
-    await gunluk(db, { kullaniciId: k.id, ad: k.ad }, "giris", cihaz + " · " + (yerEtiketi(request) || "konum yok") + (b.hatirla ? " · hatırla" : ""));
+    const [s] = await Promise.all([ // birbirine bağlı değiller, art arda beklenmez (v680)
+      oturumAc(db, k.id, !!b.hatirla, cihaz, true, request),
+      basariliTemizle(db, anahtarlar),
+      gunluk(db, { kullaniciId: k.id, ad: k.ad }, "giris", cihaz + " · " + (yerEtiketi(request) || "konum yok") + (b.hatirla ? " · hatırla" : "")),
+    ]);
     return json({ token: s.token, bitis: s.bitis, id: k.id, ad: k.ad, rol: k.rol, hatirla: !!b.hatirla, pinDegistir: k.durum === "pin-degistir" }); // v602: yöneticinin verdiği geçici PIN → ilk girişte kendi PIN'ini belirlesin
   });
 

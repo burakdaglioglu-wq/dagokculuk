@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v680 (2027-01-01) 🔐 Milo PIN ekranı DAĞ v679 ile aynı düzende
+- Renkler Milo temasından. Kişi listesi `milo_giris_durum` ile hemen açılır, arkadan tazelenir; hatırlanan oturum (`/ben`) sayfa açılırken sorulur (`miloBenSoz`).
+- Tuşlar `miloTus` (pointerdown), noktalar yerinde güncellenir. PIN uzunluğu `milo_pin_uz_<id>`, dolunca gönderilir.
+- Ortak sunucu: `/giris` içinde kilit + kullanıcı okuması ve oturum + günlük yazması paralel. Test 311 (Milo), 158 (DAĞ).
+
 ## v679 (2027-01-01) 🔐 PIN ekranı: yeni görünüm, beklemeden açılır
 - **İstek:** "yönetici girişi daha iyi görünsün, yavaş kalıyor". Düz koyu zemin (fotoğraf yok), logo, yuvarlak tuşlar; kontrol sürerken noktalar nabız atar.
 - **Açılış:** kim olduğu (`dag_oturum_kim`) ve kişi listesi (`dag_giris_durum`) cihazda durur, ekran sunucuyu beklemez. Yalnız görüntü; PIN ve oturumu yine sunucu denetler. Çıkışta kim kaydı silinir.
