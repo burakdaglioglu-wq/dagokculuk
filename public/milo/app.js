@@ -232,66 +232,7 @@ async function miloPasskeyEkle() {
         miloGuvenlikYukle();
     } catch (e) { if (e && e.name === 'InvalidStateError') showToast('Bu cihaz zaten ekli.', 'warning'); else if (!e || e.name !== 'NotAllowedError') showToast('Eklenemedi.', 'error'); }
 }
-// Taze PIN gereken işlemden önce (15 dk kuralı) PIN iste.
-async function miloPinTazele(sonra) {
-    let pin = prompt('Güvenlik için PIN\'ini tekrar gir:');
-    if (!pin) return;
-    let r = await miloGirisApi('/dogrula', { pin });
-    if (!r.ok) return showToast(miloGirisHata(r), 'error');
-    miloYetkiSon = Date.now();
-    if (sonra) sonra();
-}
-// ---- Güvenlik / Hesabım modalı ----
-function miloAyarlarAc() { document.getElementById('milo-ayarlar-modal').style.display = 'flex'; miloGuvenlikYukle(); }
-async function miloGuvenlikYukle() {
-    let kap = document.getElementById('milo-guvenlik-icerik'); if (!kap) return;
-    let hesabim = `<div class="milo-gs-blok"><b>👤 ${miloEsc(miloOturum ? miloOturum.ad : '')}</b>
-        <button class="milo-gs-ikincil" onclick="miloPasskeyEkle()">👆 Bu cihaza parmak izi / Face ID ekle</button>
-        <input id="mgs-mevcut" class="milo-input" type="password" placeholder="Mevcut PIN" maxlength="64">
-        <input id="mgs-y1" class="milo-input" type="password" placeholder="Yeni PIN (6+ hane)" maxlength="64" autocomplete="new-password">
-        <input id="mgs-y2" class="milo-input" type="password" placeholder="Yeni PIN tekrar" maxlength="64" autocomplete="new-password">
-        <button class="milo-btn-full" onclick="miloPinDegistir()">PIN'imi değiştir</button></div>`;
-    if (!miloOturum || miloOturum.rol !== 'yonetici') { kap.innerHTML = hesabim; return; }
-    kap.innerHTML = hesabim + '<div class="milo-gs-not">Yükleniyor…</div>';
-    let r = await miloGirisApi('/yonetim');
-    if (r.status === 403 && r.data.error === 'yetki-tazele') { kap.innerHTML = hesabim + `<button class="milo-btn-full" onclick="miloPinTazele(miloGuvenlikYukle)">🔑 Kullanıcı/cihaz yönetimi için PIN'i gir</button>`; return; }
-    if (!r.ok) { kap.innerHTML = hesabim + `<div class="milo-gs-not">Yüklenemedi (${r.status}).</div>`; return; }
-    let v = r.data, z = t => t ? new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
-    kap.innerHTML = hesabim + `
-        <div class="milo-gs-blok"><b>👥 Kullanıcılar</b>${v.kullanicilar.map(k => `<div class="milo-gs-satir${k.aktif ? '' : ' pasif'}"><span>${miloEsc(k.ad)} <small>${k.rol === 'yonetici' ? 'yönetici' : 'antrenör'}${k.aktif ? '' : ' · erişim kapalı'} · son giriş ${z(k.son_giris)}</small></span>
-            <span>${k.aktif ? `<button onclick="miloKullaniciPin(${k.id}, '${miloJsEsc(k.ad)}')">PIN sıfırla</button>` : ''}${k.id !== v.ben ? `<button onclick="miloKullaniciErisim(${k.id}, ${k.aktif ? 'false' : 'true'}, '${miloJsEsc(k.ad)}')">${k.aktif ? 'Erişimi kapat' : 'Aç'}</button>` : ''}</span></div>`).join('')}
-            <input id="mgs-yeni-ad" class="milo-input" placeholder="Ad (örn. Gizem)" maxlength="40">
-            <select id="mgs-yeni-rol" class="milo-input"><option value="egitmen">Antrenör</option><option value="yonetici">Yönetici</option></select>
-            <input id="mgs-yeni-pin" class="milo-input" type="password" placeholder="PIN (6+ hane)" maxlength="64" autocomplete="new-password">
-            <button class="milo-btn-full" onclick="miloKullaniciEkle()">+ Kullanıcı ekle</button></div>
-        <div class="milo-gs-blok"><b>📱 Giriş yapılmış cihazlar</b>${v.cihazlar.map(c => `<div class="milo-gs-satir"><span>${miloEsc(c.ad || '?')} · ${miloEsc(c.cihaz || '')}<small>${c.benim ? 'bu cihaz · ' : ''}son kullanım ${z(c.son_kullanim)}</small></span><span><button onclick="miloCihazCikar('${c.id}', ${c.benim})">Çıkar</button></span></div>`).join('') || '<small>Yok</small>'}</div>
-        <div class="milo-gs-blok"><b>👆 Parmak izi kayıtları</b>${v.passkeyler.map(p => `<div class="milo-gs-satir"><span>${miloEsc(p.ad || '?')} · ${miloEsc(p.cihaz || '')}</span><span><button onclick="miloPasskeySil('${miloJsEsc(p.id)}')">Sil</button></span></div>`).join('') || '<small>Yok</small>'}</div>
-        <div class="milo-gs-blok"><b>💳 Aidat PIN'i</b><div class="milo-gs-not">${v.aidatPinAyarli ? 'Ayrı bir aidat PIN\'i ayarlı.' : 'Ayarlı değil — aidatı açmak için giren kişinin kendi PIN\'i sorulur.'}</div><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"><input id="milo-aidat-pin" type="password" class="milo-input" style="margin:0; flex:1; min-width:160px;" placeholder="Yeni aidat PIN'i (6+ hane)" autocomplete="new-password"><button class="milo-btn-full" style="width:auto; margin:0; padding:0 16px;" onclick="miloAidatPinKaydet(false)">Kaydet</button>${v.aidatPinAyarli ? '<button class="milo-btn-full" style="width:auto; margin:0; padding:0 16px; background:var(--bg-main); color:var(--text-main);" onclick="miloAidatPinKaydet(true)">Kaldır</button>' : ''}</div></div>
-        <div class="milo-gs-blok"><b>📜 İşlem günlüğü</b>${v.gunluk.slice(0, 20).map(g => `<div class="milo-gs-gunluk"><small>${z(g.zaman)}</small> <b>${miloEsc(g.ad || '—')}</b> ${miloEsc(g.olay)} <small>${miloEsc(g.detay || '')}</small></div>`).join('') || '<small>Kayıt yok</small>'}</div>`;
-}
-async function miloYonetimIstek(yol, govde, metod, basari) {
-    let r = await miloGirisApi(yol, govde, metod);
-    if (r.status === 403 && r.data.error === 'yetki-tazele') { miloPinTazele(() => miloYonetimIstek(yol, govde, metod, basari)); return; }
-    if (!r.ok) return showToast(miloGirisHata(r), 'error');
-    if (basari) showToast(basari, 'success');
-    miloGuvenlikYukle();
-}
-function miloKullaniciEkle() {
-    let ad = document.getElementById('mgs-yeni-ad').value, rol = document.getElementById('mgs-yeni-rol').value, pin = document.getElementById('mgs-yeni-pin').value;
-    miloYonetimIstek('/yonetim/kullanici', { ad, rol, pin }, 'POST', '✅ ' + ad.trim() + ' eklendi.');
-}
-function miloKullaniciPin(id, ad) { let pin = prompt(ad + ' için yeni PIN (6+ hane):'); if (pin) miloYonetimIstek('/yonetim/kullanici/' + id, { pin }, 'PUT', 'PIN sıfırlandı.'); }
-function miloKullaniciErisim(id, ac, ad) { if (!ac && !confirm(ad + ' için erişim kapatılsın mı?')) return; miloYonetimIstek('/yonetim/kullanici/' + id, { aktif: ac }, 'PUT', ac ? 'Erişim açıldı.' : 'Erişim kapatıldı.'); }
-function miloCihazCikar(id, benim) { if (benim) { miloCikisYap(); return; } if (confirm('Bu cihazın oturumu kapatılsın mı?')) miloYonetimIstek('/yonetim/cihaz/' + encodeURIComponent(id), undefined, 'DELETE', 'Cihaz çıkarıldı.'); }
-function miloPasskeySil(id) { if (confirm('Kayıt silinsin mi?')) miloYonetimIstek('/yonetim/passkey/' + encodeURIComponent(id), undefined, 'DELETE', 'Silindi.'); }
-async function miloPinDegistir() {
-    let m = document.getElementById('mgs-mevcut').value, y1 = document.getElementById('mgs-y1').value, y2 = document.getElementById('mgs-y2').value;
-    if (y1 !== y2) return showToast('Yeni PIN\'ler aynı değil.', 'error');
-    let r = await miloGirisApi('/pin-degistir', { mevcutPin: m, yeniPin: y1 });
-    if (!r.ok) return showToast(miloGirisHata(r), 'error');
-    showToast('🔑 PIN değişti — diğer cihazlardaki oturumların kapatıldı.', 'success');
-    miloGuvenlikYukle();
-}
+// 🔐 Güvenlik / Hesabım ekranı, PIN tazeleme: milo-guvenlik.js (v690)
 
 // ===== VERİ KATMANI — düz fetch(), merge/senkron motoru yok =====
 // Tüm istekler oturum anahtarıyla gider; bir yazma 401 alırsa (süre doldu / cihaz uzaktan çıkarıldı) giriş ekranına dönülür.
@@ -832,7 +773,7 @@ function miloAidatPanelAdaptor() {
 // 🏠 Yönetim paneli (/yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için Milo verisi — DAĞ'daki dagYonetimAdaptor ile aynı arayüz.
 function miloYonetimAdaptor() {
     return {
-        ekDikkat: () => (miloOturum && miloOturum.rol === 'yonetici' && bugunISO() <= '2027-01-30' ? [{ renk: 'var(--ap-uyari)', baslik: 'Şirket yönetimi hazır <i class="dag-yeni">YENİ</i>', alt: 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', dugme: ['Aç', 'miloSirketAc()'] }] : []).concat(miloUcretDikkat(), typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
+        ekDikkat: () => (miloOturum && miloOturum.rol === 'yonetici' && bugunISO() <= '2027-01-30' ? [{ renk: 'var(--ap-uyari)', baslik: 'Şirket yönetimi hazır <i class="dag-yeni">YENİ</i>', alt: 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', dugme: ['Aç', 'miloSirketAc()'] }] : []).concat(miloSabitDikkat(), miloUcretDikkat(), typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
         ad: 'MILO FITT KIDS', aidat: miloAidatPanelAdaptor(), aidatAcik: () => miloAidatAcik, aidatKilitAc: pin => miloAidatKilitAc(pin), aidatHazir: () => miloDuesTum.length > 0,
         kisiler: () => miloUyeler.map(miloKisi),
         kisiBul: id => { let u = miloUyeler.find(x => x.grup + '|' + x.ad === id); return u ? miloKisi(u) : null; },
@@ -941,11 +882,6 @@ async function miloAidatKilitDogrula() {
     let e = document.getElementById('milo-aidat-kilit-pin'), pin = e ? e.value.trim() : ''; if (!pin) return showToast('PIN gir.', 'warning');
     if (await miloAidatKilitAc(pin)) miloAidatCiz(); else if (e) { e.value = ''; e.focus(); }
 }
-function miloAidatPinKaydet(kaldir) {
-    let pin = kaldir ? null : ((document.getElementById('milo-aidat-pin') || {}).value || '');
-    if (!kaldir && pin.length < 6) return showToast('Aidat PIN\'i en az 6 hane olmalı.', 'warning');
-    miloYonetimIstek('/yonetim/aidat-pin', { pin }, 'PUT', kaldir ? 'Aidat PIN\'i kaldırıldı.' : '💳 Aidat PIN\'i ayarlandı.');
-}
 // Her yerden sporcu profili: data-sporcu="grup|ad" taşıyan isme dokununca (önce eksik aidat/yoklama yüklenir)
 window.ynDisDelege = true;
 document.addEventListener('click', function (e) {
@@ -962,17 +898,27 @@ async function miloKartAc(grup, ad) {
     } catch (e) {}
 }
 // 🏢 Şirket yönetimi (v669, /isletme.js; DAĞ ile ortak)
-let _miloSirketBekle = false, _miloSirketDers = [];
+let _miloSirketBekle = false, _miloSirketDers = [], _miloSabit = { l: [], z: 0 };
+// ⏰ günü gelen sabit giderler (v690, DAĞ'daki "Sıradaki ödemeler" gibi): Genel Bakış › yapılacaklar. Aidat kilidi açılmadan tutar yazılmaz.
+function miloSabitDikkat() {
+    if (!miloOturum || miloOturum.rol !== 'yonetici' || typeof islBekleyen !== 'function') return [];
+    if (Date.now() - _miloSabit.z > 300000) {
+        _miloSabit.z = Date.now();
+        Promise.all([miloSirketAdaptor().duzenli.oku(), miloApi('/gider?kisisel=1')]).then(r => { let eski = JSON.stringify(_miloSabit.l); _miloSabit.l = islBekleyen(r[0], r[1].giderler || [], 3); if (eski !== JSON.stringify(_miloSabit.l) && miloAktifSekme === 'genel') mgbCiz(); }).catch(() => { _miloSabit.z = Date.now() - 240000; });
+    }
+    let l = _miloSabit.l; if (!l.length) return [];
+    return [{ renk: 'var(--ap-uyari)', baslik: l.length === 1 ? miloEsc(l[0].r.ad) + ': ' + islNeZaman(l[0].d) : l.length + ' sabit giderin günü geldi', alt: l.length === 1 ? 'Her ay sabit gider. Ödediysen tek dokunuşla yaz' : l.slice(0, 4).map(x => miloEsc(x.r.ad) + ' (' + islNeZaman(x.d) + ')').join(', '), dugme: ['Aç', "miloSirketAc('para')"] }];
+}
 function miloSirketAdaptor() {
     let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
     return { kulup: 'milo', ad: 'MILO FITT KIDS', istek: (yol, o) => miloApi(yol, o), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => miloUyeler.filter(u => !u.pasif).map(u => ({ ad: u.ad, tel: u.acilTelefon || '', katilma: u.katilmaTarihi || '', dogum: u.dogumTarihi || '' })),
         duzenli: { oku: async () => { let l = {}; let k = (await miloApi('/isletme')).kayit || {}; Object.keys(k).forEach(x => { if (x.startsWith('d:')) l[x.slice(2)] = k[x]; }); return l; }, yaz: (id, v) => miloApi('/isletme', { method: 'PUT', body: JSON.stringify({ kayitlar: { ['d:' + id]: Object.assign({}, v, { t: Math.max(Date.now(), (v.t || 0) + 1) }) } }) }) },
         bos: async () => { if (!miloAttendanceTum.length) miloAttendanceTum = (await miloApi('/attendance/auto')).attendance || []; miloProgram = (await miloApi('/antrenman-programi')).slots || []; _miloSirketDers = miloProgram.flatMap(s => ((s.gunler || []).length ? s.gunler : [s.gun]).map(g => ({ ad: s.grup, gun: +g, saat: s.baslangicSaat, bitis: s.bitisSaat, kap: +s.kapasite || 0, kim: [...new Set((s.katilimcilar || []).map(k => k.ad))] }))); if (typeof upGruplar !== 'function') return null; let s = [UP.Y, UP.ders]; UP.Y = miloUcretAdaptor(); UP.ders = miloProgram; try { let l = upDersler().filter(x => !x.ozel && x.sinir); return l.length ? upGruplar(l).reduce((t, x) => t + x.s2, 0) : null; } finally { [UP.Y, UP.ders] = s; } },
-        dersler: () => _miloSirketDers, aday: () => null, kapandi: () => { if (miloAktifSekme === 'aidat') miloAidatCiz(); } };
+        dersler: () => _miloSirketDers, aday: () => null, kapandi: () => { _miloSabit.z = 0; if (miloAktifSekme === 'aidat') miloAidatCiz(); } };
 }
-function miloSirketAc() {
-    if (!miloAidatAcik) { _miloSirketBekle = true; miloSekme('aidat'); return; }
-    _miloSirketBekle = false; if (typeof islAc !== 'function') return showToast('Şirket yönetimi yüklenemedi, sayfayı yenile.', 'error'); islAc(miloSirketAdaptor());
+function miloSirketAc(sekme) {
+    if (!miloAidatAcik) { _miloSirketBekle = sekme || true; miloSekme('aidat'); return; }
+    _miloSirketBekle = false; if (typeof islAc !== 'function') return showToast('Şirket yönetimi yüklenemedi, sayfayı yenile.', 'error'); islAc(miloSirketAdaptor(), sekme);
 }
 function miloUcretAdaptor() {
     let A = miloAidatPanelAdaptor(), Y = miloYonetimAdaptor();
@@ -991,7 +937,7 @@ function miloAidatCiz() {
         setTimeout(() => { let e = document.getElementById('milo-aidat-kilit-pin'); if (e && e.offsetParent) e.focus(); }, 80);
         return;
     }
-    miloUcretPlanYukle(); if (_miloSirketBekle) setTimeout(miloSirketAc, 0);
+    miloUcretPlanYukle(); if (_miloSirketBekle) setTimeout(miloSirketAc, 0, typeof _miloSirketBekle === 'string' ? _miloSirketBekle : undefined);
     if (miloAidatGorunum === 'panel') {
         if (typeof apCiz !== 'function') { alan.innerHTML = miloAidatSekmelerHTML() + '<div style="padding:30px; text-align:center; color:var(--text-muted);">Panel yüklenemedi — sayfayı yenile.</div>'; return; }
         let kap = document.getElementById('milo-aidat-panel-kap');

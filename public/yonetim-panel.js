@@ -938,7 +938,7 @@
 .ap .ap-kpi>button b{font-size:21px;font-weight:700}.ap .ap-kpi>button span{font-size:12px;color:var(--ap-soluk)}
 .ap .ap-kpi>button.iyi b{color:var(--ap-iyi)}.ap .ap-kpi>button.kotu b{color:var(--ap-kotu)}.ap .ap-kpi>button.uyari b{color:var(--ap-uyari)}.ap .ap-kpi>button.kilit b{color:var(--ap-soluk)}
 .ap .yn-is{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ap-cizgi)}
-.ap .yn-is:first-of-type{border-top:0}.ap .yn-is i{width:8px;height:8px;border-radius:50%;display:block}
+.ap .yn-is:first-of-type{border-top:0}.ap .yn-is>i{width:8px;height:8px;border-radius:50%;display:block}
 .ap .yn-is b{display:block;font-size:13.5px}.ap .yn-is small{display:block;color:var(--ap-soluk);font-size:12px;line-height:1.35}
 .ap .yn-is .isl{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ap .yn-is .ap-btn{padding:6px 9px;font-size:12px}
 .ap .yn-ad{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}

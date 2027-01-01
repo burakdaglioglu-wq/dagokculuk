@@ -103,13 +103,6 @@
         .milo-gs-hatirla input { width:19px; height:19px; accent-color:var(--milo-teal); -webkit-appearance:checkbox !important; appearance:auto !important; flex-shrink:0; }
         .milo-gs-passkey { width:100%; min-height:46px; border-radius:14px; border:2px solid var(--milo-grape); background:transparent; color:var(--milo-ink); font-weight:800; cursor:pointer; }
         .milo-gs-ikincil { min-height:38px; padding:0 14px; border-radius:10px; border:1px solid var(--milo-line); background:transparent; color:var(--milo-ink-dim); font-weight:700; cursor:pointer; }
-        .milo-gs-blok { display:flex; flex-direction:column; gap:8px; padding:12px; margin-bottom:10px; border-radius:12px; background:var(--milo-card); border:1px solid var(--milo-line); }
-        .milo-gs-satir { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; }
-        .milo-gs-satir.pasif { opacity:.55; }
-        .milo-gs-satir small { display:block; color:var(--milo-ink-dim); font-size:11px; }
-        .milo-gs-satir button { min-height:32px; padding:0 10px; margin-left:4px; border-radius:8px; border:1px solid var(--milo-line); background:transparent; color:var(--milo-ink); font-size:12px; font-weight:700; cursor:pointer; }
-        .milo-gs-gunluk { font-size:12px; color:var(--milo-ink); }
-        .milo-gs-gunluk small { color:var(--milo-ink-dim); }
 
         /* ============================================================
            DAĞ TASARIMI (2026-10-01, kullanıcı: "Milo'nun görüntüsünü bizimki gibi yapalım").
@@ -385,15 +378,9 @@
     </div>
 
     <!-- ŞİFRE YÖNETİMİ MODAL -->
-    <div id="milo-ayarlar-modal" style="display:none; position:fixed; inset:0; z-index:20000; background:rgba(0,0,0,0.7); align-items:center; justify-content:center; padding:15px;">
-        <div class="modal-content" style="max-width:420px; max-height:90vh; overflow-y:auto; background:var(--milo-card-raised); color:var(--milo-ink);">
-            <h3 class="milo-accent" style="margin-top:0;">🔐 Güvenlik</h3>
-            <div id="milo-guvenlik-icerik"></div>
-            <div style="display:flex; gap:8px; margin-top:10px;">
-                <button onclick="document.getElementById('milo-ayarlar-modal').style.display='none'" style="flex:1; min-height:40px; background:var(--milo-card); border:none; color:var(--milo-ink); border-radius:10px; font-weight:bold;">Kapat</button>
-                <button onclick="miloCikisYap()" style="flex:1; min-height:40px; background:var(--milo-card); border:1px solid var(--milo-coral); color:var(--milo-coral); border-radius:10px; font-weight:bold;">🚪 Çıkış (cihazı unut)</button>
-            </div>
-        </div>
+    <div id="milo-ayarlar-modal" style="display:none">
+        <div class="mgv-ust"><button type="button" onclick="miloAyarlarKapat()">← Geri</button><h2>Güvenlik</h2></div>
+        <div id="milo-guvenlik-icerik"></div>
     </div>
 
     <!-- DERS ROSTER MODAL (2026-08-20 — Ders Programı genişlemesi) -->
@@ -449,14 +436,15 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/sade-gece.js?v=1"></script>
-    <script src="/yonetim-panel.js?v=32"></script>
+    <script src="/yonetim-panel.js?v=33"></script>
     <script src="/ucret-plani.js?v=6"></script>
     <script src="/isletme-kutuphane.js?v=2"></script>
     <script src="/isletme-plan.js?v=1"></script>
-    <script src="/isletme.js?v=3"></script>
+    <script src="/isletme.js?v=4"></script>
     <script src="/aidat-kilit.js?v=3"></script>
     <script src="/dagsk-kaydir.js?v=2"></script>
-    <script src="app.js?v=33"></script>
+    <script src="app.js?v=34"></script>
+    <script src="milo-guvenlik.js?v=1"></script>
     <script src="milo-donem.js?v=5"></script>
     <script src="milo-uye-liste.js?v=3"></script>
     <script src="milo-araclar.js?v=16"></script>

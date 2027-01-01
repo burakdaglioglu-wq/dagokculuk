@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v690 (2027-01-01) 🔐 Dağ'daki yenilikler Milo'ya (Güvenlik ekranı, sabit gider hatırlatması)
+- `public/milo/milo-guvenlik.js`: DAĞ v682 düzeni, tam ekran, "← Geri" (kenardan kaydırma da çalışır). Stiller /styles.css `guv-*`, renkler Milo temasından. PIN yeniden sorulurken tarayıcı kutusu yerine gizli yazan pencere (`miloPinTazele`).
+- Genel Bakış › yapılacaklar: 3 gün içinde günü gelen ya da geciken sabit giderler (`miloSabitDikkat`, `islBekleyen`); tutar yazmaz. Gelir ve gider: tekrar edenlerde kalan gün, hareketlerde Kulüp / Kişisel süzgeci, kişisel harcama dökümü (DAĞ Şirket yönetimi dahil). Test 319.
+
 ## v689 (2027-01-01) 💰 Kulüp / Kişisel + "Her ay sabit gider" (DAĞ Para + Şirket yönetimi › Gelir ve gider, Milo dahil)
 - Sütun `kisisel` (gider, gelir; DAĞ 0056, Milo 0017). Eski kayıtlar ve bütün aidatlar Kulüp. `GET /api/gider` ve `/api/gelir` (Milo'da da) yalnız KULÜP kayıtlarını verir; kişiseller yalnız `?kisisel=1` ile gelir → yeni bir rapor yazınca kişisel para kendiliğinden dışarıda kalır.
 - Kasa, 30 günlük tahmin, 6 ay grafiği, bütçe, hedef ve PDF yalnız kulüp. Özet'te Kulüp / Kişisel / Toplam tablosu (`prAyrim`, `islAyrim`), Aidat ve Özel ders ayrı satır. Hareketler'de ayın sonucu + Kulüp / Kişisel süzgeci.
