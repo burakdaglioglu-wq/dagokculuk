@@ -797,10 +797,9 @@ async function miloAidatAyTemizle(ad, ay) {
 
 // 📊 Aidat paneli (2026-10-21, DAĞ ile ortak /yonetim-panel.js): tahmin, kaçan para, gecikme, "ödemiş olabilir", tek tık ödendi.
 function miloAidatSekmelerHTML() {
-    let b = (k, et) => `<button onclick="miloAidatGorunum='${k}'; miloAidatCiz();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${miloAidatGorunum === k ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloAidatGorunum === k ? 'color-mix(in srgb, var(--neon-pink) 14%, transparent)' : 'var(--bg-panel)'}; color:var(--text-main);">${et}</button>`;
+    let b = (k, et) => `<button aria-pressed="${miloAidatGorunum === k}" onclick="miloAidatGorunum='${k}'; miloAidatCiz();" style="flex:1; padding:10px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid ${miloAidatGorunum === k ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloAidatGorunum === k ? 'color-mix(in srgb, var(--neon-pink) 14%, transparent)' : 'var(--bg-panel)'}; color:var(--text-main);">${et}</button>`;
     return `<button type="button" class="sirket-bant" onclick="miloSirketAc()"><span><b>Şirket yönetimi${bugunISO() <= '2027-01-30' ? '<i class="dag-yeni">YENİ</i>' : ''}</b><small>Hedefler, eğitmen primi, gelir gider, kütüphane</small></span><span aria-hidden="true">›</span></button><div id="milo-aidat-sek" style="display:flex; gap:8px; margin-bottom:10px;">${b('panel', '📊 Panel')}${b('kartlar', '👥 Üye kartları')}${b('yerler', '🎯 Yerler ve fiyat' + (bugunISO() <= '2027-01-30' ? '<i class="dag-yeni">YENİ</i>' : ''))}</div>`;
 }
-if (typeof sekmeKaydirKur === 'function') sekmeKaydirKur({ satir: 'milo-aidat-sek', sira: ['panel', 'kartlar', 'yerler'], simdi: () => miloAidatGorunum, git: k => { miloAidatGorunum = k; miloAidatCiz(); } }); // v684 parmakla kaydırma (aidat-kilit.js)
 function miloAidatPanelAdaptor() {
     let dues = {}, devam = {}, aylikMemo = {};
     return {
@@ -2115,9 +2114,9 @@ function miloAylikYoklamaCizelgesiPdfIndir() {
 
 // ===== DERS İÇERİKLERİ =====
 function miloDerslerAltAnahtarHTML() {
-    return `<div style="display:flex; gap:6px; margin-bottom:10px;">
-        <button onclick="miloDerslerAltGorunum='icerik'; miloDerslerCiz();" style="flex:1; padding:9px; border-radius:8px; border:1px solid ${miloDerslerAltGorunum === 'icerik' ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloDerslerAltGorunum === 'icerik' ? 'color-mix(in srgb, var(--neon-pink) 12%, transparent)' : 'var(--bg-panel)'}; color:${miloDerslerAltGorunum === 'icerik' ? 'var(--neon-pink)' : 'var(--text-muted)'}; font-weight:800; font-size:12px; cursor:pointer;">📚 Ders İçerikleri</button>
-        <button onclick="miloDerslerAltGorunum='grup'; miloSeciliYasId=null; miloSeciliGrupId=null; miloDerslerCiz();" style="flex:1; padding:9px; border-radius:8px; border:1px solid ${miloDerslerAltGorunum === 'grup' ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloDerslerAltGorunum === 'grup' ? 'color-mix(in srgb, var(--neon-pink) 12%, transparent)' : 'var(--bg-panel)'}; color:${miloDerslerAltGorunum === 'grup' ? 'var(--neon-pink)' : 'var(--text-muted)'}; font-weight:800; font-size:12px; cursor:pointer;">🗂️ Yaş/Grup Yapısı</button>
+    return `<div id="milo-ders-sek" style="display:flex; gap:6px; margin-bottom:10px;">
+        <button aria-pressed="${miloDerslerAltGorunum === 'icerik'}" onclick="miloDerslerAltGorunum='icerik'; miloDerslerCiz();" style="flex:1; padding:9px; border-radius:8px; border:1px solid ${miloDerslerAltGorunum === 'icerik' ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloDerslerAltGorunum === 'icerik' ? 'color-mix(in srgb, var(--neon-pink) 12%, transparent)' : 'var(--bg-panel)'}; color:${miloDerslerAltGorunum === 'icerik' ? 'var(--neon-pink)' : 'var(--text-muted)'}; font-weight:800; font-size:12px; cursor:pointer;">📚 Ders İçerikleri</button>
+        <button aria-pressed="${miloDerslerAltGorunum === 'grup'}" onclick="miloDerslerAltGorunum='grup'; miloSeciliYasId=null; miloSeciliGrupId=null; miloDerslerCiz();" style="flex:1; padding:9px; border-radius:8px; border:1px solid ${miloDerslerAltGorunum === 'grup' ? 'var(--neon-pink)' : 'var(--border-color)'}; background:${miloDerslerAltGorunum === 'grup' ? 'color-mix(in srgb, var(--neon-pink) 12%, transparent)' : 'var(--bg-panel)'}; color:${miloDerslerAltGorunum === 'grup' ? 'var(--neon-pink)' : 'var(--text-muted)'}; font-weight:800; font-size:12px; cursor:pointer;">🗂️ Yaş/Grup Yapısı</button>
     </div>`;
 }
 

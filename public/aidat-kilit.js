@@ -171,30 +171,3 @@ function akCss() {
 @media(prefers-reduced-motion:reduce){.ak-desen.salla,.ak-desen i.bas::before{animation:none}}`;
     document.head.appendChild(s);
 }
-
-// 👉 Para sekmeleri arasında parmakla kaydırma (v684, DAĞ + Milo): sola = sonraki, sağa = önceki. Uçlarda bir şey olmaz.
-// a: { satir: sekme satırının id'si, sira: [anahtar], simdi(), git(anahtar) }. Satır ekranda yoksa (kilitli, başka ekran) çalışmaz.
-// Karışmaz: yana kayan tablo, yazı alanı, Velilere haber kartı (kendi kaydırması var), ekran kenarı (telefonun geri hareketi), iki parmak.
-function sekmeKaydirKur(a) {
-    let st = document.createElement('style'), b = null, kap = () => { let s = document.getElementById(a.satir); return s && s.parentElement; };
-    st.textContent = ':has(> #' + a.satir + '){touch-action:pan-y pinch-zoom}'; document.head.appendChild(st);
-    let uygun = (h, k) => {
-        if (!k || !h.closest || !(k.contains(h) || h.contains(k)) || /* kısa içeriğin altındaki boş alan da sayılır */ h.closest('input,textarea,select,[contenteditable="true"],canvas,#uh-kart')) return false;
-        let o = document.activeElement; if (o && k.contains(o) && /^(INPUT|TEXTAREA)$/.test(o.tagName) && o.type !== 'search') return false; // yazılan kaybolmasın
-        if (k.contains(h)) for (let e = h; e && e !== k; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return false;
-        return true;
-    };
-    document.addEventListener('touchstart', e => {
-        let t = e.touches[0]; b = null;
-        if (e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 && uygun(e.target, kap())) b = { x: t.clientX, y: t.clientY, z: Date.now() };
-    }, { passive: true });
-    document.addEventListener('touchcancel', () => { b = null; }, { passive: true });
-    document.addEventListener('touchend', e => {
-        let s = b, t = e.changedTouches[0]; b = null; if (!s || e.touches.length) return;
-        let dx = t.clientX - s.x, dy = t.clientY - s.y; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.7 || Date.now() - s.z > 900 || String(getSelection())) return;
-        let i = a.sira.indexOf(a.simdi()), y = a.sira[i + (dx < 0 ? 1 : -1)]; if (i < 0 || !y) return;
-        a.git(y); let k = kap(); if (!k) return;
-        for (let p = k; p; p = p.parentElement) if (p.scrollTop) p.scrollTop = 0; // yeni sekme baştan görünsün
-        if (k.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) k.animate([{ transform: 'translateX(' + (dx < 0 ? 28 : -28) + 'px)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
-    }, { passive: true });
-}

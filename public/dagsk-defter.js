@@ -340,7 +340,7 @@ function dgCiz() {
     let alan = document.getElementById('yonetici-liste'); if (!alan) return;
     let sek = function (k, ad) { return '<button class="' + (DG.sekme === k ? 'aktif' : '') + '" onclick="DG.sekme=\'' + k + '\'; dgCiz()">' + ad + '</button>'; };
     alan.innerHTML = '<div class="od od-tek"><div class="od-detay"><div class="od-ust"><div><div class="od-ad">📝 Ders Günlüğü</div><div class="od-alt">Her antrenmanın konusu ve neler yaptırıldığı → haftalık veli mesajı ve aylık beceri özeti.</div></div><button class="od-btn ana" onclick="dgFormAc()">＋ Bugünün dersini yaz</button></div>'
-        + '<div class="od-aylar">' + sek('gunluk', 'Günlük kayıtlar') + sek('hafta', 'Haftalık veli özeti') + sek('ay', 'Aylık beceri özeti') + '</div>'
+        + '<div class="od-aylar dg-sek">' + sek('gunluk', 'Günlük kayıtlar') + sek('hafta', 'Haftalık veli özeti') + sek('ay', 'Aylık beceri özeti') + '</div>'
         + (DG.form ? dgFormHTML() : '') + (DG.sekme === 'gunluk' ? dgGunlukHTML() : DG.sekme === 'hafta' ? dgHaftaHTML() : dgAyHTML()) + '</div></div>';
 }
 function dgFormAc(id, tarih) {

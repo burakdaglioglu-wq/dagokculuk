@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v686 (2027-01-01) 👉 Parmakla kaydırma bütün sekmeli ekranlarda (DAĞ + Milo)
+- `public/dagsk-kaydir.js`: `KY_SATIR` listesindeki sekme satırlarında komşu düğmeye basar; yeni sekme satırı eklenince seçicisi oraya yazılır. v684'teki `sekmeKaydirKur` kalktı.
+- İç içe sekmede önce içteki. Alt çubuk (`KY_ANA`) yalnız ekranda başka sekme satırı yokken. Skor girerken, yazarken, kaydedilmemiş notta, tablo / hedef / kamera / desen üstünde çalışmaz. Süzgeç ve seçenek düğmeleri (yay türü, dönem) sekme sayılmaz. Test 314, 315.
+
 ## v685 (2027-01-01) 💳 Yeni ücret başlangıcı 1 Ocak 2027 (DAĞ + Milo)
 - Kullanıcı kararı: yeni başlayanlar dahil herkes. Yeni başlayana bir ay ek süre kuralı yalnız bu zamda kapalı, sonraki zamlarda sürer.
 - Mesajdan "Bu tarihe kadar ücretiniz değişmiyor" çıktı; hatırlatma tarih geçtiyse "başlayan" der. Canlı plan kayıtları (zam günü, onay ayları) ayrıca güncellendi.

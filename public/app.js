@@ -4440,7 +4440,6 @@
         // 💰 Para bölümü (v652): özet, hareketler, düzenli ödemeler, kayıt formu, Bugün ekranı; eğitmen ödemeleri için personel dosyası da gerekir
         function yonParaYukle() { return Promise.all([YN_DOSYA, PR_DOSYA, PS_DOSYA].map(dagskEkYukle)); }
         function yonParaGit(s) { _aidatAltSekme = s || 'ozet'; if(typeof PR !== 'undefined') { PR.f = 'hepsi'; PR.kat = null; PR.q = ''; PR.ay = null; } yoneticiSekme('aidat'); }
-        if(typeof sekmeKaydirKur === 'function') sekmeKaydirKur({ satir: 'pr-sek', sira: ['ozet', 'panel', 'hareket', 'duzenli', 'yerler'], simdi: () => _aidatAltSekme === 'gelir' ? 'panel' : _aidatAltSekme, git: yonParaGit }); // v684 parmakla kaydırma (aidat-kilit.js)
         function yonParaAc() { if(_aidatKilitAcikMi && !aidatKilitSureBak()) { paraGoster(true); return; } yonParaGit('ozet'); }
         function yonParaEkle(g, ek) { yonParaYukle().then(() => prYeni(g, ek)).catch(() => showToast('Açılamadı, bağlantıyı kontrol et.', 'error')); }
         let _ynGelisOnbellek = null;
