@@ -2461,30 +2461,30 @@
         .gs-modal-baslik button { min-width:36px; min-height:36px; border-radius:9px; border:1px solid var(--border-color); background:transparent; color:var(--text-main); cursor:pointer; }
         .gs-satir-btn { width:100%; min-height:44px; border-radius:11px; border:1.5px solid var(--accent-orange); background:transparent; color:var(--text-main); font-weight:800; cursor:pointer; }
         .gv-panel { display:flex; flex-direction:column; gap:12px; }
-        .gv-blok { display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:12px; border:1px solid var(--border-color); background:var(--bg-panel); }
-        .gv-baslik { font-weight:800; font-size:14px; color:var(--text-main); display:flex; flex-direction:column; gap:2px; }
-        .gv-baslik small { font-weight:500; font-size:11.5px; color:var(--text-muted); }
-        .gv-dugmeler { display:flex; flex-wrap:wrap; gap:8px; }
-        .gv-dugmeler button, .gv-islem button, .gv-ekle > button:not(.gs-ana-btn) { min-height:36px; padding:0 12px; border-radius:9px; border:1px solid var(--border-color); background:transparent; color:var(--text-main); font-weight:700; font-size:12.5px; cursor:pointer; }
-        .gv-islem button.tehlike { border-color:var(--neon-red, #ef4444); color:var(--neon-red, #ef4444); }
-        .gv-satir { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:10px; background:rgba(127,127,127,0.07); flex-wrap:wrap; }
-        .gv-satir.pasif { opacity:.6; }
-        .gv-ana { display:flex; flex-direction:column; gap:2px; font-size:13px; color:var(--text-main); min-width:0; }
-        .gv-ana small { font-size:11px; color:var(--text-muted); }
-        .gv-islem { display:flex; gap:6px; flex-wrap:wrap; }
+        /* Güvenlik ekranı (v682) — guv-*: kulüp seçme ekranının gv-* adlarıyla karışmasın */
+        .guv { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; width:100%; max-width:1120px; margin:0 auto; text-align:left; color:var(--text-main); font-size:15px; line-height:1.4; } .guv * { box-sizing:border-box; }
+        .guv-sut { display:flex; flex-direction:column; gap:22px; min-width:0; } @media (min-width:1000px) { .guv { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; } }
+        .guv-k h3 { margin:0 4px 2px; font-size:17px; font-weight:800; color:var(--text-main); } .guv-k p { margin:0 4px; font-size:13.5px; color:var(--text-muted); } .guv-k h3 + .guv-l, .guv-k p + .guv-l, .guv-ben + .guv-l { margin-top:10px; }
+        .guv-l { border:1px solid var(--border-color); border-radius:18px; background:var(--bg-panel); overflow:hidden; } .guv-l > * + *, .guv-cok > :not(summary) { border-top:1px solid var(--border-color); }
+        .guv-ben { display:flex; align-items:center; gap:14px; padding:4px; } .guv-ben .guv-av { width:56px; height:56px; font-size:23px; background:var(--accent-orange); color:#1a0c00; } .guv-ben .guv-y b { font-size:21px; font-weight:800; }
+        .guv-av { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:16px; background:color-mix(in srgb, var(--accent-orange) 20%, transparent); color:var(--text-main); }
+        .guv-kutu { flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:color-mix(in srgb, var(--text-main) 8%, transparent); } .guv-ik { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .guv-s, .guv-d > summary { display:flex; align-items:center; gap:12px; width:100%; min-height:62px; padding:10px 14px; } .guv-y { flex:1; min-width:0; } .guv-y b { display:block; font-size:15.5px; font-weight:700; overflow-wrap:anywhere; } .guv-y small { display:block; font-size:13px; color:var(--text-muted); overflow-wrap:anywhere; }
+        .guv-y i { display:inline-block; font-style:normal; font-size:12px; font-weight:700; padding:1px 8px; border-radius:99px; background:color-mix(in srgb, var(--accent-orange) 20%, transparent); white-space:nowrap; } .guv-y em { font-style:normal; font-weight:500; color:var(--text-muted); }
+        .guv button { font-family:inherit; cursor:pointer; margin:0; transform:none !important; touch-action:manipulation; } .guv .guv-t { border:0; border-radius:0; background:none; color:var(--text-main); text-align:left; } .guv-l > .guv-t + .guv-t { border-top:1px solid var(--border-color); } .guv-t.tehlike .guv-y b, .guv-t.tehlike .guv-kutu { color:#f0625f; }
+        .guv-t > .guv-ik:last-child, .guv-d > summary > .guv-ik:last-child { width:18px; height:18px; color:var(--text-muted); } .guv-d > summary { cursor:pointer; list-style:none; touch-action:manipulation; } .guv-d > summary::-webkit-details-marker { display:none; } .guv-d[open] > summary > .guv-ik:last-child { transform:rotate(90deg); }
+        .guv-cok > summary { min-height:50px; justify-content:space-between; font-weight:700; font-size:14.5px; } .guv-kisi.pasif > summary .guv-av, .guv-kisi.pasif > summary b { opacity:.6; } .guv-ekle > summary .guv-kutu { background:var(--accent-orange); color:#1a0c00; }
+        .guv-ac { display:flex; flex-direction:column; gap:8px; padding:12px 14px 16px; } .guv-d > .guv-ac { padding-top:2px; } .guv-ac label { font-size:13.5px; font-weight:700; } .guv-ac small { font-size:13px; color:var(--text-muted); } .guv-f { display:flex; gap:8px; }
+        .guv .guv-ac input, .guv .guv-ac select { width:100%; min-width:0; min-height:48px; margin:0; padding:0 14px; border-radius:12px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-main); font:inherit; font-size:16px; text-align:left; }
+        .guv .guv-b { flex:none; min-height:44px; padding:0 15px; border-radius:12px; border:1px solid var(--border-color); background:transparent; color:var(--text-main); font-size:14.5px; font-weight:700; } .guv .guv-b.ana { min-height:48px; background:var(--accent-orange); border-color:var(--accent-orange); color:#1a0c00; } .guv .guv-b.tehlike { color:#f0625f; border-color:color-mix(in srgb, #f0625f 45%, transparent); }
+        body.light-theme .guv .guv-b.tehlike, body.light-theme .guv-t.tehlike .guv-y b, body.light-theme .guv-t.tehlike .guv-kutu { color:#b3261e; }
+        .guv-g { min-height:0; align-items:flex-start; } .guv-g time { flex:none; font-size:13px; color:var(--text-muted); white-space:nowrap; } .guv-g.uyari em { color:#f0625f; font-weight:700; } .guv-bos { padding:16px 14px; color:var(--text-muted); } .guv :focus-visible { outline:2px solid var(--accent-orange); outline-offset:-2px; }
         .gv-chip { display:inline-block; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:800; border:1px solid var(--border-color); color:var(--text-muted); }
         .gv-chip.yon { border-color:var(--gold, #eab308); color:var(--gold, #eab308); }
         .gv-chip.ben { border-color:var(--accent-orange); color:var(--accent-orange); }
         .gv-chip.kapali { border-color:var(--neon-red, #ef4444); color:var(--neon-red, #ef4444); }
-        .gv-ekle { display:flex; gap:8px; flex-wrap:wrap; }
-        .gv-ekle input, .gv-ekle select { flex:1 1 130px; min-height:38px; padding:0 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-main); font-size:13px; }
-        .gv-ekle .gs-ana-btn { width:auto; padding:0 16px; min-height:38px; }
-        .gv-gunluk { display:grid; grid-template-columns:90px minmax(70px, 120px) minmax(90px, 150px) 1fr; gap:8px; font-size:12px; color:var(--text-main); padding:4px 2px; border-bottom:1px dashed var(--border-color); }
-        .gv-gunluk span:first-child, .gv-gunluk small { color:var(--text-muted); }
-        @media (max-width: 600px) { .gv-gunluk { grid-template-columns:1fr 1fr; } }
         @media (prefers-reduced-motion: reduce) { .gs-salla { animation:none; } }
 
-        .gv-ust { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
         .gs-tuslar .pin-btn { padding:0; height:clamp(50px, 9.2vh, 66px); height:clamp(50px, 9.2dvh, 66px); border:1px solid rgba(255,255,255,.14); border-radius:16px; background:#1c1c1f; font-size:25px; font-weight:700; font-family:inherit; font-variant-numeric:tabular-nums; display:grid; place-items:center; touch-action:manipulation; transform:none !important; transition:none; -webkit-tap-highlight-color:transparent; }
         .gs-tuslar .pin-btn:active { background:#3a3a40; color:#fff; }
         .gs-tuslar .pin-btn.gs-tus-kucuk { background:transparent; border-color:transparent; }

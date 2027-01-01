@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v682 (2027-01-01) 🔐 Güvenlik ekranı baştan tasarlandı (DAĞ)
+- **Hata:** `gv-ust` / `gv-baslik` sınıfları kulüp seçme ekranında da vardı (sabit konum, dev başlık); kişi adları ekranın tepesinde üst üste biniyordu. Yeni sınıflar `guv-*`; `gv-*` yalnız kulüp ekranı + Kim nerede rozetleri.
+- Kişi satırına dokununca PIN yenileme ve erişim açılır (`<details>`). Erişimi kapalı kişiler, eski cihazlar ve eski kayıtlar katlı. Grup düğmeleri bu ekranda gizli. Adlar onclick içine yazılmaz (`guvenlikAd(id)`). Sunucu değişmedi. Test 313.
+
 ## v681 (2027-01-01) 🔒 Aidat kilidi: Face ID / parmak izi + 9 noktalı desen, PIN yedek (DAĞ + Milo)
 - **Kullanıcı seçimi:** Face ID + desen, PIN yedek, iki kulüp. Kilidin ne zaman geldiği DEĞİŞMEDİ (DAĞ 15 dk, Milo sekmeden çıkınca).
 - **Dosyalar:** `public/aidat-kilit.js` (`ak*`, `akKur` adaptörü, kulübün PIN kutusunu `akSar` sarar), `src/routes/aidatKilit.ts`. Migration yok: `giris_ayarlar` → `aidat_desen:<kişi>` (PBKDF2), `aidat_pk:<passkey>`.

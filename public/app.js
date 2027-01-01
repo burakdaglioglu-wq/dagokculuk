@@ -8494,7 +8494,7 @@
         }
         window.addEventListener('load', function() { oturumYukle(); });
         // ---- Yönetici → 🔐 Güvenlik: kullanıcılar, cihazlar, parmak izleri, aidat PIN'i, işlem günlüğü ----
-        let _guvenlikVeri = null, _guvenlikGunlukTumu = false;
+        let _guvenlikVeri = null;
         function guvenlikZaman(t) {
             if(!t) return '—';
             let fark = Date.now() - t, dk = Math.round(fark / 60000);
@@ -8507,54 +8507,49 @@
         async function guvenlikYukle() {
             let kap = document.getElementById('guvenlik-panel'); if(!kap) return;
             if(!_oturum || _oturum.id <= 0) { kap.innerHTML = `<div class="gs-not">Güvenlik ayarları için kişisel yönetici hesabıyla giriş yapmalısın.</div>`; return; }
-            kap.innerHTML = '<div class="gs-ipucu">Yükleniyor…</div>';
+            if(!kap.querySelector('.guv')) kap.innerHTML = '<div class="gs-ipucu">Yükleniyor…</div>';
             let r = await girisApi('/yonetim');
             if(r.status === 403 && r.data.error === 'yetki-tazele') { kap.innerHTML = `<div class="gs-not">Güvenlik ayarları için PIN'ini tekrar girmen gerekiyor.</div><button class="gs-ana-btn" onclick="pinDogrulaSonra(function(){ yoneticiPaneliAc(); setTimeout(function(){ yoneticiSekme('guvenlik'); }, 50); })">🔑 PIN'i gir</button>`; return; }
             if(!r.ok) { kap.innerHTML = `<div class="gs-not">Yüklenemedi (${r.status}).</div>`; return; }
             _guvenlikVeri = r.data;
             guvenlikCiz();
         }
+        // v682 (kullanıcı: "görünümü tamamen değiştir, üst üste de binmiş"): yeni düzen guv-* sınıflarıyla. Eski gv-ust / gv-baslik adları
+        // kulüp seçme ekranının dev başlığıyla çakışıyordu. Ayrıntılar <details> ile açılır; yenileme gelmedikçe yazılan silinmez.
+        const GUV_IK = { parmak: 'M7 11a5 5 0 0 1 10 0v2M12 11v3a7 7 0 0 1-1.500 4.500M8.500 13.500a9 9 0 0 1-1 4M15.500 14.500a13 13 0 0 1-1 5M4.500 12V11a7.500 7.500 0 0 1 3-6M10 3.700A7.500 7.500 0 0 1 19.500 11v1.500', anahtar: 'M14.500 9.500a4 4 0 1 0-3.400 3.950L13 15.300h2v2h2v2h3v-3l-5.700-5.700a4 4 0 0 0 .2-1.100M9 8.500h.01', cikis: 'M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9', telefon: 'M8 3h8a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3M11 18h2', bilgisayar: 'M4 5h16v11H4zM9 20h6M12 16v4', arti: 'M12 5v14M5 12h14', ok: 'M9 6l6 6-6 6', kilit: 'M6.500 10.500h11v9h-11zM8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500' };
+        function guvIk(a) { return '<svg class="guv-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="' + GUV_IK[a] + '"/></svg>'; }
+        function guvenlikAd(id) { let k = ((_guvenlikVeri || {}).kullanicilar || []).find(function(x) { return x.id === id; }); return k ? k.ad : ''; }
         function guvenlikCiz() {
             let kap = document.getElementById('guvenlik-panel'), v = _guvenlikVeri; if(!kap || !v) return;
-            let rolChip = function(rol) { return `<span class="gv-chip ${rol === 'yonetici' ? 'yon' : ''}">${rol === 'yonetici' ? 'yönetici' : 'eğitmen'}</span>`; };
-            let kullanicilar = v.kullanicilar.map(function(k) {
-                return `<div class="gv-satir${k.aktif ? '' : ' pasif'}">
-                    <div class="gv-ana"><div class="gv-ust"><b>${esc(k.ad)}</b> ${rolChip(k.rol)}${k.id === v.ben ? ' <span class="gv-chip ben">sen</span>' : ''}${k.aktif ? '' : ' <span class="gv-chip kapali">erişim kapalı</span>'}</div><small>Son giriş: ${guvenlikZaman(k.son_giris)}</small></div>
-                    <div class="gv-islem">
-                        ${k.aktif ? `<button onclick="guvenlikPinSifirla(${k.id}, '${esc(k.ad).replace(/'/g, "\\'")}')">PIN sıfırla</button>` : ''}
-                        ${k.id !== v.ben ? `<button class="${k.aktif ? 'tehlike' : ''}" onclick="guvenlikErisim(${k.id}, ${k.aktif ? 'false' : 'true'}, '${esc(k.ad).replace(/'/g, "\\'")}')">${k.aktif ? 'Erişimi kapat' : 'Erişimi aç'}</button>` : ''}
-                    </div></div>`;
-            }).join('');
-            let cihazlar = v.cihazlar.length ? v.cihazlar.map(function(c) {
-                return `<div class="gv-satir"><div class="gv-ana"><div class="gv-ust"><b>${esc(c.ad || 'Geçici giriş')}</b><span>· ${esc(c.cihaz || 'Cihaz')}</span>${c.benim ? ' <span class="gv-chip ben">bu cihaz</span>' : ''}${c.hatirla ? ' <span class="gv-chip">hatırlanıyor</span>' : ''}</div><small>Son kullanım: ${guvenlikZaman(c.son_kullanim)} · açılış: ${guvenlikZaman(c.olusturma)}</small></div>
-                    <div class="gv-islem"><button class="tehlike" onclick="guvenlikCihazCikar('${c.id}', ${c.benim ? 'true' : 'false'})">Çıkar</button></div></div>`;
-            }).join('') : '<div class="gs-ipucu">Açık oturum yok.</div>';
-            let passkeyler = v.passkeyler.length ? v.passkeyler.map(function(p) {
-                return `<div class="gv-satir"><div class="gv-ana"><div class="gv-ust"><b>${esc(p.ad || '?')}</b><span>· ${esc(p.cihaz || 'Cihaz')}</span></div><small>Eklendi: ${guvenlikZaman(p.olusturma)} · son kullanım: ${guvenlikZaman(p.son_kullanim)}</small></div>
-                    <div class="gv-islem"><button class="tehlike" onclick="guvenlikPasskeySil('${esc(p.id)}')">Sil</button></div></div>`;
-            }).join('') : '<div class="gs-ipucu">Kayıtlı parmak izi / Face ID yok.</div>';
-            let olayAd = { giris: 'Giriş', cikis: 'Çıkış', kurulum: 'Kurulum', 'giris-kilitlendi': '⚠️ Giriş kilitlendi', 'pin-degisti': 'PIN değişti', 'kullanici-ekle': 'Kullanıcı eklendi', 'kullanici-guncelle': 'Kullanıcı güncellendi', 'cihaz-cikar': 'Cihaz çıkarıldı', 'passkey-ekle': 'Parmak izi eklendi', 'passkey-sil': 'Parmak izi silindi', 'aidat-pin': 'Aidat PIN\'i', islem: 'İşlem' };
-            let gunluk = (_guvenlikGunlukTumu ? v.gunluk : v.gunluk.slice(0, 15)).map(function(g) {
-                return `<div class="gv-gunluk"><span>${guvenlikZaman(g.zaman)}</span><b>${esc(g.ad || '—')}</b><span>${esc(olayAd[g.olay] || g.olay)}</span><small>${esc(g.detay || '')}</small></div>`;
-            }).join('') || '<div class="gs-ipucu">Kayıt yok.</div>';
-            kap.innerHTML = `
-                <div class="gv-blok"><div class="gv-baslik">👤 Hesabım</div>
-                    <div class="gv-dugmeler"><button onclick="passkeyEkle()">👆 Bu cihaza parmak izi / Face ID ekle</button><button onclick="hesabimAc()">🔑 PIN'imi değiştir</button><button onclick="girisCikisYap()">🚪 Çıkış yap</button></div></div>
-                <div class="gv-blok"><div class="gv-baslik">👥 Kullanıcılar <small>Her eğitmen kendi adı ve PIN'iyle girer; ayrılanın erişimi tek dokunuşla kapanır.</small></div>
-                    ${kullanicilar}
-                    <div class="gv-ekle">
-                        <input id="gv-yeni-ad" placeholder="Ad (örn. Ayşe Hoca)" maxlength="40">
-                        <select id="gv-yeni-rol"><option value="egitmen">Eğitmen</option><option value="yonetici">Yönetici</option></select>
-                        <input id="gv-yeni-pin" type="password" placeholder="PIN (6+ hane)" maxlength="64" autocomplete="new-password">
-                        <button class="gs-ana-btn" onclick="guvenlikKullaniciEkle()">+ Ekle</button>
-                    </div></div>
-                <div class="gv-blok"><div class="gv-baslik">📱 Giriş yapılmış cihazlar <small>Kaybolan bir tableti buradan çıkar — o cihaz hemen PIN sormaya başlar.</small></div>${cihazlar}</div>
-                <div class="gv-blok"><div class="gv-baslik">👆 Parmak izi / Face ID kayıtları</div>${passkeyler}</div>
-                <div class="gv-blok"><div class="gv-baslik">💳 Aidat ek PIN'i <small>${v.aidatPinAyarli ? 'Ayrı bir aidat PIN\'i ayarlı.' : 'Ayarlı değil — aidat kilidi giren kişinin kendi PIN\'ini ister.'}</small></div>
-                    <div class="gv-ekle"><input id="gv-aidat-pin" type="password" placeholder="Yeni aidat PIN'i (6+ hane)" maxlength="64" autocomplete="new-password"><button class="gs-ana-btn" onclick="guvenlikAidatPin(false)">Ayarla</button>${v.aidatPinAyarli ? '<button onclick="guvenlikAidatPin(true)">Kaldır</button>' : ''}</div></div>
-                <div class="gv-blok"><div class="gv-baslik">📜 İşlem günlüğü <small>Girişler, güvenlik değişiklikleri, silmeler ve aidat/gider/personel işlemleri kimin yaptığıyla kaydedilir.</small></div>
-                    ${gunluk}
-                    ${v.gunluk.length > 15 ? `<button class="gs-ikincil" onclick="_guvenlikGunlukTumu = !_guvenlikGunlukTumu; guvenlikCiz();">${_guvenlikGunlukTumu ? 'Daha az göster' : 'Tümünü göster (' + v.gunluk.length + ')'}</button>` : ''}</div>`;
+            let av = function(ad) { return '<span class="guv-av" aria-hidden="true">' + esc((ad || '?').trim().charAt(0).toLocaleUpperCase('tr-TR')) + '</span>'; }, rol = function(k) { return k.rol === 'yonetici' ? 'Yönetici' : 'Eğitmen'; };
+            let blok = function(baslik, alt, ic, ek) { return '<section class="guv-k' + (ek ? ' ' + ek : '') + '"><h3>' + baslik + '</h3>' + (alt ? '<p>' + alt + '</p>' : '') + '<div class="guv-l">' + ic + '</div></section>'; };
+            let fazla = function(l, n, ad) { return l.slice(0, n).join('') + (l.length > n ? '<details class="guv-d guv-cok"><summary>' + ad + ' (' + (l.length - n) + ')' + guvIk('ok') + '</summary>' + l.slice(n).join('') + '</details>' : ''); };
+            let ben = v.kullanicilar.find(function(k) { return k.id === v.ben; }) || { ad: _oturum.ad, rol: _oturum.rol };
+            let kisi = function(k) {
+                let b = k.id === v.ben;
+                return '<details class="guv-d guv-kisi' + (k.aktif ? '' : ' pasif') + '"><summary>' + av(k.ad) + '<span class="guv-y"><b>' + esc(k.ad) + (b ? ' <i>sen</i>' : '') + '</b><small>' + rol(k) + ' · ' + (k.son_giris ? 'son giriş ' + guvenlikZaman(k.son_giris) : 'hiç girmedi') + '</small></span>' + guvIk('ok') + '</summary><div class="guv-ac">'
+                    + (k.aktif ? '<label for="guv-pin-' + k.id + '">Yeni PIN belirle</label><div class="guv-f"><input id="guv-pin-' + k.id + '" type="text" placeholder="6 ya da daha çok hane" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="guv-b ana" onclick="guvenlikPinSifirla(' + k.id + ')">Kaydet</button></div><small>Açık oturumları kapanır, yeni PIN\'i sen iletirsin.</small>' : '')
+                    + (b ? '' : '<button type="button" class="guv-b' + (k.aktif ? ' tehlike' : ' ana') + '" onclick="guvenlikErisim(' + k.id + ', ' + !k.aktif + ')">' + (k.aktif ? 'Erişimi kapat' : 'Erişimi aç') + '</button>') + '</div></details>';
+            };
+            let acik = v.kullanicilar.filter(function(k) { return k.aktif; }), kapali = v.kullanicilar.filter(function(k) { return !k.aktif; });
+            let cihaz = v.cihazlar.slice().sort(function(a, b) { return (b.benim ? 1 : 0) - (a.benim ? 1 : 0); }).map(function(c) {
+                return '<div class="guv-s"><span class="guv-kutu">' + guvIk(/windows|mac|linux|chrome os/i.test(c.cihaz || '') ? 'bilgisayar' : 'telefon') + '</span><span class="guv-y"><b>' + esc(c.ad || 'Geçici giriş') + (c.benim ? ' <i>bu cihaz</i>' : '') + '</b><small>' + esc(c.cihaz || 'Cihaz') + ' · ' + guvenlikZaman(c.son_kullanim) + (c.hatirla ? ' · hatırlanıyor' : '') + '</small></span><button type="button" class="guv-b tehlike" onclick="guvenlikCihazCikar(\'' + c.id + '\', ' + !!c.benim + ')" aria-label="' + (c.benim ? 'Bu cihazdan çık' : 'Cihazı çıkar') + '">Çıkar</button></div>';
+            });
+            let parmak = v.passkeyler.map(function(p) {
+                return '<div class="guv-s"><span class="guv-kutu">' + guvIk('parmak') + '</span><span class="guv-y"><b>' + esc(p.ad || '?') + '</b><small>' + esc(p.cihaz || 'Cihaz') + ' · ' + (p.son_kullanim ? 'son kullanım ' + guvenlikZaman(p.son_kullanim) : 'eklendi ' + guvenlikZaman(p.olusturma)) + '</small></span><button type="button" class="guv-b tehlike" onclick="guvenlikPasskeySil(\'' + esc(p.id) + '\')">Sil</button></div>';
+            });
+            let olayAd = { giris: 'Giriş yaptı', cikis: 'Çıkış yaptı', kurulum: 'Kurulum', 'giris-kilitlendi': 'Yanlış PIN, giriş kilitlendi', 'pin-degisti': 'PIN değiştirdi', 'kullanici-ekle': 'Kullanıcı ekledi', 'kullanici-guncelle': 'Kullanıcı güncelledi', 'cihaz-cikar': 'Cihaz çıkardı', 'passkey-ekle': 'Face ID / parmak izi ekledi', 'passkey-sil': 'Face ID / parmak izi sildi', 'aidat-pin': 'Aidat PIN\'i', 'aidat-desen': 'Aidat deseni', islem: 'İşlem' };
+            let gunluk = v.gunluk.map(function(g) { return '<div class="guv-s guv-g' + (g.olay === 'giris-kilitlendi' ? ' uyari' : '') + '"><span class="guv-y"><b>' + esc(g.ad || '—') + ' <em>' + esc(olayAd[g.olay] || g.olay) + '</em></b>' + (g.detay ? '<small>' + esc(g.detay) + '</small>' : '') + '</span><time>' + guvenlikZaman(g.zaman) + '</time></div>'; });
+            let satir = function(ik, yazi, f, ek) { return '<button type="button" class="guv-s guv-t' + (ek || '') + '" onclick="' + f + '"><span class="guv-kutu">' + guvIk(ik) + '</span><span class="guv-y"><b>' + yazi + '</b></span>' + guvIk('ok') + '</button>'; };
+            kap.innerHTML = '<div class="guv"><div class="guv-sut"><section class="guv-k"><div class="guv-ben">' + av(ben.ad) + '<span class="guv-y"><b>' + esc(ben.ad) + '</b><small>' + rol(ben) + ' hesabı</small></span>' + yeniRozet('2027-01-30') + '</div><div class="guv-l">'
+                + satir('parmak', 'Face ID / parmak izi ekle', 'passkeyEkle()') + satir('anahtar', 'PIN\'imi değiştir', 'hesabimAc()') + satir('cikis', 'Çıkış yap', 'girisCikisYap()', ' tehlike') + '</div></section>'
+                + blok('Kullanıcılar', 'PIN yenilemek ya da erişim kapatmak için isme dokun.', acik.map(kisi).join('')
+                    + (kapali.length ? '<details class="guv-d guv-cok"><summary>Erişimi kapalı (' + kapali.length + ')' + guvIk('ok') + '</summary>' + kapali.map(kisi).join('') + '</details>' : '')
+                    + '<details class="guv-d guv-ekle"><summary><span class="guv-kutu">' + guvIk('arti') + '</span><span class="guv-y"><b>Kişi ekle</b></span></summary><div class="guv-ac"><label for="gv-yeni-ad">Ad soyad</label><input id="gv-yeni-ad" maxlength="40" autocomplete="off"><label for="gv-yeni-rol">Yetkisi</label><select id="gv-yeni-rol"><option value="egitmen">Eğitmen</option><option value="yonetici">Yönetici</option></select><label for="gv-yeni-pin">PIN (6 ya da daha çok hane)</label><input id="gv-yeni-pin" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="guv-b ana" onclick="guvenlikKullaniciEkle()">Ekle</button></div></details>')
+                + blok('Aidat PIN\'i', v.aidatPinAyarli ? 'Aidat için ayrı bir PIN ayarlı.' : 'Ayrı PIN yok, aidat herkesin kendi PIN\'iyle açılır.', '<div class="guv-ac"><label for="gv-aidat-pin">' + (v.aidatPinAyarli ? 'Yeni aidat PIN\'i' : 'Ayrı aidat PIN\'i belirle') + '</label><div class="guv-f"><input id="gv-aidat-pin" type="password" placeholder="6 ya da daha çok hane" maxlength="64" autocomplete="new-password"><button type="button" class="guv-b ana" onclick="guvenlikAidatPin(false)">Kaydet</button></div><small>Değişince aidat için kurulan Face ID ve desen sıfırlanır.</small>' + (v.aidatPinAyarli ? '<button type="button" class="guv-b tehlike" onclick="guvenlikAidatPin(true)">Ayrı PIN\'i kaldır</button>' : '') + '</div>') + '</div><div class="guv-sut">'
+                + blok('Giriş yapılmış cihazlar', 'Kaybolan cihazı çıkar, hemen PIN sormaya başlar.', cihaz.length ? fazla(cihaz, 4, 'Diğer cihazlar') : '<div class="guv-bos">Açık oturum yok.</div>')
+                + blok('Face ID / parmak izi kayıtları', '', parmak.length ? fazla(parmak, 4, 'Diğer kayıtlar') : '<div class="guv-bos">Henüz kayıt yok.</div>')
+                + blok('Son işlemler', '', gunluk.length ? fazla(gunluk, 6, 'Daha eskiler') : '<div class="guv-bos">Kayıt yok.</div>') + '</div></div>';
         }
 
         // ---- 🛡️ Kim nerede? (v612, 2026-12-23) — kullanıcı: "bizim hesaba, karışık sınıf ve yönetici hesabına kim nerede girmiş, ne yapmış, çıkış yapabileceğim bir sistem".
@@ -8640,12 +8635,13 @@
             let ad = (document.getElementById('gv-yeni-ad') || {}).value || '', rol = (document.getElementById('gv-yeni-rol') || {}).value || 'egitmen', pin = (document.getElementById('gv-yeni-pin') || {}).value || '';
             guvenlikIstek('/yonetim/kullanici', { ad: ad, rol: rol, pin: pin }, 'POST', '✅ ' + ad.trim() + ' eklendi — PIN\'ini kendisine ilet.');
         }
-        function guvenlikPinSifirla(id, ad) {
-            let pin = prompt(ad + ' için yeni PIN (6+ hane) ya da şifre (8+):');
-            if(!pin) return;
+        function guvenlikPinSifirla(id) {
+            let ad = guvenlikAd(id), pin = ((document.getElementById('guv-pin-' + id) || {}).value || '').trim();
+            if(!pin) return showToast('Yeni PIN\'i yaz.', 'warning');
             guvenlikIstek('/yonetim/kullanici/' + id, { pin: pin }, 'PUT', '🔑 ' + ad + ' için PIN sıfırlandı — açık oturumları kapatıldı.');
         }
-        function guvenlikErisim(id, ac, ad) {
+        function guvenlikErisim(id, ac) {
+            let ad = guvenlikAd(id);
             if(!ac && !confirm(ad + ' için erişim kapatılsın mı?\n\nTüm cihazlardaki oturumları ve parmak izi kayıtları hemen silinir.')) return;
             guvenlikIstek('/yonetim/kullanici/' + id, { aktif: ac }, 'PUT', ac ? '✅ ' + ad + ' için erişim açıldı.' : '⛔ ' + ad + ' için erişim kapatıldı.');
         }
@@ -9142,7 +9138,7 @@
             if(k === 'program') { renderHedefId = 'yonetici-liste'; yoneticiProgramCiz(); return; }
             if(k === 'yedek') { yoneticiYedekCiz(); return; }
             if(k === 'kimnerede') { if(ligBar) ligBar.style.display = 'none'; let alan = document.getElementById('yonetici-liste'); if(alan) { alan.innerHTML = '<div id="kn-panel" class="gv-panel"></div>'; knYukle(); } return; }
-            if(k === 'guvenlik') { let alan = document.getElementById('yonetici-liste'); if(alan) { alan.innerHTML = '<div id="guvenlik-panel" class="gv-panel"></div>'; guvenlikYukle(); } return; }
+            if(k === 'guvenlik') { if(ligBar) ligBar.style.display = 'none'; let alan = document.getElementById('yonetici-liste'); if(alan) { alan.innerHTML = '<div id="guvenlik-panel" class="gv-panel"></div>'; guvenlikYukle(); } return; }
             if(k === 'silinenler') { yoneticiSilinenlerCiz(); return; }
             if(k === 'ciftkayit') { kyCiftKayitCiz(); return; }
             // 🔑 Sporcu Girişleri (2026-10-25) — kodlar, giriş aç/kapat, son giriş, WhatsApp / QR kart (dagsk-sporcu-giris.js)
