@@ -7,9 +7,21 @@
    v689: kayıtta Kulüp / Kişisel (sütun kisisel). Kişisel para kasaya, grafiğe, bütçeye ve kulüp raporlarına GİRMEZ; /api/gider ve /api/gelir
    yalnız ?kisisel=1 ile kişiselleri de verir. "Her ay sabit gider" tiki kaydı Düzenli'deki kurala bağlar (d:<id>, gider.duzenli).
    Bütün tutarlar paranın GERÇEKTEN girip çıktığı güne göredir (aidatın ait olduğu aya göre değil). */
+// v692: Milo da bu dosyayı kullanır. Kulübe özgü her şey PRK'da; buradaki değerler DAĞ'ın, Milo'nunki /milo/milo-para.js (window.PR_KULUP).
+const PRK = Object.assign({
+    alan: 'yonetici-liste', pdf: true, ayrAnahtar: 'dag_yon_ayrinti',
+    gelir: ['Aidat', 'Özel ders', 'Kayıt ücreti', 'Forma / kıyafet', 'Ekipman satışı', 'Ok / malzeme', 'Yarışma ücreti', 'Diğer'],
+    acikMi: () => document.body.classList.contains('yon-acik'),
+    al: (yol, o) => fetch('/api' + yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if (!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); }),
+    ayarlar: () => { let coz = d => { try { return JSON.parse((d && d.value) || '{}') || {}; } catch (e) { return {}; } }; return Promise.all([prAl('/api/meta/para_ayar'), prAl('/api/meta/gider_butce')]).then(r => ({ ayar: coz(r[0]), butce: coz(r[1]) })); },
+    ayarYaz: (k, v) => prAl('/api/meta/para_ayar', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify({ [k]: v }) }) }), // sunucu kayıt kayıt birleştirir (meta.ts KAYIT_BIRLESTIR), başka cihazın eklediği silinmez
+    butceYaz: y => prAl('/api/meta/gider_butce', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify(y) }) }),
+    isler: sat => prDagIsler(sat), dersDugme: (x, i) => x.kisi ? ['Başlat', 'YN.Y.dersBaslat(' + i + ')'] : null,
+    cipler: [['Yoklama', "yoneticiSekme('yoklama')"], ['Karışık Sınıf', 'yoneticiKarisikSinifaGit()'], ['Velilere gönder', "yoneticiSekme('velilink')"], ['Yoklama çıktısı', 'yoklamaCiktiAc()']]
+}, window.PR_KULUP || {});
 const PR = { gider: null, gelir: null, ayar: {}, butce: {}, z: 0, hata: false, p: null, q: '', f: 'hepsi', kat: null, kf: '', ay: null, hd: false, form: null, mesgul: false, tz: 0 };
 const PR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const PR_YON = [['nakit', 'Nakit'], ['iban', 'Banka'], ['kart', 'Kart']], PR_GELIR = ['Aidat', 'Özel ders', 'Kayıt ücreti', 'Forma / kıyafet', 'Ekipman satışı', 'Ok / malzeme', 'Yarışma ücreti', 'Diğer'];
+const PR_YON = [['nakit', 'Nakit'], ['iban', 'Banka'], ['kart', 'Kart']], PR_GELIR = PRK.gelir;
 const PR_KIS = { 0: ['Market', 'Yemek', 'Kira', 'Fatura', 'Ulaşım', 'Sağlık', 'Giyim', 'Eğlence', 'Diğer'], 1: ['Özel ders', 'Maaş', 'Diğer'] };
 const prKatlar = f => { let l = f.kis ? PR_KIS[+f.g] : f.g ? (f.id ? PR_GELIR.slice(1) : PR_GELIR) : GIDER_KATEGORILERI; return (f.id || f.rid) && !l.includes(f.k) ? l.concat(f.k) : l; }; // eski kaydın kategorisi kaybolmasın
 const prVars = f => f.kis ? PR_KIS[+f.g][0] : f.g ? 'Kayıt ücreti' : 'Fatura', prKim = k => k ? 'Kişisel' : 'Kulüp';
@@ -29,19 +41,18 @@ const prAcik = () => _aidatKilitAcikMi && !paraGizliMi();
 
 // ---------------------------------------------------------------- veri
 function prSayi(s) { s = String(s == null ? '' : s).replace(/[₺\s]/g, ''); s = /,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/[.,](?=\d{3}(\D|$))/g, ''); return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN; }
-function prAl(yol, o) { return fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if (!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); }); }
+function prAl(yol, o) { return PRK.al(yol.replace(/^\/api/, ''), o); }
 function prYukle(zorla) {
     if (PR.p) return zorla ? PR.p.then(() => prYukle(true), () => prYukle(true)) : PR.p;
     if (!zorla && PR.gider && Date.now() - PR.z < 60000) return Promise.resolve();
-    let coz = d => { try { return JSON.parse((d && d.value) || '{}') || {}; } catch (e) { return {}; } };
-    PR.p = Promise.all([prAl('/api/gider?kisisel=1'), prAl('/api/gelir?kisisel=1'), prAl('/api/meta/para_ayar'), prAl('/api/meta/gider_butce'), psKadroCek()]).then(r => {
-        PR.gider = r[0].giderler || []; PR.gelir = r[1].gelirler || []; PR.ayar = coz(r[2]); PR.butce = coz(r[3]); PR.z = Date.now(); PR.hata = false;
+    PR.p = Promise.all([prAl('/api/gider?kisisel=1'), prAl('/api/gelir?kisisel=1'), PRK.ayarlar(), psKadroCek()]).then(r => {
+        PR.gider = r[0].giderler || []; PR.gelir = r[1].gelirler || []; PR.ayar = r[2].ayar; PR.butce = r[2].butce; PR.z = Date.now(); PR.hata = false;
     }, e => { PR.hata = true; throw e; }).finally(() => { PR.p = null; });
     return PR.p;
 }
-function prAyarYaz(anahtar, deger) { // sunucu kayıt kayıt birleştirir (meta.ts KAYIT_BIRLESTIR), başka cihazın eklediği silinmez
+function prAyarYaz(anahtar, deger) {
     let k = Object.assign({}, deger, { t: Math.max(Date.now(), ((PR.ayar[anahtar] || {}).t || 0) + 1) });
-    return prAl('/api/meta/para_ayar', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify({ [anahtar]: k }) }) }).then(() => { PR.ayar[anahtar] = k; });
+    return PRK.ayarYaz(anahtar, k).then(() => { PR.ayar[anahtar] = k; });
 }
 // bütün para hareketleri: { d gün, g 1/0, k kategori, t tutar, m yöntem, a açıklama, tur, id, z kayıt anı }
 function prHareketler() {
@@ -128,7 +139,7 @@ const PR_S = {
         // telefonda ekle düğmeleri burada; geniş ekranda aynı düğmeler sekme satırında (app.js pr-sek)
         return '<div class="telb"><button class="btn" data-pr="yeni" data-g="1">' + prIk('gir') + 'Gelir ekle</button><button class="btn a" data-pr="yeni" data-g="0">' + prIk('cik') + 'Gider ekle</button></div><div class="ust"><div class="sag"><button class="btn kare" data-pr="ay" data-n="-1" aria-label="Önceki ay">‹</button><b class="ayad">' + prAyAd(PR.ay) + ' ' + PR.ay.slice(0, 4) + '</b><button class="btn kare" data-pr="ay" data-n="1" aria-label="Sonraki ay"' + (PR.ay >= prBuAy() ? ' disabled' : '') + '>›</button></div><div class="cip">' + [['hepsi', 'Hepsi'], ['gir', 'Giren'], ['cik', 'Çıkan']].map(x => '<button type="button" class="' + (PR.f === x[0] && !PR.kat ? 'on' : '') + '" data-pr="f" data-f="' + x[0] + '">' + x[1] + '</button>').join('') + (PR.kat ? '<button type="button" class="on" data-pr="kat" data-k="" aria-label="' + prE(PR.kat) + ' süzgecini kaldır">' + prE(PR.kat) + ' ✕</button>' : '') + [['k', 'Kulüp'], ['s', 'Kişisel']].map(x => '<button type="button" class="' + (PR.kf === x[0] ? 'on' : '') + '" aria-pressed="' + (PR.kf === x[0]) + '" data-pr="kf" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div><details class="kart ayd"' + (PR.ad ? ' open' : '') + '><summary data-pr="ayrac">' + prAyAd(PR.ay) + ' sonucu: kulüp, kişisel, toplam</summary>' + prAyrim(prHareketler().filter(x => x.d.slice(0, 7) === PR.ay)) + '</details>'
             + '<input class="ara" id="pr-ara" type="search" autocomplete="off" placeholder="İsim, kira, fatura… ara (bütün aylarda)" aria-label="Hareketlerde ara" value="' + prE(PR.q) + '"><section class="kart" id="pr-hl">' + prHareketListe() + '</section>'
-            + '<div class="cip"><button type="button" data-pr="csv">Excel indir</button><button type="button" data-pr="pdf">Kâr zarar PDF (6 ay)</button></div>';
+            + '<div class="cip"><button type="button" data-pr="csv">Excel indir</button>' + (PRK.pdf ? '<button type="button" data-pr="pdf">Kâr zarar PDF (6 ay)</button>' : '') + '</div>';
     },
     duzenli() {
         let v = prVade(30), l = prDuzenliler();
@@ -171,7 +182,7 @@ function prGrafik() {
         document.getElementById('pr-g2n').textContent = (l[en][1] < 0 ? 'Dikkat: ' + prGunAd(l[en][0]) + ' günü kasa eksiye düşebilir.' : 'En dar gün ' + (en ? prGunAd(l[en][0]) : 'bugün') + ', kasa eksiye düşmüyor.') + ' Aidat, son 3 ayda geldiği gibi geleceği varsayılarak hesaplandı.';
     }
 }
-function prGit(s) { _aidatAltSekme = s; PR.q = ''; if (s !== 'hareket') { PR.kat = null; PR.kf = ''; PR.f = 'hepsi'; } if (yoneticiSekmeAktif !== 'aidat') yoneticiSekme('aidat'); else egitmenRenderAidat(); let e = document.getElementById('yonetici-liste'); if (e) e.scrollTop = 0; }
+function prGit(s) { _aidatAltSekme = s; PR.q = ''; if (s !== 'hareket') { PR.kat = null; PR.kf = ''; PR.f = 'hepsi'; } if (yoneticiSekmeAktif !== 'aidat') yoneticiSekme('aidat'); else egitmenRenderAidat(); let e = document.getElementById(PRK.alan); if (e) e.scrollTop = 0; }
 // yazma sonrası: önbellekleri boşalt, açık olan her ekranı tazele
 function prTazele() {
     _aidatGiderOnbellek = null; _aidatGelirOnbellek = null; if (typeof AP !== 'undefined') { AP.gider = null; AP.gelirHepsi = null; }
@@ -179,7 +190,7 @@ function prTazele() {
 }
 function prEkranYenile() {
     try { let od = document.activeElement, yaziyor = od && od.closest && od.closest('#ps-profil') && /INPUT|TEXTAREA|SELECT/.test(od.tagName); if (typeof PS !== 'undefined' && PS.profil && !PS.duzen && !yaziyor) psProfilCiz(); } catch (e) {}
-    if (!document.body.classList.contains('yon-acik')) return;
+    if (!PRK.acikMi()) return;
     if (yoneticiSekmeAktif === 'aidat') egitmenRenderAidat(); else if (yoneticiSekmeAktif === 'panel') yoneticiOzetCiz(); else if (yoneticiSekmeAktif === 'egitmenler') degEgitmenlerCiz(); else if (yoneticiSekmeAktif === 'kisiler' && typeof psCiz === 'function') psCiz();
 }
 
@@ -348,7 +359,7 @@ document.addEventListener('input', e => { if (e.target.id === 'pr-ara') { PR.q =
 document.addEventListener('change', e => {
     if (e.target.id === 'pr-r') { prOku(); let f = PR.form; if (f.r && !f.a.trim() && f.k !== 'Diğer') f.a = f.per ? prEgitmenAd(f.per) : f.k; prForm(); return; }
     let k = e.target.dataset && e.target.dataset.butce; if (!k) return; let t = prSayi(e.target.value), y = Object.assign({}, PR.butce); if (t > 0) y[k] = t; else delete y[k];
-    prAl('/api/meta/gider_butce', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify(y) }) }).then(() => { PR.butce = y; prTost(k + ' bütçesi kaydedildi'); }, () => prTost('Bütçe kaydedilemedi, bağlantıyı kontrol et'));
+    PRK.butceYaz(y, k, t > 0 ? t : 0).then(() => { PR.butce = y; prTost(k + ' bütçesi kaydedildi'); }, () => prTost('Bütçe kaydedilemedi, bağlantıyı kontrol et'));
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('pr-ort')) { e.stopImmediatePropagation(); PR_A.kapat(); } }, true);
 ['pointermove', 'pointerdown'].forEach(t => document.addEventListener(t, e => {
@@ -359,36 +370,41 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 { let z; addEventListener('resize', () => { clearTimeout(z); z = setTimeout(() => { if (document.getElementById('pr-kok')) prGrafik(); }, 150); }); }
 
 // ---------------------------------------------------------------- 🏠 Bugün
+// Yapılacaklar'ın DAĞ'a özgü satırları: bas = en üstte, orta = aidat ve gelmeyenlerden sonra
+function prDagIsler(sat) {
+    let bas = '', orta = '', iz = typeof megBekleyenIzin === 'function' ? megBekleyenIzin().length : 0, bv = typeof MEG !== 'undefined' && MEG.basvuru ? MEG.basvuru.length : 0;
+    if (iz || bv) orta += sat('kisi', [iz ? iz + ' izin isteği' : '', bv ? bv + ' eğitmen başvurusu' : ''].filter(Boolean).join(', '), 'Onayını bekliyor', 'Aç', "yoneticiSekme('egitmenler')", 'u');
+    ucretPlanYukle(); if (_ucretPlan && _oturum && _oturum.rol === 'yonetici') { // ✅ v668: yeni ücretler onay bekliyor
+        if (typeof upBekleyen !== 'function') dagskEkYukle(UP_DOSYA).then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
+        else { let n = upBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (n) bas = sat('para', n + ' kişinin yeni ücreti onay bekliyor ' + yeniRozet('2027-01-30'), 'Tümünü birden ya da tek tek onayla', 'Aç', 'ucretOnayAc()', 'u') + bas; let h = upHaberBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (h) bas = sat('not', h + ' aileye yeni ücret yazılacak ' + yeniRozet('2027-01-30'), 'Mesaj hazır, WhatsApp’tan sen gönderirsin', 'Aç', "ucretOnayAc('haber')", 'u') + bas; }
+    }
+    if (_oturum && _oturum.rol === 'yonetici' && yeniRozet('2027-01-30')) bas = sat('para', 'Şirket yönetimi hazır ' + yeniRozet('2027-01-30'), 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', 'Aç', 'sirketAc()', 'u') + bas;
+    let vo = typeof vgOzet === 'function' ? vgOzet() : null; if (vo && vo.kalan) orta += sat('not', vo.kalan + ' veliye link gitmedi', 'Aidat ve devam linki', 'Gönder', "yoneticiSekme('velilink')");
+    let dn = denemeDikkatSayisi(); if (dn) orta += sat('kisi', dn + ' deneme dersi adayı bekliyor', 'Dönüş yap', 'Aç', "yoneticiSekme('deneme')");
+    return { bas, orta };
+}
 function prBugun(alan) {
     prCss(); ynKulup(dagYonetimAdaptor());
     let od = document.activeElement; if (od && alan.contains(od) && od.value && /INPUT|SELECT/.test(od.tagName)) return; // yazarken arka plan yenilemesi silmesin
     let V = ynVeri(), giz = paraGizliMi(), acik = prAcik(), H = acik && PR.gider ? prHareketler() : null, ay = prBuAy(), saat = new Date().getHours(), ad = _oturum && _oturum.ad ? String(_oturum.ad).split(' ')[0] : '', para;
-    if (acik && !PR.gider && !PR.hata) prYukle().then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
+    if (acik && !PR.hata && (!PR.gider || Date.now() - PR.z > 60000)) prYukle().then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
     if (H) { let k = prKasa(H), T = g => prTop(H.filter(x => !x.kis && x.g === g && x.d.slice(0, 7) === ay)), g = T(1), c = T(0); para = '<button type="button" class="kart kasa" data-pr="git" data-s="ozet"><span><small>' + (k ? 'Kulüp kasasında şu an' : 'Kulüpte bu ay kalan') + '</small><b class="dev n">' + (!k && g < c ? '− ' : '') + prTam(k ? k.toplam : Math.abs(g - c)) + '</b><small>Para bölümünü aç</small></span><span class="uc"><span class="r"><small>Kulübe bu ay giren</small><b class="n">' + prTam(g) + '</b></span><span class="r"><small>Kulüpten bu ay çıkan</small><b class="n">' + prTam(c) + '</b></span></span></button>'; }
-    else para = '<button type="button" class="kart kilit" onclick="' + (giz && _aidatKilitAcikMi ? 'paraGoster(true)' : 'yonParaAc()') + '"><span class="ik">' + prIk('para') + '</span><span class="o"><b>' + (acik ? 'Para bilgisi alınamadı' : 'Gelir ve gider gizli') + '</b><small>' + (acik ? 'Tekrar denemek için dokun' : 'Görmek için dokun') + '</small></span></button>';
+    else para = PRK.parasiz && PRK.parasiz() ? '' : '<button type="button" class="kart kilit" onclick="' + (giz && _aidatKilitAcikMi ? 'paraGoster(true)' : 'yonParaAc()') + '"><span class="ik">' + prIk('para') + '</span><span class="o"><b>' + (acik ? 'Para bilgisi alınamadı' : 'Gelir ve gider gizli') + '</b><small>' + (acik ? 'Tekrar denemek için dokun' : 'Görmek için dokun') + '</small></span></button>';
     let sat = (ik, b, alt, dug, fn, cls) => '<div class="sat"><span class="ik">' + prIk(ik) + '</span><span class="o"><b>' + b + '</b><small class="' + (cls || '') + '">' + alt + '</small></span>' + (dug ? '<button class="btn" onclick="' + prE(fn) + '">' + dug + '</button>' : '') + '</div>', is = H ? prVade(3).map(prVadeHTML).join('') : '', js = s => JSON.stringify(String(s));
     if (V.v && V.v.bek.length) is += sat('para', V.v.bek.length + ' sporcu bu ay ödemedi', acik ? prTam(V.v.bekTL) + ' bekliyor' : 'Listeyi aç, ödeyeni işaretle', 'Aç', "ynGit('aidat',{liste:'bekleyen'})");
     if (V.gelmeyen.length) is += sat('tel', V.gelmeyen.length + ' sporcu 2 haftadır gelmiyor', V.gelmeyen.slice(0, 2).map(x => prE(x.k.ad)).join(', ') + (V.gelmeyen.length > 2 ? ' ve ' + (V.gelmeyen.length - 2) + ' kişi' : ''), 'Aç', 'prAyrintiAc()');
-    let iz = typeof megBekleyenIzin === 'function' ? megBekleyenIzin().length : 0, bas = typeof MEG !== 'undefined' && MEG.basvuru ? MEG.basvuru.length : 0;
-    if (iz || bas) is += sat('kisi', [iz ? iz + ' izin isteği' : '', bas ? bas + ' eğitmen başvurusu' : ''].filter(Boolean).join(', '), 'Onayını bekliyor', 'Aç', "yoneticiSekme('egitmenler')", 'u');
-    ucretPlanYukle(); if (_ucretPlan && _oturum && _oturum.rol === 'yonetici') { // ✅ v668: yeni ücretler onay bekliyor
-        if (typeof upBekleyen !== 'function') dagskEkYukle(UP_DOSYA).then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
-        else { let n = upBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (n) is = sat('para', n + ' kişinin yeni ücreti onay bekliyor ' + yeniRozet('2027-01-30'), 'Tümünü birden ya da tek tek onayla', 'Aç', 'ucretOnayAc()', 'u') + is; let h = upHaberBekleyen(ucretPlaniAdaptor(), _ucretPlan); if (h) is = sat('not', h + ' aileye yeni ücret yazılacak ' + yeniRozet('2027-01-30'), 'Mesaj hazır, WhatsApp’tan sen gönderirsin', 'Aç', "ucretOnayAc('haber')", 'u') + is; }
-    }
-    if (_oturum && _oturum.rol === 'yonetici' && yeniRozet('2027-01-30')) is = sat('para', 'Şirket yönetimi hazır ' + yeniRozet('2027-01-30'), 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', 'Aç', 'sirketAc()', 'u') + is;
-    let vo = typeof vgOzet === 'function' ? vgOzet() : null; if (vo && vo.kalan) is += sat('not', vo.kalan + ' veliye link gitmedi', 'Aidat ve devam linki', 'Gönder', "yoneticiSekme('velilink')");
-    let dn = denemeDikkatSayisi(); if (dn) is += sat('kisi', dn + ' deneme dersi adayı bekliyor', 'Dönüş yap', 'Aç', "yoneticiSekme('deneme')");
+    { let k = PRK.isler(sat, !!H); is = k.bas + is + k.orta; }
     V.dogum.slice(0, 2).forEach(x => { is += sat('kisi', prE(x.k.ad), (x.kalan === 0 ? 'Bugün' : x.kalan === 1 ? 'Yarın' : x.kalan + ' gün sonra') + ' doğum günü, ' + x.yas + ' yaşına giriyor', x.k.tel ? 'Kutla' : '', 'ynWa(' + js(x.k.id) + ",'dogum')"); });
     if (V.eksikTel.length) is += sat('tel', V.eksikTel.length + ' sporcunun veli telefonu yok', V.eksikTel.slice(0, 3).map(k => prE(k.ad.split(' ')[0])).join(', ') + (V.eksikTel.length > 3 ? '…' : ''), 'İlkini aç', 'ynKartAc(' + js(V.eksikTel[0].id) + ')');
-    let ayr = false; try { ayr = localStorage.getItem('dag_yon_ayrinti') === '1'; } catch (e) {}
+    let ayr = false; try { ayr = localStorage.getItem(PRK.ayrAnahtar) === '1'; } catch (e) {}
     let kay = alan.scrollTop, ayni = !!document.getElementById('pr-bugun');
-    alan.innerHTML = '<div class="pr" id="pr-bugun"><div class="ust"><div><h2>' + (saat < 12 ? 'Günaydın' : saat < 18 ? 'İyi günler' : 'İyi akşamlar') + (ad ? ', ' + prE(ad) : '') + '</h2><small>' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + ' · bugün ' + V.bugunGelen.length + ' sporcu geldi</small></div><div class="sag pcb"><button class="btn" data-pr="yeni" data-g="1">' + prIk('gir') + 'Para girdi</button><button class="btn a" data-pr="yeni" data-g="0">' + prIk('cik') + 'Para çıktı</button></div></div>' + para
-        + '<div class="iki"><section class="kart"><div class="bas"><h3>Yapılacaklar</h3></div>' + (is || '<p class="bos">Bekleyen iş yok.</p>') + '</section><section class="kart"><div class="bas"><h3>Bugünün dersleri</h3></div><div id="pr-dersler"><p class="bos">Yükleniyor…</p></div><div class="cip" style="margin-top:12px"><button type="button" onclick="yoneticiSekme(\'yoklama\')">Yoklama</button><button type="button" onclick="yoneticiKarisikSinifaGit()">Karışık Sınıf</button><button type="button" onclick="yoneticiSekme(\'velilink\')">Velilere gönder</button><button type="button" onclick="yoklamaCiktiAc()">Yoklama çıktısı</button></div></section></div>'
+    alan.innerHTML = '<div class="pr" id="pr-bugun"><div class="ust"><div><h2>' + (saat < 12 ? 'Günaydın' : saat < 18 ? 'İyi günler' : 'İyi akşamlar') + (ad ? ', ' + prE(ad) : '') + '</h2><small>' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + ' · bugün ' + V.bugunGelen.length + ' sporcu geldi</small></div>' + (PRK.parasiz && PRK.parasiz() ? '' : '<div class="sag pcb"><button class="btn" data-pr="yeni" data-g="1">' + prIk('gir') + 'Para girdi</button><button class="btn a" data-pr="yeni" data-g="0">' + prIk('cik') + 'Para çıktı</button></div>') + '</div>' + (PRK.ust ? PRK.ust() : '') + para
+        + '<div class="iki"><section class="kart"><div class="bas"><h3>Yapılacaklar</h3></div>' + (is || '<p class="bos">Bekleyen iş yok.</p>') + '</section><section class="kart"><div class="bas"><h3>Bugünün dersleri</h3></div><div id="pr-dersler"><p class="bos">Yükleniyor…</p></div><div class="cip" style="margin-top:12px">' + PRK.cipler.map(x => '<button type="button" onclick="' + prE(x[1]) + '">' + x[0] + '</button>').join('') + '</div></section></div>'
         + '<details class="kart ayr" id="pr-ayr"' + (ayr ? ' open' : '') + '><summary>Ayrıntılı bakış: katılım, gelmeyenler, gruplar, mesajlar</summary><div id="pr-yn"></div></details></div>';
     if (ayni) alan.scrollTop = kay;
     let d = document.getElementById('pr-ayr'); if (ayr) ynCiz(document.getElementById('pr-yn'));
-    d.addEventListener('toggle', () => { try { localStorage.setItem('dag_yon_ayrinti', d.open ? '1' : '0'); } catch (e) {} let y = document.getElementById('pr-yn'); if (d.open && y && !y.firstChild) ynCiz(y); });
-    YN.Y.dersler().then(l => { let e = document.getElementById('pr-dersler'); if (e) e.innerHTML = (l || []).slice(0, 7).map((x, i) => '<div class="sat"><b class="n sa">' + prE(x.saat) + '</b><span class="o"><b>' + prE(x.ad) + '</b><small class="' + (x.simdi ? 'v' : '') + '">' + (x.kisi ? x.kisi + ' kayıtlı' : 'kayıtlı sporcu yok') + (x.simdi ? ', şimdi' : '') + '</small></span>' + (x.kisi ? '<button class="btn' + (x.simdi ? ' a' : '') + '" onclick="YN.Y.dersBaslat(' + i + ')">Başlat</button>' : '') + '</div>').join('') || '<p class="bos">Bugün kalan ders yok.</p>'; }).catch(() => { let e = document.getElementById('pr-dersler'); if (e) e.innerHTML = '<p class="bos">Ders programı alınamadı.</p>'; });
+    d.addEventListener('toggle', () => { try { localStorage.setItem(PRK.ayrAnahtar, d.open ? '1' : '0'); } catch (e) {} let y = document.getElementById('pr-yn'); if (d.open && y && !y.firstChild) ynCiz(y); });
+    YN.Y.dersler().then(l => { let e = document.getElementById('pr-dersler'); if (e) e.innerHTML = (l || []).slice(0, 7).map((x, i) => '<div class="sat"><b class="n sa">' + prE(x.saat) + '</b><span class="o"><b>' + prE(x.ad) + '</b><small class="' + (x.simdi ? 'v' : '') + '">' + (x.kisi ? x.kisi + ' kayıtlı' : 'kayıtlı sporcu yok') + (x.simdi ? ', şimdi' : '') + '</small></span>' + (b => b ? '<button class="btn' + (x.simdi ? ' a' : '') + '" onclick="' + prE(b[1]) + '">' + b[0] + '</button>' : '')(PRK.dersDugme(x, i)) + '</div>').join('') || '<p class="bos">Bugün kalan ders yok.</p>'; }).catch(() => { let e = document.getElementById('pr-dersler'); if (e) e.innerHTML = '<p class="bos">Ders programı alınamadı.</p>'; });
 }
 function prAyrintiAc() { let d = document.getElementById('pr-ayr'); if (!d) return; d.open = true; let y = document.getElementById('pr-yn'); if (y && !y.firstChild) ynCiz(y); setTimeout(() => { let e = document.getElementById('yn-gelmeyen') || d; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
 

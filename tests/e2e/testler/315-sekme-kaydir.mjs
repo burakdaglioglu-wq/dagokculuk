@@ -50,11 +50,11 @@ export default async function ({ log }) {
     try {
       await ctx.addInitScript((x) => { try { localStorage.setItem('milo_oturum', x); localStorage.setItem('milo_kagit_aktarim_2026_10', '1'); } catch (e) {} }, tok);
       await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function' && typeof mptAc === 'function', null, { timeout: 30000 }); await p.evaluate(() => miloAntrenorGirisAc()); await p.waitForFunction(() => miloOturum && miloUyeler.length, null, { timeout: 20000 }); await p.waitForTimeout(900);
-      const { kay, dene } = await kur(ctx, p); await p.evaluate(() => miloSekme('genel')); await dene('#milo-tab-bar', 'Milo üst çubuk');
+      const { kay, dene } = await kur(ctx, p); const rol = (r) => p.evaluate((x) => { miloOturum.rol = x; miloSekme('genel'); }, r); await rol('egitmen'); await dene('#yon-bottom-nav', 'Milo alt çubuk'); await rol('yonetici');
       for (const [s, sec] of [['gunluk', '.mg-sekmeler'], ['ders', '#milo-ders-sek']]) { await p.evaluate((x) => miloSekme(x), s); await dene(sec, 'Milo ' + s); }
       await p.evaluate(() => mptAc()); await dene('.mpt-sek', 'Milo paket takibi'); await p.evaluate(() => mpkKapat());
-      // eğitmende Aidat gizli: Üyeler'den sola → Yoklama
-      await p.evaluate(() => { document.querySelector('#milo-tab-bar [data-sekme="aidat"]').style.display = 'none'; miloSekme('uyeler'); }); await p.waitForTimeout(700); await kay(320, 560, -240); dogrula((await p.evaluate(() => miloAktifSekme)) !== 'aidat', 'gizli Aidat açıldı');
+      // eğitmende Para çubukta yok: Üyeler'den sola → Yoklama
+      await p.evaluate(() => { miloOturum.rol = 'egitmen'; miloSekme('uyeler'); }); await p.waitForTimeout(700); await kay(320, 560, -240); dogrula((await p.evaluate(() => miloAktifSekme)) !== 'aidat', 'gizli Aidat açıldı');
     } finally { await ctx.close(); } }
   esit(hepsi.flat().length, 0, 'sayfa hatası: ' + hepsi.flat().join(' | ')); log(gecen.length + ' ekran: ' + gecen.join(', '));
 }

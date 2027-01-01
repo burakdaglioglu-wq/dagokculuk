@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v692 (2027-01-01) 🤝 Milo, DAĞ ile aynı düzen (kullanıcı: "iki uygulama birlikte gitsin")
+- **Ortak dosyalar:** Milo artık `/dagsk-para.js` (Bugün, Yapılacaklar, Özet, Hareketler, Düzenli, kayıt formu, kasa) ve `/egitmen-saat.js` `degEgitmenlerCiz` (dagsk-egitmen.js'ten taşındı) kullanır. Kulüp farkı yalnız `PRK` (dagsk-para.js, Milo'da `window.PR_KULUP`) ve `DGK` (egitmen-saat.js) içinde. Bu dosyalara yapılan değişiklik iki kulübe birden gider; **değiştirince iki yerin `?v=`'sini de artır** (app.js PR_DOSYA / app.html + milo/index.html).
+- **Köprü `public/milo/milo-para.js`** (dagsk-para.js'ten önce yüklenir): DAĞ adlarını (`aidatDB`, `_aidatAltSekme`, `yoneticiSekme`, `psListe`…) Milo verisine bağlar; Milo'nun para gözü (`paraGizliMi/paraGoster`, eğitmende hep gizli), eğitmen sayfası, tema renkleri. Kasa sayımı `isletme` tablosunda `acilis`, bütçe `u:`, sabit gider `d:` (Şirket yönetimiyle aynı kayıt).
+- **Menü `milo-genel-bakis.js`:** telefonda alt çubuk (Bugün, Para, ＋, Üyeler, Menü), ≥700px solda 5 satır, aramalı Menü (`miloBolumler`). Üst sekme çubuğu, "Diğer" ve sayı şeridi kalktı. Eğitmen: Bugün, Üyeler, Yoklama, Saatlerim, Menü. Eski sekme adları 'personel' ve (yöneticide) 'saatler' → 'egitmenler'.
+- Aidat paneli Milo'da da sade; Üye kartları Aidat › Daha'da. Çift Kayıt ve Misafirler Menü'de. Ders içeriği ekleme formu katlı. DAĞ + Milo: Bugün'deki kasa bir dakikadan eskiyse kendini yeniler.
+- Milo'ya taşınmadı, kullanıcıya soruldu: okçuluk ekranları; Deneme Dersleri, Velilere Gönder, Belge Takibi, Sporcu Girişleri, Aile Raporu, Duyuru, Öneri/Şikayet, Yoklama Çıktısı, Silinenler, Yedek, Kim nerede?, Tanıtım Ekranı, aylık aidat bildirimi, kâr zarar PDF. Test 321; 45, 44, 216, 314, 315, 319 uyarlandı.
+
 ## v691 (2027-01-01) 🔓 Milo aidat kilidi de 15 dk (kullanıcı onayladı)
 - `public/milo/app.js`: `miloAidatSureBak()` / `_miloAidatSon`, DAĞ v600 kuralı: sekme değiştirmek kilitlemez, Aidat'ta dokunuş süreyi yeniler, 15 dk sonra kilitlenir; çıkış, yeniden giriş ve sayfa yenileme hemen kilitler. Test 320; 312 uyarlandı.
 

@@ -67,9 +67,6 @@
         .milo-pin-btn { padding: 18px 0; font-size: 22px; font-weight: 800; color: var(--milo-ink); background: var(--milo-card-raised); border: none; border-radius: 16px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
         .milo-pin-btn:active { background: var(--milo-teal); color: #fff; }
 
-        #milo-tab-bar { display: flex; gap: 4px; background: var(--milo-card); padding: 4px; border-radius: 14px; overflow-x: auto; }
-        #milo-tab-bar button { flex: 1; min-width: 76px; padding: 10px 4px; background: transparent; color: var(--milo-ink-dim); border: none; border-radius: 10px; font-weight: 700; font-size: 11px; white-space: nowrap; cursor: pointer; }
-        #milo-tab-bar button.aktif { background: var(--milo-teal); color: #fff; }
 
         .milo-card { background: var(--milo-card); border: none; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
         .milo-input { width: 100%; box-sizing: border-box; padding: 11px; margin-bottom: 8px; background: var(--milo-card-raised); color: var(--milo-ink); border: 1px solid var(--milo-line); border-radius: 12px; font-family: 'Poppins', sans-serif; }
@@ -125,15 +122,13 @@
         html, body { background: var(--milo-mesh), var(--milo-bg) !important; background-attachment: fixed !important; font-family: 'Plus Jakarta Sans', 'Archivo', 'Poppins', system-ui, -apple-system, sans-serif !important; }
         #toast, button, input, select, textarea { font-family: inherit; }
         #milo-platform-secim, #milo-sporcu-giris, #milo-sporcu-app, #milo-giris { background: var(--milo-mesh), var(--milo-bg) !important; }
-        .milo-card, .milo-secim-btn, #milo-tab-bar, .milo-gs-blok {
+        .milo-card, .milo-secim-btn, .milo-gs-blok {
             background: var(--milo-card) !important; border: 1px solid rgba(255, 255, 255, 0.10) !important;
             backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3);
         }
         .milo-card { border-radius: 22px; box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.6); }
         .milo-secim-btn { border-radius: 22px; }
         .milo-secim-btn:hover { border-color: color-mix(in srgb, var(--milo-teal) 70%, transparent) !important; }
-        #milo-tab-bar { border-radius: 16px; padding: 5px; }
-        #milo-tab-bar button.aktif { background: var(--milo-teal); color: #fff; box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--milo-teal) 80%, transparent); }
         .milo-input { background: rgba(255, 255, 255, 0.05) !important; border-radius: 14px !important; }
         .milo-input:focus { outline: none; border-color: var(--milo-teal) !important; }
         .milo-btn-full, .milo-gs-tamam { box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--milo-teal) 90%, transparent); }
@@ -213,8 +208,6 @@
         html.milo-tema-sade .milo-yan-btn:hover:not(.aktif) { background: var(--milo-card-raised) !important; }
         html.milo-tema-sade .milo-yan-btn.aktif { background: #E3F4F1 !important; color: #0F6F67 !important; }
         html.milo-tema-sade .milo-yan-rozet.kirmizi { background: #FDEBEA !important; color: #B4372F !important; }
-        html.milo-tema-sade .milo-serit-btn { background: #fff !important; }
-        html.milo-tema-sade #milo-tab-bar button.aktif { background: var(--milo-teal) !important; color: #fff !important; }
         html.milo-tema-sade .milo-input, html.milo-tema-sade input:not([type=checkbox]):not([type=radio]):not([type=range]), html.milo-tema-sade select, html.milo-tema-sade textarea { background: #fff !important; border: 1px solid var(--milo-line) !important; color: var(--milo-ink) !important; }
         html.milo-tema-sade .milo-input:focus, html.milo-tema-sade input:focus, html.milo-tema-sade select:focus, html.milo-tema-sade textarea:focus { border-color: var(--milo-teal) !important; outline: none; }
         html.milo-tema-sade .milo-pin-btn { background: #fff !important; color: var(--milo-ink) !important; }
@@ -242,13 +235,10 @@
         :is(html.milo-tema-sade,html.milo-tema-gece) #milo-icerik .milo-card button[onclick^="miloUyeSil"] {
             background: transparent !important; border: 1px solid var(--milo-line) !important; color: var(--milo-kirmizi) !important; border-radius: 10px !important; padding: 7px 10px !important; }
         :is(html.milo-tema-sade,html.milo-tema-gece), :is(html.milo-tema-sade,html.milo-tema-gece) body { font-family: 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
-        :is(html.milo-tema-sade,html.milo-tema-gece) .milo-card, :is(html.milo-tema-sade,html.milo-tema-gece) .milo-secim-btn, :is(html.milo-tema-sade,html.milo-tema-gece) #milo-tab-bar, :is(html.milo-tema-sade,html.milo-tema-gece) .milo-gs-blok {
+        :is(html.milo-tema-sade,html.milo-tema-gece) .milo-card, :is(html.milo-tema-sade,html.milo-tema-gece) .milo-secim-btn, :is(html.milo-tema-sade,html.milo-tema-gece) .milo-gs-blok {
             background: var(--milo-card) !important; border: 1px solid var(--milo-line) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important;
         }
         :is(html.milo-tema-sade,html.milo-tema-gece) .milo-card { border-radius: 20px; padding: 16px 18px; }
-        :is(html.milo-tema-sade,html.milo-tema-gece) #milo-tab-bar { border-radius: 16px; padding: 4px; }
-        :is(html.milo-tema-sade,html.milo-tema-gece) #milo-tab-bar button { color: var(--milo-ink-dim); font-weight: 700; border-radius: 12px; }
-        :is(html.milo-tema-sade,html.milo-tema-gece) #milo-tab-bar button.aktif { background: var(--milo-ink) !important; color: var(--milo-bg) !important; box-shadow: none !important; }
         :is(html.milo-tema-sade,html.milo-tema-gece) .milo-btn-full, :is(html.milo-tema-sade,html.milo-tema-gece) .milo-gs-tamam { background: var(--milo-teal) !important; color: #fff !important; box-shadow: none !important; border-radius: 14px; font-weight: 800; }
         :is(html.milo-tema-sade,html.milo-tema-gece) .milo-input { background: var(--milo-card-raised) !important; border: 1px solid transparent !important; border-radius: 12px !important; }
         :is(html.milo-tema-sade,html.milo-tema-gece) .milo-input:focus { border-color: var(--milo-teal) !important; }
@@ -348,33 +338,24 @@
     <div id="milo-app" style="display:none; flex-direction:column; height:100vh; overflow:hidden; background:var(--milo-bg);">
         <div id="milo-ust" style="padding:10px 15px; background:var(--milo-card-raised); box-shadow:0 2px 10px rgba(0,0,0,0.4); flex-shrink:0; position:relative; z-index:1;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div class="milo-accent" style="font-weight:900; font-size:15px;">🤸 MILO FITT KIDS</div>
-                <div style="display:flex; gap:6px;">
-                    <button id="milo-tema-btn" onclick="miloTemaMenu(event)" style="background:var(--milo-card); color:var(--milo-ink); border:none; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold;">🎨 Tema</button>
-                    <button id="milo-guvenlik-btn" onclick="miloAyarlarAc()" style="background:var(--milo-card); color:var(--milo-ink); border:none; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold;">🔐 Güvenlik</button>
-                    <button onclick="miloCikisYap()" style="background:var(--milo-card); color:var(--milo-ink); border:none; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold;">🚪 Çıkış</button>
+                <div class="milo-accent milo-genis" style="font-weight:900; font-size:15px;">🤸 MILO FITT KIDS</div><b id="milo-ekran-ad" class="milo-dar">Bugün</b>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <button id="yon-para-btn" class="milo-ust-ik" onclick="paraGoster(paraGizliMi())" aria-label="Maddi bilgileri göster"></button>
+                    <button class="milo-ust-ik" onclick="miloYenile()" aria-label="Yenile" title="Yenile"><svg class="yon-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg></button>
+                    <button id="milo-tema-btn" class="milo-genis" onclick="miloTemaMenu(event)" style="background:var(--milo-card); color:var(--milo-ink); border:none; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold;">🎨 Tema</button>
+                    <button id="milo-guvenlik-btn" class="milo-genis" onclick="miloAyarlarAc()" style="background:var(--milo-card); color:var(--milo-ink); border:none; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold;">🔐 Güvenlik</button>
+                    <button class="milo-genis" onclick="miloCikisYap()" style="background:var(--milo-card); color:var(--milo-ink); border:none; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold;">🚪 Çıkış</button>
                 </div>
             </div>
-            <div id="milo-tab-bar" style="margin-top:10px;">
-                <!-- 2026-10-01: sade sekmeler — sık kullanılan 5 + "Diğer" menüsü (milo-genel-bakis.js). Vurgu data-sekme'ye göre. -->
-                <button data-sekme="genel" onclick="miloSekme('genel')">🏠 Genel Bakış</button>
-                <button data-sekme="uyeler" onclick="miloSekme('uyeler')">👤 Üyeler</button>
-                <button data-sekme="aidat" onclick="miloSekme('aidat')">💰 Aidat</button>
-                <button data-sekme="analiz" onclick="miloSekme('analiz')">📋 Yoklama</button>
-                <button data-sekme="defter" onclick="miloSekme('defter')">📒 Defter</button>
-                <button data-sekme="program" onclick="miloSekme('program')">📅 Program</button>
-                <button data-sekme="diger" id="milo-diger-btn" onclick="miloDigerMenu(event)">⋯ Diğer</button>
-            </div>
         </div>
-        <!-- 2026-10-02 KOMUTA MERKEZİ: ≥700px'te solda sabit menü (#milo-yan) + üstte sayı şeridi (#milo-serit);
-             dar ekranda üst sekme çubuğu kalır. İkisi de milo-genel-bakis.js'te çizilir. -->
+        <!-- v692: DAĞ ile aynı düzen. ≥700px solda 5 satır (#milo-yan), telefonda altta çubuk (#yon-bottom-nav); ikisi de milo-genel-bakis.js miloYanCiz -->
         <div id="milo-govde" class="milo-govde">
             <nav id="milo-yan" class="milo-yan" aria-label="Milo menüsü"></nav>
             <div class="milo-ana">
-                <div id="milo-serit" class="milo-serit" aria-label="Bugünün sayıları"></div>
                 <div id="milo-icerik" style="flex:1; overflow-y:auto; padding:15px; box-sizing:border-box; background:var(--milo-bg);"></div>
             </div>
         </div>
+        <nav id="yon-bottom-nav" class="yon-bottom-nav" aria-label="Alt menü"></nav>
     </div>
 
     <!-- ŞİFRE YÖNETİMİ MODAL -->
@@ -443,13 +424,15 @@
     <script src="/isletme.js?v=4"></script>
     <script src="/aidat-kilit.js?v=3"></script>
     <script src="/dagsk-kaydir.js?v=2"></script>
-    <script src="app.js?v=35"></script>
+    <script src="app.js?v=36"></script>
     <script src="milo-guvenlik.js?v=1"></script>
     <script src="milo-donem.js?v=5"></script>
     <script src="milo-uye-liste.js?v=3"></script>
-    <script src="milo-araclar.js?v=16"></script>
+    <script src="milo-araclar.js?v=17"></script>
     <script src="milo-hizli-duzenle.js?v=4"></script>
-    <script src="milo-genel-bakis.js?v=12"></script>
+    <script src="milo-genel-bakis.js?v=13"></script>
+    <script src="milo-para.js?v=1"></script>
+    <script src="/dagsk-para.js?v=8"></script>
     <script src="milo-ders-sihirbaz.js?v=4"></script>
     <script src="milo-uye-form.js?v=5"></script>
     <script src="milo-duzen.js?v=1"></script>
@@ -460,7 +443,7 @@
     <script src="milo-veli-pano.js?v=10"></script>
     <script src="milo-paket.js?v=3"></script>
     <script src="milo-paket-takip.js?v=1"></script>
-    <script src="/egitmen-saat.js?v=2"></script>
-    <script src="milo-egitmen.js?v=3"></script>
+    <script src="/egitmen-saat.js?v=3"></script>
+    <script src="milo-egitmen.js?v=4"></script>
 </body>
 </html>

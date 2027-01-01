@@ -77,14 +77,14 @@ export default async function ({ log }) {
       await ctx.addInitScript((t) => { try { localStorage.setItem('milo_oturum', t); localStorage.setItem('milo_kagit_aktarim_2026_10', '1'); } catch (e) {} }, egTok);
       await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function' && typeof megCiz === 'function', null, { timeout: 30000 });
       await p.evaluate(async () => { miloOturum = (await (await fetch('/api/milo/giris/ben', { headers: { 'X-Dagsk-Oturum': miloOturumToken } })).json()); miloUygulamayaGir(); }); await p.waitForTimeout(1500);
-      esit(await p.evaluate(() => getComputedStyle(document.querySelector('#milo-tab-bar [data-sekme="aidat"]')).display), 'none', 'eğitmende Aidat sekmesi yok');
+      esit(await p.evaluate(() => document.querySelectorAll('#milo-yan [onclick*="aidat"], #yon-bottom-nav [onclick*="aidat"], #yon-bottom-nav .ekle, #milo-icerik .pcb, #milo-icerik .kilit').length), 0, 'eğitmende Para yok');
       await p.waitForTimeout(1500);
       const genel = await p.evaluate(() => document.getElementById('milo-app').innerText);
       dogrula(!/₺/.test(genel), 'eğitmenin Genel Bakış ekranında para tutarı yok');
       await p.screenshot({ path: O + 'genel.png' });
       await p.evaluate(() => miloSekme('aidat')); await p.waitForTimeout(300);
       esit(await p.evaluate(() => miloAktifSekme), 'genel', 'aidata gitmek genel bakışa döner');
-      dogrula(await p.evaluate(() => !MILO_DIGER_SEKMELER.personel && !!MILO_DIGER_SEKMELER.saatler), 'Diğer: personel yok, Saatlerim var');
+      { const m = await p.evaluate(() => miloBolumler().flatMap((x) => x[2]).map((x) => x[0]).join()); dogrula(!/aidat|egitmenler|__sirket/.test(m) && /saatler/.test(m), 'Menü: Para, Eğitmenler, Şirket yok; Saatlerim var: ' + m); }
       dogrula(/Giriş yap|İçeride/.test(await p.locator('#meg-saat-btn').innerText()), 'üstte ⏱ düğmesi');
       await p.evaluate(() => miloSekme('saatler')); await p.waitForSelector('.meg-sat', { timeout: 15000 });
       dogrula(await p.locator('.meg-sat').count() >= 2, 'Saatlerim listesi');
@@ -111,8 +111,8 @@ export default async function ({ log }) {
       await s3.ctx.addInitScript((t) => { try { localStorage.setItem('milo_oturum', t); localStorage.setItem('milo_kagit_aktarim_2026_10', '1'); } catch (e) {} }, tok);
       await s3.p.goto(B + '/milo/'); await s3.p.waitForFunction(() => typeof megCiz === 'function', null, { timeout: 30000 });
       await s3.p.evaluate(async () => { miloOturum = (await (await fetch('/api/milo/giris/ben', { headers: { 'X-Dagsk-Oturum': miloOturumToken } })).json()); miloUygulamayaGir(); miloSekme('saatler'); });
-      await s3.p.waitForSelector('.meg-tablo', { timeout: 15000 });
-      dogrula((await s3.p.locator('.meg-tablo').innerText()).includes(AD), 'yönetici tablosunda eğitmen toplamı');
+      await s3.p.waitForSelector('.dgy-kart', { timeout: 15000 }); await s3.p.evaluate(() => document.querySelectorAll('.dgy-kat').forEach((x) => { x.open = true; })); esit(await s3.p.evaluate(() => miloAktifSekme), 'egitmenler', 'yöneticide saatler = Eğitmenler');
+      dogrula((await s3.p.locator('.meg-tablo').textContent()).includes(AD), 'yönetici tablosunda eğitmen toplamı');
       await s3.p.screenshot({ path: O + 'yonetici.png', fullPage: true });
     } finally { await s3.ctx.close(); }
     log('Eğitmen: başvuru → onay → giriş · mali kapalı · sporcu + yoklama (giren) · ⏱ giriş/çıkış/elle/düzelt · başkasına 403 · arayüz');

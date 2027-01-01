@@ -508,14 +508,4 @@ async function maMisafirEkle() {
     } catch (e) { showToast('Misafir kaydedilemedi.', 'error'); }
 }
 
-// ---------------------------------------------------------------- Üyeler sekmesine kısayollar
-(function () {
-    if (typeof miloUyelerCiz !== 'function') return;
-    const orijinal = miloUyelerCiz;
-    miloUyelerCiz = function () {
-        orijinal.apply(this, arguments);
-        let alan = document.getElementById('milo-icerik'); if (!alan) return;
-        let mis = Object.keys(MA.tur).filter(k => MA.tur[k].tur === 'misafir').length;
-        alan.insertAdjacentHTML('afterbegin', `<div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap"><button class="milo-toggle" style="flex:1" onclick="maCiftAc()">🧹 Çift Kayıt & İsim Düzelt</button><button class="milo-toggle" style="flex:1" onclick="maMisafirAc()">🎟️ Misafirler${mis ? ' (' + mis + ')' : ''}</button></div>`);
-    };
-})();
+// Çift Kayıt ve Misafirler: v692'den beri Menü › Üyeler'de (milo-genel-bakis.js)

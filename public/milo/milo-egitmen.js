@@ -10,7 +10,6 @@ MEG.cfg = {
     alan: () => (typeof miloAktifSekme !== 'undefined' && miloAktifSekme === 'saatler' ? document.getElementById('milo-icerik') : null),
     sonra: () => { megSaatSerit(); if (typeof miloAktifSekme !== 'undefined' && miloAktifSekme === 'genel') megGenelEk(); }
 };
-MEG.orjDiger = null; MEG.orjYan = null;
 // ---------------------------------------------------------------- 1) giriş ekranında "Kendini kaydet"
 let megKayitMod = false;
 (function () {
@@ -53,29 +52,17 @@ async function megKayitGonder() {
 }
 
 // ---------------------------------------------------------------- 2) rol: eğitmen mali işleri görmez
-function megRolUygula() {
-    let eg = megEgitmen();
-    document.body.classList.toggle('milo-egitmen-rol', eg);
-    if (!MEG.orjDiger && typeof MILO_DIGER_SEKMELER !== 'undefined') MEG.orjDiger = Object.assign({}, MILO_DIGER_SEKMELER);
-    if (!MEG.orjYan && typeof MILO_YAN_GRUPLAR !== 'undefined') MEG.orjYan = JSON.parse(JSON.stringify(MILO_YAN_GRUPLAR));
-    if (typeof MILO_DIGER_SEKMELER !== 'undefined' && MEG.orjDiger) {
-        Object.keys(MILO_DIGER_SEKMELER).forEach(k => delete MILO_DIGER_SEKMELER[k]);
-        Object.assign(MILO_DIGER_SEKMELER, MEG.orjDiger);
-        if (eg) delete MILO_DIGER_SEKMELER.personel;
-        MILO_DIGER_SEKMELER.saatler = eg ? '⏱ Saatlerim' : '⏱ Eğitmen Saatleri';
-    }
-    if (typeof MILO_YAN_GRUPLAR !== 'undefined' && MEG.orjYan) {
-        MILO_YAN_GRUPLAR.length = 0; JSON.parse(JSON.stringify(MEG.orjYan)).forEach(g => MILO_YAN_GRUPLAR.push(g));
-        let is = MILO_YAN_GRUPLAR.find(g => g[0] === 'KULÜP İŞLERİ');
-        if (is) is[1] = eg ? [['saatler', '⏱', 'Saatlerim']] : is[1].concat([['saatler', '⏱', 'Eğitmen Saatleri']]);
-    }
-    if (eg) { window.paraGizliMi = () => true; window.paraGoster = () => showToast('💰 Maddi bilgiler yalnız yöneticide.', 'info'); }
-}
+function megRolUygula() { document.body.classList.toggle('milo-egitmen-rol', megEgitmen()); } // menü: milo-genel-bakis.js miloBolumler · para gözü: milo-para.js
+// 🧑‍🏫 Eğitmenler ekranı DAĞ ile ortak (/egitmen-saat.js degEgitmenlerCiz)
+Object.assign(DGK, { alan: 'milo-icerik', paraYukle: () => Promise.resolve(), ekle: 'mpEgitmenEkle()', sifre: () => 'miloAyarlarAc()', alt: () => '' });
+degEgitmenlerAktif = () => miloAktifSekme === 'egitmenler' && !!miloOturumAcik;
+{ let orj = megCiz; megCiz = function () { return degEgitmenlerAktif() ? degEgitmenlerCiz() : orj.apply(this, arguments); }; }
 (function () {
     if (typeof miloSekme === 'function') {
         let orj = miloSekme;
         miloSekme = function (k) {
-            if (megEgitmen() && (k === 'aidat' || k === 'personel')) { showToast('💰 Aidat ve personel ücretleri yalnız yöneticide.', 'info'); k = 'genel'; }
+            if (k === 'personel' || (k === 'saatler' && !megEgitmen())) k = 'egitmenler'; // eski adlar
+            if (megEgitmen() && (k === 'aidat' || k === 'egitmenler')) { showToast('💰 Aidat ve personel ücretleri yalnız yöneticide.', 'info'); k = 'genel'; }
             return orj.call(this, k);
         };
     }
@@ -83,17 +70,15 @@ function megRolUygula() {
         let orj = miloSekmeYenile;
         miloSekmeYenile = async function () {
             megSaatSerit();
-            if (miloAktifSekme === 'saatler') { try { if (typeof miloYanCiz === 'function') miloYanCiz(); } catch (e) {} return megYukleCiz(); }
+            if (miloAktifSekme === '__menu') return miloMenuCiz();
+            if (miloAktifSekme === 'egitmenler') { degEgitmenlerCiz(); await psKadroCek(); }
+            if (miloAktifSekme === 'saatler' || miloAktifSekme === 'egitmenler') return megYukleCiz();
             return orj.apply(this, arguments);
         };
     }
     if (typeof miloUygulamayaGir === 'function') {
         let orj = miloUygulamayaGir;
         miloUygulamayaGir = function () { megRolUygula(); megSifirla(); let r = orj.apply(this, arguments); megSaatButon(); megSaatYukle(true); return r; };
-    }
-    if (typeof mgbCiz === 'function') {
-        let orj = mgbCiz;
-        mgbCiz = function () { let r = orj.apply(this, arguments); megGenelEk(); return r; };
     }
 })();
 
@@ -113,36 +98,27 @@ function megSaatSerit() {
     if (Date.now() - MEG.saatT > 60000) megSaatYukle();
 }
 
-// ---------------------------------------------------------------- 4) Genel Bakış ekleri: başvurular + bekleyen izinler (yönetici), açık kayıt uyarısı
-function megGenelEk() {
-    if (miloAktifSekme !== 'genel') return;
-    let alan = document.getElementById('milo-icerik'); if (!alan) return;
-    let eski = document.getElementById('meg-genel'); if (eski) eski.remove();
-    let html = '';
-    if (megYon() && MEG.basvuru.length) html += megBasvuruHTML();
-    let bi = megYon() ? megBekleyenIzin() : [];
-    if (bi.length) html += '<div class="meg-kart meg-basvuru"><div class="meg-bas">🌴 Onay bekleyen izin / mazeret (' + bi.length + ')' + megYeni() + '</div>' + bi.map(z => megIzinHTML(z, true)).join('') + '</div>';
-    let es = megAcikEski(); if (es.length) html += '<div class="meg-uyari">⚠️ ' + es.map(r => megTarih(r.tarih)).join(', ') + ' günü <b>çıkış girilmemiş</b>. <button class="meg-btn" onclick="miloSekme(\'saatler\')">Düzelt</button></div>';
-    html += megToplantiHTML(true);
-    if (!html) return;
-    let d = document.createElement('div'); d.id = 'meg-genel'; d.className = 'meg-genel'; d.innerHTML = html;
-    alan.insertBefore(d, alan.firstChild);
+// ---------------------------------------------------------------- 4) Bugün ekranının üstü: toplantı ve çıkışı yazılmamış gün (başvuru ve izinler Yapılacaklar'da)
+function megGenelHTML() {
+    let es = megAcikEski();
+    return (es.length ? '<div class="meg-uyari">⚠️ ' + es.map(r => megTarih(r.tarih)).join(', ') + ' günü <b>çıkış girilmemiş</b>. <button class="meg-btn" onclick="miloSekme(\'saatler\')">Düzelt</button></div>' : '') + megToplantiHTML(true);
 }
+function megGenelEk() { if (miloAktifSekme === 'genel' && miloUyeler.length) mgbCiz(); else miloYanCiz(); }
 
 // ---------------------------------------------------------------- 5) ⏱ Saatler sekmesi (çizim ortak dosyada: megCiz)
 async function megYukleCiz() {
     let alan = document.getElementById('milo-icerik'); if (!alan) return;
-    if (!MEG.veri) alan.innerHTML = '<div class="mgb-yukleniyor">Yükleniyor…</div>';
+    if (!MEG.veri && miloAktifSekme === 'saatler') alan.innerHTML = '<div class="mgb-yukleniyor">Yükleniyor…</div>';
     await megSaatYukle(true); megCiz();
 }
 
 (function () {
     let st = document.createElement('style');
     st.textContent = [
-        'body.milo-egitmen-rol #milo-tab-bar [data-sekme="aidat"],body.milo-egitmen-rol .milo-serit-btn[onclick*="aidat"],body.milo-egitmen-rol [onclick^="paraGoster("],body.milo-egitmen-rol [onclick*="ynGit(\'aidat"],body.milo-egitmen-rol [id^="mpk-od-"],body.milo-egitmen-rol .mpk-tutar,body.milo-egitmen-rol .md-odeme,body.milo-egitmen-rol .md-bolum:has(.md-odemeler){display:none!important}',
+        'body.milo-egitmen-rol [onclick^="paraGoster("],body.milo-egitmen-rol [onclick*="ynGit(\'aidat"],body.milo-egitmen-rol [id^="mpk-od-"],body.milo-egitmen-rol .mpk-tutar,body.milo-egitmen-rol .md-odeme,body.milo-egitmen-rol .md-bolum:has(.md-odemeler){display:none!important}',
         '.meg-ust-btn{background:var(--milo-card);color:var(--milo-ink);border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer}.meg-ust-btn.icerde{background:#dcfce7;color:#166534}',
         '.meg-kayit-btn b{color:var(--milo-teal,#0d9488)}',
-        '@media (max-width:520px){.meg-ust-btn b{display:none}}'
+        '@media (max-width:699px){.meg-ust-btn{min-height:40px;min-width:40px;font-size:13px;border-radius:12px}.meg-ust-btn:not(.icerde) b{display:none}}'
     ].join('\n');
     document.head.appendChild(st);
 })();

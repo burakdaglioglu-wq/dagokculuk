@@ -24,9 +24,9 @@ export default async function ({ log }) {
     try {
       await ctx.addInitScript((x) => { try { localStorage.setItem('milo_oturum', x); localStorage.setItem('milo_kagit_aktarim_2026_10', '1'); } catch (e) {} }, tok);
       await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function', null, { timeout: 30000 }); await p.evaluate(() => miloAntrenorGirisAc()); await p.waitForFunction(() => miloOturum && miloUyeler.length, null, { timeout: 20000 }); await p.waitForTimeout(800);
-      await p.evaluate(() => { miloAidatAcik = true; miloSekme('aidat'); }); await p.waitForSelector('#milo-aidat-sek'); const k = await parmak(ctx, p), g = () => p.evaluate(() => miloAidatGorunum); await p.evaluate(() => { miloAidatGorunum = 'panel'; miloAidatCiz(); });
-      for (const [dx, s] of [[260, 'panel'], [-260, 'kartlar'], [-260, 'yerler'], [-260, 'yerler'], [260, 'yerler'], [260, 'kartlar'], [260, 'panel']]) { await k(dx < 0 ? 330 : 60, 780, dx); esit(await g(), s, 'Milo ' + dx); }
-      await p.evaluate(() => miloSekme('uyeler')); await p.waitForTimeout(400); await k(330, 600, -260); esit(await g(), 'panel', 'başka ekranda çalıştı'); esit(hatalar.length, 0, 'Milo hata: ' + hatalar.join(' | '));
+      await p.evaluate(() => { miloAidatAcik = true; miloSekme('aidat'); }); await p.waitForSelector('#milo-aidat-sek'); const k = await parmak(ctx, p), g = () => p.evaluate(() => miloAidatGorunum); await p.evaluate(() => { miloAidatGorunum = 'ozet'; miloAidatCiz(); }); await p.waitForSelector('#pr-g1');
+      for (const [dx, s] of [[260, 'ozet'], [-260, 'panel'], [-260, 'hareket'], [-260, 'duzenli'], [-260, 'yerler'], [-260, 'yerler'], [260, 'yerler'], [260, 'duzenli'], [260, 'hareket'], [260, 'panel'], [260, 'ozet']]) { const x = dx < 0 ? 330 : 60; await p.waitForTimeout(400); await k(x, await p.evaluate((x) => { for (let y = 740; y > 220; y -= 9) if ([-16, 0, 16].every((d) => { const e = document.elementFromPoint(x, y + d); if (!e || e.closest(KY_YASAK)) return false; for (let q = e; q && q !== document.body; q = q.parentElement) if (q.scrollWidth > q.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(q).overflowX)) return false; return true; })) return y; return 0; }, x), dx); esit(await g(), s, 'Milo ' + dx); }
+      await p.evaluate(() => miloSekme('uyeler')); await p.waitForTimeout(400); await k(330, 600, -260); esit(await g(), 'ozet', 'başka ekranda çalıştı'); esit(hatalar.length, 0, 'Milo hata: ' + hatalar.join(' | '));
     } finally { await ctx.close(); } }
-  log('DAĞ 5 sekme 390 + 820, Milo 3 sekme, tablo / yazı / kenar / dikey / aile kartı karışmıyor');
+  log('DAĞ 5 sekme 390 + 820, Milo 5 sekme, tablo / yazı / kenar / dikey / aile kartı karışmıyor');
 }

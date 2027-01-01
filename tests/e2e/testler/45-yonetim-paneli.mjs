@@ -124,8 +124,8 @@ export default async function ({ log }) {
     try {
       await ctx.addInitScript((t) => { try { localStorage.setItem('milo_oturum', t); } catch (e) {} }, tok);
       await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function', null, { timeout: 30000 });
-      await p.evaluate(() => miloUygulamayaGir()); await p.waitForTimeout(800);
-      await p.evaluate(() => miloSekme('genel')); await p.waitForSelector('#milo-icerik #yn-genel .ap-kpi', { timeout: 30000 });
+      await p.evaluate(() => miloAntrenorGirisAc()); await p.waitForFunction(() => miloOturum && miloUyeler.length, null, { timeout: 20000 }); await p.waitForTimeout(800);
+      await p.evaluate(() => miloSekme('genel')); await p.waitForSelector('#pr-ayr', { timeout: 30000 }); await p.evaluate(() => prAyrintiAc()); await p.waitForSelector('#milo-icerik #yn-genel .ap-kpi', { timeout: 30000 }); await p.waitForTimeout(1500);
       await p.evaluate(() => { miloAidatAcik = true; }); // aidat ek kilidi (PIN) — testte açık
       dogrula(await p.locator('#yn-genel .ap-kpi > button').count() >= 5, 'Milo özet kutuları eksik');
       // pasif üye aramada bulunur, kart açılır, geldiği ayın ödemesi düzeltilir
