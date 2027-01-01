@@ -4034,11 +4034,11 @@
         // ---- kâr-zarar raporu (PDF): seçili aya kadar son 6 ay, kulüp geneli
         async function aidatKarZararPdf() {
             showToast('Kâr-zarar raporu hazırlanıyor…', 'warning');
-            let giderler;
-            try { giderler = (await (await fetch('/api/gider')).json()).giderler || []; } catch(e) { return showToast('Giderler alınamadı — bağlantını kontrol et.', 'error'); }
+            let giderler, gelirler; // yalnız kulüp kayıtları gelir, kişisel para rapora girmez
+            try { giderler = (await (await fetch('/api/gider')).json()).giderler || []; gelirler = (await (await fetch('/api/gelir')).json()).gelirler || []; } catch(e) { return showToast('Giderler alınamadı — bağlantını kontrol et.', 'error'); }
             let aylar = [-5, -4, -3, -2, -1, 0].map(n => aidatAyEkle(aidatAy, n)), gr = AIDAT_GRUPLAR, TL = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
             let satir = aylar.map(ay => {
-                let gelir = aidatAyToplamHesapla(ay, gr), gl = giderler.filter(x => (x.tarih || '').slice(0, 7) === ay), gider = gl.reduce((a, x) => a + (x.tutar || 0), 0);
+                let gelir = aidatAyToplamHesapla(ay, gr) + gelirler.reduce((a, x) => a + ((x.tarih || '').slice(0, 7) === ay ? +x.tutar || 0 : 0), 0), gl = giderler.filter(x => (x.tarih || '').slice(0, 7) === ay), gider = gl.reduce((a, x) => a + (x.tutar || 0), 0);
                 let odeyen = 0; gr.forEach(g => Object.keys(turnuvaDB[g] || {}).forEach(ad => { let r = aidatDB[ad] && aidatDB[ad][ay]; if(r && r.odendi) odeyen++; }));
                 return { ay, gelir, gider, net: gelir - gider, odeyen, gl };
             });
@@ -4411,7 +4411,7 @@
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=32', PR_DOSYA = 'dagsk-para.js?v=6', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=6';
+        const YN_DOSYA = 'yonetim-panel.js?v=32', PR_DOSYA = 'dagsk-para.js?v=7', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=6';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
             return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),
@@ -4422,7 +4422,7 @@
         }
         // 🏢 Şirket yönetimi (v669, isletme.js; Milo ile ortak): Q1–Q4 hedef, eğitmen primi, gelir gider, kütüphane. Aidat kilidinin arkasında, tam ekran.
         let _sirketBekle = false;
-        const ISL_DOSYA = ['isletme-kutuphane.js?v=2', 'isletme-plan.js?v=1', 'isletme.js?v=2'];
+        const ISL_DOSYA = ['isletme-kutuphane.js?v=2', 'isletme-plan.js?v=1', 'isletme.js?v=3'];
         function sirketAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch('/api' + yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); }), ayar = {}, slotlar = [];
             return { kulup: 'dag', ad: 'DAĞ Spor Kulübü', istek: al, odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), kisiler: () => A.kisiler().map(k => { let sp = (turnuvaDB[k.grup] || {})[k.ad] || {}; return { ad: k.ad, tel: k.tel, katilma: k.katilma, dogum: sp.dogumTarihi || '' }; }), dersler: () => slotlar,

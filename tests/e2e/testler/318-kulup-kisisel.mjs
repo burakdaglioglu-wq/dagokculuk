@@ -1,0 +1,58 @@
+// 💰 v689 (kullanıcı: "her ay sabit gider tik", "Kulüp / Kişisel", "kulübün gelen gideni kişiselden ayrı, bir de toplam, gelenlere özel dersler").
+// GERÇEK tıklamayla DAĞ Para ve Milo Gelir ve gider: kişisel kasaya ve kulüp raporuna girmez, toplam tutar, tik eklerken + düzeltirken. Kayıtlar silinir.
+import { sayfaAc, uygulamaAc, yoneticiAc, dogrula, esit, api, miloApi, miloOturumAl, yataydaTasmaYok, benzersiz, B } from '../yardimci.mjs';
+const sayi = (s) => { const m = String(s).replace(/−\s*/g, '-').match(/-?[\d.]+/); return m ? +m[0].replace(/\./g, '') : NaN; };
+export default async function ({ log }) {
+  const cekim = process.env.E2E_EKRAN, hepsi = [], im = benzersiz('E2E');
+  const tablo = (p, kok) => p.evaluate((k) => [...document.querySelectorAll(k + ' tr.ana')].map((r) => [...r.cells].map((c) => c.textContent)), kok).then((l) => Object.fromEntries(l.map((r) => [r[0], r.slice(1).map(sayi)])));
+  const farkBak = (o, s, ad, fark) => esit(JSON.stringify(s[ad].map((x, i) => x - o[ad][i])), JSON.stringify(fark), ad + ' satırı');
+  // ---- DAĞ
+  { const eski = ((await api('/api/meta/para_ayar')).d || {}).value, { ctx, p, hatalar } = await sayfaAc({ genislik: 390, yukseklik: 844 }); hepsi.push(hatalar);
+    const cek = (n, o) => cekim && p.screenshot({ path: cekim + '-' + n + '.png', ...o }), al = async (y) => (await api('/api/' + y + '?kisisel=1')).d[y + 'ler'], bul = async (y, a) => (await al(y)).find((x) => x.aciklama === a);
+    const kaydet = async () => { await p.locator('#pr-ort form > .btn.a').click(); await p.waitForSelector('#pr-ort', { state: 'detached', timeout: 8000 }); await p.waitForTimeout(900); };
+    const cip = (x) => p.locator('#pr-ort .cip button', { hasText: new RegExp('^' + x + '$') }).click(), ac = async (a) => { await p.evaluate(() => yonParaGit('hareket')); await p.fill('#pr-ara', a); await p.locator('#pr-hl .sat', { hasText: a }).first().click(); await p.waitForSelector('#pr-t'); };
+    try {
+      await uygulamaAc(p); await p.evaluate(() => { _aidatKilitAcikMi = true; _aidatSon = Date.now(); }); await yoneticiAc(p, 'panel'); await p.evaluate(() => yonParaGit('ozet')); await p.waitForSelector('#pr-kok .ayr'); await p.waitForTimeout(800);
+      const t0 = await tablo(p, '#pr-kok .ayr'), k0 = await p.evaluate(() => JSON.stringify(prKasa(prHareketler())));
+      const yeni = async (g, tutar, kis, kat, not, tik) => { await p.evaluate((g) => prYeni(g), g); await p.waitForSelector('#pr-t'); await p.fill('#pr-t', tutar); if (kis) await cip('Kişisel'); esit(await p.inputValue('#pr-t'), tutar, 'tutar korunmalı'); if (kat) await cip(kat); await p.fill('#pr-a', not); if (tik) await p.locator('#pr-r').check(); };
+      await yeni(0, '1.000', true, 'Market', im + ' market'); await cek('dag-form'); dogrula(await yataydaTasmaYok(p), 'form taşma'); await kaydet();
+      await yeni(0, '400', false, 'Fatura', im + ' net', true); dogrula(await p.locator('#pr-r').isChecked(), 'tik'); await kaydet();
+      await yeni(1, '2.500', false, 'Özel ders', im + ' ders'); await kaydet(); await yeni(1, '700', true, 'Özel ders', im + ' dersk'); await kaydet();
+      await p.evaluate(() => yonParaGit('ozet')); await p.waitForTimeout(800); const t1 = await tablo(p, '#pr-kok .ayr');
+      farkBak(t0, t1, 'Kulüp', [2500, 400, 2100]); farkBak(t0, t1, 'Kişisel', [700, 1000, -300]); farkBak(t0, t1, 'Toplam', [3200, 1400, 1800]); dogrula(/Özel ders/.test(await p.innerText('#pr-kok .ayr')), 'özel ders satırı');
+      dogrula(/Market/.test(await p.innerText('#pr-kok')), 'kişisel harcama kutusu'); dogrula(await yataydaTasmaYok(p), 'özet taşma'); await p.evaluate(() => { document.getElementById('yonetici-liste').scrollTop = 0; }); await cek('dag-ozet');
+      esit((await p.evaluate(() => Object.values(prKasa(prHareketler().filter((x) => x.kis).map((x) => ({ ...x, z: 9e15 }))) || { x: 0 }).every((x) => !x || x === (+PR.ayar.acilis.nakit || 0) || x === (+PR.ayar.acilis.banka || 0) || x === (+PR.ayar.acilis.nakit || 0) + (+PR.ayar.acilis.banka || 0)))), true, 'kişisel kasaya girdi ' + k0);
+      // kulüp raporları kişiseli görmez
+      for (const [y, a] of [['gider', ' market'], ['gelir', ' dersk']]) { dogrula(!(await api('/api/' + y)).d[y + 'ler'].some((x) => x.aciklama === im + a), y + ' kişisel sızdı'); esit((await bul(y, im + a)).kisisel, 1, 'kisisel'); }
+      // düzelt: Kulüp kaydını kişisel yap, kişisele sabit gider tiki koy
+      await ac(im + ' market'); esit(await p.locator('#pr-ort [data-pr="fkis"].on').innerText(), 'Kişisel', 'düzeltirken Kişisel seçili'); dogrula(!await p.locator('#pr-r').isChecked(), 'tik boş gelmeli'); await p.locator('#pr-r').check(); await cek('dag-duzelt'); await kaydet();
+      let m = await bul('gider', im + ' market'); dogrula(m.duzenli, 'kayıt kurala bağlanmadı'); let r = await p.evaluate((i) => PR.ayar['d:' + i], m.duzenli.split('|')[0]); dogrula(r && !r.sil && r.kisisel === 1 && r.tutar === 1000, 'kural ' + JSON.stringify(r)); esit((await al('gider')).filter((x) => x.aciklama === im + ' market').length, 1, 'ikinci kayıt açıldı');
+      await p.evaluate(() => yonParaGit('duzenli')); await p.waitForTimeout(500); dogrula(/Kişisel, ayda/.test(await p.innerText('#pr-kok')) && (await p.innerText('#pr-kok')).includes(im + ' market'), 'Düzenli ayrımı'); dogrula(await yataydaTasmaYok(p), 'düzenli taşma'); await cek('dag-duzenli');
+      // tik kaldır → kural kapanır, kayıt kalır; yeniden koy → aynı kural açılır
+      await ac(im + ' market'); dogrula(await p.locator('#pr-r').isChecked(), 'tik dolu gelmeli'); await p.locator('#pr-r').uncheck(); await kaydet(); r = await p.evaluate((i) => PR.ayar['d:' + i], m.duzenli.split('|')[0]); dogrula(r.sil, 'kural kapanmadı'); dogrula(await bul('gider', im + ' market'), 'kayıt silindi');
+      await ac(im + ' market'); await p.locator('#pr-r').check(); await kaydet(); esit((await bul('gider', im + ' market')).duzenli, m.duzenli, 'aynı kural açılmalı'); dogrula(!(await p.evaluate((i) => PR.ayar['d:' + i].sil, m.duzenli.split('|')[0])), 'kural açılmadı');
+      await ac(im + ' net'); await cip('Kişisel'); await kaydet(); m = await bul('gider', im + ' net'); esit(m.kisisel, 1, 'kişisele çevrilmedi'); esit(await p.evaluate((i) => PR.ayar['d:' + i].kisisel, m.duzenli.split('|')[0]), 1, 'kuralı da kişisel olmalı');
+      // süzgeç + ayın sonucu
+      await p.evaluate(() => yonParaGit('hareket')); await p.locator('#pr-kok .ayd summary').click(); await p.waitForSelector('#pr-kok .ayd .ayr tr.top'); await p.locator('#pr-kok [data-pr="kf"][data-k="s"]').click(); await p.waitForTimeout(300); dogrula(await p.locator('#pr-hl .sat').evaluateAll((l) => l.length && l.every((x) => /Kişisel/.test(x.textContent))), 'Kişisel süzgeci'); dogrula(await p.locator('#pr-kok .ayd[open]').count() === 1, 'sonuç açık kalmalı'); dogrula(await yataydaTasmaYok(p), 'hareket taşma'); await cek('dag-hareket');
+      for (const [w, h] of [[820, 1180], [1366, 860]]) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => yonParaGit('ozet')); await p.waitForTimeout(700); dogrula(await yataydaTasmaYok(p), w + ' taşma'); await cek('dag-ozet-' + w); }
+    } finally {
+      for (const y of ['gider', 'gelir']) for (const x of await al(y)) if (String(x.aciklama || '').includes(im)) await api('/api/' + y + '/' + x.id, { method: 'DELETE' });
+      const a = JSON.parse((await api('/api/meta/para_ayar')).d.value || '{}'), es = JSON.parse(eski || '{}'), y = {}; Object.keys(a).forEach((x) => { if (!es[x]) y[x] = { ...a[x], sil: true, t: Date.now() + 5 }; }); if (Object.keys(y).length) await api('/api/meta/para_ayar', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify(y) }) });
+      await ctx.close(); } }
+  // ---- Milo: Şirket yönetimi › Gelir ve gider
+  { const tok = await miloOturumAl(), { ctx, p, hatalar } = await sayfaAc({ girisli: false, genislik: 390, yukseklik: 844 }); hepsi.push(hatalar); const al = async (y) => (await miloApi('/' + y + '?kisisel=1')).d[y + 'ler'];
+    const tikla = async (q) => { await p.locator('#isl-kok ' + q).first().click(); }, bekle = (f, a) => p.waitForFunction(f, a, { timeout: 8000 });
+    try {
+      await ctx.addInitScript((x) => { try { localStorage.setItem('milo_oturum', x); localStorage.setItem('milo_kagit_aktarim_2026_10', '1'); } catch (e) {} }, tok);
+      await p.goto(B + '/milo/'); await p.waitForFunction(() => typeof miloUygulamayaGir === 'function' && typeof islAc === 'function', null, { timeout: 30000 }); await p.evaluate(() => miloAntrenorGirisAc()); await p.waitForFunction(() => miloOturum && miloUyeler.length, null, { timeout: 20000 }); await p.waitForTimeout(800);
+      await p.evaluate(() => { miloAidatAcik = true; miloSirketAc(); }); await p.waitForSelector('#isl-kok'); await p.waitForFunction(() => ISL.z > 0); await p.evaluate(() => { ISL.s = 'para'; islCiz(); }); await p.waitForSelector('#isl-kok .iayr'); const t0 = await tablo(p, '#isl-kok .iayr');
+      await tikla('[data-isl="yaz"][data-t="gider"]'); await p.fill('#isl-ft', '900'); await tikla('[data-isl="fkis"][data-k="1"]'); esit(await p.inputValue('#isl-ft'), '900', 'tutar korunmalı'); await p.selectOption('#isl-fk', 'Market'); await p.fill('#isl-fa', im + ' m'); await p.locator('#isl-fr').scrollIntoViewIfNeeded(); cekim && await p.screenshot({ path: cekim + '-milo-form.png' }); await tikla('[data-isl="fkay"]'); await bekle((a) => ISL.kisi.some((x) => x.aciklama === a), im + ' m');
+      await tikla('[data-isl="yaz"][data-t="gelir"]'); await p.fill('#isl-ft', '1500'); await p.selectOption('#isl-fk', 'Özel ders'); await p.fill('#isl-fa', im + ' d'); await tikla('[data-isl="fkay"]'); await bekle((a) => ISL.gelir.some((x) => x.aciklama === a), im + ' d'); await p.waitForTimeout(500);
+      const t1 = await tablo(p, '#isl-kok .iayr'); farkBak(t0, t1, 'Kulüp', [1500, 0, 1500]); farkBak(t0, t1, 'Kişisel', [0, 900, -900]); farkBak(t0, t1, 'Toplam', [1500, 900, 600]); dogrula(!(await miloApi('/gider')).d.giderler.some((x) => x.aciklama === im + ' m'), 'Milo kişisel sızdı');
+      const duz = async () => { await p.locator('#isl-kok .ips', { hasText: im + ' m' }).locator('[data-isl="kduz"]').click(); await p.waitForSelector('#isl-fr'); };
+      await duz(); esit(await p.inputValue('#isl-ft'), '900', 'düzeltirken tutar'); await p.locator('#isl-fr').check(); await p.fill('#isl-ft', '950'); await tikla('[data-isl="fkay"]'); await bekle((a) => ISL.kisi.some((x) => x.aciklama === a && x.tutar === 950 && x.duzenli) && Object.values(ISL.duz).some((r) => r.ad === a && !r.sil && r.kisisel), im + ' m'); await p.waitForTimeout(400);
+      await p.evaluate(() => { document.querySelector('#isl-kok main').scrollTop = 0; }); dogrula(await p.evaluate(() => { const m = document.querySelector('#isl-kok main'); return m.scrollWidth <= m.clientWidth + 1; }), 'Milo taşma'); cekim && await p.screenshot({ path: cekim + '-milo-para.png' });
+      await duz(); await p.locator('#isl-fr').uncheck(); await tikla('[data-isl="fkis"][data-k=""]'); await tikla('[data-isl="fkay"]'); await bekle((a) => ISL.gider.some((x) => x.aciklama === a) && Object.values(ISL.duz).some((r) => r.ad === a && r.sil), im + ' m'); esit((await al('gider')).filter((x) => x.aciklama === im + ' m').length, 1, 'Milo tek kayıt');
+    } finally { for (const y of ['gider', 'gelir']) for (const x of await al(y)) if (String(x.aciklama || '').includes(im)) await miloApi('/' + y + '/' + x.id, { method: 'DELETE' }); await ctx.close(); } }
+  esit(hepsi.flat().length, 0, 'sayfa hatası: ' + hepsi.flat().join(' | ')); log('DAĞ + Milo: Kulüp / Kişisel / Toplam, özel ders, sabit gider tiki ekle + düzelt, kulüp raporuna sızmıyor');
+}

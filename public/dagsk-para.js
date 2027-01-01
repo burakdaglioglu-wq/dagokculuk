@@ -4,10 +4,15 @@
    Sekmeler (app.js egitmenRenderAidat, 'aidat' PIN kilidinin arkasında): Özet · Aidat (yonetim-panel.js, aynen) · Hareketler · Düzenli.
    Veri: aidatDB (ödeme günü) + /api/gelir + /api/gider (yontem, personel = eğitmen id, duzenli = "<id>|YYYY-MM").
    Ayar: meta para_ayar { 'd:<id>': düzenli ödeme, acilis: { nakit, banka, gun, z } } — yalnız yönetici; cihazda saklanmaz.
+   v689: kayıtta Kulüp / Kişisel (sütun kisisel). Kişisel para kasaya, grafiğe, bütçeye ve kulüp raporlarına GİRMEZ; /api/gider ve /api/gelir
+   yalnız ?kisisel=1 ile kişiselleri de verir. "Her ay sabit gider" tiki kaydı Düzenli'deki kurala bağlar (d:<id>, gider.duzenli).
    Bütün tutarlar paranın GERÇEKTEN girip çıktığı güne göredir (aidatın ait olduğu aya göre değil). */
-const PR = { gider: null, gelir: null, ayar: {}, butce: {}, z: 0, hata: false, p: null, q: '', f: 'hepsi', kat: null, ay: null, hd: false, form: null, mesgul: false, tz: 0 };
+const PR = { gider: null, gelir: null, ayar: {}, butce: {}, z: 0, hata: false, p: null, q: '', f: 'hepsi', kat: null, kf: '', ay: null, hd: false, form: null, mesgul: false, tz: 0 };
 const PR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const PR_YON = [['nakit', 'Nakit'], ['iban', 'Banka'], ['kart', 'Kart']], PR_GELIR = ['Aidat', 'Kayıt ücreti', 'Forma / kıyafet', 'Ekipman satışı', 'Ok / malzeme', 'Yarışma ücreti', 'Özel ders', 'Diğer'];
+const PR_YON = [['nakit', 'Nakit'], ['iban', 'Banka'], ['kart', 'Kart']], PR_GELIR = ['Aidat', 'Özel ders', 'Kayıt ücreti', 'Forma / kıyafet', 'Ekipman satışı', 'Ok / malzeme', 'Yarışma ücreti', 'Diğer'];
+const PR_KIS = { 0: ['Market', 'Yemek', 'Kira', 'Fatura', 'Ulaşım', 'Sağlık', 'Giyim', 'Eğlence', 'Diğer'], 1: ['Özel ders', 'Maaş', 'Diğer'] };
+const prKatlar = f => { let l = f.kis ? PR_KIS[+f.g] : f.g ? (f.id ? PR_GELIR.slice(1) : PR_GELIR) : GIDER_KATEGORILERI; return (f.id || f.rid) && !l.includes(f.k) ? l.concat(f.k) : l; }; // eski kaydın kategorisi kaybolmasın
+const prVars = f => f.kis ? PR_KIS[+f.g][0] : f.g ? 'Kayıt ücreti' : 'Fatura', prKim = k => k ? 'Kişisel' : 'Kulüp';
 const prE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const prTl = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('tr-TR') + ' ₺', prTam = n => Math.round(+n || 0).toLocaleString('tr-TR') + ' ₺';
 const prKatla = s => String(s || '').toLocaleLowerCase('tr').replace(/i̇/g, 'i').replace(/[ıîşçğöüûâ]/g, c => ({ ı: 'i', î: 'i', ş: 's', ç: 'c', ğ: 'g', ö: 'o', ü: 'u', û: 'u', â: 'a' }[c]));
@@ -29,7 +34,7 @@ function prYukle(zorla) {
     if (PR.p) return zorla ? PR.p.then(() => prYukle(true), () => prYukle(true)) : PR.p;
     if (!zorla && PR.gider && Date.now() - PR.z < 60000) return Promise.resolve();
     let coz = d => { try { return JSON.parse((d && d.value) || '{}') || {}; } catch (e) { return {}; } };
-    PR.p = Promise.all([prAl('/api/gider'), prAl('/api/gelir'), prAl('/api/meta/para_ayar'), prAl('/api/meta/gider_butce'), psKadroCek()]).then(r => {
+    PR.p = Promise.all([prAl('/api/gider?kisisel=1'), prAl('/api/gelir?kisisel=1'), prAl('/api/meta/para_ayar'), prAl('/api/meta/gider_butce'), psKadroCek()]).then(r => {
         PR.gider = r[0].giderler || []; PR.gelir = r[1].gelirler || []; PR.ayar = coz(r[2]); PR.butce = coz(r[3]); PR.z = Date.now(); PR.hata = false;
     }, e => { PR.hata = true; throw e; }).finally(() => { PR.p = null; });
     return PR.p;
@@ -45,8 +50,8 @@ function prHareketler() {
         let r = aidatDB[ad][ay]; if (!r || !r.odendi || !(+r.tutar > 0) || !/^\d{4}-\d{2}$/.test(ay)) return;
         let d = apOdemeGunu(r); if (d) l.push({ d, g: 1, k: 'Aidat', t: +r.tutar, m: r.yontem, a: ad, ay, tur: 'aidat', id: ad + '|' + ay, z: Date.parse(r.tarih) || 0 });
     }));
-    (PR.gelir || []).forEach(x => l.push({ d: String(x.tarih).slice(0, 10), g: 1, k: x.kategori, t: +x.tutar, m: x.yontem, a: x.aciklama || x.sporcu || '', per: x.personel, tur: 'gelir', id: x.id, z: z(x.id) }));
-    (PR.gider || []).forEach(x => l.push({ d: String(x.tarih).slice(0, 10), g: 0, k: x.kategori, t: +x.tutar, m: x.yontem, a: x.aciklama || '', per: x.personel, tur: 'gider', id: x.id, z: z(x.id) }));
+    (PR.gelir || []).forEach(x => l.push({ d: String(x.tarih).slice(0, 10), g: 1, k: x.kategori, t: +x.tutar, m: x.yontem, a: x.aciklama || x.sporcu || '', per: x.personel, kis: +x.kisisel ? 1 : 0, tur: 'gelir', id: x.id, z: z(x.id) }));
+    (PR.gider || []).forEach(x => l.push({ d: String(x.tarih).slice(0, 10), g: 0, k: x.kategori, t: +x.tutar, m: x.yontem, a: x.aciklama || '', per: x.personel, kis: +x.kisisel ? 1 : 0, duz: x.duzenli, tur: 'gider', id: x.id, z: z(x.id) }));
     return l;
 }
 // kasa: yönetici bir kez "şu an kasada / bankada bu kadar var" der; ondan sonraki hareketler eklenir, çıkar.
@@ -54,7 +59,7 @@ function prHareketler() {
 function prKasa(H) {
     let a = PR.ayar.acilis; if (!a || a.sil) return null;
     let o = { nakit: +a.nakit || 0, banka: +a.banka || 0, belirsiz: 0 };
-    H.forEach(x => { if (x.d < a.gun || (x.d === a.gun && x.z <= a.z) || x.d > prBugunIso()) return; o[x.m === 'nakit' ? 'nakit' : x.m ? 'banka' : 'belirsiz'] += x.g ? x.t : -x.t; });
+    H.forEach(x => { if (x.kis || x.d < a.gun || (x.d === a.gun && x.z <= a.z) || x.d > prBugunIso()) return; o[x.m === 'nakit' ? 'nakit' : x.m ? 'banka' : 'belirsiz'] += x.g ? x.t : -x.t; });
     o.toplam = o.nakit + o.banka + o.belirsiz; return o;
 }
 function prDuzenliler() { return Object.keys(PR.ayar).filter(k => k.startsWith('d:') && !PR.ayar[k].sil).map(k => Object.assign({ id: k.slice(2) }, PR.ayar[k])).sort((a, b) => a.gun - b.gun); }
@@ -66,14 +71,14 @@ function prVade(gun) {
     let l = [], b = prBugunIso(), son = prEkle(b, gun), ay = prBuAy();
     prDuzenliler().forEach(r => [-1, 0, 1].forEach(n => {
         let a = prAyE(ay, n), d = prAyGun(a, r.gun); if (a < r.bas || d > son) return;
-        if (!PR.gider.some(x => x.duzenli === r.id + '|' + a)) l.push({ r, ay: a, d, t: +r.tutar, a: r.ad });
+        if (!PR.gider.some(x => x.duzenli === r.id + '|' + a)) l.push({ r, ay: a, d, t: +r.tutar, a: r.ad, kis: +r.kisisel ? 1 : 0 });
     }));
     try { let kalan = prTop(prEgitmenler(), p => Math.max(0, psHakedis(p, ay).kalan)), d = prAyGun(ay, 31); if (kalan > 0 && d <= son) l.push({ eg: 1, d, t: kalan, a: 'Eğitmen hak edişleri' }); } catch (e) {}
     return l.sort((x, y) => x.d.localeCompare(y.d));
 }
 // 30 günlük tahmin: kasadan bekleyen ödemeler düşer, aidat son 3 tam ayda ayın hangi günü ne kadar geldiyse öyle eklenir
 function prTahmin(H, kasa) {
-    let b = prBugunIso(), bas = prAyE(prBuAy(), -3) + '-01', bit = prBuAy() + '-01', gun = {}, v = prVade(30), k = kasa, l = [];
+    let b = prBugunIso(), bas = prAyE(prBuAy(), -3) + '-01', bit = prBuAy() + '-01', gun = {}, v = prVade(30).filter(x => !x.kis), k = kasa, l = [];
     H.forEach(x => { if (x.k === 'Aidat' && x.d >= bas && x.d < bit) { let g = +x.d.slice(8); gun[g] = (gun[g] || 0) + x.t / 3; } });
     for (let i = 0; i <= 30; i++) { let d = prEkle(b, i); k -= prTop(v.filter(x => x.d === d || (!i && x.d < b))); if (i) k += gun[+d.slice(8)] || 0; l.push([d, k]); }
     return l;
@@ -81,48 +86,59 @@ function prTahmin(H, kasa) {
 
 // ---------------------------------------------------------------- çizim: Para sekmeleri
 function prNe(d) { let f = prFark(prBugunIso(), d); return f < 0 ? '<span class="k">' + -f + ' gün gecikti</span>' : f === 0 ? '<span class="u">bugün</span>' : f === 1 ? '<span class="u">yarın</span>' : f + ' gün sonra, ' + prGunKisa(d); }
-function prVadeHTML(v) { return '<div class="sat"><span class="ik c">' + prIk('saat') + '</span><span class="o"><b>' + prE(v.a) + '</b><small>' + prNe(v.d) + '</small></span><span class="m n">' + prTl(v.t) + '</span>' + (v.eg ? '<button class="btn" data-pr="ekip">Aç</button>' : '<button class="btn" data-pr="ode" data-id="' + prE(v.r.id) + '" data-ay="' + v.ay + '">Ödendi</button>') + '</div>'; }
+function prVadeHTML(v) { return '<div class="sat"><span class="ik c">' + prIk('saat') + '</span><span class="o"><b>' + prE(v.a) + '</b><small>' + prNe(v.d) + (v.kis ? ' · Kişisel' : '') + '</small></span><span class="m n">' + prTl(v.t) + '</span>' + (v.eg ? '<button class="btn" data-pr="ekip">Aç</button>' : '<button class="btn" data-pr="ode" data-id="' + prE(v.r.id) + '" data-ay="' + v.ay + '">Ödendi</button>') + '</div>'; }
 function prSatirHTML(x) {
-    let kim = x.per ? prEgitmenAd(x.per) : '', ad = kim || x.a || x.k, alt = [x.k === 'Aidat' ? prAyAd(x.ay) + ' aidatı' : x.k, kim && x.a ? x.a : '', prYonAd(x.m)].filter(Boolean).join(' · ');
+    let kim = x.per ? prEgitmenAd(x.per) : '', ad = kim || x.a || x.k, alt = [x.k === 'Aidat' ? prAyAd(x.ay) + ' aidatı' : x.k, kim && x.a ? x.a : '', prYonAd(x.m), x.kis ? 'Kişisel' : '', prSabitMi(x.duz) ? 'her ay sabit' : ''].filter(Boolean).join(' · ');
     return '<button type="button" class="sat" data-pr="duz" data-tur="' + x.tur + '" data-id="' + prE(x.id) + '"><span class="ik ' + (x.g ? 'g' : 'c') + '">' + prIk(x.g ? 'gir' : 'cik') + '</span><span class="o"><b>' + prE(ad) + '</b><small>' + prE(alt) + '</small></span><span class="m n ' + (x.g ? 'g' : 'c') + '">' + prTl(x.t) + '</span></button>';
+}
+const prSabitMi = duz => { let r = duz && PR.ayar['d:' + duz.split('|')[0]]; return !!r && !r.sil; };
+// kulüp ile kişisel para yan yana, altta ikisinin toplamı. l = bir ayın hareketleri
+function prAyrim(l) {
+    let T = (k, g, kat) => prTop(l.filter(x => (k == null || !!x.kis === !!k) && x.g === g && (!kat || kat(x)))), eksi = n => (n < 0 ? '− ' : '') + prTam(Math.abs(n));
+    let sat = (ad, k, c) => { let g = T(k, 1), ck = T(k, 0); return '<tr class="n ' + c + '"><td>' + ad + '</td><td>' + prTam(g) + '</td><td>' + prTam(ck) + '</td><td class="' + (g < ck ? 'k' : 'v') + '">' + eksi(g - ck) + '</td></tr>'; }, alt = (ad, n) => '<tr class="n alt"><td>' + ad + '</td><td>' + prTam(n) + '</td><td></td><td></td></tr>';
+    let oz = x => x.k === 'Özel ders', kd = T(1, 1, oz);
+    return '<table class="ayr"><tr><th></th><th>Gelen</th><th>Giden</th><th>Kalan</th></tr>' + sat('Kulüp', 0, 'ana') + alt('Aidat', T(0, 1, x => x.k === 'Aidat')) + alt('Özel ders', T(0, 1, oz)) + alt('Diğer', T(0, 1, x => x.k !== 'Aidat' && !oz(x))) + sat('Kişisel', 1, 'ana') + (kd ? alt('Özel ders', kd) : '') + sat('Toplam', null, 'ana top') + '</table>';
 }
 const PR_S = {
     ozet() {
-        let H = prHareketler(), ay = prBuAy(), o = prAyE(ay, -1), T = (g, a) => prTop(H.filter(x => x.g === g && x.d.slice(0, 7) === a)), g = T(1, ay), c = T(0, ay), k = prKasa(H), v = prVade(30);
-        let ust = '<section class="kart kasa"><div>' + (k ? '<small>Kasada şu an</small><b class="dev n">' + prTam(k.toplam) + '</b><div class="cep"><span><small>Nakit</small> <b class="n">' + prTam(k.nakit) + '</b></span><span><small>Banka</small> <b class="n">' + prTam(k.banka) + '</b></span>' + (Math.abs(k.belirsiz) >= 1 ? '<span><small>Yöntemi yazılmamış</small> <b class="n">' + prTam(k.belirsiz) + '</b></span>' : '') + '</div><button class="lnk" data-pr="kasa">Kasayı yeniden say</button>'
-            : '<small>Bu ay kalan</small><b class="dev n ' + (g >= c ? 'v' : 'k') + '">' + (g < c ? '− ' : '') + prTam(Math.abs(g - c)) + '</b><p class="not">Kasadaki toplam parayı da görmek için şu an nakitte ve bankada ne kadar olduğunu bir kez yaz.</p><button class="btn" data-pr="kasa">Kasadaki parayı yaz</button>') + '</div>'
-            + '<div class="uc"><div><span>Bu ay giren</span><b class="n">' + prTam(g) + '</b><small class="f n">' + prAyAd(o) + ': ' + prTam(T(1, o)) + '</small></div><div><span>Bu ay çıkan</span><b class="n">' + prTam(c) + '</b><small class="f n">' + prAyAd(o) + ': ' + prTam(T(0, o)) + '</small></div>' + (k ? '<div class="top"><span>Kalan</span><b class="n ' + (g >= c ? 'v' : 'k') + '">' + (g < c ? '− ' : '') + prTam(Math.abs(g - c)) + '</b></div>' : '') + '</div></section>';
+        let hepsi = prHareketler(), H = hepsi.filter(x => !x.kis), ay = prBuAy(), T = (g, a) => prTop(H.filter(x => x.g === g && x.d.slice(0, 7) === a)), g = T(1, ay), c = T(0, ay), k = prKasa(H), v = prVade(30);
+        let ust = '<section class="kart kasa"><div>' + (k ? '<small>Kulüp kasasında şu an</small><b class="dev n">' + prTam(k.toplam) + '</b><div class="cep"><span><small>Nakit</small> <b class="n">' + prTam(k.nakit) + '</b></span><span><small>Banka</small> <b class="n">' + prTam(k.banka) + '</b></span>' + (Math.abs(k.belirsiz) >= 1 ? '<span><small>Yöntemi yazılmamış</small> <b class="n">' + prTam(k.belirsiz) + '</b></span>' : '') + '</div><button class="lnk" data-pr="kasa">Kasayı yeniden say</button>'
+            : '<small>Kulüpte bu ay kalan</small><b class="dev n ' + (g >= c ? 'v' : 'k') + '">' + (g < c ? '− ' : '') + prTam(Math.abs(g - c)) + '</b><p class="not">Kasadaki toplam parayı da görmek için şu an nakitte ve bankada ne kadar olduğunu bir kez yaz.</p><button class="btn" data-pr="kasa">Kasadaki parayı yaz</button>') + '</div>'
+            + '<div><small>' + prAyAd(ay) + ' ' + ay.slice(0, 4) + prRoz() + '</small>' + prAyrim(hepsi.filter(x => x.d.slice(0, 7) === ay)) + '</div></section>';
         let sira = '<section class="kart"><div class="bas"><h3>Sıradaki ödemeler</h3>' + (v.length ? '<small class="n">30 günde ' + prTam(prTop(v)) + '</small>' : '') + '</div>' + (v.slice(0, 4).map(prVadeHTML).join('') || '<p class="bos">' + (prDuzenliler().length ? '30 gün içinde bekleyen ödeme yok.' : 'Kira, elektrik, internet gibi her ay ödediklerini bir kez yaz; günü gelince burada çıkar.') + '</p>')
             + (v.length > 4 ? '<button class="btn tam" data-pr="git" data-s="duzenli">Hepsini gör (' + v.length + ')</button>' : prDuzenliler().length ? '' : '<button class="btn tam" data-pr="yeni" data-g="0" data-r="1">Düzenli ödeme ekle</button>') + '</section>';
         let ay6 = [5, 4, 3, 2, 1, 0].map(i => prAyE(ay, -i)); PR.g6 = ay6.map(a => [a, T(1, a), T(0, a)]);
-        let grafik = '<section class="kart"><div class="bas"><h3>Giren ve çıkan, son 6 ay</h3><div class="lj"><span><i style="background:var(--gir)"></i>Giren</span><span><i style="background:var(--cik)"></i>Çıkan</span></div></div><div class="gr"><svg id="pr-g1" height="210" role="img" aria-label="Son altı ayın giren ve çıkan parası, sayılar tabloda"></svg></div><details><summary>Tablo olarak gör</summary><table><tr><th>Ay</th><th>Giren</th><th>Çıkan</th><th>Kalan</th></tr>' + PR.g6.map(x => '<tr class="n"><td>' + prAyAd(x[0]) + '</td><td>' + prTam(x[1]) + '</td><td>' + prTam(x[2]) + '</td><td>' + prTam(x[1] - x[2]) + '</td></tr>').join('') + '</table></details></section>';
+        let grafik = '<section class="kart"><div class="bas"><h3>Kulübe giren ve çıkan, son 6 ay</h3><div class="lj"><span><i style="background:var(--gir)"></i>Giren</span><span><i style="background:var(--cik)"></i>Çıkan</span></div></div><div class="gr"><svg id="pr-g1" height="210" role="img" aria-label="Son altı ayın giren ve çıkan parası, sayılar tabloda"></svg></div><details><summary>Tablo olarak gör</summary><table><tr><th>Ay</th><th>Giren</th><th>Çıkan</th><th>Kalan</th></tr>' + PR.g6.map(x => '<tr class="n"><td>' + prAyAd(x[0]) + '</td><td>' + prTam(x[1]) + '</td><td>' + prTam(x[2]) + '</td><td>' + prTam(x[1] - x[2]) + '</td></tr>').join('') + '</table></details></section>';
         PR.th = k ? prTahmin(H, k.toplam) : null;
         let tahmin = k ? '<section class="kart"><div class="bas"><h3>Önümüzdeki 30 günde kasa</h3></div><div class="gr"><svg id="pr-g2" height="200" role="img" aria-label="Kasanın 30 günlük tahmini"></svg></div><p class="not" id="pr-g2n"></p></section>' : '';
         // para nereye gitti + bütçe; Eğitmen satırı kişi kişi açılır
         let bu = H.filter(x => !x.g && x.d.slice(0, 7) === ay), kt = GIDER_KATEGORILERI.map(a => [a, prTop(bu.filter(x => (GIDER_KATEGORILERI.includes(x.k) ? x.k : 'Diğer') === a))]).filter(x => x[1] || PR.hd || +PR.butce[x[0]]).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...kt.map(x => Math.max(x[1], +PR.butce[x[0]] || 0)));
         let kisi = () => { let m = {}; bu.filter(x => x.k === 'Eğitmen').forEach(x => { let p = x.per || ''; m[p] = (m[p] || 0) + x.t; }); return '<div class="kisi">' + Object.keys(m).sort((a, b) => m[b] - m[a]).map(p => p ? '<button type="button" data-pr="egitmen" data-id="' + prE(p) + '"><span>' + prE(prEgitmenAd(p)) + '</span><b class="n">' + prTam(m[p]) + '</b></button>' : '<button type="button" data-pr="kat" data-k="Eğitmen"><span>Kime verildiği seçilmemiş</span><b class="n">' + prTam(m[p]) + '</b></button>').join('') + '</div>'; };
-        let nereye = '<section class="kart"><div class="bas"><h3>Para nereye gitti?</h3><button class="btn" data-pr="butce">' + (PR.hd ? 'Bitti' : 'Bütçe koy') + '</button></div>' + (kt.map(([a, t]) => { let h = +PR.butce[a] || 0, as = h && t > h; return '<div class="kat"><button type="button" class="kb" data-pr="kat" data-k="' + prE(a) + '"><span>' + prE(a) + '</span><span class="n">' + prTam(t) + '</span></button><div class="bar"><i style="width:' + t / mx * 100 + '%"></i></div>' + (PR.hd ? '<label class="a">Aylık bütçe<input inputmode="numeric" data-butce="' + prE(a) + '" value="' + (h || '') + '" placeholder="Yok"></label>' : '<small class="n ' + (as ? 'k' : '') + '">' + (h ? as ? 'Bütçeyi ' + prTam(t - h) + ' aştı' : 'Bütçe ' + prTam(h) : 'Bütçe konmadı') + '</small>') + (a === 'Eğitmen' && t ? kisi() : '') + '</div>'; }).join('') || '<p class="bos">Bu ay gider yazılmadı.</p>') + '</section>';
+        let nereye = '<section class="kart"><div class="bas"><h3>Kulübün parası nereye gitti?</h3><button class="btn" data-pr="butce">' + (PR.hd ? 'Bitti' : 'Bütçe koy') + '</button></div>' + (kt.map(([a, t]) => { let h = +PR.butce[a] || 0, as = h && t > h; return '<div class="kat"><button type="button" class="kb" data-pr="kat" data-k="' + prE(a) + '"><span>' + prE(a) + '</span><span class="n">' + prTam(t) + '</span></button><div class="bar"><i style="width:' + t / mx * 100 + '%"></i></div>' + (PR.hd ? '<label class="a">Aylık bütçe<input inputmode="numeric" data-butce="' + prE(a) + '" value="' + (h || '') + '" placeholder="Yok"></label>' : '<small class="n ' + (as ? 'k' : '') + '">' + (h ? as ? 'Bütçeyi ' + prTam(t - h) + ' aştı' : 'Bütçe ' + prTam(h) : 'Bütçe konmadı') + '</small>') + (a === 'Eğitmen' && t ? kisi() : '') + '</div>'; }).join('') || '<p class="bos">Bu ay gider yazılmadı.</p>') + '</section>';
+        // kişisel harcamalar: yalnız bu ay yazılmışsa görünür
+        let kh = hepsi.filter(x => x.kis && !x.g && x.d.slice(0, 7) === ay), kg = {}; kh.forEach(x => { kg[x.k] = (kg[x.k] || 0) + x.t; }); let kl = Object.keys(kg).sort((a, b) => kg[b] - kg[a]);
+        let kisisel = kl.length ? '<section class="kart"><div class="bas"><h3>Kişisel harcamaların, bu ay</h3><small class="n">' + prTam(prTop(kh)) + '</small></div>' + kl.map(a => '<div class="kat"><button type="button" class="kb" data-pr="kat" data-k="' + prE(a) + '" data-kis="1"><span>' + prE(a) + '</span><span class="n">' + prTam(kg[a]) + '</span></button><div class="bar"><i style="width:' + kg[a] / kg[kl[0]] * 100 + '%"></i></div></div>').join('') + '</section>' : '';
         // sabit gider kaç aidatla karşılanıyor
-        let sabit = prTop(prDuzenliler(), r => r.tutar) + prTop(H.filter(x => !x.g && x.k === 'Eğitmen' && x.d >= prAyE(ay, -3) + '-01' && x.d < ay + '-01')) / 3, ai = H.filter(x => x.k === 'Aidat' && x.d.slice(0, 7) === ay), sonAi = H.filter(x => x.k === 'Aidat' && x.d >= prAyE(ay, -3) + '-01'), basabas = '';
-        if (prDuzenliler().length && sonAi.length) { let or = prTop(sonAi) / sonAi.length, ger = Math.ceil(sabit / or), n = ai.length; basabas = '<section class="kart"><h3>Her ayki sabit gideri ' + ger + ' aidat karşılıyor</h3><p class="not">Düzenli ödemeler ve eğitmenler ayda yaklaşık ' + prTam(sabit) + '. Bu ay ' + n + ' aidat geldi' + (n >= ger ? ', sabit gider çıktı.' : ', ' + (ger - n) + ' aidat daha gerekiyor.') + '</p><div class="bar buyuk"><i style="width:' + Math.min(100, n / ger * 100) + '%;background:var(--' + (n >= ger ? 'iyi' : 'uy') + ')"></i></div></section>'; }
-        return ust + '<div class="iki"><div class="ys">' + sira + tahmin + basabas + '</div><div class="ys">' + grafik + nereye + '</div></div>';
+        let kd = prDuzenliler().filter(r => !+r.kisisel), sabit = prTop(kd, r => r.tutar) + prTop(H.filter(x => !x.g && x.k === 'Eğitmen' && x.d >= prAyE(ay, -3) + '-01' && x.d < ay + '-01')) / 3, ai = H.filter(x => x.k === 'Aidat' && x.d.slice(0, 7) === ay), sonAi = H.filter(x => x.k === 'Aidat' && x.d >= prAyE(ay, -3) + '-01'), basabas = '';
+        if (kd.length && sonAi.length) { let or = prTop(sonAi) / sonAi.length, ger = Math.ceil(sabit / or), n = ai.length; basabas = '<section class="kart"><h3>Kulübün her ayki sabit giderini ' + ger + ' aidat karşılıyor</h3><p class="not">Düzenli ödemeler ve eğitmenler ayda yaklaşık ' + prTam(sabit) + '. Bu ay ' + n + ' aidat geldi' + (n >= ger ? ', sabit gider çıktı.' : ', ' + (ger - n) + ' aidat daha gerekiyor.') + '</p><div class="bar buyuk"><i style="width:' + Math.min(100, n / ger * 100) + '%;background:var(--' + (n >= ger ? 'iyi' : 'uy') + ')"></i></div></section>'; }
+        return ust + '<div class="iki"><div class="ys">' + sira + tahmin + basabas + '</div><div class="ys">' + grafik + nereye + kisisel + '</div></div>';
     },
     hareket() {
         if (!PR.ay) PR.ay = prBuAy();
         // telefonda ekle düğmeleri burada; geniş ekranda aynı düğmeler sekme satırında (app.js pr-sek)
-        return '<div class="telb"><button class="btn" data-pr="yeni" data-g="1">' + prIk('gir') + 'Gelir ekle</button><button class="btn a" data-pr="yeni" data-g="0">' + prIk('cik') + 'Gider ekle</button></div><div class="ust"><div class="sag"><button class="btn kare" data-pr="ay" data-n="-1" aria-label="Önceki ay">‹</button><b class="ayad">' + prAyAd(PR.ay) + ' ' + PR.ay.slice(0, 4) + '</b><button class="btn kare" data-pr="ay" data-n="1" aria-label="Sonraki ay"' + (PR.ay >= prBuAy() ? ' disabled' : '') + '>›</button></div><div class="cip">' + [['hepsi', 'Hepsi'], ['gir', 'Giren'], ['cik', 'Çıkan']].map(x => '<button type="button" class="' + (PR.f === x[0] && !PR.kat ? 'on' : '') + '" data-pr="f" data-f="' + x[0] + '">' + x[1] + '</button>').join('') + (PR.kat ? '<button type="button" class="on" data-pr="kat" data-k="" aria-label="' + prE(PR.kat) + ' süzgecini kaldır">' + prE(PR.kat) + ' ✕</button>' : '') + '</div></div>'
+        return '<div class="telb"><button class="btn" data-pr="yeni" data-g="1">' + prIk('gir') + 'Gelir ekle</button><button class="btn a" data-pr="yeni" data-g="0">' + prIk('cik') + 'Gider ekle</button></div><div class="ust"><div class="sag"><button class="btn kare" data-pr="ay" data-n="-1" aria-label="Önceki ay">‹</button><b class="ayad">' + prAyAd(PR.ay) + ' ' + PR.ay.slice(0, 4) + '</b><button class="btn kare" data-pr="ay" data-n="1" aria-label="Sonraki ay"' + (PR.ay >= prBuAy() ? ' disabled' : '') + '>›</button></div><div class="cip">' + [['hepsi', 'Hepsi'], ['gir', 'Giren'], ['cik', 'Çıkan']].map(x => '<button type="button" class="' + (PR.f === x[0] && !PR.kat ? 'on' : '') + '" data-pr="f" data-f="' + x[0] + '">' + x[1] + '</button>').join('') + (PR.kat ? '<button type="button" class="on" data-pr="kat" data-k="" aria-label="' + prE(PR.kat) + ' süzgecini kaldır">' + prE(PR.kat) + ' ✕</button>' : '') + [['k', 'Kulüp'], ['s', 'Kişisel']].map(x => '<button type="button" class="' + (PR.kf === x[0] ? 'on' : '') + '" aria-pressed="' + (PR.kf === x[0]) + '" data-pr="kf" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div><details class="kart ayd"' + (PR.ad ? ' open' : '') + '><summary data-pr="ayrac">' + prAyAd(PR.ay) + ' sonucu: kulüp, kişisel, toplam</summary>' + prAyrim(prHareketler().filter(x => x.d.slice(0, 7) === PR.ay)) + '</details>'
             + '<input class="ara" id="pr-ara" type="search" autocomplete="off" placeholder="İsim, kira, fatura… ara (bütün aylarda)" aria-label="Hareketlerde ara" value="' + prE(PR.q) + '"><section class="kart" id="pr-hl">' + prHareketListe() + '</section>'
             + '<div class="cip"><button type="button" data-pr="csv">Excel indir</button><button type="button" data-pr="pdf">Kâr zarar PDF (6 ay)</button></div>';
     },
     duzenli() {
         let v = prVade(30), l = prDuzenliler();
         return '<div class="iki"><section class="kart"><div class="bas"><h3>Bekleyen ödemeler</h3><small class="n">' + (v.length ? prTam(prTop(v)) : '') + '</small></div>' + (v.map(prVadeHTML).join('') || '<p class="bos">30 gün içinde bekleyen ödeme yok.</p>') + '</section><section class="kart"><div class="bas"><h3>Her ay tekrar edenler</h3><small class="n">' + (l.length ? 'ayda ' + prTam(prTop(l, r => r.tutar)) : '') + '</small></div>'
-            + (l.map(r => '<div class="sat"><button type="button" class="o duz" data-pr="rduz" data-id="' + prE(r.id) + '"><b>' + prE(r.ad) + '</b><small>Her ayın ' + r.gun + '. günü · ' + prE(r.kategori) + '</small></button><span class="m n">' + prTl(r.tutar) + '</span><button class="btn sil" data-pr="rsil" data-id="' + prE(r.id) + '">Kaldır</button></div>').join('') || '<p class="bos">Henüz yok. Kira, elektrik, su, internet gibi ödemeleri bir kez yaz.</p>') + '<button class="btn tam" data-pr="yeni" data-g="0" data-r="1">Yeni düzenli ödeme</button></section></div>';
+            + ([0, 1].map(k => { let a = l.filter(r => (+r.kisisel ? 1 : 0) === k); return !a.length ? '' : (l.some(r => +r.kisisel) ? '<div class="gun">' + prKim(k) + ', ayda ' + prTam(prTop(a, r => r.tutar)) + '</div>' : '') + a.map(r => '<div class="sat"><button type="button" class="o duz" data-pr="rduz" data-id="' + prE(r.id) + '"><b>' + prE(r.ad) + '</b><small>Her ayın ' + r.gun + '. günü · ' + prE(r.kategori) + '</small></button><span class="m n">' + prTl(r.tutar) + '</span><button class="btn sil" data-pr="rsil" data-id="' + prE(r.id) + '">Kaldır</button></div>').join(''); }).join('') || '<p class="bos">Henüz yok. Kira, elektrik, su, internet gibi ödemeleri bir kez yaz.</p>') + '<button class="btn tam" data-pr="yeni" data-g="0" data-r="1">Yeni düzenli ödeme</button></section></div>';
     }
 };
 function prSuz() {
     let q = prKatla(PR.q.trim());
-    return prHareketler().filter(x => (q || x.d.slice(0, 7) === PR.ay) && (PR.f === 'hepsi' || (PR.f === 'gir') === !!x.g) && (!PR.kat || (!x.g && (GIDER_KATEGORILERI.includes(x.k) ? x.k : 'Diğer') === PR.kat)) && (!q || prKatla(x.a + ' ' + x.k + ' ' + (x.per ? prEgitmenAd(x.per) : '')).includes(q))).sort((a, b) => b.d.localeCompare(a.d) || b.z - a.z);
+    return prHareketler().filter(x => (q || x.d.slice(0, 7) === PR.ay) && (PR.f === 'hepsi' || (PR.f === 'gir') === !!x.g) && (!PR.kf || (PR.kf === 's') === !!x.kis) && (!PR.kat || (!x.g && (x.kis || GIDER_KATEGORILERI.includes(x.k) ? x.k : 'Diğer') === PR.kat)) && (!q || prKatla(x.a + ' ' + x.k + ' ' + (x.per ? prEgitmenAd(x.per) : '') + ' ' + prKim(x.kis)).includes(q))).sort((a, b) => b.d.localeCompare(a.d) || b.z - a.z);
 }
 function prHareketListe() {
     let l = prSuz(), son = '', yilli = !!PR.q.trim();
@@ -155,7 +171,7 @@ function prGrafik() {
         document.getElementById('pr-g2n').textContent = (l[en][1] < 0 ? 'Dikkat: ' + prGunAd(l[en][0]) + ' günü kasa eksiye düşebilir.' : 'En dar gün ' + (en ? prGunAd(l[en][0]) : 'bugün') + ', kasa eksiye düşmüyor.') + ' Aidat, son 3 ayda geldiği gibi geleceği varsayılarak hesaplandı.';
     }
 }
-function prGit(s) { _aidatAltSekme = s; PR.q = ''; if (s !== 'hareket') { PR.kat = null; PR.f = 'hepsi'; } if (yoneticiSekmeAktif !== 'aidat') yoneticiSekme('aidat'); else egitmenRenderAidat(); let e = document.getElementById('yonetici-liste'); if (e) e.scrollTop = 0; }
+function prGit(s) { _aidatAltSekme = s; PR.q = ''; if (s !== 'hareket') { PR.kat = null; PR.kf = ''; PR.f = 'hepsi'; } if (yoneticiSekmeAktif !== 'aidat') yoneticiSekme('aidat'); else egitmenRenderAidat(); let e = document.getElementById('yonetici-liste'); if (e) e.scrollTop = 0; }
 // yazma sonrası: önbellekleri boşalt, açık olan her ekranı tazele
 function prTazele() {
     _aidatGiderOnbellek = null; _aidatGelirOnbellek = null; if (typeof AP !== 'undefined') { AP.gider = null; AP.gelirHepsi = null; }
@@ -178,7 +194,7 @@ function prEgitmenOzet(pid) {
 function prAdiGecen(pid) {
     let p = psBul(pid); if (!p || !PR.gider) return [];
     let bol = s => prKatla(s).split(/[^a-z0-9]+/).filter(Boolean), ad = bol(p.ad), tek = !psListe().some(x => x.id !== pid && bol(x.ad)[0] === ad[0]);
-    return PR.gider.filter(g => { if (g.personel) return false; let k = bol(g.aciklama || ''); return ad.every(x => k.includes(x)) || (tek && k.includes(ad[0])); });
+    return PR.gider.filter(g => { if (g.personel || +g.kisisel) return false; let k = bol(g.aciklama || ''); return ad.every(x => k.includes(x)) || (tek && k.includes(ad[0])); });
 }
 async function prBagla(pid, idler) {
     if (PR.mesgul) return; PR.mesgul = true; let n = 0;
@@ -196,7 +212,7 @@ async function prDefterTasi(oid) {
 function prYeni(g, ek) {
     if (!_aidatKilitAcikMi || aidatKilitSureBak()) { if (PS.profil) psProfilKapat(); _aidatAltSekme = 'ozet'; yoneticiSekme('aidat'); window._prBekleyen = [g, ek]; return; } // PIN girilince form açılır (app.js)
     if (paraGizliMi()) paraGoster(true);
-    let ac = () => { PR.form = Object.assign({ g: +g ? 1 : 0, t: '', k: +g ? 'Kayıt ücreti' : 'Fatura', m: 'iban', d: prBugunIso(), a: '', per: null, r: false }, ek || {}); prForm(); let e = document.getElementById('pr-t'); if (e) e.focus(); };
+    let ac = () => { PR.form = Object.assign({ g: +g ? 1 : 0, t: '', k: +g ? 'Kayıt ücreti' : 'Fatura', m: 'iban', d: prBugunIso(), a: '', per: null, r: false, kis: 0 }, ek || {}); prForm(); let e = document.getElementById('pr-t'); if (e) e.focus(); };
     if (PR.gider) ac(); else prYukle().then(ac, () => prTost('Bağlantı yok, kayıt açılamadı'));
 }
 function prForm() {
@@ -217,11 +233,12 @@ function prForm() {
     o.innerHTML = '<form role="dialog" aria-modal="true" aria-label="Para kaydı" autocomplete="off"><div class="bas ort"><h3>' + (f.rid ? 'Düzenli ödemeyi düzelt' : f.duz ? prE(f.a) + ' ödendi' : f.id ? 'Kaydı düzelt' : 'Yeni kayıt') + '</h3><button type="button" class="btn" data-pr="kapat">Vazgeç</button></div>'
         + (f.id || f.duz || f.rid ? '' : '<div class="yon"><button type="button" class="g ' + (f.g ? 'on' : '') + '" aria-pressed="' + !!f.g + '" data-pr="fg" data-g="1">Para girdi</button><button type="button" class="c ' + (f.g ? '' : 'on') + '" aria-pressed="' + !f.g + '" data-pr="fg" data-g="0">Para çıktı</button></div>')
         + '<div class="tut"><input id="pr-t" inputmode="decimal" placeholder="0" aria-label="Tutar" value="' + prE(f.t) + '"><span>₺</span></div>'
-        + (f.duz ? '' : cip((f.g ? (f.id ? PR_GELIR.slice(1) : PR_GELIR) : GIDER_KATEGORILERI).map(k => [k, k]), f.k, 'fk')) + kim + cip(PR_YON, f.m, 'fm')
-        + '<div class="alt2"><label class="a">' + (f.r ? 'İlk ödeme günü' : 'Tarih') + '<input id="pr-d" type="date"' + (f.r ? '' : ' max="' + prBugunIso() + '"') + ' value="' + f.d + '"></label><label class="a">' + (f.r || f.rid ? 'Adı' : 'Not') + '<input id="pr-a" maxlength="120" placeholder="' + (f.r || f.rid ? 'Örneğin salon kirası' : 'İsteğe bağlı') + '" value="' + prE(f.a) + '"></label></div>'
-        + (f.g || f.id || f.duz || f.rid ? '' : '<label class="tek"><input id="pr-r" type="checkbox"' + (f.r ? ' checked' : '') + '>Her ay tekrar etsin, günü gelince hatırlat</label>')
+        + (f.duz || (f.g && f.per) ? '' : '<div class="alan"><b>Kimin parası?' + prRoz() + '</b>' + cip([['0', 'Kulüp'], ['1', 'Kişisel']], f.kis ? '1' : '0', 'fkis') + '</div>') + (f.duz ? '' : cip(prKatlar(f).map(k => [k, k]), f.k, 'fk')) + kim + cip(PR_YON, f.m, 'fm')
+        + '<div class="alt2"><label class="a">' + (f.r && !f.id ? 'İlk ödeme günü' : 'Tarih') + '<input id="pr-d" type="date"' + (f.r && !f.id ? '' : ' max="' + prBugunIso() + '"') + ' value="' + f.d + '"></label><label class="a">' + (f.r || f.rid ? 'Adı' : 'Not') + '<input id="pr-a" maxlength="120" placeholder="' + (f.r || f.rid ? 'Örneğin salon kirası' : 'İsteğe bağlı') + '" value="' + prE(f.a) + '"></label></div>'
+        + (f.g || f.duz || f.rid ? '' : '<label class="tek"><input id="pr-r" type="checkbox"' + (f.r ? ' checked' : '') + '><span>Her ay sabit gider' + prRoz() + '<small>' + (f.r0 && !f.r ? 'Hatırlatma biter, yazılmış kayıtlar kalır' : 'Düzenli’de görünür, günü gelince hatırlatılır') + '</small></span></label>')
         + '<p class="not k" id="pr-h" role="alert" hidden></p><button class="btn a tam">Kaydet</button>' + (f.id ? '<button type="button" class="btn sil" data-pr="sil">Bu kaydı sil</button>' : '') + '</form>';
 }
+const prRoz = () => typeof yeniRozet === 'function' ? ' ' + yeniRozet('2027-02-01') : '';
 function prOku() { let f = PR.form, v = id => document.getElementById(id); if (!f || !v('pr-t')) return; f.t = v('pr-t').value; f.d = v('pr-d').value; f.a = v('pr-a').value; if (v('pr-r')) f.r = v('pr-r').checked; if (v('pr-fay')) f.ay = v('pr-fay').value; }
 function prFormAra(q) {
     let e = document.getElementById('pr-fl'); if (!e) return; q = prKatla(q.trim());
@@ -229,27 +246,39 @@ function prFormAra(q) {
     e.innerHTML = l.map(k => '<button type="button" data-pr="fsp" data-k="' + prE(k.id) + '"><b>' + prE(k.ad) + '</b><small>' + prE(k.grupAd) + '</small></button>').join('') || (q.length > 1 ? '<p class="not">Bu isimde aktif sporcu yok.</p>' : '');
 }
 async function prKaydet() {
-    prOku(); let f = PR.form, t = prSayi(f.t), hata = !(t > 0) ? 'Tutarı yaz.' : !/^\d{4}-\d{2}-\d{2}$/.test(f.d) ? 'Tarih seç.' : !f.r && f.d > prBugunIso() ? 'İleri bir tarihe kayıt yazılmaz.' : !f.g && f.k === 'Eğitmen' && !f.per ? 'Hangi eğitmene verdiğini seç.' : f.g && f.k === 'Aidat' && !f.sp ? 'Aidatı ödeyen sporcuyu seç.' : (f.r || f.rid) && !f.a.trim() ? 'Ödemenin adını yaz.' : '';
+    prOku(); let f = PR.form, t = prSayi(f.t), hata = !(t > 0) ? 'Tutarı yaz.' : !/^\d{4}-\d{2}-\d{2}$/.test(f.d) ? 'Tarih seç.' : (!f.r || f.id) && f.d > prBugunIso() ? 'İleri bir tarihe kayıt yazılmaz.' : !f.g && f.k === 'Eğitmen' && !f.per ? 'Hangi eğitmene verdiğini seç.' : f.g && f.k === 'Aidat' && !f.sp ? 'Aidatı ödeyen sporcuyu seç.' : (f.r || f.rid) && !f.a.trim() ? 'Ödemenin adını yaz.' : '';
     let h = document.getElementById('pr-h'), de = m => { if (h) { h.hidden = !m; h.textContent = m; } }; de(hata); if (hata || PR.mesgul) return;
     PR.mesgul = true; let dug = document.querySelector('#pr-ort form>.btn.a'); if (dug) dug.disabled = true;
-    let bugun = prBugunIso(), g = { tarih: f.d, kategori: f.k, aciklama: f.a.trim() || null, tutar: t, yontem: f.m || null }, mesaj, geri = null;
+    let bugun = prBugunIso(), g = { tarih: f.d, kategori: f.k, aciklama: f.a.trim() || null, tutar: t, yontem: f.m || null, kisisel: !!f.kis }, mesaj, geri = null, kural = null, kyaz = null;
+    if (f.id && !f.g) { // düzeltirken sabit gider tiki: Düzenli'deki kuralı aç, kapat ya da bağla
+        let per = /^Eğitmen/.test(f.k) ? f.per : null, eId = f.duzenli ? f.duzenli.split('|')[0] : null, e = eId && PR.ayar['d:' + eId], ayK = f.d.slice(0, 7);
+        let yeni = { ad: f.a.trim(), kategori: f.k, tutar: t, gun: +f.d.slice(8), yontem: f.m, personel: per, kisisel: f.kis ? 1 : 0 }, bas = prBuAy() > ayK ? prBuAy() : ayK;
+        if (f.r && !f.r0) {
+            let var_ = e ? null : prDuzenliler().find(r => prKatla(r.ad) === prKatla(yeni.ad) && r.kategori === f.k && (r.personel || null) === per && !+r.kisisel === !f.kis); // aynı ödemenin kuralı varsa ikincisi açılmaz
+            kural = e ? eId : var_ ? var_.id : 'r' + Date.now().toString(36); if (!e) g.duzenli = kural + '|' + ayK;
+            if (g.duzenli && PR.gider.some(x => x.id !== f.id && x.duzenli === g.duzenli)) { PR.mesgul = false; if (dug) dug.disabled = false; de(yeni.ad + ', ' + prAyAd(ayK) + ' için zaten sabit gider olarak yazılmış.'); return; }
+            if (!var_) kyaz = Object.assign({}, e, yeni, { bas, sil: false }); mesaj = 'Sabit gider oldu, her ayın ' + yeni.gun + '. günü hatırlatılacak';
+        } else if (!f.r && f.r0) { kural = eId; kyaz = Object.assign({}, e, { sil: true }); mesaj = 'Artık her ay hatırlatılmayacak'; }
+        else if (f.r && e && !+e.kisisel !== !f.kis) { kural = eId; kyaz = Object.assign({}, e, { kisisel: f.kis ? 1 : 0 }); }
+    }
     try {
+        if (kyaz) await prAyarYaz('d:' + kural, kyaz);
         if (f.g && f.k === 'Aidat') {
             let ay = f.ay || prBuAy(), sp = f.sp, eski = (aidatDB[sp.ad] || {})[ay];
             if (eski && eski.odendi) { PR.mesgul = false; if (dug) dug.disabled = false; de(sp.ad + ', ' + prAyAd(ay) + ' aidatını zaten ödemiş görünüyor.'); return; }
             await aidatPanelAdaptor().kaydet([{ kisi: sp, ay, tutar: t, odemeTarihi: f.d, yontem: f.m, notMetin: f.a.trim() || null }]);
             mesaj = sp.ad + ' ödedi, ' + prTl(t); geri = () => { _aidatAyTemizleCekirdek(sp.ad, ay); };
         } else if (f.rid) {
-            await prAyarYaz('d:' + f.rid, Object.assign({}, PR.ayar['d:' + f.rid], { ad: f.a.trim(), kategori: f.k, tutar: t, gun: +f.d.slice(8), yontem: f.m, personel: f.k === 'Eğitmen' ? f.per : null })); mesaj = 'Düzenli ödeme güncellendi';
+            await prAyarYaz('d:' + f.rid, Object.assign({}, PR.ayar['d:' + f.rid], { ad: f.a.trim(), kategori: f.k, tutar: t, gun: +f.d.slice(8), yontem: f.m, kisisel: f.kis ? 1 : 0, personel: f.k === 'Eğitmen' ? f.per : null })); mesaj = 'Düzenli ödeme güncellendi';
         } else if (f.g) {
             if (!f.id) g.personel = f.per || null; // eğitmenden alınan para
             let r = await prAl('/api/gelir' + (f.id ? '/' + encodeURIComponent(f.id) : ''), { method: f.id ? 'PUT' : 'POST', body: JSON.stringify(g) }); if (!r.applied) throw new Error('gelir');
             mesaj = (f.id ? 'Düzeltildi: ' : 'Gelire yazıldı: ') + prTl(t); if (!f.id) geri = () => prAl('/api/gelir/' + r.id, { method: 'DELETE' });
         } else {
-            g.personel = /^Eğitmen/.test(f.k) ? f.per : null; let kural = null;
-            if (f.r) { kural = 'r' + Date.now().toString(36); await prAyarYaz('d:' + kural, { ad: f.a.trim(), kategori: f.k, tutar: t, gun: +f.d.slice(8), yontem: f.m, personel: g.personel, bas: f.d.slice(0, 7) }); mesaj = 'Her ayın ' + +f.d.slice(8) + '. günü hatırlatılacak'; }
-            if (!kural || f.d <= bugun) {
-                g.duzenli = f.duz || (kural ? kural + '|' + f.d.slice(0, 7) : null);
+            g.personel = /^Eğitmen/.test(f.k) ? f.per : null;
+            if (f.r && !f.id) { kural = 'r' + Date.now().toString(36); await prAyarYaz('d:' + kural, { ad: f.a.trim(), kategori: f.k, tutar: t, gun: +f.d.slice(8), yontem: f.m, personel: g.personel, kisisel: f.kis ? 1 : 0, bas: f.d.slice(0, 7) }); mesaj = 'Her ayın ' + +f.d.slice(8) + '. günü hatırlatılacak'; }
+            if (f.id || !kural || f.d <= bugun) {
+                if (!f.id) g.duzenli = f.duz || (kural ? kural + '|' + f.d.slice(0, 7) : null);
                 let r = await prAl('/api/gider' + (f.id ? '/' + encodeURIComponent(f.id) : ''), { method: f.id ? 'PUT' : 'POST', body: JSON.stringify(g) });
                 if (r.zatenVar) mesaj = 'Bu ödeme bu ay zaten yazılmış'; else if (!r.applied) throw new Error('gider');
                 else if (!f.id && !kural) geri = () => prAl('/api/gider/' + r.id, { method: 'DELETE' });
@@ -268,7 +297,7 @@ function prDuzAc(tur, id) { PR_A.duz({ tur, id }); }
 // kasa sayımı
 function prKasaForm() {
     let k = prKasa(prHareketler()) || { nakit: '', banka: '' }, o = document.getElementById('pr-ort'); if (!o) { o = document.createElement('div'); o.id = 'pr-ort'; o.className = 'pr'; document.body.appendChild(o); }
-    o.innerHTML = '<form role="dialog" aria-modal="true" aria-label="Kasa sayımı" data-kasa="1"><div class="bas ort"><h3>Şu an ne kadar para var?</h3><button type="button" class="btn" data-pr="kapat">Vazgeç</button></div><p class="not">Bundan sonra yazdığın her gelir ve gider bu paraya eklenir, düşülür.</p><label class="a">Nakit<input id="pr-kn" inputmode="decimal" placeholder="0" value="' + (k.nakit === '' ? '' : Math.round(k.nakit).toLocaleString('tr-TR')) + '"></label><label class="a">Banka<input id="pr-kb" inputmode="decimal" placeholder="0" value="' + (k.banka === '' ? '' : Math.round(k.banka).toLocaleString('tr-TR')) + '"></label><p class="not k" id="pr-h" role="alert" hidden></p><button class="btn a tam">Kaydet</button></form>';
+    o.innerHTML = '<form role="dialog" aria-modal="true" aria-label="Kasa sayımı" data-kasa="1"><div class="bas ort"><h3>Kulübün şu an ne kadar parası var?</h3><button type="button" class="btn" data-pr="kapat">Vazgeç</button></div><p class="not">Bundan sonra yazdığın kulüp gelirleri eklenir, kulüp giderleri düşülür. Kişisel kayıtlar karışmaz.</p><label class="a">Nakit<input id="pr-kn" inputmode="decimal" placeholder="0" value="' + (k.nakit === '' ? '' : Math.round(k.nakit).toLocaleString('tr-TR')) + '"></label><label class="a">Banka<input id="pr-kb" inputmode="decimal" placeholder="0" value="' + (k.banka === '' ? '' : Math.round(k.banka).toLocaleString('tr-TR')) + '"></label><p class="not k" id="pr-h" role="alert" hidden></p><button class="btn a tam">Kaydet</button></form>';
     document.getElementById('pr-kn').focus();
 }
 function prKasaKaydet() {
@@ -278,45 +307,46 @@ function prKasaKaydet() {
 }
 function prCsv() {
     let q = s => { s = String(s == null ? '' : s); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }, l = prSuz().reverse();
-    let m = '\ufeff' + [['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Eğitmen', 'Yöntem', 'Giren', 'Çıkan'].join(';')].concat(l.map(x => [x.d.split('-').reverse().join('.'), x.g ? 'Gelir' : 'Gider', q(x.k), q(x.a), q(x.per ? prEgitmenAd(x.per) : ''), prYonAd(x.m), x.g ? String(x.t).replace('.', ',') : '', x.g ? '' : String(x.t).replace('.', ',')].join(';'))).join('\r\n');
+    let m = '\ufeff' + [['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Eğitmen', 'Yöntem', 'Giren', 'Çıkan', 'Kimin parası'].join(';')].concat(l.map(x => [x.d.split('-').reverse().join('.'), x.g ? 'Gelir' : 'Gider', q(x.k), q(x.a), q(x.per ? prEgitmenAd(x.per) : ''), prYonAd(x.m), x.g ? String(x.t).replace('.', ',') : '', x.g ? '' : String(x.t).replace('.', ','), prKim(x.kis)].join(';'))).join('\r\n');
     let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([m], { type: 'text/csv;charset=utf-8' })); a.download = 'gelir-gider-' + PR.ay + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 // ---------------------------------------------------------------- olaylar
 const PR_A = {
     git: e => prGit(e.s), yeni: e => prYeni(+e.g, e.r ? { r: true, k: 'Kira' } : null), kasa: () => prKasaForm(), ekip: () => yoneticiSekme('egitmenler'), yenile: () => { PR.hata = false; prCiz(); },
-    ay: e => { PR.ay = prAyE(PR.ay, +e.n); PR.q = ''; prCiz(); }, f: e => { PR.f = e.f; PR.kat = null; prCiz(); }, kat: e => { PR.kat = e.k || null; PR.f = e.k ? 'cik' : 'hepsi'; if (_aidatAltSekme === 'hareket') prCiz(); else { PR.ay = prBuAy(); prGit('hareket'); } }, csv: prCsv, pdf: () => aidatKarZararPdf(),
+    ay: e => { PR.ay = prAyE(PR.ay, +e.n); PR.q = ''; prCiz(); }, f: e => { PR.f = e.f; PR.kat = null; prCiz(); }, kf: e => { PR.kf = PR.kf === e.k ? '' : e.k; PR.kat = null; prCiz(); }, ayrac: () => { PR.ad = !PR.ad; }, kat: e => { PR.kat = e.k || null; PR.kf = e.k ? (e.kis ? 's' : 'k') : ''; PR.f = e.k ? 'cik' : 'hepsi'; if (_aidatAltSekme === 'hareket') prCiz(); else { PR.ay = prBuAy(); prGit('hareket'); } }, csv: prCsv, pdf: () => aidatKarZararPdf(),
     egitmen: e => psProfilAc(e.id), butce: () => { PR.hd = !PR.hd; prCiz(); },
     kapat: () => { PR.form = null; let o = document.getElementById('pr-ort'); if (o) o.remove(); },
-    fg: e => { prOku(); let f = PR.form; f.g = +e.g; f.k = f.g ? 'Kayıt ücreti' : 'Fatura'; f.r = false; f.per = null; f.sp = null; prForm(); },
+    fg: e => { prOku(); let f = PR.form; f.g = +e.g; f.k = prVars(f); f.r = false; f.per = null; f.sp = null; prForm(); },
+    fkis: e => { prOku(); let f = PR.form; f.kis = +e.k; if (f.kis && /^Eğitmen/.test(f.k)) { f.k = 'Diğer'; f.per = null; } else if (!prKatlar(f).includes(f.k)) f.k = prVars(f); if (f.k !== 'Aidat') f.sp = null; prForm(); },
     fk: e => { prOku(); PR.form.k = e.k; if (!PR.form.g && e.k === 'Eğitmen' && !PR.form.per) PR.form.per = prNottanBul(PR.form.a); prForm(); let a = document.getElementById('pr-fara'); if (a) a.focus(); }, fm: e => { prOku(); PR.form.m = e.k; prForm(); }, fper: e => { prOku(); PR.form.per = e.k; prForm(); },
     fsp: e => { prOku(); let A = aidatPanelAdaptor(), k = e.k ? A.kisiler().find(x => x.id === e.k) : null; PR.form.sp = k; if (k && !(prSayi(PR.form.t) > 0)) PR.form.t = A.aylik(k) ? A.aylik(k).toLocaleString('tr-TR') : ''; prForm(); },
     duz: e => {
         if (e.tur === 'aidat') { let i = e.id.lastIndexOf('|'), ad = e.id.slice(0, i), k = dagYonetimAdaptor().kisiler().find(x => x.ad === ad); if (k) { ynKulup(dagYonetimAdaptor()); ynKartAc(k.id, e.id.slice(i + 1)); } else prTost('Bu sporcunun kaydı artık listede yok'); return; }
         let x = prHareketler().find(y => y.tur === e.tur && y.id === e.id); if (!x) return;
-        PR.form = { id: x.id, g: x.g, t: x.t.toLocaleString('tr-TR'), k: x.k, m: x.m || null, d: x.d, a: x.a, per: x.per || null, r: false }; prForm();
+        PR.form = { id: x.id, g: x.g, t: x.t.toLocaleString('tr-TR'), k: x.k, m: x.m || null, d: x.d, a: x.a, per: x.per || null, kis: x.kis, duzenli: x.duz || null, r: prSabitMi(x.duz), r0: prSabitMi(x.duz) }; prForm();
     },
     sil: async () => {
         let f = PR.form, yol = f.g ? '/api/gelir' : '/api/gider', eski = (f.g ? PR.gelir : PR.gider).find(x => x.id === f.id); if (!eski || PR.mesgul) return; PR.mesgul = true;
         try { await prAl(yol + '/' + encodeURIComponent(f.id), { method: 'DELETE' }); } catch (e) { PR.mesgul = false; let h = document.getElementById('pr-h'); if (h) { h.hidden = false; h.textContent = 'Silinemedi. İnternet bağlantısını kontrol et.'; } return; }
-        PR.mesgul = false; PR_A.kapat(); prTost('Kayıt silindi', () => prAl(yol, { method: 'POST', body: JSON.stringify({ tarih: eski.tarih, kategori: eski.kategori, aciklama: eski.aciklama, tutar: eski.tutar, yontem: eski.yontem, personel: eski.personel, duzenli: eski.duzenli, sporcu: eski.sporcu }) })); prTazele();
+        PR.mesgul = false; PR_A.kapat(); prTost('Kayıt silindi', () => prAl(yol, { method: 'POST', body: JSON.stringify({ tarih: eski.tarih, kategori: eski.kategori, aciklama: eski.aciklama, tutar: eski.tutar, yontem: eski.yontem, personel: eski.personel, duzenli: eski.duzenli, sporcu: eski.sporcu, kisisel: !!+eski.kisisel }) })); prTazele();
     },
     // Fatura tutarı her ay değişir → dolu form; kira gibi sabitler tek dokunuşla yazılır
     ode: async e => {
         let r = prDuzenliler().find(x => x.id === e.id); if (!r || PR.mesgul) return; let duz = r.id + '|' + e.ay;
-        if (r.kategori === 'Fatura') return prYeni(0, { t: (+r.tutar).toLocaleString('tr-TR'), k: r.kategori, m: r.yontem, a: r.ad, duz });
+        if (r.kategori === 'Fatura') return prYeni(0, { t: (+r.tutar).toLocaleString('tr-TR'), k: r.kategori, m: r.yontem, a: r.ad, kis: +r.kisisel ? 1 : 0, duz });
         PR.mesgul = true;
-        try { let y = await prAl('/api/gider', { method: 'POST', body: JSON.stringify({ tarih: prBugunIso(), kategori: r.kategori, aciklama: r.ad, tutar: +r.tutar, yontem: r.yontem, personel: r.personel || null, duzenli: duz }) }); prTost(y.zatenVar ? 'Bu ödeme bu ay zaten yazılmış' : r.ad + ' gidere yazıldı', y.id ? () => prAl('/api/gider/' + y.id, { method: 'DELETE' }) : null); } catch (x) { prTost('Yazılamadı, bağlantıyı kontrol et'); }
+        try { let y = await prAl('/api/gider', { method: 'POST', body: JSON.stringify({ tarih: prBugunIso(), kategori: r.kategori, aciklama: r.ad, tutar: +r.tutar, yontem: r.yontem, personel: r.personel || null, kisisel: !!+r.kisisel, duzenli: duz }) }); prTost(y.zatenVar ? 'Bu ödeme bu ay zaten yazılmış' : r.ad + ' gidere yazıldı', y.id ? () => prAl('/api/gider/' + y.id, { method: 'DELETE' }) : null); } catch (x) { prTost('Yazılamadı, bağlantıyı kontrol et'); }
         PR.mesgul = false; prTazele();
     },
-    rduz: e => { let r = prDuzenliler().find(x => x.id === e.id); if (!r) return; PR.form = { rid: r.id, g: 0, t: (+r.tutar).toLocaleString('tr-TR'), k: r.kategori, m: r.yontem, d: prAyGun(prBuAy(), r.gun), a: r.ad, per: r.personel || null, r: true }; prForm(); },
+    rduz: e => { let r = prDuzenliler().find(x => x.id === e.id); if (!r) return; PR.form = { rid: r.id, g: 0, t: (+r.tutar).toLocaleString('tr-TR'), k: r.kategori, m: r.yontem, d: prAyGun(prBuAy(), r.gun), a: r.ad, per: r.personel || null, kis: +r.kisisel ? 1 : 0, r: true }; prForm(); },
     rsil: e => { let a = 'd:' + e.id, eski = PR.ayar[a]; prAyarYaz(a, Object.assign({}, eski, { sil: true })).then(() => { prTost(eski.ad + ' artık hatırlatılmayacak', () => prAyarYaz(a, Object.assign({}, eski, { sil: false }))); prEkranYenile(); }, () => prTost('Kaldırılamadı, bağlantıyı kontrol et')); }
 };
 document.addEventListener('click', e => { if (e.target.id === 'pr-ort') return; let b = e.target.closest && e.target.closest('.pr [data-pr]'); if (b && !b.disabled && PR_A[b.dataset.pr]) PR_A[b.dataset.pr](b.dataset); });
 document.addEventListener('submit', e => { if (!e.target.closest('#pr-ort')) return; e.preventDefault(); e.target.dataset.kasa ? prKasaKaydet() : prKaydet(); });
 document.addEventListener('input', e => { if (e.target.id === 'pr-ara') { PR.q = e.target.value; let l = document.getElementById('pr-hl'); if (l) l.innerHTML = prHareketListe(); } else if (e.target.id === 'pr-fara') prFormAra(e.target.value); });
 document.addEventListener('change', e => {
-    if (e.target.id === 'pr-r') { prOku(); prForm(); return; }
+    if (e.target.id === 'pr-r') { prOku(); let f = PR.form; if (f.r && !f.a.trim() && f.k !== 'Diğer') f.a = f.per ? prEgitmenAd(f.per) : f.k; prForm(); return; }
     let k = e.target.dataset && e.target.dataset.butce; if (!k) return; let t = prSayi(e.target.value), y = Object.assign({}, PR.butce); if (t > 0) y[k] = t; else delete y[k];
     prAl('/api/meta/gider_butce', { method: 'PUT', body: JSON.stringify({ value: JSON.stringify(y) }) }).then(() => { PR.butce = y; prTost(k + ' bütçesi kaydedildi'); }, () => prTost('Bütçe kaydedilemedi, bağlantıyı kontrol et'));
 });
@@ -334,7 +364,7 @@ function prBugun(alan) {
     let od = document.activeElement; if (od && alan.contains(od) && od.value && /INPUT|SELECT/.test(od.tagName)) return; // yazarken arka plan yenilemesi silmesin
     let V = ynVeri(), giz = paraGizliMi(), acik = prAcik(), H = acik && PR.gider ? prHareketler() : null, ay = prBuAy(), saat = new Date().getHours(), ad = _oturum && _oturum.ad ? String(_oturum.ad).split(' ')[0] : '', para;
     if (acik && !PR.gider && !PR.hata) prYukle().then(() => { if (yoneticiSekmeAktif === 'panel' && document.getElementById('pr-bugun')) yoneticiOzetCiz(); }, () => {});
-    if (H) { let k = prKasa(H), T = g => prTop(H.filter(x => x.g === g && x.d.slice(0, 7) === ay)), g = T(1), c = T(0); para = '<button type="button" class="kart kasa" data-pr="git" data-s="ozet"><span><small>' + (k ? 'Kasada şu an' : 'Bu ay kalan') + '</small><b class="dev n">' + (!k && g < c ? '− ' : '') + prTam(k ? k.toplam : Math.abs(g - c)) + '</b><small>Para bölümünü aç</small></span><span class="uc"><span class="r"><small>Bu ay giren</small><b class="n">' + prTam(g) + '</b></span><span class="r"><small>Bu ay çıkan</small><b class="n">' + prTam(c) + '</b></span></span></button>'; }
+    if (H) { let k = prKasa(H), T = g => prTop(H.filter(x => !x.kis && x.g === g && x.d.slice(0, 7) === ay)), g = T(1), c = T(0); para = '<button type="button" class="kart kasa" data-pr="git" data-s="ozet"><span><small>' + (k ? 'Kulüp kasasında şu an' : 'Kulüpte bu ay kalan') + '</small><b class="dev n">' + (!k && g < c ? '− ' : '') + prTam(k ? k.toplam : Math.abs(g - c)) + '</b><small>Para bölümünü aç</small></span><span class="uc"><span class="r"><small>Kulübe bu ay giren</small><b class="n">' + prTam(g) + '</b></span><span class="r"><small>Kulüpten bu ay çıkan</small><b class="n">' + prTam(c) + '</b></span></span></button>'; }
     else para = '<button type="button" class="kart kilit" onclick="' + (giz && _aidatKilitAcikMi ? 'paraGoster(true)' : 'yonParaAc()') + '"><span class="ik">' + prIk('para') + '</span><span class="o"><b>' + (acik ? 'Para bilgisi alınamadı' : 'Gelir ve gider gizli') + '</b><small>' + (acik ? 'Tekrar denemek için dokun' : 'Görmek için dokun') + '</small></span></button>';
     let sat = (ik, b, alt, dug, fn, cls) => '<div class="sat"><span class="ik">' + prIk(ik) + '</span><span class="o"><b>' + b + '</b><small class="' + (cls || '') + '">' + alt + '</small></span>' + (dug ? '<button class="btn" onclick="' + prE(fn) + '">' + dug + '</button>' : '') + '</div>', is = H ? prVade(3).map(prVadeHTML).join('') : '', js = s => JSON.stringify(String(s));
     if (V.v && V.v.bek.length) is += sat('para', V.v.bek.length + ' sporcu bu ay ödemedi', acik ? prTam(V.v.bekTL) + ' bekliyor' : 'Listeyi aç, ödeyeni işaretle', 'Aç', "ynGit('aidat',{liste:'bekleyen'})");
@@ -404,7 +434,7 @@ body.light-theme .pr{--k:#fff;--k2:#eef0f3;--c:#d9dde3;--y:#15181d;--s:#5a6472;-
 .pr .yon{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--z);border-radius:14px;padding:5px}.pr .yon button{min-height:46px;border-radius:11px;text-align:center;font-weight:700;color:var(--s)}.pr .yon .on.g{background:#3b8fd9;color:#04121f}.pr .yon .on.c{background:#e07a3f;color:#1c0a02}
 .pr .tut{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--c)}.pr .tut input{border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:40px;font-weight:800;width:100%;outline:0;padding:4px 0;margin:0;color:var(--y)}.pr .tut:focus-within{border-color:var(--t)}.pr .tut span{font-size:26px;color:var(--s)}
 .pr label.a{display:grid;gap:6px;font-size:13px;color:var(--s);font-weight:600}.pr label.a input,.pr label.a select{min-height:46px;border-radius:12px;border:1px solid var(--c);background:var(--z);padding:0 12px;font:inherit;font-size:16px;color:var(--y);width:100%;margin:0;color-scheme:dark}body.light-theme .pr label.a input,body.light-theme .pr label.a select{color-scheme:light}
-.pr .tek{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}.pr .tek input{-webkit-appearance:auto!important;appearance:auto!important;width:22px;height:22px;accent-color:var(--t);flex:none;margin:0}.pr .alt2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pr .tek{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}.pr .tek small{display:block;font-weight:400}.pr .ayr td,.pr .ayr th{white-space:nowrap}.pr .ayr .ana td{font-weight:700;border-top:1px solid var(--c)}.pr .ayr .alt td{border-top:0;padding-top:0;color:var(--s);font-size:13px}.pr .ayr .alt td:first-child{padding-left:14px}.pr .ayr .top td{border-top:2px solid var(--s);font-size:15px}.pr .ayd summary{min-height:28px;cursor:pointer;font-weight:600}.pr .tek input{-webkit-appearance:auto!important;appearance:auto!important;width:22px;height:22px;accent-color:var(--t);flex:none;margin:0}.pr .alt2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pr .alan{display:grid;gap:8px}.pr .kimler{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pr .kimler:empty{display:none}.pr .kimler button{border:1.5px solid transparent;background:var(--k2);border-radius:12px;padding:9px 12px;min-height:54px}.pr .kimler button.on{border-color:var(--t)}.pr .kimler b{display:block;font-size:14px;overflow-wrap:anywhere}.pr .kimler small{font-size:12.5px}.pr .kimler p{grid-column:1/-1}
 .pr .secili{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--k2);border-radius:12px;padding:8px 8px 8px 14px}.pr .secili small{display:block}
 #pr-tost{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f1f3f6;color:#111;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:32000;font-size:14.5px;font-weight:650;width:max-content;max-width:calc(100vw - 24px)}#pr-tost.duz{padding:14px 16px}#pr-tost button{min-height:44px;padding:0 12px;font:inherit;font-weight:800;color:#a53800;background:none;border:0;cursor:pointer;white-space:nowrap}

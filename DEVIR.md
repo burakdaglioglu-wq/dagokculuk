@@ -7610,6 +7610,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v689 (2027-01-01) 💰 Kulüp / Kişisel + "Her ay sabit gider" (DAĞ Para + Şirket yönetimi › Gelir ve gider, Milo dahil)
+- Sütun `kisisel` (gider, gelir; DAĞ 0056, Milo 0017). Eski kayıtlar ve bütün aidatlar Kulüp. `GET /api/gider` ve `/api/gelir` (Milo'da da) yalnız KULÜP kayıtlarını verir; kişiseller yalnız `?kisisel=1` ile gelir → yeni bir rapor yazınca kişisel para kendiliğinden dışarıda kalır.
+- Kasa, 30 günlük tahmin, 6 ay grafiği, bütçe, hedef ve PDF yalnız kulüp. Özet'te Kulüp / Kişisel / Toplam tablosu (`prAyrim`, `islAyrim`), Aidat ve Özel ders ayrı satır. Hareketler'de ayın sonucu + Kulüp / Kişisel süzgeci.
+- Sabit gider tiki eklerken ve düzeltirken: Düzenli'deki `d:<id>` kuralını açar, kapatır (`sil`), aynı ödemenin kuralı varsa ona bağlar. Kural da `kisisel` taşır.
+- Kâr zarar PDF'inin gelirine aidat dışı kulüp gelirleri (özel ders, forma…) de eklendi. Milo'da kaydı düzeltme ilk kez geldi. Özel ders ücreti elle yazılır (kullanıcı kararı). Test 318.
+
 ## v688 (2027-01-01) 👈 Kenardan kaydırınca geri / ileri (DAĞ + Milo, dagsk-kaydir.js)
 - Sol kenardan (ilk 36 px) sağa: ekranın kendi "← …" düğmesine basılır. Sağ kenardan sola: az önce kapanan ekran yeniden açılır (sporcu profili, eğitmen profili, Karışık Sınıf aracı, Milo grupları; 5 dk, başka düğmeye basınca unutulur), yoksa sekme değişir. Ortadan: yalnız sekme.
 - Sporcu profilinde ortadan kaydırma bölümler (Özet, Aidat, Geliş…) arasında gezer.

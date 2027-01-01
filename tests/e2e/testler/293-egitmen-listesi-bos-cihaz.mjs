@@ -12,7 +12,7 @@ export default async function ({ log }) {
     await uygulamaAc(p); await p.waitForTimeout(2500); await p.unroute('**/api/personnel');
     await p.evaluate(() => { personelDB = []; _aidatKilitAcikMi = true; _aidatSon = Date.now(); }); await yoneticiAc(p, 'panel');
     await p.evaluate(() => yonParaGit('hareket')); await p.waitForFunction((x) => typeof _psBilgi !== 'undefined' && _psBilgi[x] && psBul(x), b, { timeout: 15000 }); await p.waitForSelector('#pr-ara'); await p.fill('#pr-ara', im.toLowerCase());
-    await p.locator('#pr-hl .sat').first().click(); await p.locator('#pr-ort .cip button', { hasText: 'Eğitmen' }).click();
+    await p.locator('#pr-hl .sat').first().click(); await p.locator('#pr-ort .cip button', { hasText: /^Eğitmen$/ }).click();
     await p.waitForSelector('#pr-ort .kimler button');
     esit(await p.locator('#pr-ort .kimler .on b').innerText(), im + ' PORSUK', 'nottaki isim seçili gelmeli');
     dogrula(/ayrıldı/.test(await p.locator('#pr-ort .kimler button', { hasText: 'Ayrılan ' + im }).innerText()), 'ayrılan listede yok');

@@ -41,26 +41,27 @@ function kur(router: Router, onek: string, dbSec: (env: Env) => D1Database): voi
 }
 
 // Milo gelir / gider defteri. DAĞ'ınki routes/gider.ts ve routes/gelir.ts (aynı cevap biçimi).
-interface Govde { tarih?: string; kategori?: string; aciklama?: string | null; tutar?: number; yontem?: string | null; personel?: string | null; duzenli?: string | null }
+interface Govde { tarih?: string; kategori?: string; aciklama?: string | null; tutar?: number; yontem?: string | null; personel?: string | null; duzenli?: string | null; kisisel?: boolean | number }
 const metin = (v: unknown, n: number) => (v ? String(v).slice(0, n) : null);
 function defter(router: Router, tablo: "gider" | "gelir", liste: string): void {
   const yol = "/api/milo/" + tablo, gider = tablo === "gider";
   const hata = (b: Govde) => !/^\d{4}-\d{2}-\d{2}$/.test(b.tarih || "") || !b.kategori ? "tarih and kategori are required" : typeof b.tutar !== "number" || !(b.tutar > 0) || b.tutar > 1e8 ? "tutar must be positive"
     : b.duzenli && !/^[\w-]{1,60}\|\d{4}-\d{2}$/.test(b.duzenli) ? "duzenli is invalid" : null;
   const ortak = (b: Govde) => [b.tarih!, String(b.kategori).slice(0, 60), metin(b.aciklama, 200), b.tutar!, ["nakit", "iban", "kart"].includes(b.yontem || "") ? b.yontem! : null, metin(b.personel, 80)];
-  router.get(yol, async (_q, env) => json({ [liste]: (await env.DB_MILO.prepare(`SELECT * FROM ${tablo} ORDER BY tarih DESC`).all()).results }));
+  router.get(yol, async (q, env) => json({ [liste]: (await env.DB_MILO.prepare(`SELECT * FROM ${tablo} WHERE kisisel <= ? ORDER BY tarih DESC`).bind(new URL(q.url).searchParams.get("kisisel") === "1" ? 1 : 0).all()).results }));
   router.post(yol, async (request, env, params) => {
     const b = await readJson<Govde>(request), h = hata(b);
     if (h) return badRequest(h);
     const id = (gider ? "gd_" : "gl_") + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    const r = await env.DB_MILO.prepare(`INSERT INTO ${tablo} (id, tarih, kategori, aciklama, tutar, yontem, personel, giren, t${gider ? ", duzenli" : ""}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?${gider ? ", ?" : ""}) ON CONFLICT DO NOTHING`)
-      .bind(id, ...ortak(b), params._oturumAd || null, Date.now(), ...(gider ? [b.duzenli || null] : [])).run();
+    const r = await env.DB_MILO.prepare(`INSERT INTO ${tablo} (id, tarih, kategori, aciklama, tutar, yontem, personel, giren, t, kisisel${gider ? ", duzenli" : ""}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?${gider ? ", ?" : ""}) ON CONFLICT DO NOTHING`)
+      .bind(id, ...ortak(b), params._oturumAd || null, Date.now(), b.kisisel ? 1 : 0, ...(gider ? [b.duzenli || null] : [])).run();
     return (r.meta?.changes ?? 0) > 0 ? json({ applied: true, id }) : json({ applied: false, zatenVar: true });
   });
   router.put(yol + "/:id", async (request, env, params) => {
     const b = await readJson<Govde>(request), h = hata(b);
     if (h) return badRequest(h);
-    const r = await env.DB_MILO.prepare(`UPDATE ${tablo} SET tarih = ?, kategori = ?, aciklama = ?, tutar = ?, yontem = ?, personel = ?, t = ? WHERE id = ?`).bind(...ortak(b), Date.now(), params.id).run();
+    const r = await env.DB_MILO.prepare(`UPDATE OR IGNORE ${tablo} SET tarih = ?, kategori = ?, aciklama = ?, tutar = ?, yontem = ?, personel = ?, kisisel = COALESCE(?, kisisel)${gider ? ", duzenli = CASE WHEN ? THEN duzenli ELSE ? END" : ""}, t = ? WHERE id = ?`)
+      .bind(...ortak(b), b.kisisel === undefined ? null : b.kisisel ? 1 : 0, ...(gider ? [b.duzenli === undefined ? 1 : 0, b.duzenli || null] : []), Date.now(), params.id).run();
     return json({ applied: (r.meta?.changes ?? 0) > 0 });
   });
   router.delete(yol + "/:id", async (_q, env, params) => { await env.DB_MILO.prepare(`DELETE FROM ${tablo} WHERE id = ?`).bind(params.id).run(); return json({ applied: true }); });
