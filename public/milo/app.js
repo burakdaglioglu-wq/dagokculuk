@@ -51,7 +51,7 @@ function miloOturumKaydet(d, hatirla) {
     try { localStorage.removeItem('milo_oturum'); sessionStorage.removeItem('milo_oturum'); (hatirla ? localStorage : sessionStorage).setItem('milo_oturum', d.token); } catch (e) {}
 }
 function miloOturumTemizle() {
-    miloOturumToken = null; miloOturum = null;
+    miloOturumToken = null; miloOturum = null; miloAidatAcik = false;
     try { localStorage.removeItem('milo_oturum'); sessionStorage.removeItem('milo_oturum'); } catch (e) {}
 }
 // "Antrenör / Yönetici" kartı: hatırlanan oturum varsa PIN sormadan uygulamaya girer.
@@ -176,7 +176,7 @@ async function miloKurulumTamamla() {
     miloUygulamayaGir();
 }
 function miloUygulamayaGir() {
-    miloSifreBuffer = '';
+    miloSifreBuffer = ''; miloAidatAcik = false; // her girişte aidat kilitli başlar
     document.getElementById('milo-giris').style.display = 'none';
     document.getElementById('milo-platform-secim').style.display = 'none';
     document.getElementById('milo-app').style.display = 'flex';
@@ -371,7 +371,7 @@ function miloYasHesapla(dogumTarihi) {
 // 2026-10-08: Beceri takibi kullanıcı isteğiyle kaldırıldı (veriler silinmedi, yalnız arayüzden çıktı).
 const MILO_DIGER_SEKMELER = { gunluk: '📝 Ders Günlüğü', hizli: '📝 Hızlı Düzenle', personel: '🧑‍🏫 Personel', ders: '📚 Dersler' };
 function miloSekme(k) {
-    if (k !== 'aidat') miloAidatAcik = false; // aidat ek kilidi: sekmeden çıkınca yeniden kilitlenir
+    if (k === 'aidat' && miloAidatSureBak()) _miloAidatSon = Date.now(); // v691: gezinmek kilitlemez; 15 dk dokunulmadıysa PIN sorar
     miloAktifSekme = k;
     [...document.querySelectorAll('#milo-tab-bar button')].forEach(b => {
         let digerMi = b.dataset.sekme === 'diger';
@@ -774,7 +774,7 @@ function miloAidatPanelAdaptor() {
 function miloYonetimAdaptor() {
     return {
         ekDikkat: () => (miloOturum && miloOturum.rol === 'yonetici' && bugunISO() <= '2027-01-30' ? [{ renk: 'var(--ap-uyari)', baslik: 'Şirket yönetimi hazır <i class="dag-yeni">YENİ</i>', alt: 'Q1–Q4 hedefleri, eğitmen primi, gelir gider, kılavuz', dugme: ['Aç', 'miloSirketAc()'] }] : []).concat(miloSabitDikkat(), miloUcretDikkat(), typeof mdPaketDikkat === 'function' ? mdPaketDikkat() : []), // 📦 paketi biten öğrenciler (milo-defter.js)
-        ad: 'MILO FITT KIDS', aidat: miloAidatPanelAdaptor(), aidatAcik: () => miloAidatAcik, aidatKilitAc: pin => miloAidatKilitAc(pin), aidatHazir: () => miloDuesTum.length > 0,
+        ad: 'MILO FITT KIDS', aidat: miloAidatPanelAdaptor(), aidatAcik: () => miloAidatSureBak(), aidatKilitAc: pin => miloAidatKilitAc(pin), aidatHazir: () => miloDuesTum.length > 0,
         kisiler: () => miloUyeler.map(miloKisi),
         kisiBul: id => { let u = miloUyeler.find(x => x.grup + '|' + x.ad === id); return u ? miloKisi(u) : null; },
         gelisler() { let h = {}; miloAttendanceTum.forEach(a => { if (a.geldi) (h[a.ad] = h[a.ad] || {})[String(a.tarih).slice(0, 10)] = 1; }); let v = {}; Object.keys(h).forEach(ad => { v[ad] = Object.keys(h[ad]).sort(); }); return v; },
@@ -869,15 +869,26 @@ async function miloProfilSil(grup, ad) {
     miloUyeler = miloUyeler.filter(u => !(u.grup === grup && u.ad === ad)); ynKartKapat(); showToast('Silindi.', 'success'); miloSekmeYenile();
 }
 // 💳 Aidat kilidi (2026-10-21, kullanıcı: "aidata ekstra şifre koyabilir miyiz göstermesi için"): sunucuda /api/milo/giris/aidat-dogrula —
-// Güvenlik'te ayrı aidat PIN'i ayarlıysa o, değilse giren kişinin kendi PIN'i. Aidat sekmesinden çıkınca yeniden kilitlenir (DAĞ ile aynı).
-let miloAidatAcik = false;
+// Güvenlik'te ayrı aidat PIN'i ayarlıysa o, değilse giren kişinin kendi PIN'i. 
+// v691 (kullanıcı: "Dağ'daki gibi 15 dakika açık kalsın"): Aidat'ta son dokunuştan 15 dk sonra kilitlenir; çıkış ve sayfa yenileme yine hemen kilitler.
+let miloAidatAcik = false, _miloAidatSon = 0;
+const MILO_AIDAT_SURE = 15 * 60 * 1000;
+function miloAidatAcildi() { miloAidatAcik = true; _miloAidatSon = Date.now(); }
+function miloAidatSureBak() { // kilit hâlâ açık mı? süre dolduysa kapatır
+    if (!miloAidatAcik) { _miloAidatSon = 0; return false; }
+    if (!_miloAidatSon) _miloAidatSon = Date.now();
+    if (Date.now() - _miloAidatSon > MILO_AIDAT_SURE) { miloAidatAcik = false; _miloAidatSon = 0; }
+    return miloAidatAcik;
+}
+setInterval(() => { if (miloAidatAcik && !miloAidatSureBak() && miloOturumAcik) { if (miloAktifSekme === 'aidat') miloAidatCiz(); else if (miloAktifSekme === 'genel') mgbCiz(); } }, 30000);
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { if (miloOturumAcik && miloAktifSekme === 'aidat' && miloAidatSureBak()) _miloAidatSon = Date.now(); }, true));
 async function miloAidatKilitAc(pin) {
     let r = await miloGirisApi('/aidat-dogrula', { pin }).catch(() => ({ ok: false, status: 0, data: {} }));
-    if (r.ok) { miloAidatAcik = true; if (typeof akPinOldu === 'function') akPinOldu(r.data); return true; }
+    if (r.ok) { miloAidatAcildi(); if (typeof akPinOldu === 'function') akPinOldu(r.data); return true; }
     showToast(miloGirisHata(r), 'error'); return false;
 }
 // v681: Face ID / desen (/aidat-kilit.js, DAĞ ile ortak)
-if (typeof akKur === 'function') akKur({ kulup: 'milo', ad: 'MILO FITT KIDS', uid: () => miloOturum && miloOturum.id > 0 ? miloOturum.id : 0, api: miloGirisApi, hata: miloGirisHata, bildir: (m, t) => showToast(m, t), acildi: yer => { if (yer === 'kart') { miloAidatAcik = true; ynKartYenile(); } else if (miloAktifSekme === 'aidat') { miloAidatAcik = true; miloAidatCiz(); } } });
+if (typeof akKur === 'function') akKur({ kulup: 'milo', ad: 'MILO FITT KIDS', uid: () => miloOturum && miloOturum.id > 0 ? miloOturum.id : 0, api: miloGirisApi, hata: miloGirisHata, bildir: (m, t) => showToast(m, t), acildi: yer => { if (yer === 'kart') { miloAidatAcildi(); ynKartYenile(); } else if (miloAktifSekme === 'aidat') { miloAidatAcildi(); miloAidatCiz(); } } });
 async function miloAidatKilitDogrula() {
     let e = document.getElementById('milo-aidat-kilit-pin'), pin = e ? e.value.trim() : ''; if (!pin) return showToast('PIN gir.', 'warning');
     if (await miloAidatKilitAc(pin)) miloAidatCiz(); else if (e) { e.value = ''; e.focus(); }
@@ -917,7 +928,7 @@ function miloSirketAdaptor() {
         dersler: () => _miloSirketDers, aday: () => null, kapandi: () => { _miloSabit.z = 0; if (miloAktifSekme === 'aidat') miloAidatCiz(); } };
 }
 function miloSirketAc(sekme) {
-    if (!miloAidatAcik) { _miloSirketBekle = sekme || true; miloSekme('aidat'); return; }
+    if (!miloAidatSureBak()) { _miloSirketBekle = sekme || true; miloSekme('aidat'); return; }
     _miloSirketBekle = false; if (typeof islAc !== 'function') return showToast('Şirket yönetimi yüklenemedi, sayfayı yenile.', 'error'); islAc(miloSirketAdaptor(), sekme);
 }
 function miloUcretAdaptor() {
@@ -930,7 +941,7 @@ function miloUcretAdaptor() {
 }
 function miloAidatCiz() {
     let alan = document.getElementById('milo-icerik');
-    if (!miloAidatAcik) {
+    if (!miloAidatSureBak()) {
         if (alan.querySelector('#milo-aidat-kilit-pin')) return; // arka plan yenilemesi yazılan PIN'i silmesin
         let pinH = `<div class="milo-card" style="max-width:420px; margin:30px auto 10px; text-align:center;"><div style="font-size:34px;">🔒</div><b>Aidat kilitli</b><div style="font-size:12.5px; color:var(--text-muted); margin:6px 0 12px;">Aidat PIN'ini gir (ayrı PIN ayarlanmadıysa kendi giriş PIN'in).</div><input id="milo-aidat-kilit-pin" type="password" class="milo-input" autocomplete="off" aria-label="Aidat PIN'i" onkeydown="if(event.key==='Enter') miloAidatKilitDogrula()"><button class="milo-btn-full" onclick="miloAidatKilitDogrula()">🔓 Kilidi aç</button></div>`;
         alan.innerHTML = typeof akSar === 'function' ? akSar(pinH) : pinH;
