@@ -2505,6 +2505,32 @@
         @media (max-height: 900px) { #giris-ekrani.gs-giris-acik .kurumsal-logo { display:none; } #giris-ekrani.gs-giris-acik h2 { margin-bottom:6px; } }
         .gs-hatirla input[type="checkbox"] { -webkit-appearance:checkbox !important; appearance:auto !important; flex-shrink:0; }
 
+        /* v679: PIN ekranı yeni görünüm — fotoğraf yerine düz koyu zemin (hızlı çizilir), yuvarlak tuşlar, kontrol sürerken nabız atan noktalar */
+        #giris-ekrani.gs-giris-acik.gs-giris-acik:not(:has(#giris-lig[style*="display: flex"])) { background:radial-gradient(120% 60% at 50% 0%, #2b1a10 0%, #141210 62%) #141210; }
+        #giris-ekrani.gs-giris-acik .gs-panel { max-width:316px; gap:clamp(10px, 2dvh, 18px); }
+        #giris-ekrani.gs-giris-acik.gs-giris-acik h2#giris-baslik { font-size:22px !important; line-height:1.15 !important; letter-spacing:.01em !important; }
+        #giris-ekrani.gs-giris-acik h2#giris-baslik::before { content:''; display:block; width:104px; height:88px; margin:0 auto 4px; background:url('/tanitim-logo.png') center / 104px auto no-repeat; }
+        #giris-ekrani.gs-giris-acik .gs-aciklama { font-size:15px; margin-top:-6px; }
+        #giris-ekrani.gs-giris-acik .gs-kisi { border-color:transparent; background:rgba(255,255,255,.08); font-weight:700; }
+        #giris-ekrani.gs-giris-acik .gs-kisi.secili { border-color:var(--accent-orange); box-shadow:none; }
+        #giris-ekrani.gs-giris-acik .gs-av { color:#1a0c00; }
+        #giris-ekrani.gs-giris-acik .gs-noktalar { gap:16px; margin:4px 0; }
+        #giris-ekrani.gs-giris-acik .gs-noktalar span { width:14px; height:14px; border:0; background:rgba(255,255,255,.22); }
+        #giris-ekrani.gs-giris-acik .gs-noktalar span.dolu { background:var(--accent-orange); }
+        #giris-ekrani.gs-giris-acik .gs-tuslar { --t:clamp(50px, 10.2vh, 76px); --t:clamp(50px, 10.2dvh, 76px); grid-template-columns:repeat(3, var(--t)); justify-content:space-between; gap:clamp(7px, 1.6dvh, 14px) 0; width:min(100%, 284px); touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+        #giris-ekrani.gs-giris-acik .gs-tuslar .pin-btn { width:var(--t); height:var(--t); border:0; border-radius:50%; background:rgba(255,255,255,.1); color:#fff; font-size:28px; font-weight:600; }
+        #giris-ekrani.gs-giris-acik .gs-tuslar .pin-btn:active { background:rgba(255,255,255,.34); }
+        #giris-ekrani.gs-giris-acik .gs-tuslar .pin-btn.gs-tus-kucuk { background:transparent; }
+        #giris-ekrani.gs-giris-acik .gs-tuslar .pin-btn.gs-tus-tamam { font-size:19px; font-weight:800; }
+        #giris-ekrani.gs-giris-acik .gs-alt { justify-content:space-between; width:min(100%, 284px); }
+        #giris-ekrani.gs-giris-acik .gs-ikincil { border:0; padding:0 6px; font-size:15px; font-weight:600; color:#d6cfc5; }
+        #giris-ekrani.gs-giris-acik .gs-hatirla { align-self:center; }
+        .gs-bekle .gs-noktalar span { animation:gsNabiz .7s ease-in-out infinite alternate; } .gs-bekle .gs-tuslar, .gs-bekle .gs-ana-btn { opacity:.55; }
+        @keyframes gsNabiz { to { opacity:.35; } }
+        @media (max-height:760px) { #giris-ekrani.gs-giris-acik .gs-cok .gs-kisiler { display:grid; grid-template-columns:1fr 1fr; gap:6px; } #giris-ekrani.gs-giris-acik .gs-panel.gs-cok { gap:8px; } #giris-ekrani.gs-giris-acik .gs-cok .gs-kisi { font-size:13px; line-height:1.1; min-height:38px; min-width:0; text-align:left; overflow-wrap:anywhere; padding:0 10px 0 5px; } #giris-ekrani.gs-giris-acik .gs-cok .gs-av { width:26px; height:26px; flex:none; font-size:12px; } #giris-ekrani.gs-giris-acik:has(.gs-cok) h2#giris-baslik::before, #giris-ekrani.gs-giris-acik:has(.gs-passkey) h2#giris-baslik::before { display:none; } #giris-ekrani.gs-giris-acik .gs-cok .gs-tuslar { --t:clamp(48px, 7.6dvh, 70px); } #giris-ekrani.gs-giris-acik .gs-panel:has(.gs-passkey) .gs-tuslar { --t:clamp(50px, 8.2dvh, 76px); } }
+        @media (max-height:640px) { #giris-ekrani.gs-giris-acik h2#giris-baslik::before { display:none; } }
+        @media (prefers-reduced-motion: reduce) { .gs-bekle .gs-noktalar span { animation:none; opacity:.5; } }
+
         /* ===== Yönetici Genel Bakış — SADE PANEL (2026-10-01). Milo Genel Bakış ile aynı düzen: 4 büyük özet kutusu,
            tek satır hızlı işlemler, iki sütun (Bugün yapılacaklar + Dikkat). Renkler tema tokenlarından. ===== */
         .yon2 { display: flex; flex-direction: column; gap: 14px; }

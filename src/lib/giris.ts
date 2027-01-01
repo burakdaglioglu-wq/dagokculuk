@@ -100,13 +100,9 @@ function kilitSuresi(sayi: number): number {
   return 0;
 }
 export async function kilitKalan(db: D1Database, anahtarlar: string[]): Promise<number> {
-  const now = Date.now();
-  let kalan = 0;
-  for (const a of anahtarlar) {
-    const r = await db.prepare("SELECT kilit_bitis FROM giris_denemeleri WHERE anahtar = ?").bind(a).first<{ kilit_bitis: number }>();
-    if (r && r.kilit_bitis > now) kalan = Math.max(kalan, r.kilit_bitis - now);
-  }
-  return kalan;
+  // tek sorgu (v679): her anahtar için ayrı gidiş geliş PIN kontrolünü yavaşlatıyordu
+  const r = await db.prepare("SELECT MAX(kilit_bitis) AS b FROM giris_denemeleri WHERE anahtar IN (" + anahtarlar.map(() => "?").join(",") + ")").bind(...anahtarlar).first<{ b: number | null }>();
+  return Math.max(0, (r?.b || 0) - Date.now());
 }
 export async function basarisizKaydet(db: D1Database, anahtarlar: string[]): Promise<void> {
   const now = Date.now();
@@ -121,8 +117,8 @@ export async function basarisizKaydet(db: D1Database, anahtarlar: string[]): Pro
       .run();
   }
 }
-export async function basariliTemizle(db: D1Database, anahtarlar: string[]): Promise<void> {
-  for (const a of anahtarlar) await db.prepare("DELETE FROM giris_denemeleri WHERE anahtar = ?").bind(a).run();
+export async function basariliTemizle(db: D1Database, anahtarlar: string[], ek: D1PreparedStatement[] = []): Promise<void> {
+  await db.batch([...anahtarlar.map((a) => db.prepare("DELETE FROM giris_denemeleri WHERE anahtar = ?").bind(a)), ...ek]); // ek: aynı gidişte yazılacaklar
 }
 export function istemciIp(request: Request): string {
   return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "yerel";

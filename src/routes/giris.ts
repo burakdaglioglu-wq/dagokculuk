@@ -171,16 +171,14 @@ export function registerGirisRoutes(router: Router, onek: string, dbSec: (env: E
     if (o.kullaniciId <= 0) return json({ error: "hesap-yok" }, { status: 403 });
     const b = await readJson<{ pin: string }>(request).catch(() => null);
     const anahtarlar = ["ip:" + istemciIp(request), "k:" + o.kullaniciId];
-    const kalan = await kilitKalan(db, anahtarlar);
+    const [kalan, k] = await Promise.all([kilitKalan(db, anahtarlar), db.prepare("SELECT pin_ozet FROM kullanicilar WHERE id = ?").bind(o.kullaniciId).first<{ pin_ozet: string }>()]);
     if (kalan) return kilitCevap(kalan);
-    const k = await db.prepare("SELECT pin_ozet FROM kullanicilar WHERE id = ?").bind(o.kullaniciId).first<{ pin_ozet: string }>();
     if (!b || typeof b.pin !== "string" || !k || !(await pinDogruMu(b.pin, k.pin_ozet))) {
       await basarisizKaydet(db, anahtarlar);
       const yk = await kilitKalan(db, anahtarlar);
       return yk ? kilitCevap(yk) : json({ error: "yanlis-pin" }, { status: 401 });
     }
-    await basariliTemizle(db, anahtarlar);
-    await db.prepare("UPDATE oturumlar SET yetki_zamani = ? WHERE token_ozet = ?").bind(Date.now(), o.tokenOzet).run();
+    await basariliTemizle(db, anahtarlar, [db.prepare("UPDATE oturumlar SET yetki_zamani = ? WHERE token_ozet = ?").bind(Date.now(), o.tokenOzet)]);
     return json({ ok: true });
   });
 

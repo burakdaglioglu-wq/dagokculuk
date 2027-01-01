@@ -38,6 +38,18 @@ export default async function ({ log }) {
       esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
     } finally { await ctx.close(); }
   }
+  { // v679: oturum bilgisi gelmeden de ekran hemen açılır; bilinen uzunluk dolunca kendiliğinden gönderilir, hata olursa kalır
+    const { ctx, p, hatalar } = await sayfaAc({ genislik: 390, yukseklik: 663 });
+    try {
+      await uygulamaAc(p); await p.waitForFunction(() => _oturum && localStorage.getItem('dag_oturum_kim')); let gelen = [], dogru = false;
+      await p.route('**/api/giris/**', async (r) => { if (r.request().url().endsWith('/dogrula')) { gelen.push(r.request().postDataJSON().pin); await new Promise((x) => setTimeout(x, 200)); return r.fulfill(dogru ? { json: { ok: true } } : { status: 401, json: { error: 'yanlis-pin' } }); } await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });
+      const ms = await p.evaluate(() => { _oturum = null; _yonYetkiSon = 0; const t = performance.now(); platformSec('yonetici'); return document.querySelector('#giris-sifre .pin-btn') ? performance.now() - t : -1; }); dogrula(ms >= 0 && ms < 200, 'ekran ağ bekledi ' + ms);
+      const yaz = async (t) => { for (const c of t) await p.locator('#giris-sifre .pin-btn[data-t="' + c + '"]').click(); };
+      await yaz('246813'); await p.waitForTimeout(300); esit(gelen.length, 0, 'uzunluk bilinmeden gönderdi'); await p.locator('.gs-tus-tamam').click(); await p.waitForFunction(() => !_girisMesgul && !_girisBuffer); esit(gelen.join(), '246813', 'Gir'); esit(await p.evaluate(() => localStorage.getItem('dag_pin_uz_' + _girisSecili.id)), null, 'yanlış PIN uzunluğu saklandı');
+      await p.evaluate(() => localStorage.setItem('dag_pin_uz_' + _girisSecili.id, '6')); dogru = true; await yaz('97531'); await p.waitForTimeout(200); esit(gelen.length, 1, 'erken gönderdi'); await yaz('8');
+      await p.waitForFunction(() => document.body.classList.contains('yon-acik') && _oturum); esit(gelen.join(), '246813,975318', 'kendiliğinden gönderim'); esit(hatalar.length, 0, 'sayfa hatası: ' + hatalar.join(' | '));
+    } finally { await ctx.close(); }
+  }
   // girişsiz: kişi seçimi + hatırla + parmak izi düğmesiyle en uzun hali
   const { ctx, p } = await sayfaAc({ girisli: false, genislik: 390, yukseklik: 663 });
   try {

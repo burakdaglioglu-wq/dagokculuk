@@ -7610,6 +7610,12 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v679 (2027-01-01) 🔐 PIN ekranı: yeni görünüm, beklemeden açılır
+- **İstek:** "yönetici girişi daha iyi görünsün, yavaş kalıyor". Düz koyu zemin (fotoğraf yok), logo, yuvarlak tuşlar; kontrol sürerken noktalar nabız atar.
+- **Açılış:** kim olduğu (`dag_oturum_kim`) ve kişi listesi (`dag_giris_durum`) cihazda durur, ekran sunucuyu beklemez. Yalnız görüntü; PIN ve oturumu yine sunucu denetler. Çıkışta kim kaydı silinir.
+- **Tuşlar:** rakam `pointerdown` ile yazılır (`girisTus`). Doğru PIN'den sonra yalnız UZUNLUĞU saklanır (`dag_pin_uz_<id>`); dolunca kendiliğinden gönderilir.
+- **Sunucu:** `/dogrula` 8 sıralı sorgu yerine 3 gidiş geliş. Kilit sayacı aynı. Test 157, 158.
+
 ## v678 (2027-01-01) ✍️ Yeni ücret ve zam farkı elle yazılır (DAĞ + Milo)
 - **İstek:** "her ailenin yeni aylık tutarını ve zam farkını elle yazabilmem gerekiyor". Kime ne kadar › isme dokun: Şimdi ödediği, Yeni aylık, Zam farkı. Son ikisi birbirini günceller; kutu boşaltılınca ya da "Otomatik hesaba dön" ile hesap geri gelir.
 - **Kayıt:** `k:<ad>` içinde `elle` (tutar) + `elleAy` (hangi zam; 6 aydan eskisi sayılmaz). `upKisiler` içinde hesabın yerine geçer; onay, peşin tutarlar ve veli mesajı buradan okur. Düşük tutar da yazılabilir. Şimdiki ücret sonradan değişse de elle yazılan tutar kalır.

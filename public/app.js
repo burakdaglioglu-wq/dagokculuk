@@ -8087,15 +8087,18 @@
             if(!_oturumDustuUyarildi) { _oturumDustuUyarildi = true; showToast('🔒 Oturumun sona ermiş — kaydetmek için yeniden giriş yap.', 'error'); }
             oturumTemizle();
         }
+        // v679: kim olduğu ve kişi listesi cihazda durur → PIN ekranı sunucuyu beklemeden açılır. Yalnız görüntü içindir, yetki vermez.
+        function _girisOnbellek(k, v) { try { if(v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} return null; }
+        let _oturumYukleSoz = null;
         function oturumTemizle() {
-            _oturumToken = null; _oturum = null;
+            _oturumToken = null; _oturum = null; _girisOnbellek('dag_oturum_kim', null);
             try { localStorage.removeItem('dag_oturum'); sessionStorage.removeItem('dag_oturum'); } catch(e) {}
             girisOturumSatiriGuncelle();
         }
         function oturumKaydet(d, hatirla) {
             _oturumToken = d.token; _oturumDustuUyarildi = false;
             _oturum = { id: d.id, ad: d.ad, rol: d.rol, hatirla: !!hatirla, eskiPin: !!d.eskiPin };
-            _yonYetkiSon = Date.now();
+            _yonYetkiSon = Date.now(); _girisOnbellek('dag_oturum_kim', { id: d.id, ad: d.ad, rol: d.rol });
             try {
                 localStorage.removeItem('dag_oturum'); sessionStorage.removeItem('dag_oturum');
                 (hatirla ? localStorage : sessionStorage).setItem('dag_oturum', d.token);
@@ -8114,17 +8117,18 @@
             if(r.status === 0) return 'Sunucuya ulaşılamadı.';
             return 'Giriş yapılamadı (' + r.status + ').';
         }
-        async function oturumYukle() {
+        function oturumYukle() { return _oturumYukleSoz || (_oturumYukleSoz = _oturumYukleIc().finally(function() { _oturumYukleSoz = null; })); } // aynı anda tek istek
+        async function _oturumYukleIc() {
             if(!_oturumToken) { girisOturumSatiriGuncelle(); return null; }
             try {
                 let r = await girisApi('/ben');
-                if(r.ok) { _oturum = r.data; if(r.data.pinDegistir) setTimeout(function() { pinBelirleAc(''); }, 1200); } else if(r.status === 401) { oturumTemizle(); }
+                if(r.ok) { _oturum = r.data; _girisOnbellek('dag_oturum_kim', { id: r.data.id, ad: r.data.ad, rol: r.data.rol }); if(r.data.pinDegistir) setTimeout(function() { pinBelirleAc(''); }, 1200); } else if(r.status === 401) { oturumTemizle(); }
             } catch(e) {}
             girisOturumSatiriGuncelle();
             return _oturum;
         }
         async function girisDurumYukle() {
-            try { let r = await girisApi('/durum'); if(r.ok) _girisDurum = r.data; } catch(e) {}
+            try { let r = await girisApi('/durum'); if(r.ok) { _girisDurum = r.data; _girisOnbellek('dag_giris_durum', r.data.kurulumGerekli ? null : r.data); } } catch(e) {}
             return _girisDurum;
         }
         // Giriş ekranındaki "👤 Burak olarak giriş yapıldı · Hesabım" satırı.
@@ -8147,24 +8151,42 @@
         // Platform kartına dokununca: hatırlanan oturum varsa PIN sormadan geçer.
         async function girisPlatformAc(hedef) {
             _girisHedef = hedef;
-            if(_oturumToken && !_oturum) await oturumYukle();
+            if(hedef === 'yonetici') { try { dagskEkYukle(YN_DOSYA).catch(function() {}); } catch(e) {} } // PIN yazılırken panel dosyası insin
+            if(_oturumToken && !_oturum) {
+                let kim = hedef === 'yonetici' && !yoneticiYetkiVarMi() ? _girisOnbellek('dag_oturum_kim') : null;
+                if(kim && kim.rol === 'yonetici' && kim.id > 0) {
+                    girisPaneliGoster('dogrula', kim);
+                    await oturumYukle();
+                    if(!_oturumToken && _girisPanelAcik('dogrula')) { await girisDurumYukle(); if(_girisPanelAcik('dogrula')) { showToast('Oturum sona ermiş — yeniden giriş yap.', 'error'); girisPaneliGoster('giris'); } }
+                    return;
+                }
+                await oturumYukle();
+            }
             if(hedef === 'egitmen' && _oturum) { girisBasarili('egitmen'); return; }
             if(hedef === 'yonetici' && _oturum && _oturum.rol === 'yonetici') {
                 if(yoneticiYetkiVarMi()) { girisBasarili('yonetici'); return; }
                 girisPaneliGoster('dogrula'); return;
             }
+            if(!_girisDurum) _girisDurum = _girisOnbellek('dag_giris_durum');
+            if(_girisDurum && !_girisDurum.kurulumGerekli) { // bildiğimiz listeyle hemen aç, arkadan tazele
+                girisPaneliGoster('giris');
+                let once = JSON.stringify(_girisDurum); await girisDurumYukle();
+                if(JSON.stringify(_girisDurum) === once || !_girisPanelAcik('giris') || _girisHedef !== hedef || _girisMesgul || _girisBuffer || _girisSifreModu) return;
+                girisPaneliGoster(_girisDurum.kurulumGerekli ? 'kurulum' : 'giris'); return;
+            }
             await girisDurumYukle();
             girisPaneliGoster(_girisDurum && _girisDurum.kurulumGerekli ? 'kurulum' : 'giris');
         }
+        function _girisPanelAcik(mod) { let e = document.getElementById('giris-sifre'); return !!e && e.style.display !== 'none' && _girisMod === mod; }
         // Yönetici paneline giden her yol buradan geçer (ana menü dahil — eskiden PIN'siz açılıyordu).
         function yoneticiGirisIste() {
             document.getElementById('giris-ekrani').style.display = 'flex';
             ['giris-platform', 'giris-lig', 'giris-sporcu'].forEach(function(id) { let e = document.getElementById(id); if(e) e.style.display = 'none'; });
             girisPlatformAc('yonetici');
         }
-        function girisPaneliGoster(mod) {
+        function girisPaneliGoster(mod, kim) {
             _girisMod = mod; _girisBuffer = ''; _girisSifreModu = false;
-            if(mod === 'dogrula' && _oturum) _girisSecili = { id: _oturum.id, ad: _oturum.ad, rol: _oturum.rol };
+            if(mod === 'dogrula' && (_oturum || kim)) { let o = _oturum || kim; _girisSecili = { id: o.id, ad: o.ad, rol: o.rol }; }
             else if(mod === 'giris') {
                 let liste = girisKisiListesi();
                 if(!_girisSecili || !liste.some(function(k) { return k.id === _girisSecili.id; })) {
@@ -8207,14 +8229,15 @@
             let giris = _girisSifreModu
                 ? `<input id="gs-sifre-alan" class="gs-giris" type="password" placeholder="Şifre" maxlength="64" autocomplete="current-password" onkeydown="if(event.key==='Enter') girisGonder();"><button class="gs-ana-btn" onclick="girisGonder()">Giriş</button>`
                 : `<div id="sifre-display" class="gs-noktalar" aria-live="polite"></div>
-                   <div class="gs-tuslar">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function(n) { return `<button class="pin-btn" onclick="sifreRakam('${n}')">${n}</button>`; }).join('')}
-                   <button class="pin-btn gs-tus-kucuk" onclick="sifreSil()" aria-label="Sil"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12zM12 9.5l5 5M17 9.5l-5 5"/></svg></button><button class="pin-btn" onclick="sifreRakam('0')">0</button><button class="pin-btn gs-tus-tamam" onclick="girisGonder()" aria-label="Giriş">Gir</button></div>`;
+                   <div class="gs-tuslar" onpointerdown="girisTus(event)" onclick="girisTus(event)">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function(n) { return `<button type="button" class="pin-btn" data-t="${n}">${n}</button>`; }).join('')}
+                   <button type="button" class="pin-btn gs-tus-kucuk" data-t="sil" aria-label="Sil"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12zM12 9.5l5 5M17 9.5l-5 5"/></svg></button><button type="button" class="pin-btn" data-t="0">0</button><button type="button" class="pin-btn gs-tus-tamam" onclick="girisGonder()" aria-label="Giriş">Gir</button></div>`;
             let hatirlaVar = _girisMod === 'giris' || _girisMod === 'kurulum';
             let hatirlaVars = true; try { hatirlaVars = localStorage.getItem('dag_hatirla_tercih') !== '0'; } catch(e) {}
+            kap.classList.toggle('gs-cok', _girisMod === 'giris' && girisKisiListesi().length > 3);
             kap.innerHTML = `${ust}${kisiler}${giris}
                 ${hatirlaVar && _girisMod !== 'kurulum' ? `<label class="gs-hatirla"><input type="checkbox" id="gs-hatirla" ${hatirlaVars ? 'checked' : ''} onchange="try{localStorage.setItem('dag_hatirla_tercih', this.checked ? '1' : '0')}catch(e){}"> Bu cihazı hatırla (30 gün PIN sorma)</label>` : ''}
                 ${_girisMod === 'giris' && pkDestek && _girisDurum && _girisDurum.passkeyVar ? `<button class="gs-passkey" onclick="girisPasskey()">👆 Parmak izi / Face ID ile gir</button>` : ''}
-                <div class="gs-alt">${_girisMod !== 'kurulum' ? `<button class="gs-ikincil" onclick="girisSifreModuDegistir()">${_girisSifreModu ? '🔢 PIN tuşları' : '🔤 Harfli şifre'}</button>` : ''}<button class="gs-ikincil" onclick="sifreGeri()">İptal</button></div>`;
+                <div class="gs-alt">${_girisMod !== 'kurulum' ? `<button class="gs-ikincil" onclick="girisSifreModuDegistir()">${_girisSifreModu ? 'PIN tuşları' : 'Harfli şifre'}</button>` : ''}<button class="gs-ikincil" onclick="sifreGeri()">İptal</button></div>`;
             sifreDisplayGuncelle();
             if(_girisSifreModu) setTimeout(function() { let e = document.getElementById('gs-sifre-alan'); if(e) e.focus(); }, 50);
         }
@@ -8227,8 +8250,8 @@
         function sifreDisplayGuncelle() {
             let el = document.getElementById('sifre-display'); if(!el) return;
             let n = Math.max(_girisMod === 'kurulum' ? 4 : 6, _girisBuffer.length), dots = '';
-            for(let i = 0; i < n; i++) dots += `<span class="${i < _girisBuffer.length ? 'dolu' : ''}"></span>`;
-            el.innerHTML = dots;
+            if(el.children.length !== n) { for(let i = 0; i < n; i++) dots += '<span></span>'; el.innerHTML = dots; }
+            for(let i = 0; i < n; i++) el.children[i].classList.toggle('dolu', i < _girisBuffer.length);
         }
         function sifreRakam(n) {
             if(_girisMesgul || _girisBuffer.length >= 12) return;
@@ -8236,7 +8259,23 @@
             // Eski 4 haneli PIN'le kurulumda 4. hanede otomatik gönder (alışkanlık); yeni PIN'lerde ✓ ile.
             if(_girisMod === 'kurulum' && _girisBuffer.length === 4) setTimeout(girisGonder, 150);
         }
-        function sifreSil() { _girisBuffer = _girisBuffer.slice(0, -1); sifreDisplayGuncelle(); }
+        // v679: rakam parmak değer değmez yazılır (kalkmasını beklemez). Bu cihazda daha önce girilen PIN'in uzunluğu dolunca
+        // parmak kalkınca kendiliğinden gönderilir; PIN'in kendisi saklanmaz. Klavye / ekran okuyucu tıklaması detail 0 ile gelir.
+        function girisTus(e) {
+            let b = e.target.closest('[data-t]'); if(!b) return;
+            if(e.type === 'click' ? e.detail !== 0 : e.button > 0) return;
+            let once = _girisBuffer.length;
+            if(b.dataset.t === 'sil') sifreSil(); else sifreRakam(b.dataset.t);
+            if(_girisBuffer.length <= once || _girisMod === 'kurulum' || !_girisSecili || _girisBuffer.length !== _girisOnbellek('dag_pin_uz_' + _girisSecili.id)) return;
+            if(e.type === 'click') girisGonder(); else window.addEventListener('pointerup', function() { setTimeout(girisGonder, 0); }, { once: true });
+        }
+        function _girisUzunluk(pin) { if(_girisSecili && !_girisSifreModu) _girisOnbellek('dag_pin_uz_' + _girisSecili.id, pin.length); }
+        function girisMesgul(acik) {
+            _girisMesgul = acik; let k = document.getElementById('giris-sifre'); if(k) { k.classList.toggle('gs-bekle', acik); k.setAttribute('aria-busy', acik ? 'true' : 'false'); }
+        }
+        function sifreSil() {
+            if(_girisMesgul) return;
+            _girisBuffer = _girisBuffer.slice(0, -1); sifreDisplayGuncelle(); }
         function sifreGeri() {
             _girisBuffer = ''; _girisKurulumToken = null;
             document.getElementById('giris-ekrani').classList.remove('gs-giris-acik');
@@ -8265,7 +8304,7 @@
             let pin = _girisSifreModu ? ((document.getElementById('gs-sifre-alan') || {}).value || '') : _girisBuffer;
             if(!pin) return;
             let hatirlaEl = document.getElementById('gs-hatirla'), hatirla = hatirlaEl ? hatirlaEl.checked : false;
-            _girisMesgul = true;
+            girisMesgul(true);
             try {
                 if(_girisMod === 'kurulum') {
                     let r = await girisApi('/kurulum', { pin: pin });
@@ -8276,20 +8315,21 @@
                 }
                 if(_girisMod === 'dogrula') {
                     let r = await girisApi('/dogrula', { pin: pin });
-                    if(r.ok) { _yonYetkiSon = Date.now(); _girisBuffer = ''; let bekleyen = _girisDogrulaSonra; _girisDogrulaSonra = null; if(bekleyen) { document.getElementById('giris-ekrani').style.display = 'none'; sifreGeri(); bekleyen(); } else girisBasarili('yonetici'); return; }
+                    if(r.ok) { _girisUzunluk(pin); if(!_oturum) await oturumYukle(); if(!_oturum && _oturumToken) _oturum = _girisOnbellek('dag_oturum_kim'); _yonYetkiSon = Date.now(); _girisBuffer = ''; let bekleyen = _girisDogrulaSonra; _girisDogrulaSonra = null; if(bekleyen) { document.getElementById('giris-ekrani').style.display = 'none'; sifreGeri(); bekleyen(); } else girisBasarili('yonetici'); return; }
                     if(r.status === 401 && r.data.error === 'oturum-yok') { oturumTemizle(); await girisDurumYukle(); girisPaneliGoster('giris'); showToast('Oturum sona ermiş — yeniden giriş yap.', 'error'); return; }
                     girisHatali(girisHataMesaji(r)); return;
                 }
                 if(!_girisSecili) { showToast('Önce kim olduğunu seç.', 'error'); return; }
                 let r = await girisApi('/giris', { kullaniciId: _girisSecili.id, pin: pin, hatirla: hatirla });
                 if(!r.ok) { girisHatali(girisHataMesaji(r)); return; }
+                _girisUzunluk(pin);
                 try { localStorage.setItem('dag_son_kullanici_' + _girisHedef, String(_girisSecili.id)); } catch(e) {}
                 oturumKaydet(r.data, hatirla);
                 if(r.data.pinDegistir) setTimeout(function() { pinBelirleAc(pin); }, 700); // v602: yöneticinin verdiği geçici PIN
                 if(_girisHedef === 'yonetici' && r.data.rol !== 'yonetici') { showToast('Bu hesap yönetici değil — eğitmen olarak giriş yapıldı.', 'warning'); girisBasarili('egitmen'); return; }
                 girisBasarili(_girisHedef);
             } catch(e) { girisHatali('Sunucuya ulaşılamadı — bağlantıyı kontrol et.'); }
-            finally { _girisMesgul = false; }
+            finally { girisMesgul(false); }
         }
         let _girisDogrulaSonra = null;
         async function girisKurulumTamamla() {
