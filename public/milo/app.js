@@ -399,6 +399,8 @@ async function miloSekmeYenile() {
         }
         else if (miloAktifSekme === 'defter') { MD.yuklendi = false; await mdDefterAc(); } // 📒 milo-defter.js (2026-10-15)
         else if (miloAktifSekme === 'gunluk') { MG.yuklendi = false; await mgAc(); } // 📝 milo-gunluk.js (2026-10-15)
+        else if (miloAktifSekme === 'silinenler') await mbkSilinenAc(); // 🧰 milo-bakim.js
+        else if (miloAktifSekme === 'yedek') await mbkYedekAc();
         else if (miloAktifSekme === 'beceri') { miloSekme('genel'); return; }
         else if (false) {
             if (!miloUyeler.length) miloUyeler = (await miloApi('/members')).members;
@@ -534,7 +536,7 @@ async function miloUyeKaydet(eskiGrup, eskiAd) {
 }
 
 async function miloUyeSil(grup, ad) {
-    if (!confirm(`${ad} silinsin mi? Bu işlem geri alınamaz.`)) return;
+    if (!confirm(`${ad} silinsin mi? ${miloOturum && miloOturum.rol === 'yonetici' ? 'Menü › Silinenler\'den geri alabilirsin.' : 'Yönetici Silinenler\'den geri alabilir.'}`)) return;
     await miloApi(`/members/${encodeURIComponent(grup)}/${encodeURIComponent(ad)}`, { method: 'DELETE' });
     miloUyeler = miloUyeler.filter(u => !(u.grup === grup && u.ad === ad));
     miloUyelerCiz();
@@ -759,7 +761,7 @@ function miloAidatPanelAdaptor() {
         hatirlat(k, ay) { miloAidatAy = ay; miloAidatHatirlat(k.grup, k.ad); },
         tumOdemeler() { return miloDuesTum.map(d => ({ ad: d.ad, ay: d.ay, rec: d })); }, // geçen yıl kıyası + günün kasası (ayrılanlar dahil)
         pdf() { apYazdir('Milo'); },
-        araclar: [['📄 Gelir raporu', 'miloAidatGelirRaporu()'], ['📊 Detaylı analiz (PDF)', 'miloAidatDetayliAnalizPDF()'], ['⚠️ Borç raporu', "miloAidatGorunum='kartlar'; miloAidatBorcRaporuAcik=true; miloAidatCiz()"], ['⚙️ Varsayılan tutar', "miloAidatGorunum='kartlar'; miloAidatCiz()"]]
+        araclar: [['📄 Kâr zarar (6 ay)', 'aidatKarZararPdf(AP.ay)'], ['📄 Gelir raporu', 'miloAidatGelirRaporu()'], ['📊 Detaylı analiz (PDF)', 'miloAidatDetayliAnalizPDF()'], ['⚠️ Borç raporu', "miloAidatGorunum='kartlar'; miloAidatBorcRaporuAcik=true; miloAidatCiz()"], ['⚙️ Varsayılan tutar', "miloAidatGorunum='kartlar'; miloAidatCiz()"]]
     });
 }
 // 🏠 Yönetim paneli (/yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için Milo verisi — DAĞ'daki dagYonetimAdaptor ile aynı arayüz.

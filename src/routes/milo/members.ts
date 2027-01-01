@@ -91,8 +91,13 @@ export function registerMiloMemberRoutes(router: Router): void {
     return json({ applied: true });
   });
 
+  // v693: kart Silinenler'de saklanır (bakim.ts), oradan geri alınabilir
   router.delete("/api/milo/members/:grup/:ad", async (_request, env, params) => {
-    await env.DB_MILO.prepare("DELETE FROM members WHERE grup = ? AND ad = ?").bind(params.grup, params.ad).run();
+    const db = env.DB_MILO, uye = await db.prepare("SELECT * FROM members WHERE grup = ? AND ad = ?").bind(params.grup, params.ad).first();
+    if (uye) await db.batch([
+      db.prepare("INSERT OR REPLACE INTO meta (key, value, updated_at) VALUES (?, ?, ?)").bind("silinen:" + params.grup + "|" + params.ad, JSON.stringify({ uye, t: Date.now(), kim: params._oturumAd || "" }), Date.now()),
+      db.prepare("DELETE FROM members WHERE grup = ? AND ad = ?").bind(params.grup, params.ad),
+    ]);
     return json({ applied: true });
   });
 }

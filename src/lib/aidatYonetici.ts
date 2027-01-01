@@ -18,9 +18,9 @@ async function bildirimGunu(env: Env): Promise<number> {
 /** Ödemeyenler + alışılmadık gecikenler. Panelle aynı fikir (yonetim-panel.js hesapla): aidatı takip edilmeyen (son 6 ayda
  * hiç ödemesi olmayan) sporcu, muaf, dondurulmuş/pasif ve bu ay dondurulmuş sayılmaz. Alışılmadık = son 6 ayda kendi ayı içinde
  * en az 3 ödeme, gün ortancası + 7 gün geçti. */
-export async function aidatYoneticiOzet(env: Env, ay: string, bugunGun: number): Promise<{ odemeyen: string[]; alisilmadik: { ad: string; gun: number }[] }> {
-  const { results: sp } = await env.DB.prepare("SELECT ad FROM athletes WHERE pasif = 0 AND donduruldu = 0 AND aidatMuaf = 0").all<{ ad: string }>();
-  const { results: dues } = await env.DB.prepare("SELECT ad, ay, odendi, notMetin, odemeTarihi FROM dues WHERE ay BETWEEN ? AND ?")
+export async function aidatYoneticiOzet(db: D1Database, ay: string, bugunGun: number, uyeSql = "SELECT ad FROM athletes WHERE pasif = 0 AND donduruldu = 0 AND aidatMuaf = 0"): Promise<{ odemeyen: string[]; alisilmadik: { ad: string; gun: number }[] }> {
+  const { results: sp } = await db.prepare(uyeSql).all<{ ad: string }>();
+  const { results: dues } = await db.prepare("SELECT ad, ay, odendi, notMetin, odemeTarihi FROM dues WHERE ay BETWEEN ? AND ?")
     .bind(ayEkle(ay, -6), ay).all<{ ad: string; ay: string; odendi: number; notMetin: string | null; odemeTarihi: string | null }>();
   const k: Record<string, typeof dues> = {};
   dues.forEach((d) => { (k[d.ad] ??= []).push(d); });
@@ -50,15 +50,33 @@ export async function checkAndSendAidatYoneticiOzet(env: Env): Promise<void> {
 }
 
 export async function ozetBildirim(env: Env, ay: string, bugunGun: number, deneme = false) {
-  const o = await aidatYoneticiOzet(env, ay, bugunGun), ayAd = AY[+ay.slice(5, 7) - 1];
+  return ozetMetni(await aidatYoneticiOzet(env.DB, ay, bugunGun), ay, "sporcu", "aidatı", "aidat-yonetici", deneme);
+}
+function ozetMetni(o: Awaited<ReturnType<typeof aidatYoneticiOzet>>, ay: string, kisi: string, baslik: string, kind: string, deneme: boolean) {
+  const ayAd = AY[+ay.slice(5, 7) - 1];
   const ilk = (l: string[]) => l.slice(0, 4).join(", ") + (l.length > 4 ? ` +${l.length - 4}` : "");
   const body = o.odemeyen.length
-    ? `${o.odemeyen.length} sporcu henüz ödemedi: ${ilk(o.odemeyen)}.` + (o.alisilmadik.length ? ` ⚠ ${o.alisilmadik.length} kişi her zamanki gününü geçti: ${ilk(o.alisilmadik.map((x) => x.ad))}.` : "") + " Listeyi açmak için dokun."
+    ? `${o.odemeyen.length} ${kisi} henüz ödemedi: ${ilk(o.odemeyen)}.` + (o.alisilmadik.length ? ` ⚠ ${o.alisilmadik.length} kişi her zamanki gününü geçti: ${ilk(o.alisilmadik.map((x) => x.ad))}.` : "") + " Listeyi açmak için dokun."
     : "Bu ay ödemeyen görünmüyor 🎉";
-  return { title: `${deneme ? "(Deneme) " : ""}💳 ${ayAd} aidatı`, body, tag: "aidat-yonetici-" + ay, data: { kind: "aidat-yonetici", ay } };
+  return { title: `${deneme ? "(Deneme) " : ""}💳 ${ayAd} ${baslik}`, body, tag: kind + "-" + ay, data: { kind, ay } };
 }
 
-export async function yoneticiAboneSayisi(env: Env): Promise<number> {
-  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM push_subscriptions WHERE grup = ?").bind(YONETICI_GRUP).first<{ n: number }>();
+export async function yoneticiAboneSayisi(env: Env, grup = YONETICI_GRUP): Promise<number> {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM push_subscriptions WHERE grup = ?").bind(grup).first<{ n: number }>();
   return r?.n ?? 0;
+}
+
+// ---- MILO (v693): aynı hatırlatma. Telefon abonelikleri ortak push_subscriptions tablosunda ayrı grup adıyla durur; gün DB_MILO.meta aidat_bildirim.
+export const MILO_YONETICI_GRUP = "__milo_yonetici";
+const miloMeta = async (env: Env, k: string) => (await env.DB_MILO.prepare("SELECT value FROM meta WHERE key = ?").bind(k).first<{ value: string }>())?.value ?? null;
+export async function miloBildirimGunu(env: Env): Promise<number> { return parseInt((await miloMeta(env, "aidat_bildirim")) || "0") || 0; }
+export async function miloOzetBildirim(env: Env, ay: string, bugunGun: number, deneme = false) {
+  return ozetMetni(await aidatYoneticiOzet(env.DB_MILO, ay, bugunGun, "SELECT ad FROM members WHERE pasif = 0 AND aidatMuaf = 0"), ay, "üye", "aidatı · Milo", "milo-aidat", deneme);
+}
+export async function checkAndSendMiloAidatOzet(env: Env): Promise<void> {
+  const su = turkiyeSaatBilgisi(new Date()); if (su.saat !== 10 || su.dakika >= 5) return;
+  const bugunGun = Number(su.tarih.slice(8)), ay = su.tarih.slice(0, 7);
+  if ((await miloBildirimGunu(env)) !== bugunGun || (await miloMeta(env, "aidat_bildirim_son")) === ay) return;
+  await env.DB_MILO.prepare("INSERT OR REPLACE INTO meta (key, value, updated_at) VALUES ('aidat_bildirim_son', ?, ?)").bind(ay, Date.now()).run();
+  await sendPushToGroup(env, MILO_YONETICI_GRUP, await miloOzetBildirim(env, ay, bugunGun));
 }

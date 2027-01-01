@@ -7,7 +7,7 @@ const GIDER_KATEGORILERI = ['Kira', 'Fatura', 'Eğitmen', 'Eğitmen primi', 'Eki
 const mpYon = () => !!miloOturum && miloOturum.rol === 'yonetici';
 const mpButce = k => 'u:' + k.replace(/\//g, '-');
 window.PR_KULUP = {
-    alan: 'milo-icerik', pdf: false, ayrAnahtar: 'milo_yon_ayrinti',
+    alan: 'milo-icerik', pdf: true, ayrAnahtar: 'milo_yon_ayrinti',
     gelir: ['Aidat', 'Kayıt ücreti', 'Özel ders', 'Kamp, etkinlik', 'Forma / kıyafet', 'Ekipman satışı', 'Yarışma ücreti', 'Diğer'],
     acikMi: () => !!miloOturumAcik, parasiz: () => !mpYon(),
     al: async (yol, o) => { let r = await miloApi(yol, o); if (o && o.method && o.method !== 'GET') { _miloSabit.z = 0; } return r; },

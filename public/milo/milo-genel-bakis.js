@@ -119,6 +119,7 @@ const MILO_IKON = {
     __misafir: '<path d="M12 20.5V11M12 11c0-3.6-2.6-5.5-7-5.5 0 3.8 2.6 5.5 7 5.5zM12 13.5c0-3 2.2-4.7 6.5-4.7 0 3.2-2.3 4.7-6.5 4.7z"/>',
     aidat: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M6.5 14.8h4"/>',
     __sirket: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    silinenler: '<path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20h10l1-13.5M10 10.5v6M14 10.5v6"/>', yedek: '<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.500 6v12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V6M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/>',
     __tema: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.500-2.200-.6-1.500.4-2.800 2-2.800H18c1.500 0 2.500-1.200 2.500-2.800C20.500 7.500 16.700 3.500 12 3.500z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="10.500" r="1"/>',
     __cikis: '<path d="M14 4h4a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 18 20h-4M4 12h11M11.500 8.500 15 12l-3.500 3.500"/>',
     __menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>', __ekle: '<path d="M12 5v14M5 12h14"/>', __yenile: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15"/>',
@@ -133,6 +134,7 @@ function miloBolumler() {
         ['DERS', 'iyi', [['analiz', 'Yoklama', 'geldi gelmedi devam rapor'], ['program', 'Program', 'ders saat takvim'], ['defter', 'Öğrenci Defteri', 'telafi paket'], ['gunluk', 'Ders Günlüğü', 'not bugün işlenen'], ['ders', 'Ders İçerikleri', 'hareket takla amut yaş grup plan'], ['__paket', 'Paket Takibi', '8 ders telafi veli mesajı']]],
         ['ÜYELER', 'mavi', [['uyeler', 'Üyeler', 'sporcu öğrenci liste yeni kayıt'], ['hizli', 'Hızlı Düzenle', 'telefon doğum tarihi toplu'], ['__misafir', 'Misafirler', 'deneme aday yeni'], ['__cift', 'Çift Kayıt', 'birleştir aynı isim düzelt']]],
         ['KULÜP', 'altin', eg ? [['saatler', 'Saatlerim', 'giriş çıkış izin puantaj']] : [['aidat', 'Para', 'aidat ödeme borç tahsilat kasa gelir gider kira fatura'], ['egitmenler', 'Eğitmenler', 'personel maaş saat izin puantaj antrenör'], ['__sirket', 'Şirket Yönetimi', 'hedef prim kılavuz toplantı']]],
+        ...(eg ? [] : [['BAKIM', 'gri', [['silinenler', 'Silinenler', 'geri al silinen üye çöp'], ['yedek', 'Yedek', 'geri yükle indir kurtar']]]]),
         ['HESAP', 'gri', [['__guvenlik', eg ? 'Hesabım' : 'Güvenlik', 'pin şifre kullanıcı'], ['__tema', 'Tema', 'renk açık koyu görünüm'], ['__cikis', 'Çıkış', 'oturum kapat']]]
     ];
 }

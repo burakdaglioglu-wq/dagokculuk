@@ -7610,6 +7610,14 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v693 (2027-01-01) 🧰 Milo: Silinenler, Yedek, aylık aidat bildirimi, kâr zarar PDF'i (v692 listesinden kullanıcının onayladığı dördü)
+- **Yeni tablo/migration yok**, hepsi `DB_MILO.meta` içinde: `silinen:<grup>|<ad>` (silinen kart + kim, ne zaman), `yedek_bas:<gün>` + `yedek:<gün>:<000>` (parçalı JSON; gün sonundaki "o" = geri yüklemeden önceki hal), `aidat_bildirim` (gün, 0 kapalı), `aidat_bildirim_son`. Uçlar `src/routes/milo/bakim.ts`, yalnız yönetici (`miloMaliMi`).
+- **Yedek `src/lib/miloYedek.ts`:** cron her gün 03:00'ten sonra bir kez alır, 14 gün tutar. Yeni Milo tablosu açılırsa **TABLOLAR listesine ekle**. Giriş hesapları, oturumlar, PIN, `foto:` ve `g:` görselleri girmez, geri yükleme de dokunmaz. Geri yükleme tek işlemdir (json_each), önce şimdiki hali saklar.
+- **Bildirim:** Milo'nun kendi çalışanı `/milo/sw.js` (yalnız bildirim; dosya saklamaz), "Bu telefona gelsin" deyince kurulur. Abonelik DAĞ'ın `push_subscriptions` tablosunda `__milo_yonetici` grubuyla. Özet hesabı DAĞ ile ortak (`aidatYoneticiOzet(db, …)`).
+- **Kâr zarar PDF'i** ortak: `dagsk-para.js prKarZararPdf`. DAĞ düzeltmesi: eski aidat görünümü hiç açılmadıysa `aidatAy` boştu, PDF 1899 yazıyordu.
+- **Güvenlik (DAĞ da):** `/api/push/subscribe` oturumsuz açıktı; herkes kendini `__yonetici` grubuna ekleyip ödemeyenlerin adını alabilirdi. "__" grupları artık yönetici oturumu ister. Test 322.
+- v692 listesinin kalanı için karar yok: kullanıcı yalnız bu dördünü istedi, kalanlar Milo'ya eklenmez.
+
 ## v692 (2027-01-01) 🤝 Milo, DAĞ ile aynı düzen (kullanıcı: "iki uygulama birlikte gitsin")
 - **Ortak dosyalar:** Milo artık `/dagsk-para.js` (Bugün, Yapılacaklar, Özet, Hareketler, Düzenli, kayıt formu, kasa) ve `/egitmen-saat.js` `degEgitmenlerCiz` (dagsk-egitmen.js'ten taşındı) kullanır. Kulüp farkı yalnız `PRK` (dagsk-para.js, Milo'da `window.PR_KULUP`) ve `DGK` (egitmen-saat.js) içinde. Bu dosyalara yapılan değişiklik iki kulübe birden gider; **değiştirince iki yerin `?v=`'sini de artır** (app.js PR_DOSYA / app.html + milo/index.html).
 - **Köprü `public/milo/milo-para.js`** (dagsk-para.js'ten önce yüklenir): DAĞ adlarını (`aidatDB`, `_aidatAltSekme`, `yoneticiSekme`, `psListe`…) Milo verisine bağlar; Milo'nun para gözü (`paraGizliMi/paraGoster`, eğitmende hep gizli), eğitmen sayfası, tema renkleri. Kasa sayımı `isletme` tablosunda `acilis`, bütçe `u:`, sabit gider `d:` (Şirket yönetimiyle aynı kayıt).

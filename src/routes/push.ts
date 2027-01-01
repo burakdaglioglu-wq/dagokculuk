@@ -1,5 +1,6 @@
 import type { Router } from "../router";
-import { json, badRequest } from "../lib/json";
+import { json, badRequest, unauthorized } from "../lib/json";
+import { yetkiliOturum } from "../auth";
 import { readJson } from "../lib/json";
 import { saveSubscription, removeSubscription } from "../db/push";
 import { sendPushToGroup } from "../lib/push";
@@ -14,6 +15,8 @@ export function registerPushRoutes(router: Router): void {
   router.post("/api/push/subscribe", async (request, env) => {
     const body = await readJson<{ grup: string; ad: string; subscription: { endpoint: string; keys: { p256dh: string; auth: string } } }>(request);
     if (!body.grup || !body.ad || !body.subscription?.endpoint) return badRequest("grup, ad and subscription are required");
+    // v693: "__" ile başlayanlar yönetici telefonlarıdır (ödemeyenlerin adı gider) → bu açık yoldan yalnız yönetici oturumuyla; Milo'nunki kendi ucundan
+    if (body.grup.startsWith("__") && (body.grup !== YONETICI_GRUP || (await yetkiliOturum(request, env, false))?.rol !== "yonetici")) return unauthorized("oturum-yok");
 
     await saveSubscription(env, {
       endpoint: body.subscription.endpoint,

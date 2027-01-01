@@ -322,10 +322,86 @@ function prCsv() {
     let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([m], { type: 'text/csv;charset=utf-8' })); a.download = 'gelir-gider-' + PR.ay + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+// 📄 Kâr zarar PDF'i (6 ay, yalnız kulüp kayıtları). v693: iki kulüpte ortak; o = { ay, gruplar: [{ ad, uyeler }], tahmin(), pdf(), T, baslik, alt, dosya }
+async function prKarZararPdf(o) {
+    showToast('Kâr-zarar raporu hazırlanıyor…', 'warning');
+    let giderler, gelirler; // kişisel para rapora girmez
+    try { giderler = (await prAl('/api/gider')).giderler || []; gelirler = (await prAl('/api/gelir')).gelirler || []; } catch (e) { return showToast('Giderler alınamadı, bağlantını kontrol et.', 'error'); }
+    let ay = o.ay, kisa = a => prAyAd(a).slice(0, 3) + (a.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + a.slice(0, 4) : ''), TL = n => Math.round(n).toLocaleString('tr-TR') + ' TL', aylar = [-5, -4, -3, -2, -1, 0].map(n => prAyE(ay, n));
+    let odenen = (l, a) => l.reduce((s, ad) => { let r = aidatDB[ad] && aidatDB[ad][a]; if (r && r.odendi) { s.n++; s.t += +r.tutar || 0; } return s; }, { n: 0, t: 0 }), tum = [].concat(...o.gruplar.map(g => g.uyeler));
+    let satir = aylar.map(a => { let od = odenen(tum, a), gl = giderler.filter(x => (x.tarih || '').slice(0, 7) === a), gelir = od.t + gelirler.reduce((s, x) => s + ((x.tarih || '').slice(0, 7) === a ? +x.tutar || 0 : 0), 0), gider = gl.reduce((s, x) => s + (x.tutar || 0), 0); return { ay: a, gelir, gider, net: gelir - gider, odeyen: od.n, gl }; });
+    let top = k => satir.reduce((a, x) => a + x[k], 0), kat = {}; satir.forEach(x => x.gl.forEach(g => { kat[g.kategori] = (kat[g.kategori] || 0) + (g.tutar || 0); }));
+    let son = satir[5], tahmin = o.tahmin(); o.gruplar.forEach(g => Object.assign(g, odenen(g.uyeler, ay)));
+    try {
+        let pdf = await o.pdf();
+        let W = 210, H = 297, mx = 16, uw = W - mx * 2, T = o.T;
+        let y = o.baslik(pdf, mx, uw, 14, 'KÂR-ZARAR', 'Gelir · Gider · Net — ' + kisa(aylar[0]) + ' – ' + kisa(aylar[5]));
+        let kutu = (x, et, deger, renk) => { pdf.setFillColor(248, 250, 252); pdf.setDrawColor(226, 232, 240); pdf.roundedRect(x, y, (uw - 9) / 4, 18, 2, 2, 'FD'); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(100, 116, 139); pdf.text(T(et), x + 3, y + 6); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.setTextColor(renk[0], renk[1], renk[2]); pdf.text(T(deger), x + 3, y + 14); };
+        let kw = (uw - 9) / 4;
+        kutu(mx, '6 ay gelir', TL(top('gelir')), [22, 163, 74]); kutu(mx + kw + 3, '6 ay gider', TL(top('gider')), [220, 38, 38]);
+        kutu(mx + 2 * (kw + 3), '6 ay net', (top('net') >= 0 ? '+' : '') + TL(top('net')), top('net') >= 0 ? [22, 163, 74] : [220, 38, 38]); kutu(mx + 3 * (kw + 3), 'Aylık ortalama net', TL(top('net') / 6), [15, 23, 42]);
+        y += 26;
+        // tablo
+        let kol = [mx, mx + 40, mx + 76, mx + 112, mx + 148], bas = ['Ay', 'Gelir', 'Gider', 'Net', 'Ödeyen'];
+        pdf.setFillColor(9, 22, 43); pdf.rect(mx, y, uw, 8, 'F'); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5); pdf.setTextColor(255, 255, 255);
+        bas.forEach((b, i) => pdf.text(T(b), i ? kol[i] + 30 : kol[i] + 3, y + 5.5, i ? { align: 'right' } : undefined)); y += 8;
+        satir.concat([{ ay: 'TOPLAM', gelir: top('gelir'), gider: top('gider'), net: top('net'), odeyen: null }]).forEach((x, i, l) => {
+            let toplamMi = i === l.length - 1; if(i % 2 && !toplamMi) { pdf.setFillColor(248, 250, 252); pdf.rect(mx, y, uw, 7, 'F'); } if(toplamMi) { pdf.setFillColor(241, 245, 249); pdf.rect(mx, y, uw, 7.5, 'F'); }
+            pdf.setFont('helvetica', toplamMi ? 'bold' : 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42);
+            pdf.text(T(toplamMi ? 'TOPLAM' : prAyAd(x.ay) + ' ' + x.ay.slice(0, 4)), kol[0] + 3, y + 5);
+            pdf.setTextColor(22, 163, 74); pdf.text(T(TL(x.gelir)), kol[1] + 30, y + 5, { align: 'right' });
+            pdf.setTextColor(220, 38, 38); pdf.text(T(TL(x.gider)), kol[2] + 30, y + 5, { align: 'right' });
+            pdf.setTextColor(x.net >= 0 ? 22 : 220, x.net >= 0 ? 163 : 38, x.net >= 0 ? 74 : 38); pdf.text(T((x.net >= 0 ? '+' : '') + TL(x.net)), kol[3] + 30, y + 5, { align: 'right' });
+            pdf.setTextColor(100, 116, 139); pdf.text(x.odeyen == null ? '' : String(x.odeyen), kol[4] + 30, y + 5, { align: 'right' });
+            y += toplamMi ? 7.5 : 7;
+        });
+        y += 8;
+        // grafik: gelir / gider çubukları
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T('Aylık gelir ve gider'), mx, y); y += 4;
+        let gh = 42, maks = Math.max(1, ...satir.map(x => Math.max(x.gelir, x.gider))), bw = uw / 6;
+        pdf.setDrawColor(226, 232, 240); pdf.line(mx, y + gh, mx + uw, y + gh);
+        satir.forEach((x, i) => {
+            let x0 = mx + i * bw + bw * 0.18, w = bw * 0.3, h1 = x.gelir / maks * gh, h2 = x.gider / maks * gh;
+            pdf.setFillColor(34, 197, 94); pdf.rect(x0, y + gh - h1, w, h1, 'F'); pdf.setFillColor(239, 68, 68); pdf.rect(x0 + w + 1, y + gh - h2, w, h2, 'F');
+            pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(100, 116, 139); pdf.text(T(kisa(x.ay)), mx + i * bw + bw / 2, y + gh + 4.5, { align: 'center' });
+        });
+        pdf.setFillColor(34, 197, 94); pdf.rect(mx + uw - 52, y - 3, 3, 3, 'F'); pdf.setFillColor(239, 68, 68); pdf.rect(mx + uw - 28, y - 3, 3, 3, 'F');
+        pdf.setFontSize(7.5); pdf.setTextColor(100, 116, 139); pdf.text(T('Gelir'), mx + uw - 47.5, y - 0.6); pdf.text(T('Gider'), mx + uw - 23.5, y - 0.6);
+        y += gh + 12;
+        // gider kategorileri + seçili ay grup geliri yan yana
+        let yarim = (uw - 6) / 2, ky = y;
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T('Gider kategorileri (6 ay)'), mx, ky); ky += 5;
+        let katL = Object.keys(kat).sort((a, b) => kat[b] - kat[a]), katTop = top('gider') || 1;
+        if(!katL.length) { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(100, 116, 139); pdf.text(T('Gider kaydı yok.'), mx, ky + 4); ky += 8; }
+        katL.forEach(k => { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42); pdf.text(T(k), mx, ky + 4); pdf.text(T(TL(kat[k]) + '  (%' + Math.round(kat[k] / katTop * 100) + ')'), mx + yarim, ky + 4, { align: 'right' }); pdf.setFillColor(254, 226, 226); pdf.rect(mx, ky + 5.5, yarim, 1.6, 'F'); pdf.setFillColor(239, 68, 68); pdf.rect(mx, ky + 5.5, yarim * kat[k] / katTop, 1.6, 'F'); ky += 9; });
+        let gy = y, gx = mx + yarim + 6;
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T(prAyAd(ay) + ' geliri (gruplara göre)'), gx, gy); gy += 5;
+        o.gruplar.filter(x => x.n).forEach(x => { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42); pdf.text(T(x.ad + ' · ' + x.n + ' ödeyen'), gx, gy + 4); pdf.text(T(TL(x.t)), gx + yarim, gy + 4, { align: 'right' }); gy += 7; });
+        gy += 3; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(15, 23, 42);
+        pdf.text(T(prAyAd(tahmin.ay) + ' tahmini: ~' + TL(tahmin.beklenen + tahmin.odenmisTutar)), gx, gy + 4); gy += 6;
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(100, 116, 139);
+        pdf.splitTextToSize(T(tahmin.duzenli + ' düzenli ödeyen' + (tahmin.paketli ? ', ' + tahmin.paketli + ' kişi paketle ödedi' : '') + (tahmin.riskKisi ? '. Risk: ' + TL(tahmin.risk) + ' (' + tahmin.riskKisi + ' kişi son 3 ayın en az ikisinde ödememiş).' : '.')), yarim).forEach(l => { pdf.text(l, gx, gy + 4); gy += 4.2; });
+        y = Math.max(ky, gy) + 8;
+        // seçili ayın giderleri
+        if(son.gl.length) {
+            if(y > H - 50) { pdf.addPage(); y = 20; }
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T(prAyAd(ay) + ' giderleri'), mx, y); y += 5;
+            son.gl.slice().sort((a, b) => (a.tarih || '').localeCompare(b.tarih || '')).forEach(g => {
+                if(y > H - 20) { pdf.addPage(); y = 20; }
+                pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42);
+                pdf.text(T((g.tarih || '').split('-').reverse().join('.') + '  ' + g.kategori + (g.aciklama ? ' · ' + g.aciklama : '')).slice(0, 95), mx, y + 4);
+                pdf.setTextColor(220, 38, 38); pdf.text(T(TL(g.tutar || 0)), mx + uw, y + 4, { align: 'right' }); y += 6;
+            });
+        }
+        o.alt(pdf, W, H);
+        pdf.save(o.dosya + ay + '.pdf'); showToast('Kâr-zarar raporu indirildi', 'success');
+    } catch (e) { console.error(e); showToast('Rapor oluşturulamadı.', 'error'); }
+}
+
 // ---------------------------------------------------------------- olaylar
 const PR_A = {
     git: e => prGit(e.s), yeni: e => prYeni(+e.g, e.r ? { r: true, k: 'Kira' } : null), kasa: () => prKasaForm(), ekip: () => yoneticiSekme('egitmenler'), yenile: () => { PR.hata = false; prCiz(); },
-    ay: e => { PR.ay = prAyE(PR.ay, +e.n); PR.q = ''; prCiz(); }, f: e => { PR.f = e.f; PR.kat = null; prCiz(); }, kf: e => { PR.kf = PR.kf === e.k ? '' : e.k; PR.kat = null; prCiz(); }, ayrac: () => { PR.ad = !PR.ad; }, kat: e => { PR.kat = e.k || null; PR.kf = e.k ? (e.kis ? 's' : 'k') : ''; PR.f = e.k ? 'cik' : 'hepsi'; if (_aidatAltSekme === 'hareket') prCiz(); else { PR.ay = prBuAy(); prGit('hareket'); } }, csv: prCsv, pdf: () => aidatKarZararPdf(),
+    ay: e => { PR.ay = prAyE(PR.ay, +e.n); PR.q = ''; prCiz(); }, f: e => { PR.f = e.f; PR.kat = null; prCiz(); }, kf: e => { PR.kf = PR.kf === e.k ? '' : e.k; PR.kat = null; prCiz(); }, ayrac: () => { PR.ad = !PR.ad; }, kat: e => { PR.kat = e.k || null; PR.kf = e.k ? (e.kis ? 's' : 'k') : ''; PR.f = e.k ? 'cik' : 'hepsi'; if (_aidatAltSekme === 'hareket') prCiz(); else { PR.ay = prBuAy(); prGit('hareket'); } }, csv: prCsv, pdf: () => aidatKarZararPdf(PR.ay),
     egitmen: e => psProfilAc(e.id), butce: () => { PR.hd = !PR.hd; prCiz(); },
     kapat: () => { PR.form = null; let o = document.getElementById('pr-ort'); if (o) o.remove(); },
     fg: e => { prOku(); let f = PR.form; f.g = +e.g; f.k = prVars(f); f.r = false; f.per = null; f.sp = null; prForm(); },

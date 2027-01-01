@@ -277,8 +277,8 @@ function saatKontrol(tarih?: string, giris?: string, cikis?: string | null, bugu
 
 // 💰 Mali işler yalnız yöneticide (index.ts): aidat, personel ücreti, kulüp aidat tutarı, paket ödemeleri.
 export function miloMaliMi(path: string): boolean {
-  if (path.startsWith("/api/milo/dues") || path === "/api/milo/ucret-plani" || /^\/api\/milo\/(isletme|gider|gelir)(\/|$)/.test(path) || path === "/api/milo/personnel" || path.startsWith("/api/milo/personnel/")) return true;
-  if (path.startsWith("/api/milo/meta/")) { const k = decodeURIComponent(path.slice("/api/milo/meta/".length)); return k === "aidat_ayar" || k === "paket_odeme" || k === "ucret_plani"; }
+  if (path.startsWith("/api/milo/dues") || path === "/api/milo/ucret-plani" || /^\/api\/milo\/(isletme|gider|gelir|yedek|silinen|bildirim)(\/|$)/.test(path) || path === "/api/milo/personnel" || path.startsWith("/api/milo/personnel/")) return true;
+  if (path.startsWith("/api/milo/meta/")) { const k = decodeURIComponent(path.slice("/api/milo/meta/".length)); return k === "aidat_ayar" || k === "paket_odeme" || k === "ucret_plani" || k.startsWith("yedek") || k.startsWith("silinen:"); }
   return false;
 }
 // Eğitmene: okumalarda boş/ücretsiz cevap (ekranlar bozulmasın), yazmalarda 403.

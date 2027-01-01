@@ -4032,84 +4032,12 @@
             </details>`;
         }
         // ---- kâr-zarar raporu (PDF): seçili aya kadar son 6 ay, kulüp geneli
-        async function aidatKarZararPdf() {
-            showToast('Kâr-zarar raporu hazırlanıyor…', 'warning');
-            let giderler, gelirler; // yalnız kulüp kayıtları gelir, kişisel para rapora girmez
-            try { giderler = (await (await fetch('/api/gider')).json()).giderler || []; gelirler = (await (await fetch('/api/gelir')).json()).gelirler || []; } catch(e) { return showToast('Giderler alınamadı — bağlantını kontrol et.', 'error'); }
-            let aylar = [-5, -4, -3, -2, -1, 0].map(n => aidatAyEkle(aidatAy, n)), gr = AIDAT_GRUPLAR, TL = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
-            let satir = aylar.map(ay => {
-                let gelir = aidatAyToplamHesapla(ay, gr) + gelirler.reduce((a, x) => a + ((x.tarih || '').slice(0, 7) === ay ? +x.tutar || 0 : 0), 0), gl = giderler.filter(x => (x.tarih || '').slice(0, 7) === ay), gider = gl.reduce((a, x) => a + (x.tutar || 0), 0);
-                let odeyen = 0; gr.forEach(g => Object.keys(turnuvaDB[g] || {}).forEach(ad => { let r = aidatDB[ad] && aidatDB[ad][ay]; if(r && r.odendi) odeyen++; }));
-                return { ay, gelir, gider, net: gelir - gider, odeyen, gl };
-            });
-            let top = k => satir.reduce((a, x) => a + x[k], 0), kat = {};
-            satir.forEach(x => x.gl.forEach(g => { kat[g.kategori] = (kat[g.kategori] || 0) + (g.tutar || 0); }));
-            let son = satir[satir.length - 1], grupGelir = gr.map(g => { let t = 0, n = 0; Object.keys(turnuvaDB[g] || {}).forEach(ad => { let r = aidatDB[ad] && aidatDB[ad][aidatAy]; if(r && r.odendi) { t += r.tutar || 0; n++; } }); return { g, t, n }; });
-            let tahmin = aidatTahmin(gr);
-            _yeniPdfAl().then(function(pdf) {
-                let W = 210, H = 297, mx = 16, uw = W - mx * 2, T = _trTranslit;
-                let y = _kurumsalBaslikCiz(pdf, mx, uw, 14, 'KÂR-ZARAR', 'Gelir · Gider · Net — ' + aidatAyAdKisa(aylar[0]) + ' – ' + aidatAyAdKisa(aylar[5]));
-                let kutu = (x, et, deger, renk) => { pdf.setFillColor(248, 250, 252); pdf.setDrawColor(226, 232, 240); pdf.roundedRect(x, y, (uw - 9) / 4, 18, 2, 2, 'FD'); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(100, 116, 139); pdf.text(T(et), x + 3, y + 6); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.setTextColor(renk[0], renk[1], renk[2]); pdf.text(T(deger), x + 3, y + 14); };
-                let kw = (uw - 9) / 4;
-                kutu(mx, '6 ay gelir', TL(top('gelir')), [22, 163, 74]); kutu(mx + kw + 3, '6 ay gider', TL(top('gider')), [220, 38, 38]);
-                kutu(mx + 2 * (kw + 3), '6 ay net', (top('net') >= 0 ? '+' : '') + TL(top('net')), top('net') >= 0 ? [22, 163, 74] : [220, 38, 38]); kutu(mx + 3 * (kw + 3), 'Aylık ortalama net', TL(top('net') / 6), [15, 23, 42]);
-                y += 26;
-                // tablo
-                let kol = [mx, mx + 40, mx + 76, mx + 112, mx + 148], bas = ['Ay', 'Gelir', 'Gider', 'Net', 'Ödeyen'];
-                pdf.setFillColor(9, 22, 43); pdf.rect(mx, y, uw, 8, 'F'); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5); pdf.setTextColor(255, 255, 255);
-                bas.forEach((b, i) => pdf.text(T(b), i ? kol[i] + 30 : kol[i] + 3, y + 5.5, i ? { align: 'right' } : undefined)); y += 8;
-                satir.concat([{ ay: 'TOPLAM', gelir: top('gelir'), gider: top('gider'), net: top('net'), odeyen: null }]).forEach((x, i, l) => {
-                    let toplamMi = i === l.length - 1; if(i % 2 && !toplamMi) { pdf.setFillColor(248, 250, 252); pdf.rect(mx, y, uw, 7, 'F'); } if(toplamMi) { pdf.setFillColor(241, 245, 249); pdf.rect(mx, y, uw, 7.5, 'F'); }
-                    pdf.setFont('helvetica', toplamMi ? 'bold' : 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42);
-                    pdf.text(T(toplamMi ? 'TOPLAM' : aidatAyAdUzun(x.ay).replace(/^./, c => c.toLocaleUpperCase('tr')) + ' ' + x.ay.slice(0, 4)), kol[0] + 3, y + 5);
-                    pdf.setTextColor(22, 163, 74); pdf.text(T(TL(x.gelir)), kol[1] + 30, y + 5, { align: 'right' });
-                    pdf.setTextColor(220, 38, 38); pdf.text(T(TL(x.gider)), kol[2] + 30, y + 5, { align: 'right' });
-                    pdf.setTextColor(x.net >= 0 ? 22 : 220, x.net >= 0 ? 163 : 38, x.net >= 0 ? 74 : 38); pdf.text(T((x.net >= 0 ? '+' : '') + TL(x.net)), kol[3] + 30, y + 5, { align: 'right' });
-                    pdf.setTextColor(100, 116, 139); pdf.text(x.odeyen == null ? '' : String(x.odeyen), kol[4] + 30, y + 5, { align: 'right' });
-                    y += toplamMi ? 7.5 : 7;
-                });
-                y += 8;
-                // grafik: gelir / gider çubukları
-                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T('Aylık gelir ve gider'), mx, y); y += 4;
-                let gh = 42, maks = Math.max(1, ...satir.map(x => Math.max(x.gelir, x.gider))), bw = uw / 6;
-                pdf.setDrawColor(226, 232, 240); pdf.line(mx, y + gh, mx + uw, y + gh);
-                satir.forEach((x, i) => {
-                    let x0 = mx + i * bw + bw * 0.18, w = bw * 0.3, h1 = x.gelir / maks * gh, h2 = x.gider / maks * gh;
-                    pdf.setFillColor(34, 197, 94); pdf.rect(x0, y + gh - h1, w, h1, 'F'); pdf.setFillColor(239, 68, 68); pdf.rect(x0 + w + 1, y + gh - h2, w, h2, 'F');
-                    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(100, 116, 139); pdf.text(T(aidatAyAdKisa(x.ay)), mx + i * bw + bw / 2, y + gh + 4.5, { align: 'center' });
-                });
-                pdf.setFillColor(34, 197, 94); pdf.rect(mx + uw - 52, y - 3, 3, 3, 'F'); pdf.setFillColor(239, 68, 68); pdf.rect(mx + uw - 28, y - 3, 3, 3, 'F');
-                pdf.setFontSize(7.5); pdf.setTextColor(100, 116, 139); pdf.text(T('Gelir'), mx + uw - 47.5, y - 0.6); pdf.text(T('Gider'), mx + uw - 23.5, y - 0.6);
-                y += gh + 12;
-                // gider kategorileri + seçili ay grup geliri yan yana
-                let yarim = (uw - 6) / 2, ky = y;
-                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T('Gider kategorileri (6 ay)'), mx, ky); ky += 5;
-                let katL = Object.keys(kat).sort((a, b) => kat[b] - kat[a]), katTop = top('gider') || 1;
-                if(!katL.length) { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(100, 116, 139); pdf.text(T('Gider kaydı yok.'), mx, ky + 4); ky += 8; }
-                katL.forEach(k => { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42); pdf.text(T(k), mx, ky + 4); pdf.text(T(TL(kat[k]) + '  (%' + Math.round(kat[k] / katTop * 100) + ')'), mx + yarim, ky + 4, { align: 'right' }); pdf.setFillColor(254, 226, 226); pdf.rect(mx, ky + 5.5, yarim, 1.6, 'F'); pdf.setFillColor(239, 68, 68); pdf.rect(mx, ky + 5.5, yarim * kat[k] / katTop, 1.6, 'F'); ky += 9; });
-                let gy = y, gx = mx + yarim + 6;
-                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T(aidatAyAdUzun(aidatAy).replace(/^./, c => c.toLocaleUpperCase('tr')) + ' geliri (gruplara göre)'), gx, gy); gy += 5;
-                grupGelir.forEach(x => { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42); pdf.text(T(LIG_ETIKET_KISA_AIDAT[x.g] + ' · ' + x.n + ' ödeyen'), gx, gy + 4); pdf.text(T(TL(x.t)), gx + yarim, gy + 4, { align: 'right' }); gy += 7; });
-                gy += 3; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(15, 23, 42);
-                pdf.text(T(aidatAyAdUzun(tahmin.ay).replace(/^./, c => c.toLocaleUpperCase('tr')) + ' tahmini: ~' + TL(tahmin.beklenen + tahmin.odenmisTutar)), gx, gy + 4); gy += 6;
-                pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(100, 116, 139);
-                pdf.splitTextToSize(T(tahmin.duzenli + ' düzenli ödeyen' + (tahmin.paketli ? ', ' + tahmin.paketli + ' kişi paketle ödedi' : '') + (tahmin.riskKisi ? '. Risk: ' + TL(tahmin.risk) + ' (' + tahmin.riskKisi + ' kişi son 3 ayın en az ikisinde ödememiş).' : '.')), yarim).forEach(l => { pdf.text(l, gx, gy + 4); gy += 4.2; });
-                y = Math.max(ky, gy) + 8;
-                // seçili ayın giderleri
-                if(son.gl.length) {
-                    if(y > H - 50) { pdf.addPage(); y = 20; }
-                    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(15, 23, 42); pdf.text(T(aidatAyAdUzun(aidatAy).replace(/^./, c => c.toLocaleUpperCase('tr')) + ' giderleri'), mx, y); y += 5;
-                    son.gl.slice().sort((a, b) => (a.tarih || '').localeCompare(b.tarih || '')).forEach(g => {
-                        if(y > H - 20) { pdf.addPage(); y = 20; }
-                        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(15, 23, 42);
-                        pdf.text(T((g.tarih || '').split('-').reverse().join('.') + '  ' + g.kategori + (g.aciklama ? ' · ' + g.aciklama : '')).slice(0, 95), mx, y + 4);
-                        pdf.setTextColor(220, 38, 38); pdf.text(T(TL(g.tutar || 0)), mx + uw, y + 4, { align: 'right' }); y += 6;
-                    });
-                }
-                _kurumsalAltBilgiCiz(pdf, W, H);
-                pdf.save('DAG-kar-zarar-' + aidatAy + '.pdf');
-                showToast('Kâr-zarar raporu indirildi', 'success');
-            }).catch(() => showToast('Rapor oluşturulamadı.', 'error'));
+        // v693: çizim Milo ile ortak (dagsk-para.js prKarZararPdf); burada yalnız DAĞ verisi
+        function aidatKarZararPdf(ay) { // ay verilmezse seçili ay; eski aidat görünümü hiç açılmadıysa aidatAy boştur → bu ay (PDF 1899 yazıyordu)
+            return yonParaYukle().then(() => prKarZararPdf({
+                ay: ay || aidatAy || prBuAy(), T: _trTranslit, baslik: _kurumsalBaslikCiz, alt: _kurumsalAltBilgiCiz, pdf: _yeniPdfAl, dosya: 'DAG-kar-zarar-', tahmin: () => aidatTahmin(AIDAT_GRUPLAR),
+                gruplar: AIDAT_GRUPLAR.map(g => ({ ad: LIG_ETIKET_KISA_AIDAT[g], uyeler: Object.keys(turnuvaDB[g] || {}) }))
+            }), () => showToast('Açılamadı, bağlantıyı kontrol et.', 'error'));
         }
         let _aidatVeliOzetAcik = false;
         let _aidatDikkatListe = [];
@@ -4407,11 +4335,11 @@
                     deneme() { return fetch('/api/push/yonetici-deneme', { method: 'POST' }).then(r => r.json()); }
                 },
                 pdf(ay, grup) { let eski = _aidatGrupFiltre; _aidatOdemeAy = ay; _aidatGrupFiltre = grup; try { aidatOdemeDurumPdf(); } finally { _aidatGrupFiltre = eski; } },
-                araclar: [['💌 Velilere gönder', "yoneticiSekme('velilink')"], ['📋 Kim ödedi · 6 aylık tablo', 'aidatOdemeDurumAc(AP.ay)'], ['📄 Kâr-zarar (6 ay)', 'aidatKarZararPdf()'], ['📄 Gelir raporu', 'aidatAy=AP.ay; aidatGelirRaporu()'], ['➕ Yeni sporcu', "_aidatAltSekme='gelir'; _aidatSporcuEkleAcik=true; egitmenRenderAidat()"], ['💬 Veli özetleri', "_aidatAltSekme='gelir'; _aidatVeliOzetAcik=true; egitmenRenderAidat()"], ['⚙️ Varsayılan tutar', "_aidatAltSekme='gelir'; egitmenRenderAidat()"], ['🔐 Aidat şifresi', 'aidatSifreAc()']]
+                araclar: [['💌 Velilere gönder', "yoneticiSekme('velilink')"], ['📋 Kim ödedi · 6 aylık tablo', 'aidatOdemeDurumAc(AP.ay)'], ['📄 Kâr-zarar (6 ay)', 'aidatKarZararPdf(AP.ay)'], ['📄 Gelir raporu', 'aidatAy=AP.ay; aidatGelirRaporu()'], ['➕ Yeni sporcu', "_aidatAltSekme='gelir'; _aidatSporcuEkleAcik=true; egitmenRenderAidat()"], ['💬 Veli özetleri', "_aidatAltSekme='gelir'; _aidatVeliOzetAcik=true; egitmenRenderAidat()"], ['⚙️ Varsayılan tutar', "_aidatAltSekme='gelir'; egitmenRenderAidat()"], ['🔐 Aidat şifresi', 'aidatSifreAc()']]
             };
         }
         // 🏠 Yönetim paneli (yonetim-panel.js: Genel Bakış, sporcu kartı, ekran PDF'i) için DAĞ verisi. Milo'da aynı arayüz (milo/app.js).
-        const YN_DOSYA = 'yonetim-panel.js?v=33', PR_DOSYA = 'dagsk-para.js?v=8', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=6';
+        const YN_DOSYA = 'yonetim-panel.js?v=33', PR_DOSYA = 'dagsk-para.js?v=9', PS_DOSYA = 'dagsk-personel.js?v=8', UP_DOSYA = 'ucret-plani.js?v=6';
         function ucretPlaniAdaptor() {
             let A = aidatPanelAdaptor(), Y = dagYonetimAdaptor(), al = (yol, o) => fetch(yol, Object.assign({ headers: { 'content-type': 'application/json' } }, o)).then(r => { if(!r.ok) throw new Error(yol + ' ' + r.status); return r.json(); });
             return { kulup: 'dag', url: '/api/ucret-plani', planAl: p => { _ucretPlan = p; _ucretPlanZ = Date.now(); }, istek: al, kisiler: () => A.kisiler(), odemeler: () => A.tumOdemeler(), gelisler: () => Y.gelisler(), bildir: (m, t) => showToast(m, t),

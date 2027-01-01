@@ -62,7 +62,7 @@ degEgitmenlerAktif = () => miloAktifSekme === 'egitmenler' && !!miloOturumAcik;
         let orj = miloSekme;
         miloSekme = function (k) {
             if (k === 'personel' || (k === 'saatler' && !megEgitmen())) k = 'egitmenler'; // eski adlar
-            if (megEgitmen() && (k === 'aidat' || k === 'egitmenler')) { showToast('💰 Aidat ve personel ücretleri yalnız yöneticide.', 'info'); k = 'genel'; }
+            if (megEgitmen() && (k === 'aidat' || k === 'egitmenler' || k === 'silinenler' || k === 'yedek')) { showToast('Bu ekran yalnız yöneticide.', 'info'); k = 'genel'; }
             return orj.call(this, k);
         };
     }
