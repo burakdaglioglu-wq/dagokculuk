@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v678 (2027-01-01) ✍️ Yeni ücret ve zam farkı elle yazılır (DAĞ + Milo)
+- **İstek:** "her ailenin yeni aylık tutarını ve zam farkını elle yazabilmem gerekiyor". Kime ne kadar › isme dokun: Şimdi ödediği, Yeni aylık, Zam farkı. Son ikisi birbirini günceller; kutu boşaltılınca ya da "Otomatik hesaba dön" ile hesap geri gelir.
+- **Kayıt:** `k:<ad>` içinde `elle` (tutar) + `elleAy` (hangi zam; 6 aydan eskisi sayılmaz). `upKisiler` içinde hesabın yerine geçer; onay, peşin tutarlar ve veli mesajı buradan okur. Düşük tutar da yazılabilir. Şimdiki ücret sonradan değişse de elle yazılan tutar kalır.
+- **Yazıp hemen Onayla:** önce tutar kaydedilir (`upKayit` / `upSonra`); kaydedilemezse onay verilmez. Onaylı tutar değişirse yeniden onay ister. Test 301.
+
 ## v677 (2027-01-01) 💬 Velilere haber: yeni ücretleri ailelere bildirme listesi (DAĞ + Milo)
 - **İstek:** "yeni fiyatlandırmaları ailelere göndermem gerekiyor, aidat içinde checklist". Denenebilir taslak onaylandı.
 - **Yer:** Yerler ve fiyat › dördüncü sekme `haber` (`public/ucret-plani.js`, `uh*` / `UH`). Kart = aile (aynı numara = kardeşler, tek mesaj). Listeler: Sırada, Cevap bekleyen, Konuşulacak, Tamam, Eksik (onay ya da numara yok).

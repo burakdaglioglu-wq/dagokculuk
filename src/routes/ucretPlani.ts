@@ -6,6 +6,7 @@ import { json, badRequest, readJson } from "../lib/json";
 /* 🎯 Yerler ve fiyat (v658): yöneticinin ücret planı. Yalnız yönetici — index.ts mali kapısı (dagMaliMi / miloMaliMi).
  * meta "ucret_plani" = { "f:<paket>": {yeni, eski, t}, ayar: {ind3, ind6, sinir, kardes, bas, t}, "k:<ad>": {gun, simdi, kardes, onay, onayAy, onayT, t} }
  * "h:<ad>" = veliye haber (v677): {gon: yazıldığı an, tut + ay: bildirilen ücret ve ilk ayı, dur, cev, notu, hat: hatırlatma anı}; mesaj: {metin, pesin}.
+ * elle = yöneticinin elle yazdığı yeni aylık (v678), hesabın yerine geçer; elleAy = yazıldığı zammın ayı.
  * onay = yöneticinin onayladığı yeni aylık ücret, onayAy = geçerli olduğu ilk ay (YYYY-MM), onayT = onay günü.
  * Fiyatlar burada durur, koda YAZILMAZ. Kayıtlar tek tek birleşir, yeni t kazanır. */
 const AYAR: Kayit = { ind3: 0, ind6: 0, sinir: 0, kardes: 0, bas: "2027-02-01", t: 0 };
@@ -15,6 +16,7 @@ const VARSAYILAN: Kayitlar = { ayar: AYAR, "f:1": BOS, "f:2": BOS, "f:3": BOS };
 const ALAN: Record<string, (v: unknown) => boolean> = {
   yeni: tutar, eski: tutar, simdi: (v) => v === null || tutar(v), gun: (v) => v === null || v === 1 || v === 2 || v === 3, kardes: (v) => typeof v === "boolean" || oran(v),
   ind3: oran, ind6: oran, sinir: (v) => typeof v === "number" && v >= 0 && v <= 200, bas: (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v), t: (v) => typeof v === "number",
+  elle: (v) => v === null || (tutar(v) && Number(v) > 0), elleAy: (v) => v === null || (typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)),
   onay: (v) => v === null || (tutar(v) && Number(v) > 0), onayAy: (v) => v === null || (typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)), onayT: (v) => v === null || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)),
   gon: an, hat: an, tut: (v) => v === null || tutar(v), ay: (v) => v === null || (typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)),
   dur: (v) => v === null || v === "bekle" || v === "konus" || v === "tamam", cev: (v) => v === null || v === "aylik" || v === "3ay" || v === "6ay" || v === "ayril",

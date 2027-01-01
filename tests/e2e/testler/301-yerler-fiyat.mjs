@@ -72,6 +72,16 @@ export default async function ({ log }) {
       await q.locator('#up-kl .up-ps').click(); await q.locator('#up-kl [data-up="gun"]', { hasText: '4 ders' }).click(); await q.waitForFunction((a) => (UP.plan['k:' + a] || {}).gun === 1, M);
       await q.fill('#up-kl [data-simdi]', '2.000'); await q.press('#up-kl [data-simdi]', 'Enter'); await q.waitForFunction((a) => UP.plan['k:' + a].simdi === 2000, M); await cek(q, 'milo-kim-390');
       const s = (await miloApi('/ucret-plani')).d.plan['k:' + M]; dogrula(s.gun === 1 && s.simdi === 2000, 'kişi kaydı sunucuda');
+      // ✍️ v678: elle yazılan yeni tutar; Enter'a basmadan doğrudan Onayla → yazılan tutar onaylanır
+      esit((await miloApi('/ucret-plani', { method: 'PUT', body: JSON.stringify({ kayitlar: { ['k:' + M]: { elle: -5 } } }) })).s, 400, 'eksi elle tutar');
+      const kay = async () => (await miloApi('/ucret-plani')).d.plan['k:' + M], onayBekle = (n) => q.waitForFunction(([a, n]) => UP.plan['k:' + a].onay === n && !UP.mesgul, [M, n]);
+      await q.fill('#up-kl [data-elle="yeni"]', '4.600'); esit(await q.inputValue('#up-kl [data-elle="fark"]'), '+2.600', 'fark anında');
+      await q.locator('#up-kl [data-up="onayla"]').click(); await onayBekle(4600); { const k = await kay(); dogrula(k.elle === 4600 && k.onay === 4600 && k.simdi === 2000, 'elle tutar onayı ' + JSON.stringify(k)); } await cek(q, 'milo-elle-390'); dogrula(await yataydaTasmaYok(q), 'elle taşma');
+      await q.fill('#up-kl [data-elle="fark"]', '1.500'); await q.press('#up-kl [data-elle="fark"]', 'Enter'); await q.waitForFunction((a) => UP.plan['k:' + a].elle === 3500, M); esit((await kay()).onay, 4600, 'onaysız değişti');
+      await q.locator('#up-kl [data-up="onayla"]').click(); await onayBekle(3500);
+      await q.fill('#up-kl [data-elle="yeni"]', '1.800'); await q.locator('#up-kl [data-up="onayla"]').click(); await onayBekle(1800);
+      await q.route('**/ucret-plani', (r) => r.request().method() === 'PUT' ? r.abort() : r.continue()); await q.fill('#up-kl [data-elle="yeni"]', '5.000'); await q.locator('#up-kl [data-up="onayla"]').click({ noWaitAfter: true }); await q.waitForTimeout(600); await q.unroute('**/ucret-plani'); esit((await kay()).onay, 1800, 'kaydedilemeyen tutar onaylandı');
+      await q.locator('#up-kl [data-up="elsil"]').click(); await q.waitForFunction((a) => UP.plan['k:' + a].elle === null, M); dogrula(await q.evaluate((a) => { let x = upKisiler().find((v) => v.k.ad === a); return !x.elle && x.yeni === x.hesap; }, M), 'otomatik hesaba dönmedi');
       esit((await miloApi('/dues')).d.dues.find((d) => d.ad === M).tutar, 4000, 'aidat kaydı değişmemeli');
       await q.setViewportSize({ width: 1366, height: 860 }); for (const x of ['yer', 'fiyat', 'kim']) { await q.locator(`#up-kok [data-s="${x}"]`).click(); dogrula(await yataydaTasmaYok(q), 'Milo ' + x); await cek(q, 'milo-' + x + '-1366'); }
       esit(m.hatalar.length, 0, 'Milo sayfa hatası: ' + m.hatalar.join(' | '));
