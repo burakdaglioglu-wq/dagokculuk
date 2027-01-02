@@ -99,7 +99,8 @@
 .ml-vid{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--ks-acik,#F5F2EF);color:var(--ks-acik-yazi,#0A0A0A);font-weight:800;font-size:16px}
 .ml-nav,.ml-vids{display:flex;align-items:center;gap:8px}.ml-nav{flex:1}.ml-tel,.ml-ayrac{display:none}.ml-cip button{white-space:nowrap;flex:none}
 @media (max-width:1500px){.ml-uzun{display:none}}
-@media (max-width:640px){#ml .ml-vids.sec{display:grid;grid-template-columns:1fr 1fr}#ml .ml-vids.sec button{width:100%;white-space:nowrap;grid-column:auto!important}#ml .ml-vids.sec .dag-yeni{display:inline-block!important}.ml-ust{flex-wrap:nowrap;padding-bottom:6px}.ml-ust .ml-cip{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}.ml-ust:first-child .ml-cip{display:none}.ml-tel{display:inline-block}.ml-ayrac{display:inline-block;width:1px;flex:none;align-self:stretch;background:var(--ks-cizgi);margin:4px 2px}.ml-alt{flex-direction:column;align-items:stretch;gap:8px}.ml-nav [data-tam]{display:none}.ml-vids{display:grid;grid-template-columns:repeat(6,1fr)}#ml .ml-vid{grid-column:span 2}#ml .ml-vid:nth-child(n+4){grid-column:span 3}#ml .ml-vid:nth-child(-n+3) .dag-yeni{display:none}.ml-vids .ml-vid{min-height:46px;padding:0 4px;font-size:14px;white-space:nowrap}.ml-uzun{display:none}.ml-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-kpi .buyuk{grid-column:span 2}.ml-sat{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.ml-sat .ml-cub{grid-column:2/4;order:5}}
+.ml-soru{white-space:nowrap;flex:none}.ml-soru[aria-checked=true]{background:var(--ks-vurgu,#FC5B01);border-color:transparent;color:var(--ks-vurgu-yazi,#160600)}
+@media (max-width:640px){.ml-genis,.ml-soru .dag-yeni{display:none}.ml-soru{padding:0 10px;font-size:14px}#ml .ml-vids.sec{display:grid;grid-template-columns:1fr 1fr}#ml .ml-vids.sec button{width:100%;white-space:nowrap;grid-column:auto!important}#ml .ml-vids.sec .dag-yeni{display:inline-block!important}.ml-ust{flex-wrap:nowrap;padding-bottom:6px}.ml-ust .ml-cip{flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}.ml-ust:first-child .ml-cip{display:none}.ml-tel{display:inline-block}.ml-ayrac{display:inline-block;width:1px;flex:none;align-self:stretch;background:var(--ks-cizgi);margin:4px 2px}.ml-alt{flex-direction:column;align-items:stretch;gap:8px}.ml-nav [data-tam]{display:none}.ml-vids{display:grid;grid-template-columns:repeat(6,1fr)}#ml .ml-vid{grid-column:span 2}#ml .ml-vid:nth-child(n+4){grid-column:span 3}#ml .ml-vid:nth-child(-n+3) .dag-yeni{display:none}.ml-vids .ml-vid{min-height:46px;padding:0 4px;font-size:14px;white-space:nowrap}.ml-uzun{display:none}.ml-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-kpi .buyuk{grid-column:span 2}.ml-sat{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.ml-sat .ml-cub{grid-column:2/4;order:5}}
 @media (prefers-reduced-motion:reduce){#ml *{transition:none!important}}`;
         document.head.appendChild(s);
     }
@@ -163,7 +164,7 @@
             + '<button type="button" class="ml-sure"><b></b><small></small></button>'
             + '<button type="button" class="ml-kapat" aria-label="Moladan çık" title="Moladan çık">✕</button></div>'
             + '<div class="ml-ust ml-ikinci"><div class="ml-cip" role="group" aria-label="Dönem">' + DONEM.map(([id, ad]) => '<button type="button" data-donem="' + id + '" aria-pressed="' + (M.donem === id) + '">' + ad + '</button>').join('')
-            + '<span class="ml-ayrac"></span>' + [3, 5, 10].map((d) => '<button type="button" class="ml-tel" data-dk="' + d + '" aria-pressed="' + (dk === d) + '">' + d + ' dk</button>').join('') + '<button type="button" class="ml-tel" data-ek="60">+1 dk</button></div></div>'
+            + '<span class="ml-ayrac"></span>' + [3, 5, 10].map((d) => '<button type="button" class="ml-tel" data-dk="' + d + '" aria-pressed="' + (dk === d) + '">' + d + ' dk</button>').join('') + '<button type="button" class="ml-tel" data-ek="60">+1 dk</button></div>' + soruHTML() + '</div>'
             + '<div class="ml-sahne"></div>'
             + '<div class="ml-alt"><div class="ml-nav"><div class="ml-nok" aria-hidden="true"></div>'
             + '<button type="button" class="ml-k" data-git="-1" aria-label="Önceki">◀</button><button type="button" class="ml-k" data-oto>' + (M.oto ? '⏸ Dur' : '▶ Döndür') + '</button><button type="button" class="ml-k" data-git="1" aria-label="Sonraki">▶</button>'
@@ -171,6 +172,10 @@
             + '<div class="ml-vids' + (M.sec ? ' sec' : '') + '">' + (M.sec === 'teknik' ? teknikSecHTML() : M.sec ? hataSecHTML() : '<button type="button" class="ml-vid" data-hata="teknik">🏹 Teknik<span class="ml-uzun"> videolar</span>' + yeni696() + '</button><button type="button" class="ml-vid" data-vid="antrenman">▶ Antrenman<span class="ml-uzun"> videoları</span></button><button type="button" class="ml-vid" data-vid="makarali">▶ Makaralı<span class="ml-uzun"> yay</span>' + (typeof yeniRozet === 'function' && bugunISO() <= '2027-01-28' ? ' ' + yeniRozet('2027-01-28', 'son') : '') + '</button><button type="button" class="ml-vid" data-hata="1">🔍 Hatayı Bul' + yeni671() + '</button><button type="button" class="ml-vid" data-vid="hepsi">▶ Hepsi</button>') + '</div></div>';
         sahneCiz(); tik();
     }
+    // v698 ❓ videolar arasındaki soru / "sen dene" araları (bu cihazda saklanır; varsayılan kapalı, bkz. dagsk-video-ders.js molaSoru)
+    const soruAcik = () => oku('dag_mola_soru', '0') === '1';
+    const soruHTML = () => '<button type="button" class="ml-k ml-soru" data-soru role="switch" aria-checked="' + soruAcik() + '" title="Açıkken her videodan sonra bir soru ya da 20 saniyelik deneme çıkar">❓ Soru<span class="ml-genis"> ve deneme</span>: <b>' + (soruAcik() ? 'AÇIK' : 'kapalı') + '</b>' + yeni698() + '</button>';
+    const yeni698 = () => typeof yeniRozet === 'function' && bugunISO() <= '2027-02-11' ? ' ' + yeniRozet('2027-02-11', 'son') : '';
     // v671: Hatayı Bul üç desteden biri: en sık 12 (klasik), 12 daha (klasik), makaralı 12
     const yeni671 = () => typeof yeniRozet === 'function' && bugunISO() <= '2027-01-31' ? ' ' + yeniRozet('2027-01-31', 'son') : '';
     // v696: Teknik üç desteden biri: genel teknik, ağır çekim bırakış ve sırt (a13–a22), oklar nereye toplanıyor (a23–a28)
@@ -181,6 +186,7 @@
         const b = e.target.closest('button'); if (!b || !M) return;
         if (b.classList.contains('ml-kapat')) return mlKapat();
         if (b.classList.contains('ml-sure')) { if (M.bittiGoster) { M.bittiGoster = false; M.kalan = M.sure; ciz(); return; } return basDur(); }
+        if (b.hasAttribute('data-soru')) { yaz('dag_mola_soru', soruAcik() ? '0' : '1'); showToast(soruAcik() ? 'Her videodan sonra soru ya da deneme çıkar' : 'Videolar beklemeden arka arkaya döner', 'success'); return ciz(); }
         if (b.dataset.dk) return sureSec(+b.dataset.dk);
         if (b.dataset.ek) return ekle(+b.dataset.ek);
         if (b.dataset.donem) { M.donem = b.dataset.donem; yaz('dag_km_mola_donem', M.donem); M.V = veri(M.donem); M.S = slaytlar(); M.veriT = Date.now(); M.slayt = 0; M.slaytT = Date.now(); return ciz(); }

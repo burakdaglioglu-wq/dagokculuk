@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v698 (2027-01-02) ☕ Videolar arası soru ve deneme kapatılabilir
+
+- Kullanıcı (soru kartı fotoğrafı): "20 sn beklemek istemiyoruz". Ayar (`dag_mola_soru`, cihazda) vardı ama video menüsünde gizliydi ve açık başlıyordu. Artık VARSAYILAN KAPALI; anahtar mola ekranının ikinci satırında, ayrıca soru ve deneme kartında "Hep kapat". "Soru sor" ve "Deneyelim" düğmeleri kapalıyken de çalışır. Test 329.
+
 ## v697 (2027-01-02) 📅 Yoklamadan ders programı
 
 - Kullanıcı: "Bu kısımda da ders programını yönetmek istiyorum bazı sporcular bu derste değil mesela". Yoklama 🗑 yalnız bugünkü listeden çıkarıyordu, program değişmiyordu.

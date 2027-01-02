@@ -8,6 +8,7 @@ export default async function ({ log }) {
   for (const [w, h] of [[390, 844], [1280, 720]]) {
     const { ctx, p, hatalar } = await sayfaAc({ genislik: w, yukseklik: h });
     try {
+      await ctx.addInitScript(() => localStorage.setItem('dag_mola_soru', '1')); // v698: soru arası varsayılan kapalı
       await uygulamaAc(p);
       await karisikSinifArac(p, 'skor');
       await p.evaluate(() => kmGeri()); await p.waitForTimeout(500);

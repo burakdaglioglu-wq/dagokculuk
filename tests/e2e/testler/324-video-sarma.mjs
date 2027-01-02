@@ -5,6 +5,7 @@ export default async function () {
     const { ctx, p, hatalar } = await sayfaAc({ genislik: w, yukseklik: h });
     try {
       await p.addInitScript(() => { const o = document.createElement.bind(document); window.__vid = []; document.createElement = (t, x) => { const e = o(t, x); if (String(t).toLowerCase() === 'video') window.__vid.push(e); return e; }; });
+      await ctx.addInitScript(() => localStorage.setItem('dag_mola_soru', '1')); // v698: soru arası varsayılan kapalı
       await uygulamaAc(p); await karisikSinifArac(p, 'skor'); await p.evaluate(() => kmGeri()); await p.waitForTimeout(500);
       await p.click('.kg-mola'); await p.waitForSelector('#ml .ml-sahne', { timeout: 15000 }); await p.click('#ml [data-hata="teknik"]'); await p.click('#ml [data-vid="teknik"]');
       await p.waitForFunction(() => window.__vid.some((v) => v.duration > 10 && !v.paused && v.currentTime > 0.5) && !document.querySelector('#vd-kok .vd-yuk'), null, { timeout: 60000 });
