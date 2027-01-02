@@ -134,7 +134,29 @@
     // Kabza tutuşu A mı B mi (a10): videonun kendi sorusu; dene hareketi tutuş evresinden.
     SORU.kabza10 = [{ s: 'Baskı elinin neresinde olmalı?', c: ['Başparmağımın altındaki etli yerde', 'Avucumun tam ortasında', 'Parmak uçlarımda'], n: 'Orası yayı düz iter. Parmakların gevşek kalır, yay elinde dönmez.' }];
     DENE.kabza10 = DENE.tutus;
-    const ozelNo = (m) => /^a10-kabza-/.test((m && m.dosya) || '') ? 'kabza10' : '';
+    // v696: a11–a28 (ip, çapa, bırakış ve sırt ağır çekim, oklar nereye) her videonun kendi sorusu. [evre, soru, doğru, yanlış, yanlış, neden]
+    const YENI = {
+        11: ['tutus', 'İpi parmağının neresiyle tutarsın?', 'İlk boğumuyla', 'Tırnağının ucuyla', 'Avucumun içiyle', 'İlk boğum sıkmadan tutar, ip parmaktan kaymaz.'],
+        12: ['capa', 'Çapa yerini nasıl seçersin?', 'Okların en sıkı toplandığı yeri', 'Her okta başka yeri', 'En hızlı geleni', 'Her atışta aynı yere gelen el, aynı yere giden ok demek.'],
+        13: ['birakis', 'Bırakırken parmaklarına ne yaparsın?', 'Yalnız gevşetirim', 'Hızla açarım', 'Daha çok sıkarım', 'Yolu ip kendisi açar. Sen yalnız bırakmayı unut.'],
+        14: ['birakis', 'Parmaklarını hızla açarsan ip nereye gider?', 'Yana', 'Dümdüz ileri', 'Hiçbir yere', 'Yana giden ip oku sallandırır.'],
+        15: ['takip', 'Ok gidince çeken elin nerede biter?', 'Boynumun yanında', 'Hedefin önünde', 'Belimde', 'Sırtın çekmeye devam ederse el kendiliğinden oraya kayar.'],
+        16: ['cekis', 'Çenedeyken yayın yükünü ne taşımalı?', 'Sırtım', 'Parmaklarım', 'Boynum', 'Dirsek arkaya dönünce yük koldan sırta geçer.'],
+        17: ['cekis', 'Sırtının çalıştığını nerede hissedersin?', 'Kürek kemiklerimin arasında', 'Boynumda', 'Bileğimde', 'Boynun yoruluyorsa omzun kalkmış demektir, indir.'],
+        18: ['takip', 'Yay kolun ne zaman iner?', 'Ok hedefe varınca', 'İpi bırakır bırakmaz', 'Ok çıkmadan önce', 'Ok yaydan çıkarken kol inerse ok aşağı gider.'],
+        19: ['tutus', 'Ok çıkınca yay öne atlıyor. Bu doğru mu?', 'Evet, parmak bağı onu yakalar', 'Hayır, sıkı tutmalıyım', 'Hayır, iki elle tutmalıyım', 'Sıkan el yayı döndürür, ok yana kaçar.'],
+        20: ['cekis', 'Yukarıdan bakınca ok, el ve dirsek nasıl durur?', 'Tek çizgide', 'Üçgen gibi', 'Çember gibi', 'Dirsek önde kalırsa ip yana çekilir.'],
+        21: ['birakis', 'Bırakış anında sırtın ne yapar?', 'Çekmeye devam eder', 'Durur', 'Öne eğilir', 'Sırt durursa el öne kaçar, ok aşağı düşer.'],
+        22: ['takip', 'Bir atış ne zaman biter?', 'Ok hedefe varınca', 'Yayı kaldırınca', 'İpi bırakınca', 'Sonuna kadar kıpırdamayan, her okta aynı atışı yapar.'],
+        23: ['bilgi', 'Okların dağınık. İlk ne yaparsın?', 'Tekniğimi düzeltirim', 'Nişangâhı çeviririm', 'Yayımı değiştiririm', 'Nişangâh yalnız sıkı bir grup olunca çevrilir.'],
+        24: ['bilgi', 'Tekniğin doğru, oklar hep solda. Nişangâhı ne yana çevirirsin?', 'Sola', 'Sağa', 'Yukarı', 'Nişangâh, okların gittiği yöne çevrilir.'],
+        25: ['bilgi', 'Yayın sağa yatarsa ok nereye gider?', 'Sağa', 'Sola', 'Hep ortaya', 'Ok, yayın yattığı yana gider. Yayını dik tut.'],
+        26: ['bilgi', 'Elin çenenden aşağıda kalırsa ok nereye gider?', 'Yukarı', 'Aşağı', 'Hep ortaya', 'El aşağıdaysa okun ucu yukarı bakar.'],
+        27: ['bilgi', 'Elin çenene gelmeden bırakırsan ok nereye gider?', 'Aşağı', 'Yukarı', 'Hep ortaya', 'Az çekilen yay oku yavaş gönderir.'],
+        28: ['capa', 'Nişana nereden girersin?', 'Sarının biraz üstünden', 'Yerden', 'Yandan', 'Yukarıdan inerken omzun aşağıda kalır.']
+    };
+    Object.keys(YENI).forEach((i) => { const h = YENI[i]; SORU['yeni' + i] = [{ s: h[1], c: [h[2], h[3], h[4]], n: h[5] }]; DENE['yeni' + i] = DENE[h[0]]; });
+    const ozelNo = (m) => { const f = (m && m.dosya) || '', e = /^a(1[1-9]|2[0-8])-.*-sesli/.exec(f); return /^a10-kabza-/.test(f) ? 'kabza10' : e ? 'yeni' + e[1] : ''; };
     const hataNo = (m) => { const e = /^(m?)h(\d\d)-hata-/.exec((m && m.dosya) || ''); return e ? e[1] + 'hata' + (+e[2]) : ''; };
     const son = {}; // aynı soru, havuz bitmeden yeniden gelmez (sayfa açık kaldıkça)
     function sec(tablo, ad, konu) {

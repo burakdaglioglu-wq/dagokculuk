@@ -6,7 +6,7 @@ export default async function () {
     try {
       await p.addInitScript(() => { const o = document.createElement.bind(document); window.__vid = []; document.createElement = (t, x) => { const e = o(t, x); if (String(t).toLowerCase() === 'video') window.__vid.push(e); return e; }; });
       await uygulamaAc(p); await karisikSinifArac(p, 'skor'); await p.evaluate(() => kmGeri()); await p.waitForTimeout(500);
-      await p.click('.kg-mola'); await p.waitForSelector('#ml .ml-sahne', { timeout: 15000 }); await p.click('#ml [data-vid="teknik"]');
+      await p.click('.kg-mola'); await p.waitForSelector('#ml .ml-sahne', { timeout: 15000 }); await p.click('#ml [data-hata="teknik"]'); await p.click('#ml [data-vid="teknik"]');
       await p.waitForFunction(() => window.__vid.some((v) => v.duration > 10 && !v.paused && v.currentTime > 0.5) && !document.querySelector('#vd-kok .vd-yuk'), null, { timeout: 60000 });
       const t = () => p.evaluate(() => { const v = window.__vid.find((x) => x.duration > 10); return { t: v.currentTime, d: v.duration, dur: v.paused, h: v.playbackRate }; }), bas = (s, fs) => p.evaluate(([s, fs]) => document.querySelector((fs ? '.vd-fsbar' : '.vd-alt') + ' .vd-sar [data-s="' + s + '"]').click(), [s, fs]);
       const sar = (x) => p.evaluate((x) => { const g = document.querySelector('.vd-alt .vd-sar input'); g.value = x; g.dispatchEvent(new Event('input')); }, x);

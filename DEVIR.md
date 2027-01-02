@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v696 (2027-01-02) — 🥌 Buz Üstünde Tek Ok, 🐢 18 yeni teknik video, 37 klasik videoda ok düzeltildi
+
+- Kullanıcı: "hızlı biten tek ok atıp yazabileceğim bir oyun". `dagsk-km-buz.js` (`bz*`, `kmBuzAc()`), Oyunlar kabuğundan bağımsız: herkes tek ok, puanın halkasına kayar, ortaya en yakın üç taş kazanır. Takım kararı: Ortaya ya da Çarp (8+, rakibin en iyi taşı 4 halka dışarı). Karar herkes atınca; eşitlikte o halkada çok taşı olan, yine eşitse altın ok. Eksik takım bir ok fazla atar.
+- Skorlar varsayılan olarak sporcu kaydına YAZILMAZ; "Kayda da yaz" açıksa tur bitince tek oklu seri yazılır. Durum `dag_buz_durum` (cihazda, 12 saat). İlk ekrana Parkur yerine girdi (`s15`). Kart: `scripts/buz-klip.mjs`.
+- Havuz: a11–a28 eklendi (Klasik Teknik, Bırakış ve Sırt, Oklarım Nereye?). tk01–13 ve h01–24 yeniden üretildi (ok yayın solunda). Tek videoyu yenilemek için kayda `s` alanı yaz; `surum` artarsa bütün havuz yeniden iner. Eski dosyalar: `_reklam/anatomi/son/_yedek-eski-ok/`.
+- Mola › Teknik artık üç deste açar (Teknik, Ağır çekim, Oklarım). Her yeni videonun kendi sorusu `dagsk-mola-ders.js` YENI tablosunda. Test 325, 326 yeni. Çocuklarla ve telefonda denenmedi.
+
 ## v695 (2027-01-02) ⏪ Ders videosunda sarma çubuğu + kabza videosunun Mola sorusu
 - `dagsk-video-ders.js` `sarKur/sarGit/sarHiz`: zaman çubuğu, 5 sn geri/ileri, 1× ½× ¼×. Hem alt şeritte hem tam ekran şeridinde. Duraklatılmışken sarınca durmuş kalır. Yavaşta ses kapanır.
 - `dagsk-mola-ders.js` `kabza10`: yalnız `a10-kabza-` dosyasına bağlı soru (kullanıcı onayladı). Test 324.

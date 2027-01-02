@@ -48,6 +48,44 @@
           "t": 33.6,
           "ad": "Omuz kalktı"
         }
+      ],
+      "s": 5
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "a12-capa-yeri-a-mi-b-mi-sesli.mp4",
+      "ad": "Çapa yeri: A mı, B mi?",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "ÇAPA YERİ: A MI, B Mİ?",
+      "maddeler": [
+        "BAŞIN DİK, İP YÜZÜNE GELİR",
+        "ELİN HER ATIŞTA AYNI YERE",
+        "A VE B İLE 3'ER OK AT, SIKI GRUBU SEÇ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 10.5,
+          "ad": "Sırt kasları"
+        },
+        {
+          "t": 17,
+          "ad": "Alt çene kemiği"
+        },
+        {
+          "t": 23.8,
+          "ad": "El havada, baş eğik"
+        },
+        {
+          "t": 26.7,
+          "ad": "Doğrusu"
+        }
       ]
     },
     {
@@ -77,7 +115,8 @@
           "t": 24.7,
           "ad": "Gövde geriye yattı"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -110,7 +149,8 @@
           "t": 19.8,
           "ad": "Kabza sıkılıyor"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -188,6 +228,40 @@
           "t": 21.6,
           "ad": "Bilek kırık"
         }
+      ],
+      "s": 5
+    },
+    {
+      "grup": "Klasik Teknik",
+      "dosya": "a11-ip-tutusu-a-mi-b-mi-sesli.mp4",
+      "ad": "İp tutuşu: A mı, B mi?",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "İP TUTUŞU: A MI, B Mİ?",
+      "maddeler": [
+        "İP İLK BOĞUMDA, EL SIRTI DÜZ",
+        "OKU PARMAKLARINLA SIKIŞTIRMA",
+        "A VE B İLE 3'ER OK AT, SIKI GRUBU SEÇ"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 6.4,
+          "ad": "Parmak bükücü kaslar"
+        },
+        {
+          "t": 9.7,
+          "ad": "Kürek kemikleri yaklaşır"
+        },
+        {
+          "t": 13.1,
+          "ad": "Sığ kanca, bilek kırık"
+        },
+        {
+          "t": 26.2,
+          "ad": "Doğrusu"
+        }
       ]
     },
     {
@@ -221,7 +295,8 @@
           "t": 17.2,
           "ad": "Trapez, alt lif"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -250,7 +325,8 @@
           "t": 21.2,
           "ad": "Üç başlı kol kası"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -279,7 +355,8 @@
           "t": 15.8,
           "ad": "Trapez kası"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -312,7 +389,8 @@
           "t": 23.2,
           "ad": "Arka omuz kası"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -341,7 +419,8 @@
           "t": 23.2,
           "ad": "Kiriş çizgisi kaydı"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -370,7 +449,8 @@
           "t": 19.6,
           "ad": "Çok beklendi"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -395,7 +475,8 @@
           "t": 16.3,
           "ad": "Kolla çekiliyor"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -424,7 +505,8 @@
           "t": 18.8,
           "ad": "Sırt çalışıyor"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Klasik Teknik",
@@ -444,6 +526,571 @@
         {
           "t": 4.8,
           "ad": "Kol düştü"
+        }
+      ],
+      "s": 5
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a13-birakis-parmaklar-sesli.mp4",
+      "ad": "Bırakış: parmaklara yakından bak",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIŞ: PARMAKLARA YAKINDAN BAK",
+      "maddeler": [
+        "İP ÜÇ PARMAĞIN İLK BOĞUMUNDA DURUR",
+        "PARMAKLAR AÇILMAZ, GEVŞER",
+        "YOLU İP KENDİSİ AÇAR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7.2,
+          "ad": "Parmak bükücü kaslar"
+        },
+        {
+          "t": 11,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 30.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a14-acmak-mi-gevsetmek-mi-sesli.mp4",
+      "ad": "Parmağı açmak mı, gevşetmek mi?",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "PARMAĞI AÇMAK MI, GEVŞETMEK Mİ?",
+      "maddeler": [
+        "AÇAN EL YÜZDEN UZAKLAŞIR",
+        "GEVŞEYEN EL YÜZE YAKIN KALIR",
+        "EL YANA GİDERSE İP DE YANA GİDER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.6,
+          "ad": "Parmaklar açıldı"
+        },
+        {
+          "t": 10.6,
+          "ad": "İp yana çekildi"
+        },
+        {
+          "t": 15.2,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a15-birakistan-sonra-el-sesli.mp4",
+      "ad": "Bırakıştan sonra elin yolu",
+      "tur": "izle",
+      "faz": "takip",
+      "baslik": "BIRAKIŞTAN SONRA ELİN YOLU",
+      "maddeler": [
+        "EL ÇENENİN ALTINDAN GERİYE KAYAR",
+        "ELİ DİRSEK, DİRSEĞİ SIRT GÖTÜRÜR",
+        "OK VARANA KADAR ORADA KALINIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 14,
+          "ad": "El yerinde kaldı"
+        },
+        {
+          "t": 18.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 28,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a16-yuku-sirta-tasi-sesli.mp4",
+      "ad": "Yükü sırtına taşı",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "YÜKÜ SIRTINA TAŞI",
+      "maddeler": [
+        "ÇEKİŞİ KOL BAŞLATIR, SIRT TAŞIR",
+        "ÇENEDEYKEN DİRSEK ARKAYA DÖNER",
+        "YÜK SIRTA GEÇİNCE KOL HAFİFLER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 7.3,
+          "ad": "Yük kolda kaldı"
+        },
+        {
+          "t": 11.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 15.4,
+          "ad": "Kürek kemiği"
+        },
+        {
+          "t": 18.4,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 22.1,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a17-sirt-kaslarini-hisset-sesli.mp4",
+      "ad": "Sırt kaslarını hisset",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "SIRT KASLARINI HİSSET",
+      "maddeler": [
+        "ÇALIŞAN YER KÜREK KEMİKLERİNİN ARASIDIR",
+        "OMUZ KULAĞA KALKARSA YANLIŞ KAS ÇALIŞIR",
+        "ARKADAŞIN PARMAKLARINI SIRTINLA SIKIŞTIR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 3.3,
+          "ad": "Kürek kemiği ile omurga arası"
+        },
+        {
+          "t": 6.6,
+          "ad": "Trapez kasının orta bölümü"
+        },
+        {
+          "t": 10.8,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 15.4,
+          "ad": "Boyun çalışıyor"
+        },
+        {
+          "t": 20.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.2,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a18-yay-kolu-birakista-sesli.mp4",
+      "ad": "Yay kolun bırakışta ne yapar?",
+      "tur": "izle",
+      "faz": "takip",
+      "baslik": "YAY KOLUN BIRAKIŞTA NE YAPAR?",
+      "maddeler": [
+        "KOL, OK YAYI TERK EDENE KADAR KIPIRDAMAZ",
+        "ERKEN İNEN KOL OKU AŞAĞI GÖNDERİR",
+        "KOL HEDEFİ İKİ SANİYE DAHA GÖSTERİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 9.7,
+          "ad": "Omuz kası"
+        },
+        {
+          "t": 14.5,
+          "ad": "Kol erken indi"
+        },
+        {
+          "t": 17.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 20.1,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a19-yay-neden-one-duser-sesli.mp4",
+      "ad": "Yay neden öne düşer?",
+      "tur": "izle",
+      "faz": "tutus",
+      "baslik": "YAY NEDEN ÖNE DÜŞER?",
+      "maddeler": [
+        "GEVŞEK ELDE YAY ÖNE ATLAR, BU DOĞRUDUR",
+        "YAYI PARMAK BAĞI YAKALAR",
+        "SIKAN EL YAYI DÖNDÜRÜR, OK YANA KAÇAR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 10.9,
+          "ad": "El yayı sıktı"
+        },
+        {
+          "t": 15,
+          "ad": "Oklar sağa sola"
+        },
+        {
+          "t": 19.4,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a20-yukaridan-bak-sesli.mp4",
+      "ad": "Yukarıdan bak: ok, el ve dirsek",
+      "tur": "izle",
+      "faz": "cekis",
+      "baslik": "YUKARIDAN BAK: OK, EL VE DİRSEK",
+      "maddeler": [
+        "OK, EL VE DİRSEK TEK ÇİZGİDEDİR",
+        "BIRAKINCA EL BU ÇİZGİDE GERİYE GİDER",
+        "DİRSEK ÖNDE KALIRSA OK YANA KAÇAR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 2.5,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 11.9,
+          "ad": "Dirsek önde kaldı"
+        },
+        {
+          "t": 16.4,
+          "ad": "El yana savruldu"
+        },
+        {
+          "t": 21,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.6,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a21-birakirken-sirtla-cek-sesli.mp4",
+      "ad": "Bırakırken de sırtınla çek",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BIRAKIRKEN DE SIRTINLA ÇEK",
+      "maddeler": [
+        "SIRT BIRAKIŞTAN ÖNCE DE SONRA DA ÇALIŞIR",
+        "SIRT DURURSA EL ÖNE KAÇAR",
+        "EKSİK ÇEKİLEN OK AŞAĞI DÜŞER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 10.8,
+          "ad": "Çekiş gevşedi"
+        },
+        {
+          "t": 14.3,
+          "ad": "Oklar aşağıda"
+        },
+        {
+          "t": 18.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 24.9,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Bırakış ve Sırt",
+      "dosya": "a22-bir-atis-agir-cekim-sesli.mp4",
+      "ad": "Bir atış, baştan sona ağır çekim",
+      "tur": "izle",
+      "faz": "birakis",
+      "baslik": "BİR ATIŞ, BAŞTAN SONA AĞIR ÇEKİM",
+      "maddeler": [
+        "OMUZLAR AŞAĞIDA, ÇEKİŞ SIRTLA",
+        "EL ÇENEDE, PARMAKLAR GEVŞER",
+        "ATIŞ, OK HEDEFE VARINCA BİTER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 26.2,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 30,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Oklarım Nereye?",
+      "dosya": "a23-oklar-nereye-toplandi-sesli.mp4",
+      "ad": "Okların nereye toplandı?",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKLARIN NEREYE TOPLANDI?",
+      "maddeler": [
+        "ÖNCE OKLAR BİRBİRİNE YAKIN MI, ONA BAK",
+        "DAĞINIKSA NİŞANGÂHA DOKUNMA",
+        "NİŞANGÂH, OKLARIN GİTTİĞİ YÖNE ÇEVRİLİR"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.7,
+          "ad": "Oklar dağınık"
+        },
+        {
+          "t": 10.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.7,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Oklarım Nereye?",
+      "dosya": "a24-oklar-sola-sesli.mp4",
+      "ad": "Oklar sola toplanıyor",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKLAR SOLA TOPLANIYOR",
+      "maddeler": [
+        "YAY SOLA YATIK MI?",
+        "EL BIRAKIRKEN YÜZDEN KAÇIYOR MU?",
+        "KABZA SIKILIYOR MU?"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4.9,
+          "ad": "Yay sola yattı"
+        },
+        {
+          "t": 10.3,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 14,
+          "ad": "El yüzden kaçtı"
+        },
+        {
+          "t": 19.6,
+          "ad": "Kabza sıkılıyor"
+        },
+        {
+          "t": 24,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Oklarım Nereye?",
+      "dosya": "a25-oklar-saga-sesli.mp4",
+      "ad": "Oklar sağa toplanıyor",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKLAR SAĞA TOPLANIYOR",
+      "maddeler": [
+        "YAY SAĞA YATIK MI?",
+        "SIRT ERKEN Mİ DURUYOR?",
+        "YAY KOLU SAĞA MI KAÇIYOR?"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4.9,
+          "ad": "Yay sağa yattı"
+        },
+        {
+          "t": 9.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 13.5,
+          "ad": "Çekiş gevşedi"
+        },
+        {
+          "t": 19,
+          "ad": "Kol sağa kaçtı"
+        },
+        {
+          "t": 24.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 29.9,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Oklarım Nereye?",
+      "dosya": "a26-oklar-yukari-sesli.mp4",
+      "ad": "Oklar yukarı toplanıyor",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKLAR YUKARI TOPLANIYOR",
+      "maddeler": [
+        "EL ÇENENİN ALTINDA TAM YERİNDE Mİ?",
+        "BAZEN FAZLA MI ÇEKİLİYOR?",
+        "YAY KOLU YUKARI MI ZIPLIYOR?"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4.9,
+          "ad": "El aşağıda kaldı"
+        },
+        {
+          "t": 10.9,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 14.9,
+          "ad": "Her okta aynı çek"
+        },
+        {
+          "t": 20.6,
+          "ad": "Kol yukarı zıpladı"
+        },
+        {
+          "t": 25.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 30.7,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Oklarım Nereye?",
+      "dosya": "a27-oklar-asagi-sesli.mp4",
+      "ad": "Oklar aşağı toplanıyor",
+      "tur": "izle",
+      "faz": "bilgi",
+      "baslik": "OKLAR AŞAĞI TOPLANIYOR",
+      "maddeler": [
+        "EL ÇENEYE GELMEDEN Mİ BIRAKILIYOR?",
+        "YAY KOLU ERKEN Mİ İNİYOR?",
+        "YORULUNCA DİRSEK Mİ DÜŞÜYOR?"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 4.9,
+          "ad": "El çeneye gelmedi"
+        },
+        {
+          "t": 10.1,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 13.6,
+          "ad": "Kol erken indi"
+        },
+        {
+          "t": 17.5,
+          "ad": "Dirsek düştü"
+        },
+        {
+          "t": 22.3,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 27.3,
+          "ad": "Sıra sende"
+        }
+      ]
+    },
+    {
+      "grup": "Oklarım Nereye?",
+      "dosya": "a28-nisani-yukaridan-al-sesli.mp4",
+      "ad": "Nişanı yukarıdan al",
+      "tur": "izle",
+      "faz": "capa",
+      "baslik": "NİŞANI YUKARIDAN AL",
+      "maddeler": [
+        "YAY SARININ BİRAZ ÜSTÜNDE ÇEKİLİR",
+        "NİŞAN YAVAŞÇA SARIYA İNER",
+        "SARIDA DURULUR, SIRT ÇEKMEYE DEVAM EDER"
+      ],
+      "ses": true,
+      "altyazi": true,
+      "anlar": [
+        {
+          "t": 5.1,
+          "ad": "Omuz kalktı"
+        },
+        {
+          "t": 9.7,
+          "ad": "Doğrusu"
+        },
+        {
+          "t": 30.1,
+          "ad": "Sıra sende"
         }
       ]
     },
@@ -487,7 +1134,8 @@
           "t": 32.4,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -529,7 +1177,8 @@
           "t": 35,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -571,7 +1220,8 @@
           "t": 32.7,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -613,7 +1263,8 @@
           "t": 34.2,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -655,7 +1306,8 @@
           "t": 33.2,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -697,7 +1349,8 @@
           "t": 32,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -739,7 +1392,8 @@
           "t": 32.2,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -781,7 +1435,8 @@
           "t": 33,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -823,7 +1478,8 @@
           "t": 30.8,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -865,7 +1521,8 @@
           "t": 34,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -907,7 +1564,8 @@
           "t": 31.4,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "En Sık 12 Hata",
@@ -949,7 +1607,8 @@
           "t": 30.3,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -991,7 +1650,8 @@
           "t": 28.4,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1033,7 +1693,8 @@
           "t": 30.7,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1075,7 +1736,8 @@
           "t": 34.6,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1117,7 +1779,8 @@
           "t": 32.4,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1159,7 +1822,8 @@
           "t": 31.8,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1201,7 +1865,8 @@
           "t": 33.3,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1243,7 +1908,8 @@
           "t": 28.3,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1285,7 +1951,8 @@
           "t": 32,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1327,7 +1994,8 @@
           "t": 29.6,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1369,7 +2037,8 @@
           "t": 29.4,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1411,7 +2080,8 @@
           "t": 30.9,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "12 Hata Daha",
@@ -1453,7 +2123,8 @@
           "t": 33.9,
           "ad": "Sıra sende"
         }
-      ]
+      ],
+      "s": 5
     },
     {
       "grup": "Makaralı Teknik",

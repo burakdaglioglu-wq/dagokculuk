@@ -491,7 +491,7 @@
     function oturumTok() { try { return localStorage.getItem('dag_oturum') || sessionStorage.getItem('dag_oturum') || ''; } catch (e) { return ''; } }
     // v666 (kullanıcı: "havuzdan çekmek derste biraz uzun sürecek"): eskiden bütün havuz (480 MB) sırayla inmeden video başlamıyordu. Artık
     // liste hemen gelir, cihazda olmayan video inerken oynar; arkada yalnız açılan bölümün videoları, sıradakinden başlayarak cihaza kaydedilir.
-    const svId = (m, surum) => 'sv_' + m.dosya + '_' + surum;
+    const svId = (m, surum) => 'sv_' + m.dosya + '_' + (m.s || surum); // m.s (v696): yalnız o video yeniden üretildi; bütün havuz yeniden inmez
     async function havuzListe(tok) {
         try { const r = await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': tok }, cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); try { localStorage.setItem('dag_vd_liste', JSON.stringify(j)); } catch (e) { } return j; }
         catch (e) { try { const j = JSON.parse(localStorage.getItem('dag_vd_liste') || 'null'); return j ? Object.assign(j, { yerel: true }) : null; } catch (x) { return null; } } // internet yok → cihazdakiler

@@ -36,6 +36,7 @@ export default async function ({ log }) {
       await p.evaluate(() => document.querySelector('#ml [data-ek]').click()); dogrula(/^3:5\d$/.test(await p.textContent('#ml .ml-sure b')), '+1 dk');
       dogrula(await yataydaTasmaYok(p), 'yatay taşma');
       // video: teknik gruplar + sayaç şeridi
+      await p.click('#ml [data-hata="teknik"]'); esit(await p.evaluate(() => [...document.querySelectorAll('#ml .ml-vids button')].map((b) => { const r = b.getBoundingClientRect(); return (b.dataset.vid || 'geri') + (r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && b.scrollWidth <= b.clientWidth + 1); }).join()), 'geritrue,teknik' + 'true,agirtrue,oklartrue', 'Teknik seçimi sığar (v696)'); await p.screenshot({ path: 'tests/e2e/_cikti/tekniksec-' + w + '.png' });
       await p.click('#ml [data-vid="teknik"]');
       await p.waitForFunction(() => /Klasik Teknik|Şampiyonlardan Teknik|Profesyoneller|Eğitim Animasyonları/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
       // v643: saat videonun yanında büyük, tam ekranda da görünür ve işler; konu şeridi; soru + sen dene; "Mola bitti"
@@ -54,16 +55,16 @@ export default async function ({ log }) {
       await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
       dogrula(!(await p.isVisible('#vd-kok')) && await p.isVisible('#ml'), 'Molaya dön');
       // v576: Antrenman videoları = DAĞ Sporcuları + Antrenman Bilgisi (b01–b12)
-      await p.click('#ml [data-vid="antrenman"]');
+      await p.click('#ml [data-hata="0"]'); await p.click('#ml [data-vid="antrenman"]');
       await p.waitForFunction(() => /DAĞ Sporcuları|Antrenman Bilgisi/.test((document.getElementById('vd-baslik') || {}).textContent || ''), null, { timeout: 30000 });
       await p.click('#vd-kapat-btn'); await p.waitForTimeout(800);
       // v661+v663: Makaralı bölümü; iki kez açılınca da sabitlenen video ile başlar, sorular makaralı
       const vids = await p.evaluate(() => [...document.querySelectorAll('#ml .ml-vid')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.vid, b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth && r.height >= 44]; }));
-      esit(JSON.stringify(vids), JSON.stringify(['teknik', 'antrenman', 'makarali', undefined, 'hepsi'].map((x) => [x, true])), 'beş video düğmesi sığar');
+      esit(JSON.stringify(vids), JSON.stringify([undefined, 'antrenman', 'makarali', undefined, 'hepsi'].map((x) => [x, true])), 'beş video düğmesi sığar');
       // v667: En Sık 12 Hata — sırayla h01'den başlar, soru izlenen videonun kendi hatası
       await p.click('#ml [data-hata="1"]'); // v671: üç deste, geri dönüş
       const sec = await p.evaluate(() => [...document.querySelectorAll('#ml .ml-vids button')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.vid || 'geri', r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1]; })); esit(JSON.stringify(sec), JSON.stringify(['geri', 'hata1', 'hata2', 'hatam'].map((x) => [x, true])), 'Hatayı Bul seçimi');
-      await p.screenshot({ path: 'tests/e2e/_cikti/hatasec-' + w + '.png' }); await p.click('#ml [data-hata="0"]'); await p.waitForSelector('#ml [data-vid="teknik"]'); await p.click('#ml [data-hata="1"]');
+      await p.screenshot({ path: 'tests/e2e/_cikti/hatasec-' + w + '.png' }); await p.click('#ml [data-hata="0"]'); await p.waitForSelector('#ml [data-hata="teknik"]'); await p.click('#ml [data-hata="1"]');
       const hv = await p.evaluate(async () => { const j = await (await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': localStorage.getItem('dag_oturum') || '' } })).json(), l = j.videolar.filter((v) => /^m?h\d\d-hata-/.test(v.dosya)); return { n: ['En Sık 12 Hata', '12 Hata Daha', 'Makaralı 12 Hata'].map((g) => l.filter((v) => v.grup === g).length), k: new Set(l.map((v) => MOLA_DERS.SORU[MOLA_DERS.konu(v)][0].s)).size, eski: j.videolar.filter((v) => /^tm.*-sesli\.mp4$/.test(v.dosya)).length }; }); esit(JSON.stringify(hv.n), '[12,12,12]', 'üç deste 12 video'); dogrula(hv.k >= 34, 'her videoya kendi sorusu: ' + hv.k); esit(hv.eski, 0, 'yanlış tetikli eski kayıt yok');
       if (w > 1000) { await p.click('#ml [data-vid="hatam"]'); await p.waitForFunction(() => /Makaralı 12 Hata · /.test((document.getElementById('vd-baslik') || {}).textContent || '') && !document.querySelector('#vd-kok .vd-yuk'), null, { timeout: 60000 }); await p.waitForTimeout(1500); await p.screenshot({ path: 'tests/e2e/_cikti/hatam.png' }); await p.click('#vd-m-soru'); await p.waitForSelector('.vd-soru [data-c]'); const ms = await p.evaluate(async () => { const j = await (await fetch('/ders-havuzu/havuz.json', { headers: { 'x-dagsk-oturum': localStorage.getItem('dag_oturum') || '' } })).json(), b = document.getElementById('vd-baslik').textContent.split(' · ')[1], v = j.videolar.find((x) => x.grup === 'Makaralı 12 Hata' && x.giz === b); return !!v && /^mhata\d+$/.test(MOLA_DERS.konu(v)) && document.querySelector('.vd-soru').textContent.includes(MOLA_DERS.SORU[MOLA_DERS.konu(v)][0].s); }); dogrula(ms, 'makaralı hatanın kendi sorusu'); await p.click('#vd-kapat-btn'); await p.waitForTimeout(600); }
       await p.click('#ml [data-vid="hata1"]');
