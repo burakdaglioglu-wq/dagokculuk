@@ -41,6 +41,14 @@ export default async function ({ log }) {
     esit(await p.evaluate(() => yzOku().durum.seri), 1, '2. seri'); if (await p.locator('.ym-tuslar').count() === 0) await p.evaluate(() => window.yyPuana && yyPuana());
     await p.screenshot({ path: 'tests/e2e/_cikti/331-masa.png' }); await p.locator('#km-icerik button', { hasText: 'Toplu gir' }).first().click(); await p.waitForSelector('#yt');
     esit(await p.locator('.yt-s').count(), 6, '2. seride herkes'); await p.click('.yt-n [data-n="6"]'); esit(await p.locator('.yt-s .ok i').count(), 36, '6 ok'); for (let i = 0; i < 8; i++) await p.keyboard.press('9');
+    await p.keyboard.press('Escape');
+    // TV ekranı: her görünümde düğme; Esc yalnız toplu girişi kapatır; kayıttan sonra TV durur
+    await p.evaluate(() => yzTvAc());
+    for (const g of ['tablo', 'perde', 'hatlar', 'sahne', 'yayin']) {
+      await p.evaluate((g) => { yzTvGorunumSec(g); }, g); const dg = p.locator('#yz-tv .yz-tv-k', { hasText: 'Toplu gir' }); await dg.first().waitFor({ state: 'attached', timeout: 8000 }); esit(await dg.count(), 1, g + ': düğme'); await p.mouse.move(600, 400); await p.mouse.move(640, 430); await p.waitForTimeout(500); await p.screenshot({ path: `tests/e2e/_cikti/331-tv-${g}.png` });
+      await dg.click(); await p.waitForSelector('#yt'); await p.keyboard.press('Escape'); dogrula(!(await p.locator('#yt').count()) && await p.locator('#yz-tv').count() === 1, g + ': Esc TV\'yi kapatmaz');
+    }
+    await p.evaluate(() => { yzTvKapat(); yzTopluAc(); }); await p.waitForSelector('#yt');
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); await p.screenshot({ path: 'tests/e2e/_cikti/331-telefon.png' });
     dogrula(await p.evaluate(() => document.querySelector('#yt').scrollWidth <= 390 && [...document.querySelectorAll('.yt-s')].every((e) => e.scrollWidth <= e.clientWidth + 1)), 'telefonda taşma');
     await p.keyboard.press('Escape'); dogrula(!(await p.locator('#yt').count()), 'Esc kapatır');

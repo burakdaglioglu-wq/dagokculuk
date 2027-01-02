@@ -40,11 +40,11 @@ export default async function ({ log }) {
     // v572 yeni bilgiler: FARK sütunu + öne çıkanlar kartı
     const yb = await p.evaluate(() => ({ fark: [...document.querySelectorAll('#yz-tv .yz-tablo thead th')].some((x) => x.textContent === 'FARK'), lider: !!document.querySelector('#yz-tv .yz-tablo .fark .lid'), one: (document.querySelector('#yz-tv .yzb-one') || {}).textContent || '' }));
     dogrula(yb.fark && yb.lider, 'FARK sütunu ve lider'); dogrula(/BU SERİNİN EN İYİSİ/.test(yb.one) && /54/.test(yb.one) && /EN ÇOK 10\+X/.test(yb.one), 'öne çıkanlar kartı: ' + yb.one);
-    // v572 diğer TV görünümleri de sade: kontrol çubuğunda en çok 6 düğme + Daha paneli açılır
+    // v572 diğer TV görünümleri de sade: kontrol çubuğunda en çok 7 düğme (v701 Toplu gir) + Daha paneli açılır
     for (const g of ['perde', 'hatlar', 'sahne', 'kartlar']) {
       await p.evaluate((g) => yzTvGorunumSec(g, false), g); await p.waitForTimeout(2500);
       const r = await p.evaluate(() => { const k = document.querySelector('#yzp-kontrol, #yzh-kontrol, #yzs-kontrol, .yzik-alt'); return k ? { n: k.querySelectorAll('button').length, daha: !!k.querySelector('.yzb-daha-btn'), yazi: [...k.querySelectorAll('button')].map((b) => b.textContent.trim()).join(' | ') } : null; });
-      dogrula(r && r.daha && r.n <= 7, g + ' sade kontrol: ' + JSON.stringify(r));
+      dogrula(r && r.daha && r.n <= 8, g + ' sade kontrol: ' + JSON.stringify(r));
       await p.evaluate(() => document.querySelector('.yzb-daha-btn').click()); await p.waitForTimeout(400);
       dogrula(await p.evaluate(() => !!document.querySelector('#yz-tv > .yzb-daha')), g + ': Daha paneli açıldı');
       await p.screenshot({ path: O + 'g-' + g + '.png' });

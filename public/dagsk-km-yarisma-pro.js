@@ -1000,7 +1000,7 @@ function yzCokAciAc() {
     (typeof dagskEkYukle === 'function' ? dagskEkYukle('dagsk-coklu-kamera.js?v=1') : Promise.reject()).then(ac).catch(function () { if (typeof showToast === 'function') showToast('Çok Açılı Kamera yüklenemedi.', 'error'); });
 }
 // ⚡ v700 toplu giriş (dagsk-yz-toplu.js): bu seriyi bekleyen herkes tek ekranda
-function yzTopluAc() { dagskEkYukle('dagsk-yz-toplu.js?v=1').then(function () { window.ytAc(); }).catch(function () { showToast('Toplu giriş yüklenemedi, bağlantıyı kontrol et.', 'error'); }); }
+function yzTopluAc() { dagskEkYukle('dagsk-yz-toplu.js?v=2').then(function () { window.ytAc(); }).catch(function () { showToast('Toplu giriş yüklenemedi, bağlantıyı kontrol et.', 'error'); }); }
 function yzTopluRozet() { return typeof yeniRozet === 'function' ? yeniRozet('2027-02-02') : ''; }
 function yzGirisCiz() {
     let g = _yz.giris, kap = document.getElementById('yz-giris');
@@ -4109,7 +4109,7 @@ function yzTvYanHTML(o, seri, bek, f) {
         + (o.sayac ? b('⏹ Sıfırla', 'yzSayacDurdur()') : b('▶ Başlat', 'yzSayacBaslat()', 'yesil', 'Süreyi başlat (10 sn hatta geçiş + atış)')) + '</div>'
         + '<div class="yzb-kart yzb-seri"><div><small>SERİ</small><b>' + (seri + 1) + '<span> / ' + f.seri + '</span></b></div><em>' + (bek ? bek + ' skor<br>bekleniyor' : '✓ seri<br>tamam') + '</em></div>'
         + yzTvOneHTML(o, seri)
-        + (bek ? b('✎ Skor gir', 'yzTvSiradaki()', 'ana yzb-skor', 'Sıradaki sporcunun skorunu gir — satıra dokunarak da girebilirsin') : '')
+        + (bek ? b('✎ Skor gir', 'yzTvSiradaki()', 'ana yzb-skor', 'Sıradaki sporcunun skorunu gir — satıra dokunarak da girebilirsin') + b('⚡ Toplu gir ' + yzTopluRozet(), 'yzTopluAc()', '', 'Bekleyen herkesin okları tek ekranda') : '')
         + b(son ? '🏁 Turu bitir' : (seri + 2) + '. seriye geç ▶', son ? 'yzBitirSec()' : 'yzSonrakiSeri()', bek ? '' : 'ana yzb-skor', bek ? bek + ' sporcu girmedi — yine de geçebilirsin, sonradan tablodan girilir' : '')
         + '<div class="yzb-alt">' + b(yzMolaBtnYazi(o), 'yzMolaMenu()', 'yz-mola-btn', 'Mola sayacı') + (karma ? b('🎮 Oyun', 'kmKarmaOyunaGec()', 'oyun', 'Oyun hattına geç') : b('🎯 Hedef', 'yzHedeflerAc()', '', 'Kişisel hedef puanları')) + b('⋯ Daha', 'yzTvDaha(true)', 'yzb-daha-btn', 'Süre, sıralama, gruplar, ekran, sporcular, tur') + '</div></aside>';
 }
@@ -4185,7 +4185,7 @@ function yzTvKontrolHTML(o, el) {
     // 2026-10-14 (kullanıcı: "TV ekranında her şeyi yapabileyim"): sporcu ekle/çıkar, önceki seriye dön ve tur menüsü
     // TV'den de; düğmeler büyüdü ve sığmazsa alt satıra geçer (eskiden tek satırda sıkışıyordu).
     // v572 (kullanıcı: "daha da genişletelim" → diğer TV görünümleri de sade): tur sürerken yalnız bunlar; gerisi ⋯ Daha panelinde
-    return '<div class="yz-tv-kontrol">' + oyunaGec + sayac + (bek ? dugme('✎ Skor gir (' + bek + ')', 'yzTvSiradaki()', 'ana', 'Sıradaki sporcunun skorunu gir') : '')
+    return '<div class="yz-tv-kontrol">' + oyunaGec + sayac + (bek ? dugme('✎ Skor gir (' + bek + ')', 'yzTvSiradaki()', 'ana', 'Sıradaki sporcunun skorunu gir') + dugme('⚡ Toplu gir ' + yzTopluRozet(), 'yzTopluAc()', '', 'Bekleyen herkesin okları tek ekranda') : '')
         + dugme(son ? '🏁 Bitir' : '▶ ' + (seri + 2) + '. seri', son ? 'yzBitirSec()' : 'yzSonrakiSeri()', bek ? '' : 'ana', bek ? bek + ' sporcu girmedi — yine de geçebilirsin' : '')
         + dugme(yzMolaBtnYazi(o), 'yzMolaMenu()', 'yz-mola-btn', 'Mola sayacı') + dugme('⋯ Daha', 'yzTvDaha(true)', 'yzb-daha-btn', 'Süre, sıralama, gruplar, ekran, sporcular, tur') + '</div>';
 }

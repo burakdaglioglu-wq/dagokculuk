@@ -7610,6 +7610,10 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v701 (2027-01-02) ⚡ Toplu gir TV ekranında
+
+- Kullanıcı: "Tv ekranında görmek istiyorum". Düğme iki ortak yerde: `yzTvYanHTML` (tablo sütunu) ve `yzTvKontrolHTML` (öteki TV görünümlerinin alt çubuğu); yalnız bekleyen varken. Klavye artık `window`da dinlenir, Esc TV'yi kapatmaz. Test 331.
+
 ## v700 (2027-01-02) ⚡ Yarışmada toplu skor girişi
 
 - Kullanıcı (yarışma skor penceresi fotoğrafı): "Toplu giriş kısmını eklemeni istiyorum buraya". `dagsk-yz-toplu.js` (`yt*`, `yzTopluAc()`): süren seriyi bekleyenler hedef sırasıyla tek ekranda. Düğme skor penceresinde, Sıradaki masasında ve Yayın masasında.

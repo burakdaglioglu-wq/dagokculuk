@@ -36,9 +36,9 @@
             + '<div class="yt-kim" aria-live="polite"></div><div class="yt-pad">' + PAD.map((v) => '<button type="button" data-v="' + v + '" style="' + stil(v) + '">' + v + '</button>').join('') + '<button type="button" class="ek" data-yt="sil">⌫ Sil</button><button type="button" class="ek" data-yt="atla">Atla ▸</button></div>'
             + '<div class="yt-alt"><small>Klavye: 1–9 · 0 = 10 · X · M · ⌫ siler · Enter kaydeder</small><button type="button" class="yt-kaydet" data-yt="kaydet"></button></div>';
         e.addEventListener('click', tik); const fs = document.fullscreenElement; (fs && fs !== document.documentElement ? fs : document.body).appendChild(e);
-        document.addEventListener('keydown', tus, true); ciz();
+        window.addEventListener('keydown', tus, true); ciz();
     }
-    function ytKapat() { const e = document.getElementById('yt'); if (e) e.remove(); document.removeEventListener('keydown', tus, true); G = null; }
+    function ytKapat() { const e = document.getElementById('yt'); if (e) e.remove(); window.removeEventListener('keydown', tus, true); G = null; }
     function satir(x, j, h) {
         let b = ''; for (let i = 0; i < x.n; i++) { const v = x.ok[i]; b += v === undefined ? '<i></i>' : '<i class="d" data-o="' + i + '" title="Dokun: sil" style="' + stil(v) + '">' + v + '</i>'; }
         return '<div class="yt-s' + (j === G.a ? ' a' : '') + (x.n > 3 ? ' alti' : '') + (x.ok.length === x.n ? ' tam' : x.ok.length ? ' eksik' : '') + '" data-j="' + j + '"><span class="h">' + kes(h[x.k] || '') + '</span><span class="ad">' + kes(yzKisaAd(yzKAd(x.k))) + '</span><span class="ok">' + b + '</span><span class="t">' + (x.ok.length ? yzTop(x.ok) : '') + '</span></div>';
@@ -87,7 +87,7 @@
         finally { _yz.siradaki = sir; _yz.giris = null; window.yzCiz = cz; window.yzTvCiz = tv; window.showToast = ts; }
         const son = yzOku(), olan = yeni.filter((x) => yzSkor(son, x.k)[seri]).length;
         G.l.forEach((x) => { if (yzSkor(son, x.k)[seri]) x.ok = []; }); taslakYaz(); ytKapat();
-        if (pencere && sir && !yzHedefSirasi(son).some((k) => !yzSkor(son, k)[seri])) _yz.giris = { tamamEkrani: true, seri, id, oklar: [] };
+        if ((pencere || _yz.tv) && sir && !yzHedefSirasi(son).some((k) => !yzSkor(son, k)[seri])) _yz.giris = { tamamEkrani: true, seri, id, oklar: [] };
         yzGirisCiz(); yzCiz(); if (_yz.tv) yzTvCiz();
         showToast('⚡ ' + olan + ' sporcu kaydedildi' + (baska ? ', ' + baska + ' sporcu zaten girilmişti' : ''), 'success'); uyari.forEach((u) => showToast(u[0], u[1]));
     }
