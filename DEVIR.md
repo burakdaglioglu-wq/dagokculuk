@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v700 (2027-01-02) ⚡ Yarışmada toplu skor girişi
+
+- Kullanıcı (yarışma skor penceresi fotoğrafı): "Toplu giriş kısmını eklemeni istiyorum buraya". `dagsk-yz-toplu.js` (`yt*`, `yzTopluAc()`): süren seriyi bekleyenler hedef sırasıyla tek ekranda. Düğme skor penceresinde, Sıradaki masasında ve Yayın masasında.
+- Her sporcu `yzGirisKaydet` ile ayrı kaydolur (karne, rekor, düzelt aynen); ekran ve TV en sonda bir kez çizilir. Girilmiş skora dokunmaz. Yarım kalan oklar cihazda taslakta (`dag_yz_toplu`, tur + seri). 6 oklu turda 3/6 ok hepsine seçilir; seride girilenler hep 3 oksa 3 okla açılır. Yön girilmez. Eleme ve kenar yarışmasında yok. Test 331.
+
 ## v699 (2027-01-02) 🎣 Yeni oyun: İki Okla Balık Avı
 
 - Kullanıcı: "2 ok atılmalı bir oyun yaz ve yayınlan". `dagsk-km-olta.js` (`oa*`, `kmOltaAc()`): önce herkes 1. okunu atar (olta puan kadar derine iner), sonra herkes 2. okunu (balığı çeker). Kilo = iki okun toplamı, X 11. Ağır tekne kazanır.

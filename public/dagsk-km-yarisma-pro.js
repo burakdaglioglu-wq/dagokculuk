@@ -999,6 +999,9 @@ function yzCokAciAc() {
     if (typeof ckAc === 'function') return ac();
     (typeof dagskEkYukle === 'function' ? dagskEkYukle('dagsk-coklu-kamera.js?v=1') : Promise.reject()).then(ac).catch(function () { if (typeof showToast === 'function') showToast('Çok Açılı Kamera yüklenemedi.', 'error'); });
 }
+// ⚡ v700 toplu giriş (dagsk-yz-toplu.js): bu seriyi bekleyen herkes tek ekranda
+function yzTopluAc() { dagskEkYukle('dagsk-yz-toplu.js?v=1').then(function () { window.ytAc(); }).catch(function () { showToast('Toplu giriş yüklenemedi, bağlantıyı kontrol et.', 'error'); }); }
+function yzTopluRozet() { return typeof yeniRozet === 'function' ? yeniRozet('2027-02-02') : ''; }
 function yzGirisCiz() {
     let g = _yz.giris, kap = document.getElementById('yz-giris');
     if (!g) { if (kap) kap.remove(); document.removeEventListener('keydown', yzGirisTus, true); return; }
@@ -1029,6 +1032,7 @@ function yzGirisCiz() {
     kap.innerHTML = '<div class="yz-giris" role="dialog" aria-modal="true" aria-label="Skor girişi">'
         + '<div class="yz-giris-bas"><div>' + yzHedefRozet(g.k, g.tip === 'kenar' ? '👥' : g.tip ? (g.taraf === 'a' ? 'A' : 'B') : ((d.hedefler || {})[g.k] || '')) + ' <b>' + esc(yzKAd(g.k)) + '</b><div class="yz-alt">' + altSatir + '</div></div><div style="display:flex;gap:6px">' + (g.k ? '<button class="yz-btn" onclick="yzAnalizAc(\'' + encodeURIComponent(g.k) + '\')" title="Bu sporcunun analizi (ısı haritası, gelişim)">📊 Analiz</button><button class="yz-btn" onclick="yzVideoAc(\'' + encodeURIComponent(g.k) + '\')" title="Kendini görsün: gecikmeli ayna, canlı ya da video">🎥 Video</button>' : '') + '<button class="yz-btn" onclick="yzGirisKapat()" aria-label="Kapat">✕</button></div></div>'
         + '<div class="yz-giris-mod"><button class="' + (yzGirisMod() === 'yon' ? 'aktif' : '') + '" onclick="yzGirisModSec(\'yon\')">⚡ Puan + yön</button><button class="' + (yzGirisMod() === 'hedef' ? 'aktif' : '') + '" onclick="yzGirisModSec(\'hedef\')">🎯 Hedefe dokun</button><button class="' + (yzGirisMod() === 'tus' ? 'aktif' : '') + '" onclick="yzGirisModSec(\'tus\')">🔢 Tuşlar</button></div>'
+        + (!g.tip && !g.duzeltme && g.seri === Math.min(d.seri, yzFormat(d).seri - 1) ? '<button type="button" class="yz-toplu-ac" onclick="yzTopluAc()">⚡ Toplu gir: ' + (yzGirisBekleyenler(o, g).length + 1) + ' sporcu tek ekranda ' + yzTopluRozet() + '</button>' : '')
         + (!g.tip && yzFormat(d).ok === 6 ? '<div class="yz-giris-mod yz-oksay"><span>Bu seride kaç ok?</span>' + [3, 6].map(function (n) { return '<button class="' + (okSay === n ? 'aktif' : '') + '" onclick="yzOkSayiSec(' + n + ')">' + n + ' ok</button>'; }).join('') + '</div>' : '')
         + '<div class="yz-oklar">' + slotlar + '</div>'
         + (g.tip === 'set' ? yzOlcumSatirHTML(o, 'm' + g.macId + '_' + g.k, g.setNo) : g.tip ? '' : yzOlcumSatirHTML(o, g.k, g.seri))
@@ -3977,6 +3981,7 @@ function yzEk2CssYukle() {
     if (document.getElementById('yz-ek2-css')) return;
     let st = document.createElement('style'); st.id = 'yz-ek2-css';
     st.textContent = [
+        '.yz-toplu-ac{width:100%;min-height:46px;border:2px solid var(--accent-orange);background:transparent;color:var(--text-main);border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}',
         '.yz-giris-mod{display:flex;gap:6px}.yz-giris-mod button{flex:1;border:1px solid var(--border-color);background:transparent;color:var(--text-muted);border-radius:10px;min-height:38px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}.yz-giris-mod button.aktif{background:var(--accent-orange);border-color:var(--accent-orange);color:#1a0d05}',
         '.yz-hedef-giris{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}.yz-hedef-svg{width:min(100%,44vh,420px);height:auto;touch-action:manipulation;cursor:crosshair;border-radius:50%}.yz-hedef-svg.dolu{opacity:.6;cursor:default}',
         '.yz-hedef-yan{display:flex;flex-direction:column;gap:8px;align-items:center;max-width:150px;text-align:center}.yz-hedef-yan .yz-tus{width:90px}',
@@ -4066,7 +4071,7 @@ const YZ_SAHNE_DOSYA = 'dagsk-tv-sahne.js?v=8';
 // hatlar'a geçer (dag_yz_tv_v418); bilerek Tablo seçmiş olan Tablo'da kalır. Sahne ve Tablo seçilebilir kalır.
 const YZ_HATLAR_DOSYA = 'dagsk-tv-hatlar.js?v=6';
 const YZ_PERDE_DOSYA = 'dagsk-tv-perde.js?v=3'; // v470 🎬 İki perde (kullanıcı TV taslaklarından B'yi seçti) — yeni varsayılan
-const YZ_YAYIN_DOSYA = 'dagsk-tv-yayin.js?v=1'; // v641 📡 Yayın (kullanıcı onaylı 4. taslak): TV + masa + eleme; seçim d.ayar.yayin ile bütün cihazlarda
+const YZ_YAYIN_DOSYA = 'dagsk-tv-yayin.js?v=2'; // v641 📡 Yayın (kullanıcı onaylı 4. taslak): TV + masa + eleme; seçim d.ayar.yayin ile bütün cihazlarda
 let _yzYayinSoz = null;
 function yzYayinYukle() {
     if (_yzYayinSoz || typeof dagskEkYukle !== 'function') return; let ciz = function () { _yz.tvHam = null; yzCiz(); if (_yz.tv) yzTvCiz(); };
@@ -6916,7 +6921,7 @@ function yzAmCss() {
 (function () {
     if (typeof dagskEkYukle !== 'function') return;
     // v479: masa ekranı A · Sıradaki odaklı (dagsk-yarisma-masa.js, ym*) arti'nin yzTurHTML sarmalayıcısının üstüne biner → arti'den SONRA
-    dagskEkYukle('dagsk-yarisma-arti.js?v=6').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=3').catch(function () {}); }).then(function () {
+    dagskEkYukle('dagsk-yarisma-arti.js?v=6').then(function () { return dagskEkYukle('dagsk-yarisma-masa.js?v=4').catch(function () {}); }).then(function () {
         try { if (_yz.mod === 'siralama' && document.getElementById('km-icerik') && (typeof _kmAktifSekme === 'undefined' || _kmAktifSekme === 'yarisma')) yzCiz(); } catch (e) {}
     }).catch(function () {});
 })();

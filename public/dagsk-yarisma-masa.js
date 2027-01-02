@@ -111,6 +111,7 @@ function ymSiraKartHTML(o, a, bek) {
         + '<div class="ym-top"><small>Toplam</small><b>' + (r.toplam + seriTop) + '</b></div></div>'
         + '<div class="ym-giris"><div class="ym-tuslar' + (a.n > 6 ? ' cok' : '') + '">' + ymTuslarHTML(a) + '</div>' + ymPedHTML() + '</div>'
         + '<div class="ym-sira-alt"><span class="ym-ipucu">' + (dolu ? (_ym.z ? 'Birazdan kaydediyorum. Son okun yönünü seçebilir ya da Geri al\'a basabilirsin.' : 'Hazır, Kaydet\'e bas.') : _ym.oklar.length ? (ymYonOk() + 1) + '. ok (' + ymEsc(_ym.oklar[ymYonOk()]) + ') nereye gitti? Yöne dokun ya da sıradaki puana geç.' : 'Önce puan, sonra istersen yön. Son ok girilince kendiliğinden kaydeder ve sıradakine geçer. Klavye: X · 0 = 10 · 1–9 · M') + '</span>'
+        + '<button class="ym-ikinci" onclick="yzTopluAc()" title="Bekleyen herkesin okları tek ekranda">⚡ Toplu gir ' + yzTopluRozet() + '</button>'
         + '<button class="ym-ikinci" onclick="ymSil()"' + (_ym.oklar.length ? '' : ' disabled') + '>Geri al</button>'
         + '<button class="ym-ana" onclick="ymKaydet()"' + (dolu ? '' : ' disabled') + '>Kaydet' + (sonraki ? ' · sıradaki ' + ymEsc(yzKisaAd(yzKAd(sonraki))) : '') + '</button></div>'
         + '</section>';
