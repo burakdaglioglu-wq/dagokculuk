@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v699 (2027-01-02) 🎣 Yeni oyun: İki Okla Balık Avı
+
+- Kullanıcı: "2 ok atılmalı bir oyun yaz ve yayınlan". `dagsk-km-olta.js` (`oa*`, `kmOltaAc()`): önce herkes 1. okunu atar (olta puan kadar derine iner), sonra herkes 2. okunu (balığı çeker). Kilo = iki okun toplamı, X 11. Ağır tekne kazanır.
+- Karar 2. oktan önce: Çek ya da Dev balık (8 ve üstü iki katı; 7 ve altında dev kaçar, ilk okun kilosu kalır). Eşitlikte altın ok. Eksik takımda bir çocuk ikinci olta atar. "Herkes kendine" biçimi de var.
+- Skorlar yalnız "Kayda da yaz" açıksa, av bitince iki oklu seri olarak yazılır. Durum `dag_olta_durum` (cihazda, 12 saat). 3B açılmazsa düz çizim.
+- İlk ekranda en başa girdi (`s16`); liste doluysa son sıradaki oyun ilk ekrandan çıkar. Sesler `public/ses/olta`, ortak sözler `ses/buz`. Kart: `scripts/olta-klip.mjs`. Test 330. Çocuklarla denenmedi.
+
 ## v698 (2027-01-02) ☕ Videolar arası soru ve deneme kapatılabilir
 
 - Kullanıcı (soru kartı fotoğrafı): "20 sn beklemek istemiyoruz". Ayar (`dag_mola_soru`, cihazda) vardı ama video menüsünde gizliydi ve açık başlıyordu. Artık VARSAYILAN KAPALI; anahtar mola ekranının ikinci satırında, ayrıca soru ve deneme kartında "Hep kapat". "Soru sor" ve "Deneyelim" düğmeleri kapalıyken de çalışır. Test 329.

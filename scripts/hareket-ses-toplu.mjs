@@ -2,7 +2,7 @@
 //   node scripts/hareket-ses-toplu.mjs hareket baskin sakin   → _ses-ornek/ham/cumle-<ad>-<n>.wav + .json, sonra scripts/ses-metinle-bol.mjs ile bölünür (metne göre).
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process';
 const KEY = (process.env.GEMINI_API_KEY || fs.readFileSync(path.join(os.homedir(), '.dagsk-gemini-key'), 'utf8')).trim(), H = '_ses-ornek/ham'; fs.mkdirSync(H, { recursive: true });
-const DOSYA = { hareket: 'public/dagsk-km-hareketli.js', baskin: 'public/dagsk-km-baskin.js', sakin: 'public/dagsk-km-sakin.js', buz: 'public/dagsk-km-buz.js' }, MODEL = (process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts').split(','), bitik = new Set();
+const DOSYA = { hareket: 'public/dagsk-km-hareketli.js', baskin: 'public/dagsk-km-baskin.js', sakin: 'public/dagsk-km-sakin.js', buz: 'public/dagsk-km-buz.js', olta: 'public/dagsk-km-olta.js' }, MODEL = (process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts').split(','), bitik = new Set();
 // v642: ek dosyadaki sözler + her oyunun anlatımı (a-), bölümleri (b-), hatırlatmalar (u-), İyi Arkadaş olayları (o-). Önem sırasına göre üretilir.
 function hareketEk(SOZ) {
   const w = {}; Function('window', fs.readFileSync('public/dagsk-km-hareketli-ek.js', 'utf8'))(w); Object.keys(w.HR_ANLAT).forEach((id) => w.HR_ANLAT[id].forEach((x, i) => { SOZ[`a-${id}-${i + 1}`] = x[0]; })); w.HR_UYARI.forEach((x, i) => { SOZ[`u-${i + 1}`] = x[0]; }); Object.assign(SOZ, w.HR_SOZ);
