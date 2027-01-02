@@ -35,6 +35,13 @@ function ksTur() { try { let o = JSON.parse(localStorage.getItem('dag_km_yarisma
 function ksTurSporcu(g, ad) { let sp = turnuvaDB[g] && turnuvaDB[g][ad]; return !!sp && (typeof kisiTuru !== 'function' || kisiTuru(g, ad) === 'sporcu'); }
 function ksAktifSporcular(g) { let db = turnuvaDB[g] || {}; return Object.keys(db).filter(function (ad) { return !db[ad].pasif && !db[ad].donduruldu && ksTurSporcu(g, ad); }); }
 
+// v697: 🗑 menüsünden
+function ksDuzenTek(gE, aE) { ksDuzenAc(gE, aE); ksSlotYenile().then(function () { if (_ks.duzen) ksProgramdanCikar(); }); }
+function ksBugunCikar(gE, aE) {
+    let g = ksD(gE), ad = ksD(aE); _kmListe = (_kmListe || []).filter(function (s) { return !(s.g === g && s.ad === ad); });
+    try { delete _kmSecimler[g + '_' + ad]; } catch (e) {} try { _kmListeKaydet(); } catch (e) {} showToast(ad + ' bugünkü dersten çıkarıldı', 'warning'); ksCiz();
+}
+
 // ---------------------------------------------------------------- kabuk
 function ksEkranAc(ekran, arg) {
     if (ekran === 'yarisma') { ksKapat(); return kmAracSec('yarisma'); } // v651 tek kurulum yeri
@@ -45,7 +52,7 @@ function ksEkranAc(ekran, arg) {
         document.body.appendChild(kap); document.addEventListener('keydown', ksTus, true);
     }
     kap.style.zIndex = document.getElementById('yz-tv') ? '33600' : '26000';
-    _ks.ekran = ekran; _ks.ara = '';
+    _ks.ekran = ekran; _ks.ara = ''; _ks.duzen = null; _ks.geri = null;
     if (ekran === 'yeni') {
         _ks.yeniTur = arg === 'sporcu' ? 'sporcu' : 'sinif';
         if (arg && typeof arg === 'object') { _ks.yeniTur = arg.tur || 'sporcu'; if (arg.ad) _ks.spAd = arg.ad; }
@@ -230,8 +237,100 @@ function ksPasifEkle(gE, aE) {
         sporcuPasifAyarla(g, ad, false); ksDerseEkle(gE, aE);
     }, 'Aktif et ve ekle', 'Vazgeç');
 }
+// ---------------------------------------------------------------- 📅 YOKLAMADA DERS PROGRAMI (v697)
+// Kullanıcı (yoklama fotoğrafı): "Bu kısımda da ders programını yönetmek istiyorum, bazı sporcular bu derste değil mesela".
+// Dersi düzenle: sporcular işaretlenir → bu dersten kalıcı çıkar / başka derse taşı / (ders dışı geleni) bu derse kaydet. Taşımada önce yeni
+// derse yazılır, sonra eskisinden silinir (yarıda kalırsa sporcu derssiz kalmaz). "Geldi" işaretli olan bugünkü listede kalır. Son işlem geri alınır.
+function ksSaatGun(s) { return (s.gunler && s.gunler.length ? s.gunler : [s.gun]).map(Number).sort(function (a, b) { return (a || 7) - (b || 7); }).map(function (x) { return KM_PROGRAM_GUN[x]; }).join(' ve '); }
+function ksSlotAd(s) { return ksGunKisa(s) + ' ' + s.baslangicSaat; }
+function ksGunKisa(s) { let K = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']; return (s.gunler && s.gunler.length ? s.gunler : [s.gun]).map(Number).sort(function (a, b) { return (a || 7) - (b || 7); }).map(function (x) { return K[x]; }).join('·'); }
+function ksSlotTam(id) { return ((_ks.duzen && _ks.duzen.slotlar) || []).find(function (s) { return String(s.id) === String(id); }); }
+function ksDersleri(g, ad) { return ((_ks.duzen && _ks.duzen.slotlar) || []).filter(function (s) { return (s.katilimcilar || []).some(function (k) { return k.grup === g && k.ad === ad; }); }); }
+function ksSlotYenile() { _kmProgramOnbellek.t = 0; return kmProgramSlotlariGetir().then(function (sl) { if (_ks.duzen) _ks.duzen.slotlar = (sl || []).slice(); }); }
+function ksDuzenAc(gE, aE, hedef) {
+    let slot = ksDersSlotu(); if (!slot) return showToast('Bu ders programdan başlatılmamış.', 'info');
+    _ks.duzen = { sec: {}, slotlar: (_kmProgramOnbellek.slotlar || []).slice(), hedef: !!hedef, is: false }; if (gE) _ks.duzen.sec[ksD(gE) + '|' + ksD(aE)] = 1;
+    _ks.ara = ''; ksCiz(); let k = document.getElementById('ks-ekran'); if (k && !gE) k.scrollTop = 0;
+    ksSlotYenile().then(function () { if (_ks.duzen) ksCiz(); });
+}
+function ksDuzenKapat() { if (_ks.duzen && _ks.duzen.is) return; if (_ks.duzen && _ks.duzen.hedef) { _ks.duzen.hedef = false; return ksCiz(); } _ks.duzen = null; ksCiz(); }
+function ksDuzenSec(gE, aE) { let a = ksD(gE) + '|' + ksD(aE), D = _ks.duzen; if (!D || D.is) return; if (D.sec[a]) delete D.sec[a]; else D.sec[a] = 1; ksCiz(); }
+// programda kayıtlı herkes (bugünkü listede olmasa da) + bugün ders dışı gelenler
+function ksDuzenKisiler(slot) {
+    let T = ksSlotTam(slot.id), kay = {}, l = [];
+    (T ? (T.katilimcilar || []).map(function (k) { return { g: k.grup, ad: k.ad }; }) : (slot.katilimcilar || [])).forEach(function (k) { let sp = turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]; if (!sp || sp.pasif || kay[k.g + '|' + k.ad]) return; kay[k.g + '|' + k.ad] = 1; l.push({ g: k.g, ad: k.ad, kayitli: true }); });
+    (_kmListe || []).forEach(function (k) { if (!kay[k.g + '|' + k.ad] && turnuvaDB[k.g] && turnuvaDB[k.g][k.ad]) l.push({ g: k.g, ad: k.ad, kayitli: false }); });
+    return l.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+}
+function ksDuzenSecili(kayitli) { let slot = ksDersSlotu(); return slot && _ks.duzen ? ksDuzenKisiler(slot).filter(function (k) { return _ks.duzen.sec[k.g + '|' + k.ad] && (kayitli == null || k.kayitli === kayitli); }) : []; }
+function ksDuzenHTML(slot) {
+    let D = _ks.duzen, T = ksSlotTam(slot.id), l = ksDuzenKisiler(slot), K = ksDuzenSecili(true), M = ksDuzenSecili(false), gun = T ? ksSaatGun(T) : '';
+    let baslik = '<div class="ks-duz-bas"><b>' + esc((gun ? gun + ' ' : '') + (slot.bas || '')) + '</b><span>' + (D.hedef ? K.length + M.length + ' sporcu hangi derse geçsin?' : 'Bu derste olmayanlara dokun, sonra aşağıdan seç. Değişiklik her hafta için geçerlidir.') + '</span></div>';
+    if (D.hedef) {
+        let gunler = [1, 2, 3, 4, 5, 6, 0], h = '';
+        gunler.forEach(function (g) {
+            let s = D.slotlar.filter(function (x) { let gl = (x.gunler && x.gunler.length ? x.gunler : [x.gun]).map(Number).sort(function (a, b) { return (a || 7) - (b || 7); }); return gl[0] === g && String(x.id) !== String(slot.id); }).sort(function (a, b) { return kmDkSaat(a.baslangicSaat) - kmDkSaat(b.baslangicSaat); });
+            if (s.length) h += '<div class="ks-bolum"><span>' + esc(KM_PROGRAM_GUN[g].toLocaleUpperCase('tr')) + '</span></div>' + s.map(function (x) { let n = (x.katilimcilar || []).length, dolu = x.kapasite && n >= x.kapasite; return '<button type="button" class="ks-hedef" onclick="ksTasi(' + JSON.stringify(x.id).replace(/"/g, '&quot;') + ')"><b>' + esc(x.baslangicSaat) + '</b><span>' + esc(KS_GRUP_AD[x.grup] || x.grup || 'Ders') + ((x.gunler || []).length > 1 ? '<small>' + esc(ksGunKisa(x)) + '</small>' : '') + '</span><em' + (dolu ? ' class="dolu"' : '') + '>' + n + (x.kapasite ? '/' + x.kapasite : '') + (dolu ? ' dolu' : ' sporcu') + '</em></button>'; }).join('');
+        });
+        return ksUst('ksDuzenKapat()', 'Başka derse taşı') + baslik + (h || '<div class="ks-bos">Programda başka ders yok.</div>');
+    }
+    return ksUst('ksDuzenKapat()', 'Dersi düzenle') + baslik
+        + (_ks.geri ? '<div class="ks-geri"><span>' + esc(_ks.geri.yazi) + '</span><button type="button" class="ks-hap-btn" onclick="ksProgramGeri()">↩ Geri al</button></div>' : '')
+        + '<div class="ks-liste">' + l.map(function (k) {
+            let s = !!D.sec[k.g + '|' + k.ad], y = ksYok(k), bugun = (_kmListe || []).some(function (x) { return x.g === k.g && x.ad === k.ad; }), dl = ksDersleri(k.g, k.ad).map(ksSlotAd).join(', ');
+            return '<button type="button" class="ks-sat ks-sec-sat' + (s ? ' secili' : '') + '" aria-pressed="' + s + '" onclick="ksDuzenSec(\'' + ksE(k.g) + '\',\'' + ksE(k.ad) + '\')"><span class="ks-kutu">' + (s ? ksIkon('tik', 18, 3) : '') + '</span><span class="ks-ad"><b>' + esc(k.ad) + '</b><i>' + (k.kayitli ? '' : '<u>Bu derse kayıtlı değil</u> · ') + esc(dl || 'hiçbir derse kayıtlı değil') + (bugun ? y ? ' · bugün ' + y : '' : ' · bugünkü listede yok') + '</i></span></button>';
+        }).join('') + '</div>'
+        + '<div class="ks-alt-bar ks-duz-alt">' + (D.is ? '<button type="button" class="ks-ana-btn" disabled>Kaydediliyor…</button>' : !K.length && !M.length ? '<button type="button" class="ks-ana-btn" onclick="ksDuzenKapat()">Bitti</button>'
+            : (K.length ? '<button type="button" class="ks-ana-btn cikar" onclick="ksProgramdanCikar()">Dersten çıkar · ' + K.length + '</button>' : '') + (M.length ? '<button type="button" class="ks-ana-btn" onclick="ksProgramaKaydet()">Bu derse kaydet · ' + M.length + '</button>' : '') + (K.length ? '<button type="button" class="ks-ana-btn" onclick="_ks.duzen.hedef=true;ksCiz();document.getElementById(\'ks-ekran\').scrollTop=0">Başka derse taşı · ' + K.length + '</button>' : '')) + '</div>';
+}
+function ksAdlar(l) { return l.length < 4 ? l.map(function (k) { return k.ad; }).join(', ') : l.slice(0, 2).map(function (k) { return k.ad; }).join(', ') + ' ve ' + (l.length - 2) + ' sporcu'; }
+// işler: [{slot, k, ekle}] sırayla; tam: bugünkü listeden de düşecek olanlar (programdan gerçekten çıkarılabildiyse)
+async function ksProgramIsle(l, adim, yazi, dusur) {
+    let D = _ks.duzen; if (!D || D.is) return; D.is = true; D.hedef = false; ksCiz();
+    let t = bugunISO(), geri = { yazi: yazi, isler: [], liste: [], yok: {} }, hata = 0, tamam = [];
+    for (let k of l) {
+        let iyi = true;
+        for (let x of adim) { let T = ksSlotTam(x.slot.id), var_ = !!T && (T.katilimcilar || []).some(function (q) { return q.grup === k.g && q.ad === k.ad; }); if (T && var_ === x.ekle) continue; iyi = await kmProgramKatilimci(x.slot, k.g, k.ad, x.ekle, true); if (!iyi) break; geri.isler.unshift({ slot: x.slot, g: k.g, ad: k.ad, ekle: !x.ekle }); }
+        if (iyi) { tamam.push(k); if (_ks.duzen) delete D.sec[k.g + '|' + k.ad]; } else { hata++; break; } // bağlantı koptuysa kalanı zorlama
+    }
+    if (dusur) tamam.forEach(function (k) {
+        if (ksYok(k) === 'geldi' || !(_kmListe || []).some(function (s) { return s.g === k.g && s.ad === k.ad; })) return;
+        geri.liste.push({ g: k.g, ad: k.ad }); _kmListe = _kmListe.filter(function (s) { return !(s.g === k.g && s.ad === k.ad); }); try { delete _kmSecimler[k.g + '_' + k.ad]; } catch (e) {}
+        if (ksYok(k) === 'gelmedi') { geri.yok[k.ad] = otomatikYoklamaDB[t][k.ad]; delete otomatikYoklamaDB[t][k.ad]; } // bu derste olmayan çocuk devamsız sayılmasın
+    });
+    if (geri.liste.length) { try { _kmListeKaydet(); } catch (e) {} } if (Object.keys(geri.yok).length) ksYokKaydet();
+    if (hata) geri.yazi = 'İşlem yarım kaldı';
+    _ks.geri = geri.isler.length ? geri : _ks.geri; D.is = false;
+    if (tamam.length && !hata) showToast(yazi, 'success'); else if (tamam.length) showToast(tamam.length + ' sporcu tamam, ' + (l.length - tamam.length) + ' sporcu kaldı. Bağlantıyı kontrol edip yeniden dene.', 'warning');
+    await ksSlotYenile().catch(function () {}); ksCiz();
+}
+function ksYokKaydet() { try { otomatikYoklamaKaydet(); } catch (e) {} try { bekleyenGonderim = true; bulutaGonderKontrol(); } catch (e) {} }
+function ksGunNotu(slot) { let T = ksSlotTam(slot.id); return T && (T.gunler || []).length > 1 ? '<br><small>Bu ders ' + esc(ksSaatGun(T)) + ' günleri için tek kayıt: hepsinden çıkar.</small>' : ''; }
+function ksBugunNotu(l) { let n = l.filter(function (k) { return ksYok(k) === 'geldi'; }).length; return '<br><small>' + (n === l.length ? 'Bugün geldiği için bugünkü listede kalır.' : 'Bugünkü listeden de çıkar' + (n ? '; bugün gelen ' + n + ' sporcu listede kalır.' : '.')) + ' Skorlar ve geçmiş yoklamalar silinmez.</small>'; }
+function ksProgramdanCikar() {
+    let slot = ksDersSlotu(), l = ksDuzenSecili(true); if (!slot || !l.length) return;
+    let bos = l.filter(function (k) { return ksDersleri(k.g, k.ad).length < 2; }).length;
+    onayIste('<b>' + esc(ksAdlar(l)) + '</b> her hafta <b>' + esc(slot.bas || '') + '</b> dersinden çıkarılsın mı?' + ksGunNotu(slot) + (bos ? '<br><small>⚠️ ' + (l.length === 1 ? 'Başka dersi yok, programda derssiz kalır.' : bos + ' sporcunun başka dersi yok, programda derssiz kalır.') + '</small>' : '') + ksBugunNotu(l), function () { ksProgramIsle(l, [{ slot: slot, ekle: false }], ksAdlar(l) + ' dersten çıkarıldı', true); }, 'Dersten çıkar', 'Vazgeç');
+}
+function ksTasi(id) {
+    let slot = ksDersSlotu(), h = ksSlotTam(id), l = ksDuzenSecili(true); if (!slot || !h || !l.length) return;
+    let n = (h.katilimcilar || []).length, yeni = l.filter(function (k) { return !(h.katilimcilar || []).some(function (q) { return q.grup === k.g && q.ad === k.ad; }); }).length, hs = { id: h.id, bas: h.baslangicSaat, grup: h.grup };
+    onayIste('<b>' + esc(ksAdlar(l)) + '</b><br>' + esc((ksSlotTam(slot.id) ? ksGunKisa(ksSlotTam(slot.id)) + ' ' : '') + (slot.bas || '')) + ' → <b>' + esc(ksSlotAd(h)) + '</b><br>dersine taşınsın mı?' + ksGunNotu(slot) + (h.kapasite && n + yeni > h.kapasite ? '<br><small>⚠️ Kontenjan aşılır: ' + (n + yeni) + '/' + h.kapasite + '</small>' : '') + ksBugunNotu(l), function () { ksProgramIsle(l, [{ slot: hs, ekle: true }, { slot: slot, ekle: false }], ksAdlar(l) + ' → ' + ksSlotAd(h), true); }, 'Taşı', 'Vazgeç');
+}
+function ksProgramaKaydet() { let slot = ksDersSlotu(), l = ksDuzenSecili(false); if (slot && l.length) ksProgramIsle(l, [{ slot: slot, ekle: true }], ksAdlar(l) + ' bu derse kaydedildi', false); }
+async function ksProgramGeri() {
+    let G = _ks.geri, D = _ks.duzen; if (!G || !D || D.is) return; D.is = true; ksCiz(); let t = bugunISO();
+    while (G.isler.length) { let x = G.isler[0]; if (!(await kmProgramKatilimci(x.slot, x.g, x.ad, x.ekle, true))) { D.is = false; return ksCiz(); } G.isler.shift(); }
+    G.liste.forEach(function (k) { if (!_kmListe.some(function (s) { return s.g === k.g && s.ad === k.ad; })) _kmListe.push(k); try { _kmSecimler[k.g + '_' + k.ad] = k; } catch (e) {} }); if (G.liste.length) { try { _kmListeKaydet(); } catch (e) {} }
+    Object.keys(G.yok).forEach(function (ad) { if (!otomatikYoklamaDB[t]) otomatikYoklamaDB[t] = {}; if (!otomatikYoklamaDB[t][ad]) otomatikYoklamaDB[t][ad] = G.yok[ad]; }); if (Object.keys(G.yok).length) ksYokKaydet();
+    _ks.geri = null; D.is = false; showToast('Geri alındı', 'success'); await ksSlotYenile().catch(function () {}); ksCiz();
+}
 function ksDerstenCikar(gE, aE) {
-    let g = ksD(gE), ad = ksD(aE);
+    let g = ksD(gE), ad = ksD(aE), sl = ksDersSlotu();
+    if (sl && (sl.katilimcilar || []).some(function (k) { return k.g === g && k.ad === ad; })) { // programda kayıtlı: bugün mü, her hafta mı, yoksa başka ders mi?
+        let b = function (is, y, k) { return '<button type="button" class="ks-secenek" onclick="onayKapat();' + is + '"><b>' + y + '</b><small>' + k + '</small></button>'; }, a = '(&quot;' + gE + '&quot;,&quot;' + aE + '&quot;';
+        return onayIste('<b>' + esc(ad) + '</b><div class="ks-secenekler">' + b('ksBugunCikar' + a + ')', 'Yalnız bugün çıkar', 'Programda kalır, haftaya yine gelir') + b('ksDuzenTek' + a + ')', 'Bu dersten kalıcı çıkar', 'Her hafta için, ders programından') + b('ksDuzenAc' + a + ',true)', 'Başka derse taşı', 'Günü ve saati sen seç') + '</div>', null, null, 'Vazgeç');
+    }
     onayIste('<b>' + esc(ad) + '</b> bugünkü dersten çıkarılsın mı?<br><small>Skorları ve karnesi silinmez; yalnız ders listesinden çıkar.</small>', function () {
         _kmListe = (_kmListe || []).filter(function (s) { return !(s.g === g && s.ad === ad); });
         try { delete _kmSecimler[g + '_' + ad]; } catch (e) {}
@@ -295,6 +394,7 @@ function ksYoklamaHTML() {
             + '</div>';
     };
     let disari = slot ? liste.filter(function (k) { return !kayitli[k.g + '|' + k.ad]; }) : [], icerde = slot ? liste.filter(function (k) { return kayitli[k.g + '|' + k.ad]; }) : liste;
+    if (_ks.duzen && slot) return ksDuzenHTML(slot);
     let satirlar = icerde.map(satirHTML).join('');
     let disariHTML = disari.length ? '<div class="ks-bolum ks-disari"><span>DERS DIŞI GELENLER · ' + disari.length + '</span><span>bugün</span></div><div class="ks-liste">' + disari.map(satirHTML).join('') + '</div>' : '';
     return ksUst('ksKapat()', 'Bugün · ' + ksKonumAd())
@@ -303,6 +403,7 @@ function ksYoklamaHTML() {
         + (say.bos ? '<button type="button" class="ks-hap-btn acik" onclick="ksKalanlarGeldi()">' + ksIkon('tik', 16, 2.6) + 'Kalanlar geldi</button>' : '') + '</div>'
         + '<label class="ks-ekle-kutu">' + ksIkon('arti', 18, 2.4) + '<input id="ks-ara" type="search" autocomplete="off" placeholder="' + (slot ? 'Ders dışı gelen ekle — isim yaz' : 'Derse sporcu ekle — isim yaz') + '" aria-label="Derse sporcu ekle" value="' + esc(_ks.ara) + '" oninput="_ks.ara=this.value; ksCiz(true)"></label>'
         + aday
+        + (slot ? '<button type="button" class="ks-hap-btn ks-duz-btn" onclick="ksDuzenAc()">📅 Dersi düzenle <small>çıkar, taşı</small>' + yeniRozet('2027-02-10', 'son') + '</button>' : '')
         + '<div class="ks-bolum"><span>' + (slot ? esc('BU DERSE KAYITLI · ' + (slot.bas || '')) : 'DERSTEKİLER') + '</span><span>GELDİ · GELMEDİ</span></div>'
         + '<div class="ks-liste">' + (satirlar || '<div class="ks-bos">' + (slot ? 'Bu derse kayıtlı sporcu derste değil.' : 'Derste henüz kimse yok. Yukarıya bir isim yaz.') + '</div>') + '</div>'
         + disariHTML
@@ -502,6 +603,11 @@ function ksCss() {
         + '.ks-yb{width:50px;height:44px;border-radius:12px;border:1px solid var(--ks-cizgi);background:transparent;color:var(--ks-soluk);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}'
         + '.ks-yb.ok{background:var(--ks-yesil);border-color:var(--ks-yesil);color:#0A0A0A}body.light-theme .ks-yb.ok{color:#fff}'
         + '.ks-yb.no{background:color-mix(in srgb,var(--ks-kirmizi) 18%,transparent);border-color:var(--ks-kirmizi);color:var(--ks-kirmizi)}'
+        + '.ks-duz-btn{width:100%}.ks-duz-btn small{font-weight:600;color:var(--ks-soluk)}.ks-duz-bas{display:flex;flex-direction:column;gap:4px}.ks-duz-bas b{font-size:26px;font-weight:900}.ks-duz-bas span{font-size:14px;line-height:1.4;color:var(--ks-soluk)}.ks-geri{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;border:1px solid var(--ks-cizgi);border-radius:14px;padding:8px 8px 8px 14px}'
+        + 'button.ks-sec-sat{width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-top:0;border-radius:0;color:var(--ks-yazi);font:inherit;cursor:pointer;min-height:58px}button.ks-sec-sat.secili{background:color-mix(in srgb,var(--ks-vurgu) 16%,transparent)}.ks-sec-sat .ks-ad i{white-space:normal}.ks-sec-sat u{text-decoration:none;color:var(--ks-vurgu);font-weight:700}.ks-kutu{width:30px;height:30px;flex:none;border-radius:9px;border:2px solid var(--ks-soluk);display:grid;place-items:center}.secili .ks-kutu{background:var(--ks-vurgu);border-color:var(--ks-vurgu);color:var(--ks-vurgu-yazi)}'
+        + '.ks-hedef{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 16px;border-radius:14px;border:1px solid var(--ks-cizgi);background:var(--ks-kart);color:var(--ks-yazi);font:inherit;text-align:left;cursor:pointer}.ks-hedef b{font-size:21px;font-weight:900}.ks-hedef span{flex:1;min-width:0;font-weight:700;display:flex;flex-direction:column}.ks-hedef small{font-weight:600;color:var(--ks-soluk)}.ks-hedef em{font-style:normal;font-size:13px;color:var(--ks-soluk)}.ks-hedef em.dolu{color:var(--ks-kirmizi);font-weight:800}'
+        + '.ks-duz-alt.ks-alt-bar{flex-direction:row;justify-content:center;gap:8px;padding-left:max(12px,calc(50% - 294px));padding-right:max(12px,calc(50% - 294px))}.ks-duz-alt > *{flex:1;min-width:0;width:auto!important;padding:0 8px!important;font-size:13.5px!important;letter-spacing:0!important;text-transform:none!important}.ks-duz-alt .cikar{background:transparent;border:2px solid var(--ks-kirmizi);color:var(--ks-kirmizi)}'
+        + '.ks-secenekler{display:flex;flex-direction:column;gap:8px;margin-top:14px}.ks-secenek{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:11px 14px;min-height:56px;border-radius:12px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);font:inherit;cursor:pointer}.ks-secenek b{font-size:15px}.ks-secenek small{font-size:12.5px;color:var(--text-muted)}'
         + '.ks-cik{width:36px;height:44px;border:0;background:transparent;color:var(--ks-soluk);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;border-radius:10px;opacity:.75}'
         + '.ks-bos{padding:24px 8px;text-align:center;color:var(--ks-soluk);font-size:14px}'
         + '.ks-alt-bar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--ks-zemin);border-top:1px solid var(--ks-cizgi);display:flex;flex-direction:column;align-items:center;gap:6px}'

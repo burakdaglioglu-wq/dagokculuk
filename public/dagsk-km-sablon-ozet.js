@@ -476,7 +476,7 @@ function kmProgramPinDegis(gE, adE) {
     if (_kmPinProgram.set[g + '|' + ad]) onayIste('<b>' + kmSablonEsc(ad) + '</b>, <b>' + kmSablonEsc(kmProgramDersAd(slot)) + '</b> dersinin programından kalıcı olarak çıkarılsın mı?<br><span style="font-size:12px;color:var(--text-muted)">Bugünkü dersteki yeri ve geçmiş yoklamaları değişmez.</span>', function () { kmProgramKatilimci(slot, g, ad, false); }, 'Programdan çıkar');
     else kmProgramKatilimci(slot, g, ad, true);
 }
-function kmProgramKatilimci(slot, g, ad, ekle) {
+function kmProgramKatilimci(slot, g, ad, ekle, sessiz) {
     let url = '/api/antrenman-programi/' + slot.id + '/katilimci', cihaz = typeof _cihazId !== 'undefined' ? _cihazId : null;
     let istek = ekle ? fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grup: g, ad: ad, deviceId: cihaz }) })
         : fetch(url + '?grup=' + encodeURIComponent(g) + '&ad=' + encodeURIComponent(ad) + '&deviceId=' + encodeURIComponent(cihaz || ''), { method: 'DELETE' });
@@ -486,7 +486,7 @@ function kmProgramKatilimci(slot, g, ad, ekle) {
         // ders kapanışındaki "programda olup gelmeyen" listesi de güncel olsun
         try { let v = kmDersSlot(); if (v && v.id === slot.id) { v.katilimcilar = (v.katilimcilar || []).filter(function (k) { return !(k.g === g && k.ad === ad); }); if (ekle) v.katilimcilar.push({ g: g, ad: ad }); localStorage.setItem(kmDersSlotAnahtar(), JSON.stringify(v)); } } catch (e) {}
         _kmProgramOnbellek.t = 0;
-        showToast((ekle ? '📌 ' + ad + ' ders programına eklendi: ' : ad + ' ders programından çıkarıldı: ') + kmProgramDersAd(slot), 'success');
+        if (!sessiz) showToast((ekle ? '📌 ' + ad + ' ders programına eklendi: ' : ad + ' ders programından çıkarıldı: ') + kmProgramDersAd(slot), 'success');
         let m = document.getElementById('karisik-modal'); if (m && m.style.display === 'flex') kmModalDoldur();
         return true;
     }).catch(function (st) { showToast(st === 401 || st === 403 ? 'Ders programını değiştirmek için yetkin yok.' : ad + ': ders programı güncellenemedi (bağlantı?)', 'error'); return false; });

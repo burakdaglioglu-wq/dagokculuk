@@ -7610,6 +7610,13 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v697 (2027-01-02) 📅 Yoklamadan ders programı
+
+- Kullanıcı: "Bu kısımda da ders programını yönetmek istiyorum bazı sporcular bu derste değil mesela". Yoklama 🗑 yalnız bugünkü listeden çıkarıyordu, program değişmiyordu.
+- `dagsk-km-sade.js`: "Dersi düzenle" (`ksDuzen*`, `_ks.duzen`) yalnız programdan başlatılmış derste görünür. Toplu seç → Dersten çıkar / Başka derse taşı / Bu derse kaydet, son işlem `_ks.geri` ile geri alınır. 🗑 kayıtlı sporcuda üç seçenek sorar.
+- Taşımada önce yeni derse eklenir, sonra eskisinden silinir. "Geldi" işaretli olan bugünkü listede kalır; "gelmedi" işaretliyse bugünkü işaret silinir (bu dersin devamsızı sayılmasın). Haftada iki günlü ders tek kayıttır, hepsinden çıkar (soruda yazar).
+- Milo: Yoklama ders kartında "Dersi düzenle" → var olan ders penceresi (`maDersDuzenle`), kapanınca yoklama yenilenir. Test 327. Telefonda denenmedi.
+
 ## v696 (2027-01-02) — 🥌 Buz Üstünde Tek Ok, 🐢 18 yeni teknik video, 37 klasik videoda ok düzeltildi
 
 - Kullanıcı: "hızlı biten tek ok atıp yazabileceğim bir oyun". `dagsk-km-buz.js` (`bz*`, `kmBuzAc()`), Oyunlar kabuğundan bağımsız: herkes tek ok, puanın halkasına kayar, ortaya en yakın üç taş kazanır. Takım kararı: Ortaya ya da Çarp (8+, rakibin en iyi taşı 4 halka dışarı). Karar herkes atınca; eşitlikte o halkada çok taşı olan, yine eşitse altın ok. Eksik takım bir ok fazla atar.

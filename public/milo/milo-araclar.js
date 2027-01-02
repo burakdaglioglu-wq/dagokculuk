@@ -229,7 +229,8 @@ function maDerslerHTML() {
                 ${iptal ? '<span class="ma-durum y">İptal</span>' : !uy.length ? '' : iso > bugun ? `<span class="ma-say">${uy.length} kayıtlı${s.kapasite ? ' / ' + s.kapasite : ''}</span>` : `<span class="ma-say"><b>${gel}</b>/${uy.length} geldi${yok ? ' · ' + yok + ' gelmedi' : ''}</span>`}
                 ${alinir && isaretsiz.length ? `<button class="ma-btn ana" onclick="maKalanlarGeldi(${s.id}, '${iso}')">✅ ${isaretsiz.length === uy.length ? 'Hepsi' : 'Kalanlar (' + isaretsiz.length + ')'} geldi</button>` : ''}</div>
             ${alinir ? maEgitmenHTML(s.id, iso) : ''}${alinir ? maAlanHTML(uy, iso) : ''}
-            ${uy.length ? `<div class="ma-kisiler">${uy.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => maKisiHTML(u, iso, alinir)).join('')}</div>` : '<div class="ma-alt">Bu derse kayıtlı üye yok — Program sekmesinden ekleyebilirsin.</div>'}</div>`;
+            ${uy.length ? `<div class="ma-kisiler">${uy.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => maKisiHTML(u, iso, alinir)).join('')}</div>` : '<div class="ma-alt">Bu derse kayıtlı üye yok.</div>'}
+            <button type="button" class="ma-btn ma-duzenle" style="margin-top:8px;min-height:44px" onclick="maDersDuzenle(${s.id})">📅 Dersi düzenle <small style="opacity:.7">ekle, çıkar, taşı</small>${typeof yeniRozet === 'function' ? yeniRozet('2027-02-10') : ''}</button></div>`;
     }).join('');
     let kayitsiz = maAktifler().filter(u => maDurum(u, iso) === 'g' && !kayitliTum.includes(u));
     let mesaj = gelmeyen.length ? `<div><button class="ma-btn" onclick="MA.mesajAcik=!MA.mesajAcik; maCiz()">💬 Gelmeyenlere veli mesajı (${gelmeyen.length}) ${MA.mesajAcik ? '▴' : '▾'}</button></div>
@@ -237,6 +238,16 @@ function maDerslerHTML() {
     return `<div class="ma-gunler">${cip}</div><div class="ma-alt" style="font-weight:800; letter-spacing:.05em; text-transform:uppercase">${MA_GUN[gd]} ${maTarih(iso)}${iso === bugun ? ' · bugün' : ''}</div>
         ${iso <= bugun ? maNotHTML(iso) : ''}${mesaj}${kartlar || '<div class="ma-kart"><div class="ma-alt">Bu gün ders yok.</div></div>'}
         ${kayitsiz.length ? `<div class="ma-kart"><div class="ma-dad">Derse kayıtlı olmadan gelenler (${kayitsiz.length})</div><div class="ma-kisiler">${kayitsiz.map(u => maKisiHTML(u, iso, true)).join('')}</div></div>` : ''}`;
+}
+// 📅 v697 (kullanıcı: "bu kısımda da ders programını yönetmek istiyorum, bazı sporcular bu derste değil"): Program'daki ders penceresi
+// yoklamadan açılır (sporcuya dokun → taşı / çıkar). Kapanınca yoklama yeni kayıtlarla yenilenir.
+async function maDersDuzenle(id) {
+    try { miloProgram = (await miloApi('/antrenman-programi')).slots || []; } catch (e) { return showToast('Ders açılamadı, bağlantıyı kontrol et.', 'error'); }
+    if (!miloProgram.some(s => s.id === id)) return showToast('Bu ders programda yok.', 'warning');
+    miloUyeler = MA.uyeler; miloDersRosterAc(id);
+    let m = document.getElementById('milo-ders-roster-modal');
+    let g = new MutationObserver(async () => { if (m.style.display !== 'none') return; g.disconnect(); if (!document.querySelector('#milo-icerik .ma')) return; try { await maYukle(true); } catch (e) {} if (document.querySelector('#milo-icerik .ma')) maCiz(); });
+    g.observe(m, { attributes: true, attributeFilter: ['style'] });
 }
 // ✍️ v546: yoklamayı kim aldı (ortak yoklama — eğitmenler birbirinin aldığını görür, devam ettirebilir)
 function maAlanHTML(uy, iso) {
