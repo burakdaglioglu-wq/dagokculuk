@@ -7610,6 +7610,11 @@ Kullanıcı: "bunu okçuluk alanına da taşıyalım; 17.30 dersinin 25 dakikas�
 - **v636 Sıradaki ekranında yön:** puan tuşlarının yanında 3×3 yön tuşları (`ymYon`, isteğe bağlı; klavyede ok tuşları). Ok kutusuna dokununca o okun yönü değişir. Konum `yzYonKonum` ile yazılır, ipucu bunu okur. Son oktan sonra kayıt 1,4 yerine 3 sn bekler, yön seçilince 1,4 sn. Test 276.
 - Test 274 yeni. 146 (kürsüde 4) ve 234 (hatlar 8 düğme) v633'te de düşüyor.
 
+## v702 (2027-01-02) ⚡ Takım maçında ve düelloda toplu giriş
+
+- Kullanıcı (takım maçı TV fotoğrafı): "Buraya da toplu giriş ekle lütfen". `yzTkTopluAc()` → `ytTkAc`: bekleyenler takım takım; düğme TV'de setlerin altında, tablette kuralın altında. Kimin beklediği `yzTkBekleyenler` (en az seri atanlar; ek atışta yalnız eşit takımlar, tek ok).
+- Kayıt `kmYarismaSeriKaydet` ile tek tek; maç sonu kontrolü bir kez, en sonda. Günlük seri sınırı dolanlar için tek soru. Taslak `dag_yztk_toplu`. Hayali rakipte ve bireysel elemede yok. Test 332.
+
 ## v701 (2027-01-02) ⚡ Toplu gir TV ekranında
 
 - Kullanıcı: "Tv ekranında görmek istiyorum". Düğme iki ortak yerde: `yzTvYanHTML` (tablo sütunu) ve `yzTvKontrolHTML` (öteki TV görünümlerinin alt çubuğu); yalnız bekleyen varken. Klavye artık `window`da dinlenir, Esc TV'yi kapatmaz. Test 331.
